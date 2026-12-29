@@ -106,13 +106,15 @@ const requested = new Set()
 
 /**
  * @param {string} key
- * @param {() => Promise<unknown>} request
+ * @param {() => Promise<unknown>} request resolves to false when it failed, which allows it again
  */
 function once(key, request) {
   if (requested.has(key)) return
   requested.add(key)
   if (requested.size > MAX_KEPT) requested.delete(/** @type {string} */ (requested.values().next().value))
-  request().catch(error => {
+  request().then(result => {
+    if (result === false) requested.delete(key)
+  }).catch(error => {
     requested.delete(key)
     console.warn(`Could not load ${key}`, error)
   })
@@ -123,6 +125,7 @@ function loadAvatar(channelId) {
   once(`avatar ${channelId}`, async () => {
     const info = await fetchChannelInfo(channelId, backend(), { throttle: true })
     if (info?.thumbnail) avatars.set(channelId, info.thumbnail)
+    return info !== null
   })
 }
 
@@ -153,10 +156,10 @@ function wantDeArrow(videoId) {
   const thumbnails = getters.getUseDeArrowThumbnails && getters.getThumbnailPreference !== 'hidden'
   if (!getters.getUseDeArrowTitles && !thumbnails) return
   once(`dearrow ${videoId} ${thumbnails}`, async () => {
-    if (!getters.getDeArrowCache[videoId] && !await loadDeArrowBranding(videoId, KEPT)) return
+    if (!getters.getDeArrowCache[videoId] && !await loadDeArrowBranding(videoId, KEPT)) return false
     const entry = getters.getDeArrowCache[videoId]
-    if (!thumbnails || !entry || entry.thumbnail != null) return
-    loadDeArrowThumbnail(entry, KEPT)
+    if (!thumbnails || !entry || entry.thumbnail != null) return true
+    return loadDeArrowThumbnail(entry, KEPT)
   })
 }
 
@@ -170,7 +173,7 @@ function wantOriginalText(video, context) {
     const loaded = usable ? cached : await getOembedInfo(videoId, { refresh: cached !== null })
     // If a lookup fails, an outdated original is still closer to the creator's title than the translation.
     const info = loaded ?? cached
-    if (info === null) return
+    if (info === null) return false
     const showsTitle = await showsOriginalText(info.title, feedTitle)
     if (loaded !== null && typeof feedTitle === 'string') {
       noteOriginalTitleShown(info, feedTitle)
@@ -179,6 +182,7 @@ function wantOriginalText(video, context) {
     // oEmbed only names the uploader, so collaborations keep every channel.
     const single = !(video.collaborators?.length > 0) && !(video.hasCollaborators ?? isCollaborativeVideoAuthor(video.author))
     originalTexts.set(videoId, { ...(showsTitle ? { title: info.title } : {}), ...(info.author && single ? { author: info.author } : {}) })
+    return loaded !== null
   })
 }
 
@@ -191,7 +195,7 @@ function wantVideoDetails(video, context) {
   wantOriginalText(video, context)
   if (store.getters.getUseSponsorBlock && !sponsorLabels.has(videoId)) {
     once(`sponsorblock ${videoId}`, async () => {
-      const label = await getSponsorBlockVideoLabel(videoId).catch(() => null)
+      const label = await getSponsorBlockVideoLabel(videoId)
       sponsorLabels.set(videoId, /** @type {any} */ (label)?.category ?? null)
     })
   }
@@ -250,9 +254,10 @@ export function wantDetails(data, context) {
         once(`channel name ${entry.id}`, async () => {
           const { getOriginalChannelName } = await import('../../renderer/helpers/api/local')
           const name = await getOriginalChannelName(entry.id)
-          if (!name) return
+          if (!name) return false
           originalChannelNames.set(entry.id, name)
           if (store.getters.getSubscribedChannelIdSet.has(entry.id)) store.dispatch('updateSubscriptionDetails', { channelId: entry.id, channelName: name })
+          return true
         })
       }
       break

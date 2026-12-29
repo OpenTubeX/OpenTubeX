@@ -55,6 +55,7 @@ test('a rule keeps a template that exists when desktop windows cannot save a ren
   t.mock.method(console, 'error', () => {})
   let saved
   let savesLeft
+  let beforeRules = () => {}
   const { saveDownloadTemplate, deleteDownloadTemplate } = await loadModule('src/renderer/helpers/saveDownloadTemplates.js', {
     window: { ftElectron: { prepareAutomaticDownloadRulesWrite: () => async () => {} } },
     defaultUpdaterId: id => id,
@@ -65,6 +66,7 @@ test('a rule keeps a template that exists when desktop windows cannot save a ren
         get getYtDlpSelectedTemplate() { return saved.ytDlpSelectedTemplate },
       },
       dispatch: async (id, update) => {
+        if (id === 'ytDlpAutomaticDownloadRules') await beforeRules()
         if (savesLeft-- <= 0) return false
         saved[id] = id === 'ytDlpAutomaticDownloadRules' ? update.value(saved[id]) : update
         return true
@@ -86,10 +88,26 @@ test('a rule keeps a template that exists when desktop windows cannot save a ren
   }
   const rename = () => saveDownloadTemplate({ name: 'New', options: {} }, 'Old')
   const remove = () => deleteDownloadTemplate('Old')
-  for (let count = 0; count < 4; count++) assert.equal((await run(rename, count))[0], false)
+  for (let count = 0; count < 2; count++) assert.equal((await run(rename, count))[0], false)
+  // The rules use the new name by now, so trying again would only find it taken.
+  assert.deepEqual(await run(rename, 2), [true, ['Old', 'New'], 'template:Old', 'template:New'])
+  assert.deepEqual(await run(rename, 3), [true, ['Old', 'New'], 'template:New', 'template:New'])
   for (let count = 0; count < 3; count++) assert.equal((await run(remove, count))[0], false)
   assert.deepEqual(await run(rename, 4), [true, ['New'], 'template:New', 'template:New'])
   assert.deepEqual(await run(remove, 3), [true, [], 'video:best', 'video:best'])
+
+  // Another window deletes the new template before the rules use it.
+  let removal
+  beforeRules = async () => {
+    beforeRules = () => {}
+    removal = deleteDownloadTemplate('New')
+    for (let turn = 0; turn < 10; turn++) await new Promise(resolve => setImmediate(resolve))
+  }
+  const renameAndRemove = async () => {
+    const renamed = await rename()
+    return await removal && renamed
+  }
+  assert.deepEqual(await run(renameAndRemove, 9), [true, [], 'video:best', 'video:best'])
 })
 
 test('downloads the typed time range, or names the times it cannot use', () => {

@@ -90,6 +90,7 @@ export function createTwitchPage(input, page) {
     request = controller
     results.value = []
     following.value = { live: [], offline: [] }
+    list.state.error = null
     Object.assign(status, { loading: !isSearching(), error: null, continuation: null })
     if (isSearching()) return
     try {
@@ -122,10 +123,12 @@ export function createTwitchPage(input, page) {
     hasMore: () => status.continuation !== null,
     async more() {
       const signal = /** @type {AbortController} */ (request).signal
-      const { items, continuation } = await twitch.getLiveStreams(getPlatformFetch('twitch'), filters.value, status.continuation, signal)
-      if (signal.aborted) return
-      results.value = appendPlatformResults(results.value, items.flatMap(itemResults))
-      status.continuation = continuation
+      const result = await twitch.getLiveStreams(getPlatformFetch('twitch'), filters.value, status.continuation, signal).catch((/** @type {unknown} */ error) => {
+        if (!signal.aborted) throw error
+      })
+      if (!result || signal.aborted) return
+      results.value = appendPlatformResults(results.value, result.items.flatMap(itemResults))
+      status.continuation = result.continuation
     },
   })
   const live = createList(`${page.id}/live`, { items: () => following.value.live, key: result => platformResultKey(result), context: resultContext(incognito) })

@@ -36,8 +36,9 @@ export function createPlaylistPreload({ videoIds, isComplete, loadAll, incognito
   const useCookies = () => usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters)
 
   async function refresh() {
-    // A preload can finish after the page has closed.
-    if (ended) return
+    // A preload changes the cache for every video, so this waits until it has
+    // finished, which can be after the page has closed.
+    if (ended || pending.value) return
     clearTimeout(expiry)
     const current = ++generation
     const ids = videoIds()
@@ -45,13 +46,10 @@ export function createPlaylistPreload({ videoIds, isComplete, loadAll, incognito
       complete.value = false
       return
     }
-    const { getStoredYtDlpPlaybackSourcesUsableUntil, getYtDlpPlaybackSourcesUsableUntil, onYtDlpPlaybackSourceCacheChange } = await loadPlayback()
+    const { getStoredYtDlpPlaybackSourcesUsableUntil, onYtDlpPlaybackSourceCacheChange } = await loadPlayback()
     if (current !== generation) return
     stopListening ??= onYtDlpPlaybackSourceCacheChange(() => { refresh() })
-    // A running preload changes the cache for every video, so it only checks the disk once it finishes.
-    const until = pending.value
-      ? getYtDlpPlaybackSourcesUsableUntil(ids, cacheKey(), useCookies())
-      : await getStoredYtDlpPlaybackSourcesUsableUntil(ids, cacheKey(), useCookies())
+    const until = await getStoredYtDlpPlaybackSourcesUsableUntil(ids, cacheKey(), useCookies())
     if (current !== generation) return
     complete.value = until !== null
     if (until !== null) expiry = setTimeout(refresh, Math.min(Math.max(until - Date.now() + 1, 0), MAX_TIMEOUT_MS))

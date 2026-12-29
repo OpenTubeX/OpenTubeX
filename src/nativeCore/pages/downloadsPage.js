@@ -30,9 +30,6 @@ import { createList, listInfo } from '../lists.js'
 const PERIODS = ['', 'week', 'month', 'year']
 const SORTS = ['date-desc', 'date-asc', 'size-desc', 'size-asc']
 
-/** @returns {any[]} newest first */
-const allDownloads = () => Object.values(store.getters.getYtDlpDownloads).toSorted((/** @type {any} */ a, /** @type {any} */ b) => b.id - a.id)
-
 /** @param {number[]} [ids] only these, or all */
 export const refreshDownloads = ids => refreshDownloadRecords(ytDlp, store, ids)
 
@@ -230,7 +227,13 @@ export function createDownloadsPage(_input, page) {
   // A list keeps its array while only other downloads progress.
   const keepUnchanged = (/** @type {any[] | undefined} */ previous, /** @type {any[]} */ next) =>
     previous?.length === next.length && next.every((download, index) => download === previous[index]) ? previous : next
-  const downloads = computed(allDownloads)
+  // Progress replaces a download under its key, so they are only sorted again when one is added or removed.
+  const newestFirst = computed(() => Object.keys(store.getters.getYtDlpDownloads).toSorted((a, b) => Number(b) - Number(a)))
+  const downloads = computed(() => {
+    /** @type {Record<string, any>} */
+    const records = store.getters.getYtDlpDownloads
+    return newestFirst.value.map(id => records[id])
+  })
   const waiting = computed(() => downloads.value.filter(isWaiting).toSorted((a, b) => (a.queuePosition ?? a.id) - (b.queuePosition ?? b.id)))
   const active = computed(() => downloads.value.filter(download => isUnfinished(download) && !isWaiting(download)))
   const canceled = computed(previous => keepUnchanged(/** @type {any} */ (previous), downloads.value.filter(download => download.status === 'cancelled')))

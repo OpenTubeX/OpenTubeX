@@ -20,6 +20,7 @@ import {
   setPlatformItemsSeen,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded,
+  shownFollowedChannels,
 } from '../../renderer/helpers/platformFeed'
 import {
   activeRssFeedFilter,
@@ -63,7 +64,7 @@ export function createPlatformsFeed(_input, page) {
   const errorsDismissed = ref(false)
   const sections = computed(() => {
     // Channels that are no longer followed disappear right away.
-    const keys = new Set(channels.value.map(getPlatformChannelKey))
+    const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
     /** @type {any} */
     const items = platformFeed.value
     return ['live', 'videos', 'clips'].map(id => ({
@@ -73,7 +74,7 @@ export function createPlatformsFeed(_input, page) {
     }))
   })
   const failed = computed(() => {
-    const keys = new Set(channels.value.map(getPlatformChannelKey))
+    const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
     return platformFeedFailedChannels.value.filter(key => keys.has(key))
   })
   useEarlyHistoryEntries(() => sections.value.flatMap(section => section.items.map((/** @type {any} */ item) => getExternalMediaHistoryId(item.url))))
@@ -98,10 +99,10 @@ export function createPlatformsFeed(_input, page) {
     state: () => ({
       loading: platformFeedLoading.value,
       refreshing: platformFeedRefreshing.value,
-      canRefresh: channels.value.length > 0 && !platformFeedLoading.value,
+      canRefresh: shownFollowedChannels.value.length > 0 && !platformFeedLoading.value,
       canCancel: platformFeedRefreshing.value || feedRefreshesTogether.value.has('platforms'),
       ...refreshStatus(platformFeedLastRefresh.value ?? 0, getPlatformFeedAutoRefreshInterval() > 0 ? platformFeedNextAutoRefresh.value : null,
-        { hasSources: channels.value.length > 0, loading: platformFeedLoading.value, refreshing: platformFeedRefreshing.value }),
+        { hasSources: shownFollowedChannels.value.length > 0, loading: platformFeedLoading.value, refreshing: platformFeedRefreshing.value }),
       refreshInterval: getPlatformFeedAutoRefreshInterval() || null,
       error: !platformFeedLoading.value && failed.value.length > 0 && !errorsDismissed.value
         ? t('Subscriptions.Platforms.Refresh Errors', { count: failed.value.length }, failed.value.length)

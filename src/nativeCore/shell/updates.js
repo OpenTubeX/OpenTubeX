@@ -68,7 +68,7 @@ function toBlocks(html) {
           nested.forEach(child => child.remove())
           images(item)
           const text = inlineHtml(item).trim()
-          if (text) blocks.push({ type: 'item', html: text, level: depth, label: tagName === 'OL' ? `${index + 1}.` : '•', alert })
+          if (text) blocks.push({ type: 'item', html: text, level: depth, label: tagName === 'OL' ? `${/** @type {HTMLOListElement} */ (node).start + index}.` : '•', alert })
           nested.forEach(child => read(wrap(child), depth + 1, alert))
         })
       } else if (tagName === 'PRE') blocks.push({ type: 'code', html: escapeHtml((node.textContent ?? '').trimEnd()).replaceAll('\n', '<br>'), alert })

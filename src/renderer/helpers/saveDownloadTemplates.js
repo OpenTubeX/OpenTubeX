@@ -1,9 +1,18 @@
 // @ts-check
 import store from '../store/index'
 import { defaultUpdaterId, saveSettingsTogether } from '../store/modules/settings'
+import { withLock } from './locks'
 import { parseCustomDownloadTemplates, replaceAutomaticDownloadTemplateReferences } from './downloadTemplates'
 
 /** @typedef {{ name: string, options: object }} CustomTemplate */
+
+/**
+ * Every change saves the whole list, and a rename or deletion several settings
+ * that have to fit together, so windows take turns.
+ * @template T
+ * @param {() => Promise<T>} change
+ */
+const inTurn = change => withLock('opentubex-download-templates', change)
 
 /**
  * @param {string} setting
@@ -38,7 +47,7 @@ async function replaceTemplate(name, replacement) {
   const rulesUpdate = process.env.IS_ELECTRON
     ? { value: moveRules, authorizedWrite: window.ftElectron.prepareAutomaticDownloadRulesWrite() }
     : moveRules
-  return saveSettingsTogether(store, ['ytDlpDownloadTemplates', 'ytDlpSelectedTemplate', 'ytDlpAutomaticDownloadRules'], async () => {
+  return inTurn(() => saveSettingsTogether(store, ['ytDlpDownloadTemplates', 'ytDlpSelectedTemplate', 'ytDlpAutomaticDownloadRules'], async () => {
     if (replacement !== null) await saveTemplates(replacement.name, replacement)
     try {
       await save('ytDlpAutomaticDownloadRules', rulesUpdate)
@@ -47,9 +56,16 @@ async function replaceTemplate(name, replacement) {
       if (replacement !== null) await saveTemplates(replacement.name)
       throw error
     }
-    if (store.getters.getYtDlpSelectedTemplate === from) await save('ytDlpSelectedTemplate', to)
-    await saveTemplates(name)
-  })
+    try {
+      if (store.getters.getYtDlpSelectedTemplate === from) await save('ytDlpSelectedTemplate', to)
+      await saveTemplates(name)
+    } catch (error) {
+      // The rules use the new name by now, and moving them back can fail too.
+      // The old template stays next to it, to delete.
+      if (!process.env.IS_ELECTRON || replacement === null) throw error
+      console.error(error)
+    }
+  }))
 }
 
 /** @param {() => Promise<unknown>} run */
@@ -69,7 +85,7 @@ async function succeeds(run) {
  * @returns {Promise<boolean>} whether it was saved
  */
 export const saveDownloadTemplate = (template, previousName = template.name) => succeeds(() => (
-  previousName === '' || previousName === template.name ? saveTemplates(template.name, template) : replaceTemplate(previousName, template)
+  previousName === '' || previousName === template.name ? inTurn(() => saveTemplates(template.name, template)) : replaceTemplate(previousName, template)
 ))
 
 /**

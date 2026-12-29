@@ -36,6 +36,7 @@ export function createPlatformSearch({ platform: platformId, query, type, filter
     if (!more) {
       Object.assign(status, { loading: true, continuation: null })
       results.value = []
+      list.state.error = null
     }
     status.error = null
     try {
@@ -74,9 +75,9 @@ export function createPlatformSearch({ platform: platformId, query, type, filter
       list: listInfo(list),
     }),
     async retry() {
-      const more = results.value.length > 0
       await verifyBeforeRetry(status.error)
-      await search(more).catch(() => {})
+      // The list also keeps the error of its next page, until it loads more.
+      await (status.continuation === null ? search(false) : list.more())
     },
   }
 }
@@ -117,7 +118,7 @@ export function createEverywhereSearch({ query, type, incognito }, listId) {
         count = next.results.length
       },
     })
-    state.value = { results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 }
+    state.value = { results: [], loading: false, pending: [], errors: new Map(), hasMore: false, progress: 0 }
     search.loadMore()
   }
 

@@ -182,7 +182,11 @@ function openManager() {
   loadTemplateSource(customTemplates.value[0] ? `template:${customTemplates.value[0].name}` : '')
 }
 
+/** Changes when the page starts to edit another template. */
+let draft = 0
+
 function loadTemplateSource(value) {
+  draft++
   const name = customTemplates.value.find(template => `template:${template.name}` === value)?.name ?? ''
   selectedSourceValue.value = value
   selectedTemplateName.value = name
@@ -193,6 +197,7 @@ function loadTemplateSource(value) {
 function createCopy() {
   const sourceName = selectedTemplateName.value
   if (sourceName === '') return
+  draft++
   selectedSourceValue.value = ''
   selectedTemplateName.value = ''
   draftName.value = t('Settings.Download Settings.Template Copy Name', { name: sourceName })
@@ -209,6 +214,8 @@ async function saveTemplate() {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
+  draftName.value = name
+  const savedDraft = draft
   saving = true
   const saved = await saveDownloadTemplate({ name, options: normalizedOptions(options) }, previousName)
   saving = false
@@ -217,11 +224,12 @@ async function saveTemplate() {
     return
   }
 
-  // The user can have opened another template meanwhile
-  if (selectedTemplateName.value === previousName) {
+  if (draft === savedDraft) {
     selectedTemplateName.value = name
     selectedSourceValue.value = `template:${name}`
-    draftName.value = name
+  } else if (previousName !== '' && selectedTemplateName.value === previousName) {
+    // Opened again before it was saved, so the page shows what it was
+    loadTemplateSource(`template:${name}`)
   }
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }

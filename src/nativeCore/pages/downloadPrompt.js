@@ -35,10 +35,13 @@ const DEFAULT_TEMPLATE = 'video:best'
 /** @param {string} value */
 const optionsOfTemplate = value => getDownloadTemplateOptions(value, customTemplates())
 
-/** The user picks the folder with the system's picker. @returns {Promise<string | null>} */
-export async function chooseDownloadFolder() {
+/**
+ * The user picks the folder with the system's picker.
+ * @param {() => Promise<string | null>} choose
+ */
+async function chooseFolder(choose) {
   try {
-    return await folders.choose('ytDlpDownloadFolderPath')
+    return await choose()
   } catch (error) {
     showError(error?.message || t('Settings.Data Settings.Unable to write file'))
     return null
@@ -102,6 +105,7 @@ export function createDownloadPrompt(target, page, playlist) {
   const template = ref('')
   const isChanged = ref(false)
   const downloadId = ref(/** @type {number | null} */ (/** @type {any} */ (findActiveDownload(getters.getYtDlpDownloads, target))?.id ?? null))
+  const starting = ref(false)
 
   // #region templates
   /** @param {string} value */
@@ -285,7 +289,7 @@ export function createDownloadPrompt(target, page, playlist) {
   }
 
   function folder() {
-    const path = getters.getYtDlpDownloadFolderPath
+    const path = options.folder || getters.getYtDlpDownloadFolderPath
     const required = DOWNLOADS_NEED_FOLDER && path === ''
     return {
       name: path !== '' ? displayAndroidPath(path) : required ? t('Downloads.Folder Required') : t('Downloads.System Downloads Folder'),
@@ -328,7 +332,7 @@ export function createDownloadPrompt(target, page, playlist) {
         canSaveChat: parseTwitchVodId(externalUrl) !== null,
         selection: videoSelection(),
         folder: folder(),
-        canStart: downloadId.value === null && !required && details.filenameInvalid === null && canStart(),
+        canStart: downloadId.value === null && !starting.value && !required && details.filenameInvalid === null && canStart(),
         progress: progress(),
       }
     },
@@ -362,13 +366,18 @@ export function createDownloadPrompt(target, page, playlist) {
         showError(t('Downloads.Template Name Exists', { name }))
         return false
       }
-      if (!await saveDownloadTemplate({ name, options: normalize(options) })) {
+      const saved = normalize(options)
+      if (!await saveDownloadTemplate({ name, options: saved })) {
         showError(t('Settings.Data Settings.Unable to write file'))
         return false
       }
-      template.value = `template:${name}`
-      isChanged.value = false
-      store.dispatch('updateYtDlpSelectedTemplate', template.value)
+      const value = `template:${name}`
+      // The user can have changed the options meanwhile.
+      if (JSON.stringify(normalize(options)) === JSON.stringify(saved)) {
+        template.value = value
+        isChanged.value = false
+        store.dispatch('updateYtDlpSelectedTemplate', value)
+      } else if (template.value === value) isChanged.value = true
       showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
       return true
     },
@@ -393,9 +402,17 @@ export function createDownloadPrompt(target, page, playlist) {
       if (positions !== 'none') for (const position of positions) if (!next.delete(position)) next.add(position)
       deselected.value = next
     },
-    chooseFolder: chooseDownloadFolder,
+    /** Changes the folder that the prompt shows, which can be the one of its template. */
+    async chooseFolder() {
+      if (options.folder === '') {
+        await chooseFolder(() => folders.choose('ytDlpDownloadFolderPath'))
+        return
+      }
+      const picked = await chooseFolder(folders.chooseForTemplate)
+      if (picked !== null) setOption('folder', picked)
+    },
     async start() {
-      if (downloadId.value !== null || !canStart()) return
+      if (downloadId.value !== null || starting.value || !canStart()) return
       const selection = isPartial() ? selectedVideos.value : null
       const languages = requestedLanguages()
       // As the prompt shows it now, which can change while the feed of an episode is looked up.
@@ -416,10 +433,15 @@ export function createDownloadPrompt(target, page, playlist) {
         // Changed options no longer describe the template they started from.
         template: isChanged.value ? '' : template.value,
       }
-      const episode = externalUrl ? await getRssEpisodeDownloadFields(externalUrl) : {}
-      const result = /** @type {any} */ (await ytDlp.ytDlpDownload(/** @type {any} */ ({ ...request, ...episode })))
-      if (result && 'id' in result) downloadId.value = result.id
-      else if (result && 'error' in result) showError(downloadStartFailedMessage(result, options.customArgs, getters.getYtDlpDownloadCustomArgs, t))
+      starting.value = true
+      try {
+        const episode = externalUrl ? await getRssEpisodeDownloadFields(externalUrl) : {}
+        const result = /** @type {any} */ (await ytDlp.ytDlpDownload(/** @type {any} */ ({ ...request, ...episode })))
+        if (result && 'id' in result) downloadId.value = result.id
+        else if (result && 'error' in result) showError(downloadStartFailedMessage(result, options.customArgs, getters.getYtDlpDownloadCustomArgs, t))
+      } finally {
+        starting.value = false
+      }
     },
     async cancel() {
       if (downloadId.value !== null) await ytDlp.ytDlpCancelDownload(downloadId.value)

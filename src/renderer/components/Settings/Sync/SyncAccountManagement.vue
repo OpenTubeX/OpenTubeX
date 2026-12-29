@@ -292,6 +292,9 @@ function client(token = props.token) {
   return new SyncServerClient(props.serverUrl, token)
 }
 
+/** Stays the same after a password change, unlike the token. */
+const currentAccount = () => `${store.getters.getSyncServerUrl}\n${store.getters.getSyncServerUsername}`
+
 function dateLabel(timestamp) {
   return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value, 'medium')
 }
@@ -435,6 +438,7 @@ async function renameDevice() {
   actionBusy.value = true
   promptError.value = ''
   const requestClient = client()
+  const account = currentAccount()
   try {
     const encryptedDeviceInfo = await encryptSyncServerDeviceInfo(
       { ...session.deviceInfo, name },
@@ -443,7 +447,7 @@ async function renameDevice() {
     )
     await requestClient.updateAccountSession(session.id, encryptedDeviceInfo)
     // Another account can have signed in since, which keeps its own name for this device.
-    if (session.current && requestClient.token === store.getters.getSyncServerToken) await store.dispatch('updateSyncServerDeviceName', name)
+    if (session.current && account === currentAccount()) await store.dispatch('updateSyncServerDeviceName', name)
     sessionToRename.value = null
     renamedDeviceName.value = ''
     showToast({

@@ -62,9 +62,18 @@ export function linkedText(text) {
   return richText(linkifyDescription(escapeHTML(text)))
 }
 
+/** Posts format again with each step of the clock. @type {WeakMap<ReturnType<typeof getPostText>, RichText>} */
+const parsedPosts = new WeakMap()
+
 /** @param {string | undefined} text the HTML of a post */
 export function postText(text) {
-  return richText(getPostText(text ?? '').linked)
+  const post = getPostText(text ?? '')
+  let parsed = parsedPosts.get(post)
+  if (!parsed) {
+    parsed = richText(post.linked)
+    parsedPosts.set(post, parsed)
+  }
+  return parsed
 }
 
 /** The plain text of a post, which translations use. @param {string | undefined} text */

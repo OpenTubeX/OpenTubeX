@@ -104,7 +104,6 @@ import org.opentubex.app.model.PageInput
 import org.opentubex.app.model.PagesInput
 import org.opentubex.app.model.VideoSelection
 import org.opentubex.app.settings.FormDialog
-import org.opentubex.app.shell.NoInput
 import org.opentubex.app.shell.overlays.PromptPlace
 import org.opentubex.app.shell.overlays.promptInset
 import org.opentubex.app.shell.rememberSlice
@@ -172,7 +171,7 @@ private fun ColumnScope.Options(page: String, state: DownloadPrompt, close: () -
             Expandable(t("Settings.Categories.Advanced"), showsAdvanced || isInvalid, { showsAdvanced = !showsAdvanced }) { Advanced(page, state, ::set) }
         }
     }
-    Folder(state.folder, top = 19.dp)
+    Folder(page, state.folder, top = 19.dp)
     var isStarting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     FtButtonGroup(Modifier.fillMaxWidth().padding(horizontal = promptInset + 12.dp)) {
@@ -386,12 +385,12 @@ private fun Advanced(page: String, state: DownloadPrompt, set: (String, JsonElem
 }
 
 @Composable
-private fun Folder(folder: DownloadFolder, top: Dp) = FlowRow(
+private fun Folder(page: String, folder: DownloadFolder, top: Dp) = FlowRow(
     Modifier.fillMaxWidth().padding(start = promptInset + 12.dp, top = top, end = promptInset + 12.dp, bottom = 5.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {
     FtIcon("folder-open", null, Modifier.size(19.2.dp))
     TooltipArea(folder.name) { Text(folder.name, style = Otx.type.plain) }
-    FtButton(folder.label, { act("downloads.chooseFolder", NoInput()) }, Modifier.padding(5.dp), icon = "folder-open")
+    FtButton(folder.label, { act("downloads.prompt.chooseFolder", PageInput(page)) }, Modifier.padding(5.dp), icon = "folder-open")
 }
 
 @Composable
@@ -405,7 +404,7 @@ private fun ColumnScope.Progress(page: String, progress: DownloadProgress, folde
         progress.notice?.let { DownloadWarning(it) }
         DownloadFailure(progress.error, progress.hint)
     }
-    Folder(folder, top = 30.dp)
+    Folder(page, folder, top = 30.dp)
     FtButtonGroup(Modifier.fillMaxWidth().padding(horizontal = promptInset + 12.dp)) {
         if (progress.canStop) FtButton(t("Downloads.Stop Recording"), { act("downloads.prompt.stop", PageInput(page)) }, icon = "stop")
         if (progress.canCancel) FtButton(t("Downloads.Cancel Download"), { act("downloads.prompt.cancel", PageInput(page)) }, icon = "circle-xmark", tone = Tone.Destructive)

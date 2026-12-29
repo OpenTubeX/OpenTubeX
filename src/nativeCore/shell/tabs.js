@@ -14,6 +14,7 @@ import i18n from '../../renderer/i18n/index'
 import store from '../../renderer/store/index'
 import { rememberOpenedTabAvatar } from '../../renderer/tabs/openedTabAvatars'
 import { getSyncedTabPreview, getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl } from '../../renderer/tabs/tabPreview'
+import { buildFullPath, parseAppUrl } from '../../tabRouteParts.js'
 import { setTabServiceState } from '../tabs/CapacitorTabService.js'
 import { setTabNavigationStore } from '../tabs/TabNavigationService.js'
 import { askApp, iconName } from './app.js'
@@ -33,8 +34,11 @@ let revision = 0
 
 /** @param {string} fullPath a broken one, such as `//[`, must not keep the other tabs from the store */
 function toStoreRoute(fullPath) {
-  const url = URL.parse(fullPath, 'https://opentubex.invalid') ?? new URL('https://opentubex.invalid')
-  return { path: url.pathname, query: Object.fromEntries(url.searchParams), hash: url.hash, fullPath }
+  try {
+    return { ...parseAppUrl(`https://opentubex.invalid/#${fullPath}`), fullPath }
+  } catch {
+    return { path: '/', query: {}, hash: '', fullPath }
+  }
 }
 
 /** @param {any} tab */
@@ -49,10 +53,29 @@ function toStoreTab(tab) {
   }
 }
 
+/**
+ * Without the position that reloading a page adds, which would replace the newer one of the history once the tab is restored.
+ * @param {ReturnType<typeof toStoreRoute>} route
+ */
+function toSavedRoute(route) {
+  if (!('oneTimeTimestamp' in route.query)) return route
+  const { oneTimeTimestamp, ...query } = route.query
+  return { ...route, query, fullPath: buildFullPath(route.path, query, route.hash) }
+}
+
 /** What the WebView interface saves of a tab. @param {any} tab */
 function toSavedTab(tab) {
   const { id, title, isPinned, isUnloaded, placementOpenerTabId, route, history, historyIndex } = toStoreTab(tab)
-  return { id, title, isPinned, placementOpenerTabId: placementOpenerTabId ?? null, route, history, historyIndex, isUnloaded }
+  return {
+    id,
+    title,
+    isPinned,
+    placementOpenerTabId: placementOpenerTabId ?? null,
+    route: toSavedRoute(route),
+    history: history.map((/** @type {any} */ entry) => ({ ...entry, route: toSavedRoute(entry.route) })),
+    historyIndex,
+    isUnloaded,
+  }
 }
 
 /** @param {any} tab with a store route */

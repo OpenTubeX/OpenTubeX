@@ -1,7 +1,7 @@
 // @ts-check
 // Lists show every kind of entry in one shape, `ListItem` of the interface's
 // model package: texts in the interface language, and what the card marks.
-import { toRaw } from 'vue'
+import { computed, toRaw } from 'vue'
 import store from '../../renderer/store/index'
 import { youtubeImageUrlToInvidious } from '../../renderer/helpers/api/invidious-image-url'
 import { isOnAiSlopList } from '../../renderer/helpers/aiSlopList'
@@ -681,6 +681,9 @@ function formatPlatformCategory(category) {
   }
 }
 
+/** @type {import('vue').ComputedRef<Set<string>>} */
+const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map((/** @type {{ url: string }} */ feed) => feed.url)))
+
 /** @param {any} podcast */
 function formatPodcast(podcast) {
   return {
@@ -692,7 +695,7 @@ function formatPodcast(podcast) {
     channel: {
       id: podcast.feedUrl,
       name: podcast.author ?? '',
-      subscribed: store.getters.getFollowedRssFeeds.some((/** @type {{ url: string }} */ feed) => feed.url === podcast.feedUrl),
+      subscribed: followedFeedUrls.value.has(podcast.feedUrl),
       platform: { id: 'podcasts', name: t('Channel.Podcasts.Podcasts'), icon: 'podcast' },
     },
     canSubscribe: true,

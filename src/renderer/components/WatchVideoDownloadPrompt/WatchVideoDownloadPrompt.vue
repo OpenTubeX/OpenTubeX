@@ -580,11 +580,15 @@ async function saveTemplate() {
     return
   }
   const value = `template:${name}`
-  store.dispatch('updateYtDlpSelectedTemplate', value)
-  selectedTemplate.value = value
-  isDirty.value = false
-  newTemplateName.value = ''
-  showSaveTemplatePrompt.value = false
+  // The user can have changed the options or the name meanwhile
+  if (optionsMatchTemplate(value)) {
+    store.dispatch('updateYtDlpSelectedTemplate', value)
+    selectedTemplate.value = value
+    isDirty.value = false
+  } else if (selectedTemplate.value === value) {
+    isDirty.value = true
+  }
+  if (newTemplateName.value.trim() === name) closeSaveTemplatePrompt()
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
 function openSaveTemplatePrompt() {

@@ -257,7 +257,9 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   /** Results of an account stay in this page. @param {'account' | 'cookies'} api @param {any[]} found @param {boolean} first @param {boolean} hasMore */
   function showAuthenticated(api, found, first, hasMore) {
     results.value = first ? found : results.value.concat(found)
-    Object.assign(status, { api, notice: null, hasMore, failed: false, ...(first ? { moreFailed: false } : {}) })
+    Object.assign(status, { api, notice: null, hasMore, failed: false, moreFailed: false, ...(first ? { correction: null } : {}) })
+    // A retry loads the page without the list.
+    list.state.error = null
     updateFoundSubscriptions(found)
     fillMetadata(found)
   }
@@ -267,7 +269,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     if (request !== requestId) return
     console.error(error)
     status.failedRetry = method
-    if (more) status.hasMore = false
+    if (more) status.moreFailed = true
   }
 
   /** Searches again as a signed-in user. @param {'account' | 'cookies'} method */
@@ -323,6 +325,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   async function start() {
     requestId++
     Object.assign(status, { loading: true, failed: false, moreFailed: false, loadingMore: false, notice: null, correction: null, retrying: null, failedRetry: null, hasMore: true })
+    list.state.error = null
     page = 1
     if (tooLong) {
       Object.assign(status, { loading: false, hasMore: false })

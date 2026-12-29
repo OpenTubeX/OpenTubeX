@@ -46,15 +46,16 @@ function update(key, change) {
 /**
  * @param {string} key
  * @param {string} text
+ * @param {string | null} language the one of the key, as the locale can change before the turn of an automatic translation
  * @param {boolean} automatic failed automatic translations leave the button without a message
  * @param {string | null} [likelyLanguage]
  */
-async function load(key, text, automatic, likelyLanguage) {
+async function load(key, text, language, automatic, likelyLanguage) {
   update(key, { loading: true })
   try {
     // Loaded on demand, as most pages never translate anything.
     const { translateDescriptionText } = await import('../../renderer/helpers/translation/index')
-    const translated = await translateDescriptionText(text, /** @type {string} */ (targetLanguage()), { automatic, likelyLanguage: likelyLanguage ?? undefined })
+    const translated = await translateDescriptionText(text, /** @type {string} */ (language), { automatic, likelyLanguage: likelyLanguage ?? undefined })
     update(key, { text: translated, shown: true })
   } catch (error) {
     // A download the user declined, or one that automatic translations don't start, needs no message.
@@ -95,7 +96,7 @@ export async function wantTranslation(kind, text, likelyLanguage) {
     () => getters[SETTINGS[kind].automatic] && translations.get(key)?.handled === false,
     () => {
       update(key, { handled: true })
-      return load(key, text, true, likelyLanguage)
+      return load(key, text, language, true, likelyLanguage)
     }
   )
 }
@@ -129,5 +130,5 @@ export async function toggleTranslation(kind, text, likelyLanguage) {
   update(key, { handled: true })
   if (translation.shown) update(key, { shown: false })
   else if (translation.text !== null) update(key, { shown: true })
-  else await load(key, text, false, likelyLanguage)
+  else await load(key, text, targetLanguage(), false, likelyLanguage)
 }

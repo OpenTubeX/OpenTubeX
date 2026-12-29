@@ -45,7 +45,7 @@ import { CHANNEL_TABS, LIST_TABS, loadInvidiousTab, localTabs, withShortsSource 
 
 /** Names an address that leads to no channel. */
 const MISSING_ID = '@@@'
-/** The tabs whose failure loads the whole channel from the other backend. */
+/** The tabs whose failure on the local API loads the whole channel from an Invidious server. */
 const MAIN_TABS = ['videos', 'shorts', 'live']
 const LOCAL_PLAYLIST_SORTS = ['name_ascending', 'name_descending', 'most_videos', 'fewest_videos']
 
@@ -239,9 +239,16 @@ export function createChannelPage(input, page) {
     home.value = []
   }
 
+  /** Replaces the saved copy, whose tabs load again, once a load that waited goes on. @param {'local' | 'invidious'} source */
+  function leaveSaved(source) {
+    if (status.source !== 'saved') return
+    status.source = source
+    resetTabs()
+  }
+
   /** @param {string} message @param {{ missing?: boolean, retryable?: boolean }} [options] */
   function fail(message, { missing = false, retryable = false } = {}) {
-    Object.assign(status, { loading: false, error: { message, retryable, missing } })
+    Object.assign(status, { loading: false, error: { message, retryable, missing }, waiting: false })
     details.name ||= subscription()?.name ?? ''
     details.thumbnail ??= subscription()?.thumbnail ?? null
     details.handle ??= subscription()?.handle ?? null
@@ -271,6 +278,7 @@ export function createChannelPage(input, page) {
       controller ??= new AbortController()
       const loaded = /** @type {any} */ (instance ?? await requestLocalWithFallback(backend(), controller.signal, (/** @type {any} */ signal) => getLocalChannel(details.id, signal)))
       if (run !== generation) return
+      leaveSaved('local')
       instance = loaded
       if (loaded.alert) {
         fail(loaded.alert, { missing: true })
@@ -350,6 +358,7 @@ export function createChannelPage(input, page) {
     try {
       const response = /** @type {any} */ (await invidiousGetChannelInfo(details.id, invidiousFallbackSignal(backend())))
       if (run !== generation) return
+      leaveSaved('invidious')
       const thumbnail = response.authorThumbnails.at(-1)?.url ?? null
       Object.assign(details, {
         id: response.authorId,
@@ -525,6 +534,8 @@ export function createChannelPage(input, page) {
     Object.assign(list.state, { loading: true, failed: false })
     list.items.value = []
     list.continuation.value = null
+    // Of a next page, whose list starts over.
+    shownLists[tab].state.error = null
     try {
       const { sort } = list.state
       const page = from === 'local' ? await localTabs[tab].first(channel, sort) : await loadInvidiousTab(tab, channel, sort, null)
@@ -539,7 +550,7 @@ export function createChannelPage(input, page) {
       showApiErrorToast(from === 'local' ? t('Local API Error (Click to copy)') : getInvidiousApiErrorMessage(getters.getBackendPreference), /** @type {any} */ (error))
       if (from === 'local' && MAIN_TABS.includes(tab)) {
         if (fallsBackWhole()) return
-      } else if (!isFallback && !MAIN_TABS.includes(tab) && getters.getBackendFallback) {
+      } else if (!isFallback && getters.getBackendFallback) {
         if (from === 'local' && getters.getBackendPreference === 'local') {
           showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
           return await loadTab(tab, 'invidious', true)
@@ -792,6 +803,7 @@ export function createChannelPage(input, page) {
       return
     }
     current.value = 'search'
+    searchList.state.error = null
     search.start(text)
   }
 

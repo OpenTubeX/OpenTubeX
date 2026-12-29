@@ -76,15 +76,18 @@ export function createPlatformChannel({ platform: platformId, id, tab: requested
       return
     }
     load = startChannelLoad()
+    const tab = current.value
     try {
-      const result = await platform.getChannelWithPage(getPlatformFetch(platform.id), id, current.value, page.signal)
+      const result = await platform.getChannelWithPage(getPlatformFetch(platform.id), id, tab, page.signal)
       if (page.signal.aborted) return
       if (!result) {
         status.notFound = true
         return
       }
       show(result.channel)
-      loadTab(current.value, false, result.page)
+      loadTab(tab, false, result.page)
+      // Unless the user chose another tab meanwhile, this one already loads.
+      loadTab(current.value)
     } catch (error) {
       if (page.signal.aborted) return
       console.error('Failed to load the channel', error)
@@ -103,6 +106,7 @@ export function createPlatformChannel({ platform: platformId, id, tab: requested
       const result = await (first ?? platform.getChannelPage(getPlatformFetch(platform.id), channel.value, tab, more ? state.continuation : null, page.signal))
       if (page.signal.aborted) return
       Object.assign(state, { results: more ? appendPlatformResults(state.results, result.results) : result.results, continuation: result.continuation, loaded: true })
+      if (incognito) return
       const loaded = Object.entries(pages).filter(([, entry]) => entry.loaded).map(([name, { results, continuation }]) => [name, { results, continuation }])
       rememberChannel(platform.id, id, channel.value, Object.fromEntries(loaded), load)
     } catch (error) {
@@ -185,9 +189,10 @@ export function createPlatformChannel({ platform: platformId, id, tab: requested
         await loadChannel()
         return
       }
-      const tab = pages[current.value]
-      await verifyBeforeRetry(tab.error)
-      await loadTab(current.value, tab.loaded).catch(() => {})
+      const tab = current.value
+      await verifyBeforeRetry(pages[tab].error)
+      // The list also keeps the error of its next page, until it loads more.
+      await (pages[tab].loaded ? lists[tab].more() : loadTab(tab))
     },
   }
 }
@@ -299,6 +304,7 @@ export function createPlatformCategory({ platform: platformId, id, tab: requeste
     request = controller
     Object.assign(status, { loading: true, notFound: false, error: null, continuation: null })
     results.value = []
+    list.state.error = null
     if (!platform?.getCategory || !id) {
       Object.assign(status, { loading: false, notFound: true })
       return
@@ -329,7 +335,9 @@ export function createPlatformCategory({ platform: platformId, id, tab: requeste
     hasMore: () => status.continuation !== null,
     async more() {
       const signal = /** @type {AbortController} */ (request).signal
-      const result = await fetchPage(status.continuation, signal)
+      const result = await fetchPage(status.continuation, signal).catch((/** @type {unknown} */ error) => {
+        if (!signal.aborted) throw error
+      })
       if (signal.aborted) return
       if (result) results.value = appendPlatformResults(results.value, result.items.flatMap(itemResults))
       status.continuation = result?.continuation ?? null

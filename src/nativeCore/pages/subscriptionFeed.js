@@ -251,6 +251,8 @@ export function createSubscriptionFeed({ feed }, page) {
   // The IDs, as names and avatars of channels change without changing the feed.
   watch(() => channels.value.map((/** @type {{ id: string }} */ channel) => channel.id).join(','), () => {
     refreshedAt.value = null
+    // The previous channels' entries, which only a cached selection would replace at once.
+    entries.value = []
     loading.value = true
     load()
   })

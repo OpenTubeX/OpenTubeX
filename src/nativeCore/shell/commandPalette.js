@@ -86,6 +86,8 @@ function withoutTimestamp(route) {
 
 async function open() {
   const { createCommandPaletteRegistry } = await import('../../renderer/helpers/commandPaletteRegistry')
+  // Closed meanwhile
+  if (opening === null) return
   const { route = '/', phoneLayout = true, tabletLayout = false, hardwareKeyboardAttached = false } = context.value
   const locale = i18n.global.locale.value
   const commands = /** @type {any} */ (createCommandPaletteRegistry)({
@@ -130,9 +132,14 @@ async function open() {
     rows: [],
     query: '',
   }
-  next.unsubscribe = store.subscribe(mutation => {
-    if (mutation.type === 'upsertYtDlpDownload' && !hasDownloadSearchChanged(store.getters.getYtDlpDownloads[mutation.payload.id], mutation.payload)) return
-    if (isLocalVideoMutation(mutation.type)) next.library = null
+  const downloads = new Map(Object.entries(store.getters.getYtDlpDownloads))
+  next.unsubscribe = store.subscribe(({ type, payload }) => {
+    if (type === 'upsertYtDlpDownload') {
+      const changed = hasDownloadSearchChanged(downloads.get(payload.id), payload)
+      downloads.set(payload.id, payload)
+      if (!changed) return
+    } else if (type === 'removeYtDlpDownload') downloads.delete(payload)
+    if (isLocalVideoMutation(type)) next.library = null
   })
   session?.unsubscribe()
   session = next
@@ -184,30 +191,32 @@ export const paletteApi = {
     if (!session) await (opening ??= open())
     // Closed meanwhile
     if (!session) return null
-    const { commands, locale } = session
+    // The palette can close and open again during a search.
+    const current = session
+    const { commands, locale } = current
     /** @type {any[]} */
     let matches = commands
     if (videos && query.trim() !== '') {
-      const saved = session.saved ?? createSubscriptionVideoIndex(videoSources(), await findIndexedVideos(
+      const saved = current.saved ?? createSubscriptionVideoIndex(videoSources(), await findIndexedVideos(
         store.getters.getActiveProfile.subscriptions.map((/** @type {any} */ channel) => channel.id)
       ))
-      if (!session) return null
-      session.saved = saved
+      if (session !== current) return null
+      current.saved = saved
       // A video that plays saves its position every few seconds, which drops this one from the session.
-      const library = session.library ??= createLibraryVideoIndex(videoSources())
+      const library = current.library ??= createLibraryVideoIndex(videoSources())
       const found = await searchLocalVideosAsync([library, saved], query, locale, () => signal.aborted)
-      if (found === null || !session) return null
+      if (found === null || session !== current) return null
       matches = [...commands, ...found]
     }
     const filtered = filterCommandPaletteCommands(matches, query, locale)
-    session.query = query
-    session.rows = grouped(query.trim() === ''
+    current.query = query
+    current.rows = grouped(query.trim() === ''
       ? filtered.filter((/** @type {any} */ command) => !command.searchOnly && (!command.contextual || !command.disabledReason))
       : filtered)
     return {
-      total: session.rows.length,
-      label: t('CommandPalette.Result Count', { count: session.rows.length }, session.rows.length),
-      rows: session.rows.slice(0, PAGE).map(toRow),
+      total: current.rows.length,
+      label: t('CommandPalette.Result Count', { count: current.rows.length }, current.rows.length),
+      rows: current.rows.slice(0, PAGE).map(toRow),
     }
   },
   /** @param {{ start: number }} input */

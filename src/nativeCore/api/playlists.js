@@ -3,6 +3,7 @@
 // and the prompts that save videos in playlists.
 import { computed, ref, shallowRef, toRaw } from 'vue'
 import store from '../../renderer/store/index'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { moveItemByVisibleOffset } from '../../orderedItems'
 import { needsPlaylistRepair } from '../../playlistRepair'
 import { removeWatchedVideos } from '../../renderer/composables/usePlaylistItemEditing'
@@ -21,12 +22,14 @@ import {
   addVideosToPlaylists,
   createPlaylist,
   deletePlaylist,
+  playlistFailed,
   playlistNameError,
   playlistTakesVideo,
   removeDuplicates,
   savedThumbnail,
   setPlaylistInGroup,
 } from '../actions/playlists.js'
+import { playlistEntry } from '../actions/videos.js'
 import { registerMenu } from '../actions/menus.js'
 import { REPAIR_COOKIE_HINT_COUNT, repairOptions, repairStatus } from '../actions/repair.js'
 import { channelThumbnail } from '../format/channelThumbnail.js'
@@ -276,6 +279,7 @@ const addPage = definePage({
       ? toRaw(store.getters.getPlaylist(input.playlistId)?.videos ?? [])
       : input.queue
         ? toRaw(store.getters.getWatchQueue).filter((/** @type {any} */ video) => video.route?.path !== '/external-media')
+            .map((/** @type {any} */ video) => playlistEntry(video, {}))
         : input.prompt ? toRaw(store.getters.getToBeAddedToPlaylistVideoList) : [])))
     /** @type {{ promise: Promise<any[] | null>, cancel: () => void } | null} */
     const pending = input.prompt
@@ -286,8 +290,12 @@ const addPage = definePage({
             message: t('User Playlists.Background Tasks.Loading videos from {playlistName}', { playlistName: input.title ?? '' }),
           })
         : null
+    const loading = ref(pending !== null)
     let handedOver = false
-    pending?.promise.then(loaded => { if (loaded) videos.value = loaded })
+    pending?.promise.then(loaded => {
+      loading.value = false
+      if (loaded) videos.value = loaded
+    })
     const playlists = computed(() => sortUserPlaylists(store.getters.getAllPlaylists, sortBy.value, [], collator.value))
     const presence = computed(() => new Map(playlists.value.map(playlist => {
       const present = new Set(toRaw(playlist.videos).map((/** @type {any} */ video) => video.videoId))
@@ -306,7 +314,7 @@ const addPage = definePage({
       options: () => [matchVideos.value, locale()],
       filter: (list, text, isCancelled) => filterPlaylistsBySearchAsync(list, text, { matchVideos: matchVideos.value, locale: locale() }, isCancelled),
     })
-    const count = () => videos.value.length || input.videoCount || 0
+    const count = () => loading.value ? input.videoCount ?? 0 : videos.value.length
     /** Playlists created while the prompt is open are selected once. */
     const selection = () => {
       for (const { _id, createdAt } of store.getters.getAllPlaylists) {
@@ -322,7 +330,7 @@ const addPage = definePage({
         const total = videos.value.length
         return {
           title: t('User Playlists.AddVideoPrompt.Select a playlist to add your N videos to', { videoCount: count() }, count()),
-          loading: pending !== null && total === 0,
+          loading: loading.value,
           preview: videos.value.slice(0, 3).map(video => ({ title: video.title, author: video.author ?? undefined, thumbnail: savedThumbnail(video) })),
           videoCount: count(),
           query: query.value,
@@ -364,12 +372,18 @@ const addPage = definePage({
           showToast({ message: t('User Playlists.AddVideoPrompt.Toast["You haven\'t selected any playlist yet."]'), icon: ERROR_TOAST_ICON })
           return false
         }
-        if (pending && videos.value.length === 0) {
+        if (pending && loading.value) {
           handedOver = true
           // Closing the prompt cancels only what it still waits for.
           if (input.prompt) store.commit('setToBeAddedToPlaylistPendingVideos', null)
           const duplicates = allowDuplicates.value
-          pending.promise.then(loaded => { if (loaded) addVideosToPlaylists(ids, loaded, duplicates) })
+          const scope = getDataScope()
+          pending.promise.then(loaded => {
+            if (!loaded) return
+            // A profile switch meanwhile shows other playlists, which can have the same IDs.
+            if (getDataScope() === scope) addVideosToPlaylists(ids, loaded, duplicates)
+            else playlistFailed()
+          })
           return true
         }
         await addVideosToPlaylists(ids, videos.value, allowDuplicates.value)

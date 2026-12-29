@@ -15,12 +15,12 @@ import { holdClock } from '../format/clock.js'
  * @property {(input: any) => boolean} [shows] whether the page already shows what another address names, such as
  *   a channel that a link was resolved to
  *
- * @typedef {{ controller: import('vue').ShallowRef<any>, scope: import('vue').EffectScope, identity: string, input: any, open: number, closedAt: number, kind: PageKind<any>, abort: AbortController }} OpenPage
+ * @typedef {{ controller: import('vue').ShallowRef<any>, scope: import('vue').EffectScope, identity: string, input: any, open: number, shown: import('vue').ShallowRef<boolean>, closedAt: number, kind: PageKind<any>, abort: AbortController }} OpenPage
  */
 
 /**
  * @template {Page} T
- * @typedef {{ name: string, keepIdle?: boolean, identity: (input: any) => unknown, create: (input: any, page: { id: string, signal: AbortSignal }) => T }} PageKind
+ * @typedef {{ name: string, keepIdle?: boolean, identity: (input: any) => unknown, create: (input: any, page: { id: string, signal: AbortSignal, shown: import('vue').Ref<boolean> }) => T }} PageKind
  */
 
 /**
@@ -58,13 +58,14 @@ function endIdlePages() {
  * @param {string} id
  * @param {PageKind<any>} kind
  * @param {any} input
+ * @param {import('vue').ShallowRef<boolean>} [shown]
  * @returns {OpenPage}
  */
-function createPage(id, kind, input) {
+function createPage(id, kind, input, shown = shallowRef(false)) {
   const scope = effectScope(true)
   const abort = new AbortController()
-  const controller = scope.run(() => kind.create(input, { id, signal: abort.signal }))
-  return { controller: shallowRef(controller), scope, identity: JSON.stringify(kind.identity(input)), input, open: 0, closedAt: -Infinity, kind, abort }
+  const controller = scope.run(() => kind.create(input, { id, signal: abort.signal, shown }))
+  return { controller: shallowRef(controller), scope, identity: JSON.stringify(kind.identity(input)), input, open: 0, shown, closedAt: -Infinity, kind, abort }
 }
 
 /** @param {string} id */
@@ -74,7 +75,7 @@ function reloadPage(id) {
   page.controller.value.beforeReload?.()
   page.abort.abort()
   page.scope.stop()
-  const next = createPage(id, page.kind, page.input)
+  const next = createPage(id, page.kind, page.input, page.shown)
   page.scope = next.scope
   page.abort = next.abort
   page.controller.value = next.controller.value
@@ -113,21 +114,23 @@ export function definePage(kind) {
           page.input = input
           page.controller.value.update?.(input, Math.abs(page.closedAt - appLeftAt) < LEAVE_NOTICE_MS)
         }
-        const shown = page ?? createPage(id, kind, input)
-        pages.set(id, shown)
-        shown.open++
+        const opened = page ?? createPage(id, kind, input)
+        pages.set(id, opened)
+        opened.open++
+        opened.shown.value = true
         endIdlePages()
         const releaseClock = holdClock()
         return {
-          read: () => shown.controller.value.state(),
+          read: () => opened.controller.value.state(),
           close() {
             releaseClock()
-            shown.open--
-            shown.closedAt = performance.now()
+            opened.open--
+            opened.shown.value = opened.open > 0
+            opened.closedAt = performance.now()
             if (kind.keepIdle !== false) return endIdlePages()
             // Behind the system's file picker or another app, the page waits for the user to return.
             setTimeout(() => {
-              if (shown.open === 0 && pages.get(id) === shown && getAndroidAppActive() !== false) closePage(id)
+              if (opened.open === 0 && pages.get(id) === opened && getAndroidAppActive() !== false) closePage(id)
             }, LEAVE_NOTICE_MS)
           }
         }

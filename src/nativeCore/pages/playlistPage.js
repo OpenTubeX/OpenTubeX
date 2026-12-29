@@ -84,7 +84,7 @@ function withLengths(videos) {
 
 /**
  * @param {{ id: string, own?: boolean, show?: boolean, season?: string, query?: string, thumbnail?: string, incognito?: boolean, tab?: string }} input
- * @param {{ id: string }} page
+ * @param {{ id: string, shown: import('vue').Ref<boolean> }} page
  */
 export function createPlaylistPage(input, page) {
   const { id, own = false, incognito = false } = input
@@ -114,7 +114,7 @@ export function createPlaylistPage(input, page) {
   })
   function readOwnVideos() {
     // Raw, as sorting thousands of videos through reactive proxies is many times slower.
-    ownVideos.value = playlist.value ? editing.withPendingOrder(id, toRaw(playlist.value.videos)) : []
+    ownVideos.value = playlist.value ? editing.withPendingOrder(id, toRaw(playlist.value.videos)).slice() : []
   }
   if (own) {
     // The version counts repairs, which edit the saved videos in place.
@@ -184,8 +184,8 @@ export function createPlaylistPage(input, page) {
     filter: (items, text, isCancelled) => filterBySearchAsync(items, text, VIDEO_SEARCH_FIELDS, { locale: locale() }, isCancelled),
   })
   const positions = computed(() => new Map((own ? shownVideos.value : availableVideos.value).map((video, index) => [video.playlistItemId ?? video, index])))
-  // Searching and sorting only see loaded videos, so they load the remaining pages.
-  watch(() => (waitsForSort.value || (!own && query.value.trim() !== '' && canLoadMore())) && !remote?.status.loadingMore && !remote?.status.loading, load => {
+  // Searching and sorting only see loaded videos, so they load the remaining pages while the page shows.
+  watch(() => page.shown.value && (waitsForSort.value || (!own && query.value.trim() !== '' && canLoadMore())) && !remote?.status.loadingMore && !remote?.status.loading, load => {
     if (load) remote?.loadMore()
   })
 
@@ -307,8 +307,10 @@ export function createPlaylistPage(input, page) {
     return video ? { path: `/watch/${video.videoId}`, query: { playlistId: id, ...(sortOrder.value === SORT_BY_VALUES.Custom ? {} : { playlistSortOrder: sortOrder.value }) } } : undefined
   }
 
+  const downloadableVideos = () => own ? shownVideos.value.filter(video => !isExternalMediaHistoryId(video.videoId)) : shownVideos.value
+
   function downloadTarget() {
-    const ids = own ? shownVideos.value.filter(video => !isExternalMediaHistoryId(video.videoId)).map(video => video.videoId) : []
+    const ids = own ? downloadableVideos().map(video => video.videoId) : []
     return {
       playlistId: own ? '' : id,
       playlistKey: id,
@@ -652,7 +654,7 @@ export function createPlaylistPage(input, page) {
     edit,
     /** The videos that the download prompt offers. */
     downloadVideos: {
-      videos: () => videos.value,
+      videos: downloadableVideos,
       loading: () => loadsAll.value,
       hasMore: () => hasMore.value,
       async loadAll() {

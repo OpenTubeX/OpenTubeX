@@ -186,9 +186,9 @@ export async function loadInvidiousTab(tab, { id }, sort, continuation) {
   /** @type {any} */
   let response
   switch (tab) {
-    case 'videos': response = await getInvidiousChannelVideos(id, sort, more); break
-    case 'shorts': response = await getInvidiousChannelShorts(id, sort, more); break
-    case 'live': response = await getInvidiousChannelLive(id, sort, more); break
+    case 'videos': response = await getInvidiousChannelVideos(id, sort, more, { signal }); break
+    case 'shorts': response = await getInvidiousChannelShorts(id, sort, more, signal); break
+    case 'live': response = await getInvidiousChannelLive(id, sort, more, signal); break
     case 'releases': response = await getInvidiousChannelReleases(id, more, signal); break
     case 'shows': response = await getInvidiousChannelShows(id, more, signal); break
     case 'podcasts': response = await getInvidiousChannelPodcasts(id, more, signal); break

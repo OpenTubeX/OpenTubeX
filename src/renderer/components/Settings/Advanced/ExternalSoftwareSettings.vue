@@ -735,11 +735,10 @@ async function createYouTubeSession() {
       errorLabel: t('Settings.External Software Settings.YouTube session failed')
     })
     if (path) {
-      const uses = ytDlpCookieUses.value
       const saved = await store.dispatch('updateYtDlpPlaybackCookiesPath', path) &&
         await store.dispatch('updateYtDlpPlaybackAuthMode', 'file') &&
-        (uses.includes('downloads') ||
-          await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use))))
+        (ytDlpCookieUses.value.includes('downloads') ||
+          await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || ytDlpCookieUses.value.includes(use))))
       if (!saved) throw new Error('The YouTube session was not saved')
     }
   } catch (error) {

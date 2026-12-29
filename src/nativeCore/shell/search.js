@@ -84,9 +84,12 @@ function linkBatchGroups(links) {
   return groups
 }
 
+/** @param {string | null | undefined} tabId the presented tab without one */
+const filterTabId = tabId => getSearchFilterTabId(tabId ?? store.getters.getPresentedTabId)
+
 /** @param {string | null | undefined} tabId */
 function tabSearchSettings(tabId) {
-  return store.getters.getSearchSettings(getSearchFilterTabId(tabId ?? store.getters.getPresentedTabId))
+  return store.getters.getSearchSettings(filterTabId(tabId))
 }
 
 /** @param {any} settings */
@@ -172,7 +175,7 @@ async function getDestination(text, settings, sourceTabId) {
     const { getExternalUrlRoute } = await import('../../renderer/helpers/externalMediaUrl')
     return getExternalUrlRoute(text, store.getters.getDisabledPlatforms)
   }
-  const page = await getYoutubePage(text, { sourceTabId })
+  const page = await getYoutubePage(text, { tabId: sourceTabId, sourceTabId })
   if (page?.isOutdated) return null
   if (!page || page.isUnknown) return textDestination(text, settings)
   const query = /** @type {any} */ (page.query)
@@ -377,7 +380,7 @@ export const searchApi = {
     const dataScope = getDataScope()
     // A link opens the same page with any filters, so it keeps the current ones.
     if (isTextEntry) {
-      store.commit('setSearchSettings', { tabId: getSearchFilterTabId(tabId), value: availableSettings(entry.searchSettings) })
+      store.commit('setSearchSettings', { tabId: filterTabId(sourceTabId), value: availableSettings(entry.searchSettings) })
     }
     const destination = await searchPage({ query, entryId, tabId: sourceTabId })
     if (destination === null) return
@@ -411,7 +414,7 @@ export const searchApi = {
 
   /** @param {{ tabId?: string }} input */
   'shell.clearSearchFilters': ({ tabId }) => {
-    const id = getSearchFilterTabId(tabId)
+    const id = filterTabId(tabId)
     store.commit('setSearchSettings', { tabId: id, value: defaultSearchSettings(store.getters.getSearchSettings(id).platform) })
   },
 

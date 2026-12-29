@@ -28,6 +28,7 @@ export const PAGE_SIZE = 100
  * @property {string} id
  * @property {ListOptions} options
  * @property {import('vue').ComputedRef<Entry[]>} entries
+ * @property {import('vue').ComputedRef<Map<string, number>>} positions of the entries, by key
  * @property {{ loading: boolean, error: string | null }} state of loading more
  * @property {() => import('./format/context.js').ItemContext} context
  * @property {() => Promise<void>} more
@@ -84,6 +85,7 @@ export function createList(id, options) {
     })
     return shown
   }))
+  const positions = scope.run(() => computed(() => new Map(entries?.value.map(({ key }, index) => [key, index]))))
   /** @type {Promise<void> | null} */
   let running = null
   /** @type {List} */
@@ -91,6 +93,7 @@ export function createList(id, options) {
     id,
     options,
     entries: /** @type {import('vue').ComputedRef<Entry[]>} */ (entries),
+    positions: /** @type {import('vue').ComputedRef<Map<string, number>>} */ (positions),
     state,
     context,
     more() {
@@ -146,8 +149,8 @@ export function findEntry({ list: id, key }) {
   const list = lists.get(id)
   if (!list) return null
   const entries = list.entries.value
-  const index = entries.findIndex(entry => entry.key === key)
-  return index === -1 ? null : { list, index, count: entries.length, data: entries[index].data, context: list.context() }
+  const index = list.positions.value.get(key)
+  return index === undefined ? null : { list, index, count: entries.length, data: entries[index].data, context: list.context() }
 }
 
 /**
@@ -203,10 +206,10 @@ export const listApi = {
   'list.visible': ({ list: id, keys, incognito }) => {
     const list = lists.get(id)
     if (!list || list.options.details === false) return
-    const wanted = new Set(keys)
     const context = incognito ? { ...list.context(), incognito } : list.context()
-    for (const { key, data } of list.entries.value) {
-      if (wanted.has(key)) wantDetails(data, context)
+    for (const key of keys) {
+      const index = list.positions.value.get(key)
+      if (index !== undefined) wantDetails(list.entries.value[index].data, context)
     }
   },
 }

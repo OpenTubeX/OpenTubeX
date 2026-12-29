@@ -5,7 +5,7 @@ import { invidiousImageUrlToInvidious, youtubeImageUrlToInvidious } from '../../
 const SIZE = 176
 const INVIDIOUS_PATH = /^.+ggpht\/(.+)/
 // Not in a query, where a number means something else.
-const URL_SIZE = /^([^?]+=\w)\d+(.+)/
+const URL_SIZE = /^([^?]+=\w)\d+/
 /** Saves refreshed avatars together, as each save updates everything that shows subscriptions. */
 const SAVE_DELAY_MS = 2000
 const REQUEST_INTERVAL_MS = 500
@@ -26,7 +26,7 @@ export function channelThumbnail(saved) {
   const served = isYouTube
     ? backend === 'invidious' ? youtubeImageUrlToInvidious(url, instance) : url
     : backend === 'local' ? url.replace(INVIDIOUS_PATH, 'https://yt3.ggpht.com/$1') : invidiousImageUrlToInvidious(url, instance)
-  return served && served.replace(URL_SIZE, `$1${SIZE}$2`)
+  return served && served.replace(URL_SIZE, `$1${SIZE}`)
 }
 
 /** Channels whose avatar failed to load in this session. @type {Set<string>} */

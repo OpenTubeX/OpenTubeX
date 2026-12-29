@@ -196,8 +196,8 @@ async function setBell({ id, name: channelName, enabled }) {
   const bell = ++latestBell
   const [channel] = savedChannels([id])
   if (!channel) return
-  await settingsOf([id]).persistChannelSettings(channel, { notificationFeedTypes: enabled ? getSubscriptionFeedTypeOptions(t).map(type => type.id) : [] })
-  if (bell !== latestBell) return
+  const saved = await settingsOf([id]).persistChannelSettings(channel, { notificationFeedTypes: enabled ? getSubscriptionFeedTypeOptions(t).map(type => type.id) : [] })
+  if (!saved || bell !== latestBell) return
   if (!enabled) {
     showBellToast({ message: t('Channel.Upload Notifications Off', { channelName }), icon: ['fas', 'bell-slash'] })
   } else if (getters.getEnableUploadNotifications) {

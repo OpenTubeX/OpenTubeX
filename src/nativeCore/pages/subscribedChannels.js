@@ -17,6 +17,7 @@ import {
   isInactive,
   loadYouTubeLastUploads,
 } from '../../renderer/helpers/lastUploads'
+import { getEmptyGroupState } from '../../renderer/helpers/emptyGroup'
 import { defineSearchFields, filterBySearch } from '../../renderer/helpers/localSearch'
 import { getFollowedChannels, loadPlatformFeedCache, platformFeed, platformFeedFailedChannels } from '../../renderer/helpers/platformFeed'
 import { followRssFeed } from '../../renderer/helpers/rssFeedActions'
@@ -24,6 +25,7 @@ import { getRssFeedLinkAttributes } from '../../renderer/helpers/rssFeedLinks'
 import { loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../renderer/helpers/rssFeeds'
 import { listsSubscriptionChannelError } from '../../renderer/helpers/subscription-channels'
 import {
+  filterByGroup,
   getGroupsByChannelId,
   sortSubscribedChannels,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS as SORT_BY,
@@ -51,7 +53,7 @@ const SHOWN_GROUPS = 3
 
 /**
  * @typedef {object} Entry
- * @property {string} key
+ * @property {string} key as in the subscription groups, which is unique across platforms
  * @property {string} type
  * @property {string} platform `youtube`, `rss` or another platform
  * @property {string} id
@@ -190,19 +192,25 @@ export function createSubscribedChannels(input, page) {
   const unsavedOrder = shallowRef(null)
   const customOrder = () => unsavedOrder.value ?? getters.getSubscribedChannelsCustomOrderList
 
-  /** @type {import('vue').ComputedRef<Entry[]>} The entries of the platform before searching */
-  const entries = computed(() => {
-    const shown = platform.value
-    // Groups only hold YouTube subscriptions, so the other lists show the whole profile.
-    if (shown === 'youtube') {
-      return sortSubscribedChannels(getters.getActiveGroupSubscriptions, sortBy.value, customOrder(), collator.value,
-        (/** @type {{ id: string }} */ channel) => uploads.value.get(channel.id) ?? null).map(youTubeEntry)
-    }
-    const followed = getFollowedChannels().filter(channel => shown === 'all' || channel.platform === shown).map(platformEntry)
-    const feeds = feedsEnabled() && (shown === 'all' || shown === 'rss') ? getters.getFollowedRssFeeds.map(rssEntry) : []
-    const all = [...(shown === 'all' ? getters.getActiveProfile.subscriptions.map(youTubeEntry) : []), ...followed, ...feeds]
-    return sortSubscribedChannels(all, sortBy.value, [], collator.value, entry => uploads.value.get(/** @type {Entry} */ (entry).key) ?? null)
+  const feeds = () => feedsEnabled() ? getters.getFollowedRssFeeds : []
+  /** @type {import('vue').ComputedRef<Entry[]>} Every entry of the platform, in any group */
+  const platformEntries = computed(() => {
+    const lists = (/** @type {string} */ id) => platform.value === 'all' || platform.value === id
+    return [
+      ...(lists('youtube') ? getters.getActiveProfile.subscriptions.map(youTubeEntry) : []),
+      ...getFollowedChannels().filter(channel => lists(channel.platform)).map(platformEntry),
+      ...(lists('rss') ? feeds().map(rssEntry) : []),
+    ]
   })
+  /** @type {import('vue').ComputedRef<Entry[]>} Those of the selected group, before searching */
+  const entries = computed(() => sortSubscribedChannels(
+    filterByGroup(platformEntries.value, getters.getActiveGroupFilter, entry => entry.key),
+    sortBy.value,
+    // Only YouTube subscriptions have one, whose IDs are their keys.
+    customOrder(),
+    collator.value,
+    entry => uploads.value.get(/** @type {Entry} */ (entry).key) ?? null
+  ))
   const activeEntries = computed(() => inactiveFor.value > 0
     ? entries.value.filter(entry => isInactive(uploads.value.get(entry.key), inactiveFor.value, loadedAt.value))
     : entries.value)
@@ -249,8 +257,7 @@ export function createSubscribedChannels(input, page) {
   /** @param {Entry} entry */
   function entryGroups(entry) {
     // The tab of ungrouped channels doesn't repeat that each is ungrouped.
-    if (!isListView.value || entry.platform !== 'youtube' || getters.getSubscriptionGroupList.length === 0 ||
-      (platform.value === 'youtube' && getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID)) return undefined
+    if (!isListView.value || getters.getSubscriptionGroupList.length === 0 || getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) return undefined
     const all = groups.value.get(entry.key) ?? []
     return {
       shown: all.slice(0, SHOWN_GROUPS).map((/** @type {any} */ { name, icon }) => ({ name, icon: icon ? iconName(typeof icon === 'string' ? ['fas', icon] : icon) : undefined })),
@@ -299,15 +306,15 @@ export function createSubscribedChannels(input, page) {
   })
 
   function empty() {
+    if (entries.value.length === 0 && platformEntries.value.length > 0) {
+      return { icon: 'users', message: getEmptyGroupState(t).message, description: '', canImport: false }
+    }
     if (entries.value.length === 0) {
-      const noSubscriptions = getters.getActiveProfile.subscriptions.length === 0
       const name = platforms.value.find(({ id }) => id === platform.value)?.name ?? ''
       /** @returns {[string, string]} */
       const texts = () => {
         switch (platform.value) {
-          case 'youtube':
-            if (noSubscriptions) return [t('Channels.Empty'), t('Subscriptions.No Subscriptions Description')]
-            return [getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID ? t('Subscription Groups.No Ungrouped Channels') : t('Subscription Groups.Empty Group'), '']
+          case 'youtube': return [t('Channels.Empty'), t('Subscriptions.No Subscriptions Description')]
           case 'rss': return [t('Subscriptions.RSS Feeds.No Feeds'), t('Subscriptions.RSS Feeds.Description', { rssHub: 'RSSHub' })]
           case 'all': return [
             t('Channels.Empty'),
@@ -319,7 +326,7 @@ export function createSubscribedChannels(input, page) {
         }
       }
       const [message, description] = texts()
-      return { icon: 'users', message, description, canImport: ['youtube', 'all'].includes(platform.value) && noSubscriptions }
+      return { icon: 'users', message, description, canImport: ['youtube', 'all'].includes(platform.value) }
     }
     return inactiveFor.value > 0 && activeEntries.value.length === 0
       ? { icon: 'clock', message: t('Channels.No Inactive Channels', { period: formatInactivityPeriod(inactiveFor.value, locale()) }), description: '', canImport: false }
@@ -350,7 +357,7 @@ export function createSubscribedChannels(input, page) {
       return {
         platforms: hasOtherSources.value ? platforms.value : [],
         platform: platform.value,
-        groups: platform.value === 'youtube' ? groupTabs(getters.getSubscriptionGroupList, UNGROUPED_SUBSCRIPTION_GROUP_ID, t('Subscription Groups.Ungrouped')) : [],
+        groups: groupTabs(getters.getSubscriptionGroupList, UNGROUPED_SUBSCRIPTION_GROUP_ID, t('Subscription Groups.Ungrouped')),
         group: getters.getActiveSubscriptionGroupId,
         canCreateGroup: platform.value === 'youtube' && getters.getSubscriptionRootProfile.subscriptions.length > 0,
         count: t('Channels.Count', { number: formatNumber(count) }, count),
@@ -361,7 +368,7 @@ export function createSubscribedChannels(input, page) {
           addLabel: isAddress(query.value) ? isRss ? t('Subscriptions.RSS Feeds.Add Feed') : t('Subscriptions.Platforms.Add Channel') : null,
           adding: isAdding.value,
           // Without channels to search, the field is where they are added.
-          open: (platform.value === 'youtube' ? getters.getActiveProfile.subscriptions : entries.value).length === 0,
+          open: platformEntries.value.length === 0,
         },
         sort: { value: sortBy.value, icon: iconName(getIconForSortPreference(sortBy.value)), options: sorts.value.map(value => ({ value, label: sortLabel(value) })) },
         activity: {
