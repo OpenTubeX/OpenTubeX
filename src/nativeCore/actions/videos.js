@@ -188,6 +188,14 @@ export async function markMediaWatched(item, fully, avatar) {
   return true
 }
 
+/**
+ * The playlist that lists a video, which the history remembers when the queue plays it.
+ * @param {{ id: string, type: string } | undefined} playlist @param {string | undefined} playlistItemId
+ */
+export const queuedFrom = (playlist, playlistItemId) => playlist
+  ? { fromPlaylist: { playlistId: playlist.id, playlistType: playlist.type, playlistItemId } }
+  : {}
+
 /** @param {any} video @param {boolean} playNext @param {string | null} [image] */
 export function addToQueue(video, playNext, image = toastImage(video)) {
   store.commit('addVideoToWatchQueue', { video: deepCopy(toRaw(video)), playNext })

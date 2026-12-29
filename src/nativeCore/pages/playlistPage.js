@@ -341,7 +341,7 @@ export function createPlaylistPage(input, page) {
       return
     }
     if (own) {
-      queuePlaylist(availableVideos.value)
+      queuePlaylist(availableVideos.value, { id, type: 'user' })
       return
     }
     queueing.value = true
@@ -352,7 +352,7 @@ export function createPlaylistPage(input, page) {
     queueing.value = false
     if (!loaded) return
     const order = sortOrder.value
-    queuePlaylist(order === SORT_BY_VALUES.Custom ? loaded : getSortedPlaylistItems(isDurationSortOrder(order) ? withLengths(loaded).items : loaded, order, locale()))
+    queuePlaylist(order === SORT_BY_VALUES.Custom ? loaded : getSortedPlaylistItems(isDurationSortOrder(order) ? withLengths(loaded).items : loaded, order, locale()), { id, type: '' })
   }
 
   function copyPlaylist() {

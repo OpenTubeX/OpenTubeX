@@ -4,6 +4,8 @@
 // src/renderer/App.vue.
 import { getHomeWidgetPage } from '../../renderer/helpers/homeWidgetData'
 import { shouldOpenExternalMediaUrl } from '../../renderer/helpers/externalMediaUrlChecks'
+import { savedVideoRoute } from '../../renderer/helpers/externalMediaHistory'
+import { lastViewedPlaylistQuery } from '../../renderer/helpers/history'
 import { requestSubscriptionFeedRefresh } from '../../renderer/helpers/subscriptionFeedRefreshRequest'
 import { isSyncServerOidcCallbackUrl } from '../../renderer/helpers/sync-server-oidc'
 import { getAppShortcutPath } from '../../renderer/helpers/appShortcuts'
@@ -128,6 +130,17 @@ async function playDownload(id) {
   })
 }
 
+/** Continues in the video's playlist, like Home's Continue watching shelf. @param {string} videoId @param {number} seconds */
+async function continueWatching(videoId, seconds) {
+  await store.dispatch('ensureHistoryEntries', [videoId]).catch((/** @type {unknown} */ error) => console.error('Failed to read the watch history', error))
+  const { getters } = store
+  const { path, query } = savedVideoRoute(videoId, {
+    ...(getters.getSaveVideoHistoryWithLastViewedPlaylist ? lastViewedPlaylistQuery(getters.getHistoryCacheById[videoId]) : {}),
+    ...(seconds > 0 ? { timestamp: String(seconds) } : {}),
+  })
+  await openPage({ path, query })
+}
+
 /**
  * Opens a link from outside the app: a web link, a notification, a widget or a
  * sign-in that returns.
@@ -160,7 +173,8 @@ async function openAppLink(url) {
     await askApp('settings.close')
     if (widgetPage.downloadId !== undefined) {
       if (supportsYtDlp) await playDownload(widgetPage.downloadId)
-    } else if (widgetPage.route) await openPage(widgetPage.route)
+    } else if (widgetPage.videoId !== undefined) await continueWatching(widgetPage.videoId, widgetPage.seconds)
+    else if (widgetPage.route) await openPage(widgetPage.route)
     else await askApp('search.focus')
     return
   }

@@ -345,7 +345,7 @@ export function createHomePage(input, page) {
       if (section === 'recommendations') recommendations.clicked(key)
       if (section === 'watchQueue') {
         store.commit('removeVideoFromWatchQueue', found.data.queueItemId)
-        store.commit('setPlayedQueueVideoId', found.data.videoId)
+        store.commit('setPlayedQueueVideo', found.data)
       }
       if (section === 'continueWatching') {
         // A video that a tab already plays continues there.

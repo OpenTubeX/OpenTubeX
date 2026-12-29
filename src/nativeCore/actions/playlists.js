@@ -8,6 +8,7 @@ import { isHistoryEntryWatched } from '../../renderer/helpers/history'
 import { deepCopy, getSavedVideoThumbnailUrl, getTodayDateStrLocalTimezone, writeFileWithPicker } from '../../renderer/helpers/utils'
 import { canCreateYouTubePlaylists, createYouTubePlaylistWithVideos, isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../renderer/helpers/youtube-sync'
 import { ERROR_TOAST_ICON, showToast } from './toasts.js'
+import { queuedFrom } from './videos.js'
 import { t } from '../format/text.js'
 
 const updateFailed = () => t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]')
@@ -114,12 +115,16 @@ export async function deletePlaylist(id) {
   showToast({ message: t('User Playlists.SinglePlaylistView.Toast["Playlist {playlistName} has been deleted."]', { playlistName }), icon: ['fas', 'trash'] })
 }
 
-/** @param {any[]} videos */
-export function queuePlaylist(videos) {
+/** @param {any[]} videos @param {{ id: string, type: string }} playlist */
+export function queuePlaylist(videos, playlist) {
   if (videos.length === 0) return
   store.commit('addVideosToWatchQueue', {
-    // Media from other sites plays on its media page, like from its feed.
-    videos: deepCopy(videos).map((/** @type {any} */ video) => isExternalMediaHistoryId(video.videoId) ? { ...video, route: savedVideoRoute(video.videoId) } : video),
+    videos: deepCopy(videos).map((/** @type {any} */ video) => ({
+      ...video,
+      ...queuedFrom(playlist, video.playlistItemId),
+      // Media from other sites plays on its media page, like from its feed.
+      ...(isExternalMediaHistoryId(video.videoId) ? { route: savedVideoRoute(video.videoId) } : {}),
+    })),
   })
   showToast({ message: t('Playlist.Playlist Added to Queue'), icon: ['fas', 'queue'] })
 }

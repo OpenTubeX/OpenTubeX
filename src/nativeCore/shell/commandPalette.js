@@ -66,14 +66,13 @@ function videoSources() {
     playQueuedVideo: async (/** @type {any} */ location) => {
       // Without a page to load, the video that already plays starts over.
       if (withoutTimestamp(buildRoute(location.path, location.query)) === withoutTimestamp(context.value.route ?? '')) {
-        store.commit('setPlayedQueueVideoId', null)
         await askApp('player.restart')
       } else await navigate(location)
     },
     removeQueuedVideo: (/** @type {string} */ id) => {
-      const videoId = getters.getWatchQueue.find((/** @type {any} */ item) => item.queueItemId === id)?.videoId
+      const video = getters.getWatchQueue.find((/** @type {any} */ item) => item.queueItemId === id)
       store.commit('removeVideoFromWatchQueue', id)
-      if (videoId) store.commit('setPlayedQueueVideoId', videoId)
+      if (video) store.commit('setPlayedQueueVideo', video)
     },
   }
 }

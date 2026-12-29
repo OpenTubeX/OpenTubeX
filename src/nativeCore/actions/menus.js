@@ -61,6 +61,7 @@ import {
   mediaPlaylistEntry,
   mediaQueueVideo,
   playlistEntry,
+  queuedFrom,
   quickBookmark,
   removeFromHistory,
   toastImage,
@@ -221,6 +222,7 @@ function videoMenu(video, context, place) {
   const deArrow = getters.getDeArrowCache[videoId]
   const copied = { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
   const saving = savingItems(playlistEntry(video, context), image)
+  const queueVideo = { ...video, ...queuedFrom(context.playlist, video.playlistItemId) }
   const devices = getDeviceMenuItem([{ videoId, title }], t)
 
   /** @type {MenuItem[]} */
@@ -242,8 +244,8 @@ function videoMenu(video, context, place) {
     })
   }
   items.push(
-    { id: 'playNext', label: t('Video.Play Next'), shortLabel: t('Video.Play Next'), icon: ['fas', 'play-next'], quickAction: true, run: () => addToQueue(video, true, image) },
-    { id: 'addToQueue', label: t('Video.Add to Queue'), shortLabel: t('Video.Queue'), icon: ['fas', 'add-to-queue'], quickAction: true, run: () => addToQueue(video, false, image) },
+    { id: 'playNext', label: t('Video.Play Next'), shortLabel: t('Video.Play Next'), icon: ['fas', 'play-next'], quickAction: true, run: () => addToQueue(queueVideo, true, image) },
+    { id: 'addToQueue', label: t('Video.Add to Queue'), shortLabel: t('Video.Queue'), icon: ['fas', 'add-to-queue'], quickAction: true, run: () => addToQueue(queueVideo, false, image) },
     SEPARATOR
   )
   if (isNew && (video.isInNewSubscriptionFeed === true || context.newFeed || showsNew)) {
@@ -388,7 +390,7 @@ function mediaMenu(item, data, context, place) {
   const history = historyId === null ? undefined : getters.getHistoryCacheById[historyId]
   const watched = !item.isLive && isWatched(historyId)
   const row = playlistRowItems(data, context, place)
-  const queueVideo = supportsYtDlp && historyId !== null ? mediaQueueVideo(item) : null
+  const queueVideo = supportsYtDlp && historyId !== null ? { ...mediaQueueVideo(item), ...queuedFrom(context.playlist, data.playlistItemId) } : null
 
   /** @type {MenuItem[]} */
   const items = [...context.rowMenu?.(data) ?? [], SEPARATOR, ...openItems(route, page), SEPARATOR]
@@ -742,7 +744,7 @@ export function swipeItem(data, context, place, direction) {
   const videoId = media ? getExternalMediaHistoryId(media.url) : entry.videoId
   if (media?.isLive && ['addToPlaylist', 'quickBookmark', 'history', 'markAsFullySeen'].includes(action)) return null
   if (action === 'addToQueue' || action === 'playNext') {
-    const video = media ? mediaQueueVideo(media) : { ...entry, videoId }
+    const video = { ...(media ? mediaQueueVideo(media) : { ...entry, videoId }), ...queuedFrom(context.playlist, entry.playlistItemId) }
     if (media && (!supportsYtDlp || videoId === null)) return null
     return queueSwipeAction(action, /** @type {any[]} */ ([video]), getters.getWatchQueue, {
       t: /** @type {any} */ (t),
