@@ -115,18 +115,38 @@ function languageAudio(formats, languages, videoCodec) {
   return audio.every(Boolean) ? audio : null
 }
 
+// iOS narrows its own choice for YouTube videos down to what its players support, with the
+// selector in opentubex_ios_ytdlp.py
+function iosDownloadStreams(formats, options, quality) {
+  const videos = formats.filter(({ vcodec, ext }) => ext === 'mp4' && /^avc1/.test(vcodec))
+  const m4a = formats.filter(({ vcodec, ext }) => vcodec === 'none' && ext === 'm4a')
+  const videoOnly = selectVideoStreams(videos, quality, '', true).video
+  const tracks = languageAudio(formats, options.audioLanguages)
+  if (tracks) {
+    if (videoOnly) return { video: videoOnly, audio: tracks.map(track => languageAudio(m4a, [track.language])?.[0] ?? track) }
+    const { video } = selectVideoStreams(formats, quality, '', true)
+    if (video) return { video, audio: tracks }
+  }
+  const audio = m4a.findLast(hasAudio)
+  if (videoOnly && audio) return { video: videoOnly, audio: [audio] }
+  // `best` takes a silent stream only when the whole video is silent
+  const silent = formats.every(({ acodec }) => acodec === 'none')
+  return { video: selectVideoStreams(videos.filter(({ acodec }) => silent || acodec !== 'none'), quality, '').video, audio: [] }
+}
+
 // Picked audio tracks join a video-only stream (`bv`), unless the video lacks one of them
 // or a video-only stream. Otherwise yt-dlp falls back to `bv*+ba/b`.
 function downloadStreams(formats, options, quality) {
-  // iOS narrows its own choice for YouTube videos down to what its players support, see
-  // opentubex_ios_ytdlp.py
   if (process.env.IS_IOS && !options.externalUrl && !options.videoFormat && !options.videoCodec) {
-    formats = formats.filter(({ vcodec, ext }) => vcodec === 'none' ? ext === 'm4a' : ext === 'mp4' && /^avc1/.test(vcodec))
+    return iosDownloadStreams(formats, options, quality)
   }
   const tracks = languageAudio(formats, options.audioLanguages, options.videoCodec)
   const video = tracks && selectVideoStreams(formats, quality, options.videoCodec, true).video
   if (video) return { video, audio: tracks }
-  const streams = selectVideoStreams(formats, quality, options.videoCodec)
+  // `bv*+ba` needs a separate audio stream. Without one, `b` takes the best combined format, if there is one.
+  const combined = formats.filter(format => format.vcodec !== 'none' && format.acodec !== 'none')
+  const joinsAudio = combined.length === 0 || formats.some(format => format.vcodec === 'none' && hasAudio(format))
+  const streams = selectVideoStreams(joinsAudio ? formats : combined, quality, options.videoCodec)
   return { video: streams.video, audio: streams.video && streams.video.acodec !== 'none' ? [] : [streams.audio] }
 }
 

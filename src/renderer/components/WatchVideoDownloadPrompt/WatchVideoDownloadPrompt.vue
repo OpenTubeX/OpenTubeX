@@ -709,7 +709,7 @@ const streamOptions = computed(() => ({
   // The sizes only depend on how long the parts are together
   ...(chapterDownloads.value === null
     ? {}
-    : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, chapter) => total + chapter.end - chapter.start, 0)) })
+    : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, chapter) => total + Math.min(chapter.end, playbackInfo.value?.duration ?? Infinity) - chapter.start, 0)) })
 }))
 // The video stream each maximum resolution picks, as far as the formats tell
 const qualityVideos = computed(() => {
