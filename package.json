@@ -38,6 +38,8 @@
     "generate-tray-menu-icons": "node _scripts/generate/trayMenuIcons.mjs",
     "screenshots": "pnpm run test:e2e:pack && node _scripts/generate/screenshots.mjs",
     "screenshots:android": "node _scripts/android/screenshots.mjs",
+    "screenshots:crowdin": "pnpm run test:e2e:pack && playwright test -c e2e/screenshots/crowdin.config.mjs",
+    "screenshots:crowdin:upload": "node _scripts/i18n/crowdinScreenshots.mjs",
     "screenshots:homepage": "pnpm run test:e2e:pack && node _scripts/generate/homepageScreenshots.mjs",
     "lint": "pnpm run \"/^(eslint-lint|lint-style|lint-release-notes|lint-locales|lint-json|lint-yml|typecheck)$/\"",
     "lint-fix": "pnpm run \"/^(eslint-lint|lint-style)-fix$/\"",

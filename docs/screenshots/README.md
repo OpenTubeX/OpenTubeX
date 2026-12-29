@@ -1,4 +1,4 @@
-# Updating the README and website screenshots
+# Updating the README, website, and Crowdin screenshots
 
 From the repository root, run:
 
@@ -137,3 +137,32 @@ end, and adjust `src/components/HomePlayer.astro`, `HomeMenu.astro` and
 
 The scenes are in `e2e/screenshots/homepage.spec.mjs`. `poster.webp` is a frame of
 the film, not a picture of the app.
+
+## Crowdin
+
+Translators on Crowdin see pictures of the app next to the strings in them.
+Refresh them when the app's look has changed or new screens were added. This
+needs the same setup on Linux as the first command on this page, but not yt-dlp:
+
+```sh
+pnpm run screenshots:crowdin
+```
+
+It packs the app and walks through its settings, pages, dialogs and player with
+made-up content. For every picture in `e2e/results/crowdin/` it also writes down
+which strings of `static/locales/en-US.yaml` are visible, and where. It marks the
+strings with invisible characters for that, so nothing is guessed from the text.
+
+Look at the pictures, because everyone can see them on Crowdin. Then upload them
+with a [personal access token](https://crowdin.com/settings#api-key) that can read
+projects and source strings and write screenshots:
+
+```sh
+CROWDIN_PERSONAL_TOKEN=... pnpm run screenshots:crowdin:upload
+```
+
+A picture replaces the one on Crowdin with the same name, along with its tags.
+Pictures on Crowdin that this run didn't take stay, and the command lists them.
+Strings that Crowdin doesn't have yet are left out, so push new strings first.
+
+The scenes are in `e2e/screenshots/crowdin.spec.mjs`. Add one for a new screen.
