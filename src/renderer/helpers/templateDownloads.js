@@ -34,6 +34,21 @@ export function getRssEpisodeDownloadFields(externalUrl) {
 }
 
 /**
+ * The chapters of a podcast episode that only its feed knows.
+ * @param {string} externalUrl
+ * @param {number | null | undefined} duration
+ */
+export async function getRssEpisodeChapters(externalUrl, duration) {
+  try {
+    const rssFeeds = await import('./rssFeeds.js')
+    return await rssFeeds.getRssEpisodeChapters(externalUrl, duration)
+  } catch (error) {
+    console.warn('Could not load the chapters of the episode', error)
+    return []
+  }
+}
+
+/**
  * What to download, described like the download prompt's props.
  * @typedef DownloadTarget
  * @property {string} title

@@ -176,7 +176,10 @@ private fun ColumnScope.Options(page: String, state: DownloadPrompt, close: () -
             Expandable(t("Settings.Categories.Advanced"), showsAdvanced, { showsAdvanced = !showsAdvanced }) { Advanced(page, state, chapters, ::set) }
         }
     }
-    Folder(page, state.folder, top = 19.dp)
+    Folder(state.folder, top = 19.dp) {
+        if (state.folder.canReset) FtIconButton("xmark", t("Form Inputs.Use Default Path"), { set("folder", JsonPrimitive("")) })
+        FtButton(state.folder.label, { act("downloads.prompt.chooseFolder", PageInput(page)) }, Modifier.padding(5.dp), icon = "folder-open")
+    }
     var isStarting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     FtButtonGroup(Modifier.fillMaxWidth().padding(horizontal = promptInset + 12.dp)) {
@@ -337,7 +340,6 @@ private fun Advanced(page: String, state: DownloadPrompt, chapters: ItemList?, s
             OptionField("filenameTemplate", values.filenameTemplate, t("Downloads.File Name Template"), "file-lines", "{title}.{ext}", Modifier.weight(1f), error = options.errors.filename)
             FtHelp(options.filenameHelp, Modifier.padding(horizontal = 8.dp))
         }
-        OwnFolderField(state.ownFolder.name, state.ownFolder.placeholder, { act("downloads.prompt.chooseOwnFolder", PageInput(page)) }, { set("folder", JsonPrimitive("")) })
     }
     OptionSection(t("Downloads.Time Range and Chapters")) {
         Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 500.dp).padding(top = 7.dp), Arrangement.spacedBy(12.dp)) {
@@ -408,12 +410,14 @@ private fun SwitchGrid(modifier: Modifier, switches: List<@Composable (Modifier)
 }
 
 @Composable
-private fun Folder(page: String, folder: DownloadFolder, top: Dp) = FlowRow(
+private fun Folder(folder: DownloadFolder, top: Dp, actions: @Composable () -> Unit = {}) = FlowRow(
     Modifier.fillMaxWidth().padding(start = promptInset + 12.dp, top = top, end = promptInset + 12.dp, bottom = 5.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {
-    FtIcon("folder-open", null, Modifier.size(19.2.dp))
-    TooltipArea(folder.name) { Text(folder.name, style = Otx.type.plain) }
-    FtButton(folder.label, { act("downloads.prompt.chooseFolder", PageInput(page)) }, Modifier.padding(5.dp), icon = "folder-open")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FtIcon("folder-open", null, Modifier.size(19.2.dp))
+        TooltipArea(folder.name, Modifier.weight(1f, fill = false)) { Text(folder.name, style = Otx.type.plain) }
+    }
+    actions()
 }
 
 @Composable
@@ -427,7 +431,7 @@ private fun ColumnScope.Progress(page: String, progress: DownloadProgress, folde
         progress.notice?.let { DownloadWarning(it) }
         DownloadFailure(progress.error, progress.hint)
     }
-    Folder(page, folder, top = 30.dp)
+    Folder(folder, top = 30.dp)
     FtButtonGroup(Modifier.fillMaxWidth().padding(horizontal = promptInset + 12.dp)) {
         if (progress.canStop) FtButton(t("Downloads.Stop Recording"), { act("downloads.prompt.stop", PageInput(page)) }, icon = "stop")
         if (progress.canCancel) FtButton(t("Downloads.Cancel Download"), { act("downloads.prompt.cancel", PageInput(page)) }, icon = "circle-xmark", tone = Tone.Destructive)

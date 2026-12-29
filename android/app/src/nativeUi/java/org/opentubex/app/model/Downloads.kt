@@ -110,7 +110,6 @@ data class DownloadPrompt(
     /** Null unless the download is split by chapters. Its list is null until they are known. */
     val chapters: PartSelection? = null,
     val folder: DownloadFolder = DownloadFolder(),
-    val ownFolder: OwnFolder = OwnFolder(),
     val canStart: Boolean = false,
     /** Shown instead of the options once the download started. */
     val progress: DownloadProgress? = null,
@@ -208,12 +207,13 @@ data class PartSelection(
 
 @Immutable
 @Serializable
-data class DownloadFolder(val name: String = "", val required: Boolean = false, val label: String = "")
-
-/** The folder that belongs to the options, empty when they use the one for all downloads, which is the placeholder. */
-@Immutable
-@Serializable
-data class OwnFolder(val name: String = "", val placeholder: String = "")
+data class DownloadFolder(
+    val name: String = "",
+    val required: Boolean = false,
+    val label: String = "",
+    /** Whether the options name another folder than the one for all downloads. */
+    val canReset: Boolean = false,
+)
 
 /** A started download, with the fields of [DownloadRow]. */
 @Immutable

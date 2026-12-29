@@ -885,7 +885,7 @@ export default {
   },
 
   /**
-   * Picks a folder that the downloads of a template can use.
+   * Picks a folder that the downloads of a template, or a single download, can use.
    * @returns {Promise<string | undefined>}
    */
   ytDlpChooseTemplateFolder: () => {
@@ -942,7 +942,7 @@ export default {
    * @param {boolean} [includeSubtitles]
    * @param {boolean} [liveFromStart]
    * @param {boolean} [preferHls]
-   * @param {boolean} [forDownload] lists YouTube's subtitles under the codes a download selects
+   * @param {boolean} [forDownload] lists YouTube's subtitles under the codes a download selects, and leaves out what only playback needs
    * @returns {Promise<import('../main/ytDlpPlayback').YtDlpPlaybackInfo | { error: string } | null>}
    */
   ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) => {

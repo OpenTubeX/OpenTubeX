@@ -8,14 +8,17 @@ const { nativePromise } = Capacitor
 let clear = () => {}
 /** Answers a request to download. @type {(payload: any) => object} */
 let download = () => ({})
-Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download'].map(name => ({ name, rtype: 'promise' })) })
+/** What yt-dlp prints for a video. @type {object} */
+let extracted = {}
+Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
 Capacitor.PluginHeaders.push({ name: 'LocalNotifications', methods: [{ name: 'checkPermissions', rtype: 'promise' }] })
 Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin === 'LocalNotifications') return { display: 'granted' }
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
   if (method === 'download') return download(options.payload)
-  return { ok: true, downloads: [] }
+  if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: '' }
+  return { ok: true, downloads: [], ytDlp: { version: '2026.12.12' } }
 }
 
 const { default: store } = await import('../../src/renderer/store/index.js')
@@ -116,11 +119,17 @@ test('the prompt downloads the videos that it lists after the playlist changed',
 test('only the chosen chapters download, and another try leaves out those that started', async () => {
   await store.dispatch('updateEnableDownloads', true)
   await store.dispatch('updateYtDlpDownloadFolderPath', 'content://com.android.externalstorage.documents/tree/primary%3AMovies')
-  const chapters = [[0, 60], [60, 120], [120, 180]].map(([startSeconds, endSeconds], index) => ({ startSeconds, endSeconds, title: `Part ${index + 1}` }))
-  const input = {
-    page: 'chapters', videoId: '', externalUrl: 'https://media.example/chapters', title: 'Video', mediaInfo: { duration: 180, formats: [], externalMetadata: { chapters } },
+  extracted = {
+    duration: 180,
+    chapters: [0, 60, 120].map((start, index) => ({ start_time: start, end_time: start + 60, title: `Part ${index + 1}` })),
+    formats: [{ format_id: '360p', protocol: 'https', url: 'https://media.example/360p.mp4', ext: 'mp4', vcodec: 'avc1.4D401E', acodec: 'mp4a.40.2', width: 640, height: 360 }],
   }
+  // Opened from a card, which knows nothing about the formats and chapters.
+  const input = { page: 'chapters', videoId: '', externalUrl: 'https://media.example/chapters', title: 'Video' }
   const prompt = downloadSlices['downloads.prompt'].open(input)
+  await core.call('downloads.prompt.set', { ...input, option: 'mode', value: 'video' })
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().options.containers[0].detail, 'MP4')
   const set = (option, value) => core.call('downloads.prompt.set', { ...input, option, value })
   await set('splitChapters', true)
   await set('startTime', '90')
@@ -138,4 +147,25 @@ test('only the chosen chapters download, and another try leaves out those that s
   assert.equal(prompt.read().chapters.count, 1)
   await core.call('downloads.prompt.toggleChapters', { ...input, positions: 'none' })
   assert.equal(prompt.read().canStart, false)
+})
+
+test('chapters that only the feed of an episode lists are cut out, as yt-dlp cannot split the file at them', async () => {
+  const chapters = [{ startSeconds: 0, endSeconds: 600, title: 'Welcome' }, { startSeconds: 600, endSeconds: 1700, title: 'Main topic' }]
+  const input = {
+    page: 'episode',
+    videoId: '',
+    externalUrl: 'https://media.example/episode.mp3',
+    title: 'Episode',
+    mediaInfo: { duration: null, formats: [], externalMetadata: { chapters, chaptersFromFeed: true } },
+  }
+  downloadSlices['downloads.prompt'].open(input)
+  await core.call('downloads.prompt.set', { ...input, option: 'splitChapters', value: true })
+  const requests = []
+  download = payload => {
+    requests.push([payload.title, payload.startTime, payload.endTime])
+    return { id: requests.length + 20 }
+  }
+  assert.equal(await core.call('downloads.prompt.start', input), true)
+  // The feed can state a shorter length than the file has.
+  assert.deepEqual(requests, [['Episode - Welcome', '0:00:00', '0:10:00'], ['Episode - Main topic', '0:10:00', '']])
 })

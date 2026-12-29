@@ -118,6 +118,11 @@ function languageAudio(formats, languages, videoCodec) {
 // Picked audio tracks join a video-only stream (`bv`), unless the video lacks one of them
 // or a video-only stream. Otherwise yt-dlp falls back to `bv*+ba/b`.
 function downloadStreams(formats, options, quality) {
+  // iOS narrows its own choice for YouTube videos down to what its players support, see
+  // opentubex_ios_ytdlp.py
+  if (process.env.IS_IOS && !options.externalUrl && !options.videoFormat && !options.videoCodec) {
+    formats = formats.filter(({ vcodec, ext }) => vcodec === 'none' ? ext === 'm4a' : ext === 'mp4' && /^avc1/.test(vcodec))
+  }
   const tracks = languageAudio(formats, options.audioLanguages, options.videoCodec)
   const video = tracks && selectVideoStreams(formats, quality, options.videoCodec, true).video
   if (video) return { video, audio: tracks }
@@ -129,6 +134,43 @@ function downloadStreams(formats, options, quality) {
 export function selectDownloadVideo(info, options, quality) {
   if (!canPredict(info) || options.mode !== 'video') return null
   return downloadStreams(info.formats, options, quality).video
+}
+
+// yt-dlp's get_compatible_ext, which compares the codecs without their zeros, such as `av01` as `av1`
+const CONTAINER_CODECS = [
+  ['mp4', new Set(['av1', 'hevc', 'avc1', 'mp4a', 'ac-4', 'h264', 'aacl', 'ec-3'])],
+  ['webm', new Set(['av1', 'vp9', 'vp8', 'opus', 'vrbs', 'vp9x', 'vp8x'])]
+]
+const COMPATIBLE_EXTENSIONS = [
+  new Set(['mp3', 'mp4', 'm4a', 'm4p', 'm4b', 'm4r', 'm4v', 'ismv', 'isma', 'mov']),
+  new Set(['webm', 'weba'])
+]
+
+function mergedExtension(video, audio) {
+  if (audio.length > 1) return 'mkv'
+  const streams = [video, ...audio]
+  const codecs = streams.map(({ vcodec }, index) => (index === 0 ? vcodec : audio[0].acodec)
+    ?.split('.')[0].replaceAll('0', '').toLowerCase())
+  const container = CONTAINER_CODECS.find(([, supported]) => codecs.every(codec => supported.has(codec)))
+  if (container) return container[0]
+  const compatible = streams.every(({ ext }) => ext === video.ext) ||
+    COMPATIBLE_EXTENSIONS.some(extensions => streams.every(({ ext }) => extensions.has(ext)))
+  return compatible ? video.ext : 'mkv'
+}
+
+/** The container yt-dlp picks on its own for a maximum resolution, or '' when the formats don't tell. */
+export function selectDownloadContainer(info, options, quality) {
+  if (!canPredict(info) || options.mode !== 'video') return ''
+  const streams = downloadStreams(info.formats, options, quality)
+  if (!streams.video) return ''
+  const audio = streams.audio.filter(Boolean)
+  let extension = streams.video.ext
+  if (audio.length > 0) {
+    extension = mergedExtension(streams.video, audio)
+    // yt-dlp can't embed covers in WebM files
+    if (extension === 'webm' && options.embedThumbnail && info.thumbnail) extension = 'mkv'
+  }
+  return extension === 'webm' ? 'WebM' : extension.toUpperCase()
 }
 
 const VIDEO_CODEC_NAMES = [
