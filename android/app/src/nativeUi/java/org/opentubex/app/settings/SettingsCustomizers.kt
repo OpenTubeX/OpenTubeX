@@ -262,9 +262,12 @@ private fun MiniPlayerCustomizer() {
     }) { modifier ->
         key(list) {
             OrderEditor(list, OrderTexts(t("Settings.Mini Player Controls.Add Button")), modifier, t("Settings.Mini Player Controls.${if (isFloating) "Desktop" else "Mobile"} Hint"), above = {
-                for (part in parts) {
-                    item("part ${part.id}") {
-                        FtSwitch(part.label, part.shown, { actions.run { tell("settings.showMiniPlayerPart", PartInput(kind, part.id, it)) } }, Modifier.widthIn(max = 720.dp).padding(start = 8.dp, end = 8.dp, bottom = 16.dp))
+                // One item, so that the switches line up.
+                if (parts.isNotEmpty()) item("parts") {
+                    Column(Modifier.widthIn(max = 720.dp).padding(horizontal = 8.dp)) {
+                        for (part in parts) key(part.id) {
+                            FtSwitch(part.label, part.shown, { actions.run { tell("settings.showMiniPlayerPart", PartInput(kind, part.id, it)) } }, Modifier.padding(bottom = 16.dp))
+                        }
                     }
                 }
             })

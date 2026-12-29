@@ -23,6 +23,9 @@
     >
       <div
         class="mobileMiniBarProgress"
+        :class="{ mobileMiniBarSeekLocked: scrollMiniPlayerActive && phoneMiniPlayerControls.includes('lockSeekBar') }"
+        @pointerdown.stop
+        @click.stop
       >
         <!-- renderMiniPlayerProgress writes the progress, so playback does not re-render the player -->
         <div
@@ -38,7 +41,7 @@
           min="0"
           max="100"
           step="0.1"
-          :disabled="mobileMiniBarSeekDisabled"
+          :disabled="miniPlayerSeekBarDisabled"
           :aria-label="mobileMiniBarSeekLabel"
           @input="handleMobileMiniBarSeekInput"
           @pointerdown.stop="startMobileMiniBarSeek"
@@ -153,6 +156,7 @@ const {
   phoneMiniPlayerButtons,
   mobileMiniBarSeeking,
   mobileMiniBarSeekDisabled,
+  miniPlayerSeekBarDisabled,
   handleMobileMiniBarSeekInput,
   startMobileMiniBarSeek,
   getMiniPlayerButtonLabel,

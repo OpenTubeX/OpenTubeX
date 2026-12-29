@@ -481,7 +481,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'mini-player-controls',
     key: 'Settings.Mini Player Controls',
-    include: new Set(['Title', 'Customize', 'Add Button']),
+    include: new Set(['Title', 'Customize', 'Add Button', 'Lock Seek Bar']),
     subpage: 'customize-player',
     subpageTab: 'miniPlayer',
     subpageTabKeys: new Set(['Title', 'Customize']),

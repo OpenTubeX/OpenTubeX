@@ -821,6 +821,7 @@
                           "labelKey": "Settings.Mini Player Controls.Add Button",
                           "options": [
                             { "value": "title", "labelKey": "Settings.Mini Player Controls.Title and Channel" },
+                            { "value": "lockSeekBar", "labelKey": "Settings.Mini Player Controls.Lock Seek Bar" },
                             {
                               "value": "previous",
                               "labelKey": "Video.Previous",
@@ -856,6 +857,7 @@
                           "options": [
                             { "value": "title", "labelKey": "Settings.Mini Player Controls.Video Title" },
                             { "value": "volume", "labelKey": "Settings.Channel Settings.Volume" },
+                            { "value": "lockSeekBar", "labelKey": "Settings.Mini Player Controls.Lock Seek Bar" },
                             {
                               "value": "previous",
                               "labelKey": "Video.Previous",

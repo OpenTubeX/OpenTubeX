@@ -565,6 +565,7 @@ Settings:
     Play and Pause: "播放和暫停"
     Video Title: "影片標題"
     Title and Channel: "標題和頻道"
+    Lock Seek Bar: "鎖定進度列"
     Desktop Hint: "按鈕會依此順序顯示在迷你播放器底部。"
     Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
     Desktop Mini Player: "桌面版迷你播放器"

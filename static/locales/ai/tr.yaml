@@ -565,6 +565,7 @@ Settings:
     Play and Pause: "Oynat ve duraklat"
     Video Title: "Video başlığı"
     Title and Channel: "Başlık ve kanal"
+    Lock Seek Bar: "Sarma çubuğunu kilitle"
     Desktop Hint: "Düğmeler mini oynatıcının altında bu sırayla görünür."
     Mobile Hint: "Videoya dönmek için mini oynatıcıyı yukarı, sonraki veya önceki videoyu oynatmak için yana kaydırın."
     Desktop Mini Player: "Masaüstü mini oynatıcı"
