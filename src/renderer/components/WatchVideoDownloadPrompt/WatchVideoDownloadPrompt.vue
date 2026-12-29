@@ -449,7 +449,7 @@ import {
   normalizeDownloadOptions,
   parseCustomDownloadTemplates
 } from '../../helpers/downloadTemplates'
-import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../helpers/downloadSize'
+import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { deleteDownloadTemplate, saveDownloadTemplate } from '../../helpers/saveDownloadTemplates'
@@ -706,10 +706,7 @@ const streamOptions = computed(() => ({
   ...normalizeOptions(options),
   externalUrl: props.externalUrl,
   audioLanguages: requestedAudioLanguages.value,
-  // The sizes only depend on how long the parts are together
-  ...(chapterDownloads.value === null
-    ? {}
-    : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, chapter) => total + Math.max(0, Math.min(chapter.end, playbackInfo.value?.duration ?? Infinity) - chapter.start), 0)) })
+  ...(chapterDownloads.value === null ? {} : chaptersSizeRange(chapterDownloads.value, playbackInfo.value?.duration))
 }))
 // The video stream each maximum resolution picks, as far as the formats tell
 const qualityVideos = computed(() => {

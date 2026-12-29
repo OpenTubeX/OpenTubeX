@@ -10,7 +10,7 @@ import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../ytDlpMetad
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { canStopRecording } from '../../renderer/helpers/downloadActivity'
-import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
+import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -183,10 +183,7 @@ export function createDownloadPrompt(target, page, playlist) {
   const streamOptions = () => ({
     ...normalize(options),
     audioLanguages: requestedLanguages(),
-    // The sizes only depend on how long the parts are together.
-    ...(chapterDownloads.value === null
-      ? {}
-      : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, { start, end }) => total + Math.max(0, Math.min(end, lookup.value.info?.duration ?? Infinity) - start), 0)) }),
+    ...(chapterDownloads.value === null ? {} : chaptersSizeRange(chapterDownloads.value, lookup.value.info?.duration)),
   })
 
   function qualityChoices() {

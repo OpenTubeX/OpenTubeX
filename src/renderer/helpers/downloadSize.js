@@ -1,4 +1,4 @@
-import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration } from '../../ytDlpArguments.js'
+import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration, formatDownloadTimestamp } from '../../ytDlpArguments.js'
 
 // yt-dlp's FormatSorter expands codec:<limit> to vcodec:<limit>,acodec.
 const VIDEO_CODEC_ORDER = [
@@ -238,6 +238,20 @@ export function listDownloadAudioTracks(info) {
           : /\bdubbed\b/i.test(note) ? 'dubbed' : ''
       return { language, kind }
     })
+}
+
+/**
+ * The time range to estimate the size of chapters with, which only depends on how long they are
+ * together. It is empty, which gives no estimate, when the media's stated length can't be right.
+ * @param {{ start: number, end: number }[]} chapters
+ * @param {number | null | undefined} duration
+ */
+export function chaptersSizeRange(chapters, duration) {
+  const length = duration ?? Infinity
+  const seconds = chapters.some(({ start }) => start >= length)
+    ? 0
+    : chapters.reduce((total, { start, end }) => total + Math.min(end, length) - start, 0)
+  return { startTime: '0:00', endTime: formatDownloadTimestamp(seconds) }
 }
 
 /** Estimate the final media size, never the temporary space needed for processing. */
