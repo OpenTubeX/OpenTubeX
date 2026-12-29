@@ -1044,7 +1044,7 @@ onMounted(async () => {
     tabsReady = settingsReady.then(() => capacitorTabService.initialize(route))
     // Register native listeners and read the launch URL right away so their
     // bridge round-trips overlap with settings and tabs initialization.
-    capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady)
+    capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady, () => startupHistoryReady)
   } else if (webTab) {
     tabsReady = settingsReady.then(() => webTab.initialize())
   }
@@ -1132,13 +1132,15 @@ onMounted(async () => {
     }
     return { path, needsHistory, needsPlaylists }
   })
+  const startupHistoryReady = initialRouteCheck.then(({ needsHistory }) =>
+    dataScopeReady.then(() => !needsHistory || store.dispatch('grabHistory')))
   const initialLibraryReady = Promise.all([
     subscriptionsReady,
     seenMarksReady,
     initialRouteCheck.then(async ({ path, needsHistory, needsPlaylists }) => {
       const blocking = []
       if (needsHistory) {
-        blocking.push(dataScopeReady.then(() => store.dispatch('grabHistory')))
+        blocking.push(startupHistoryReady)
       } else if (path === '/subscriptions') {
         blocking.push(Promise.all([subscriptionsReady, seenMarksReady]).then(() => {
           const candidateIds = getStartupFeedHistoryVideoIds(store)

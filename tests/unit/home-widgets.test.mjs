@@ -18,9 +18,11 @@ test('home screen widget links open only their fixed pages and downloads', () =>
   })
   assert.deepEqual(getHomeWidgetPage('opentubex://open/downloads'), { page: 'downloads', route: { settings: 'downloads' } })
   assert.deepEqual(getHomeWidgetPage('opentubex://open/download/42'), { page: 'download', route: null, downloadId: 42 })
+  assert.deepEqual(getHomeWidgetPage('opentubex://open/video/a-b_c3d4e5F/7'), { page: 'video', route: null, videoId: 'a-b_c3d4e5F', seconds: 7 })
   for (const url of [
     'opentubex://open/settings', 'opentubex://open/__proto__', 'opentubex://open/search/../settings',
     'opentubex://open/download', 'opentubex://open/download/-1', 'opentubex://open/download/1e3', 'opentubex://open/search/1',
+    'opentubex://open/video/a-b_c3d4e5F', 'opentubex://open/video/short/7', 'opentubex://open/video/a-b_c3d4e5F/-7',
     'opentubex://https://www.youtube.com/watch?v=jNQXAC9IVRw', 'https://open/search', '', undefined
   ]) {
     assert.equal(getHomeWidgetPage(url), null, url)

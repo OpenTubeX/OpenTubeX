@@ -456,7 +456,7 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
+import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -568,6 +568,11 @@ const props = defineProps({
     type: String,
     default: null
   },
+  /** Like on YouTube videos, opens the item in the playlist it was last played from */
+  showVideoWithLastViewedPlaylist: {
+    type: Boolean,
+    default: false
+  },
   alwaysShowAddToPlaylistButton: {
     type: Boolean,
     default: false
@@ -654,7 +659,9 @@ const to = computed(() => ({
     url: props.data.url,
     ...(inUserPlaylist.value
       ? { playlistId: props.playlistId, playlistType: 'user', ...(props.playlistItemId ? { playlistItemId: props.playlistItemId } : {}) }
-      : {})
+      : props.showVideoWithLastViewedPlaylist && store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+        ? lastViewedPlaylistQuery(historyEntry.value)
+        : {})
   }
 }))
 // Items from other platforms link to the page of their channel
@@ -1048,6 +1055,10 @@ const queueVideo = computed(() => ({
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
   // Like on the media page, live streams start live and stay out of the history in the external player.
   ...(props.data.isLive ? { isLive: true } : {}),
+  // Like when adding the whole playlist
+  ...(inUserPlaylist.value
+    ? { fromPlaylist: { playlistId: props.playlistId, playlistType: 'user', playlistItemId: props.playlistItemId } }
+    : {}),
   route: { path: '/external-media', query: { url: props.data.url } }
 }))
 // The media page only exists where yt-dlp plays the item.

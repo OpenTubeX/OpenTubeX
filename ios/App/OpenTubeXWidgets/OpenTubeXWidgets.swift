@@ -18,7 +18,8 @@ private func appURL(_ path: String) -> URL {
 }
 
 private func videoURL(_ video: HomeWidgetVideo) -> URL {
-    appURL("https://www.youtube.com/watch?v=\(video.videoId)&t=\(video.watchProgress)s")
+    // The app looks up the playlist to continue in, which a YouTube link can't name.
+    appURL("open/video/\(video.videoId)/\(video.watchProgress)")
 }
 
 // MARK: Lists the app cached

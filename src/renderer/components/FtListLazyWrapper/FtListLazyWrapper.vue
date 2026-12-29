@@ -37,6 +37,7 @@
           :playlist-id="playlistId"
           :playlist-type="playlistType"
           :playlist-item-id="playlistItemId ?? displayedData.playlistItemId ?? null"
+          :show-video-with-last-viewed-playlist="showVideoWithLastViewedPlaylist"
           :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
           :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
           :can-hide-video="useVideosHidden"
