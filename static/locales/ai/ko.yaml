@@ -659,6 +659,7 @@ Settings:
     Play and Pause: "재생 및 일시정지"
     Video Title: "동영상 제목"
     Title and Channel: "제목 및 채널"
+    Lock Seek Bar: "탐색 바 잠금"
     Desktop Hint: "버튼은 미니 플레이어 하단에 이 순서대로 표시됩니다."
     Mobile Hint: "미니 플레이어를 위로 스와이프하면 동영상으로 돌아가고, 옆으로 스와이프하면 다음 또는 이전 동영상을 재생합니다."
     Desktop Mini Player: "데스크톱 미니 플레이어"

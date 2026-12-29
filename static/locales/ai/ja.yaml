@@ -565,6 +565,7 @@ Settings:
     Play and Pause: "再生と一時停止"
     Video Title: "動画のタイトル"
     Title and Channel: "タイトルとチャンネル"
+    Lock Seek Bar: "シークバーをロック"
     Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
     Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
     Desktop Mini Player: "デスクトップのミニプレーヤー"

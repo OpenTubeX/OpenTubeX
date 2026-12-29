@@ -78,7 +78,7 @@ const LISTS = {
   },
 }
 
-/** The mini players' title and volume have a fixed place, so only the buttons are in the list. */
+/** The mini players' title, volume and seek bar have a fixed place, so only the buttons are in the list. */
 function miniPlayerList(/** @type {'phone' | 'floating'} */ kind, /** @type {() => string[]} */ controls, /** @type {readonly string[]} */ defaults, /** @type {string} */ setting) {
   const switches = MINI_PLAYER_SWITCH_DEFINITIONS[kind].map(({ id }) => id)
   return {

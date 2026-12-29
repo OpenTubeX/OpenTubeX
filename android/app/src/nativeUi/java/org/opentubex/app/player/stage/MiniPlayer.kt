@@ -93,6 +93,7 @@ private const val SKIP_SECONDS = 10.0
 private class BarLook(saved: List<String>) {
     private val controls = saved.filter { it in DEFAULT_CONTROLS }.distinct().let { if ("playPause" in it) it else it + "playPause" }
     val hasTitle = "title" in controls
+    val locksSeekBar = "lockSeekBar" in saved
     val buttons = controls - "title"
     /** Few buttons fit beside the title, and without it they take its place. */
     val isSingleRow = !hasTitle || buttons.size <= 2
@@ -293,7 +294,7 @@ private fun Bar(
             ) { if (isResting) Picture(model, state, isActive = true, covers = true) }
             Content(handle, state, look, actions, skip, ::close)
         }
-        ExactTouchTarget { Progress(model, state, isFloating) }
+        ExactTouchTarget { Progress(model, state, isFloating, look.locksSeekBar) }
     }
 }
 
@@ -346,9 +347,9 @@ private fun BarButton(icon: String, label: String, enabled: Boolean = true, isMa
     Modifier.size(48.dp).then(if (isMain) Modifier.background(Otx.colors.text.copy(alpha = 0.08f), Otx.shapes.corner(24.dp)) else Modifier), Alignment.Center,
 ) { FtIconButton(icon, label, onClick, size = 48.dp, iconSize = iconSizeFor(24.sp), enabled = enabled) }
 
-/** A line along the top edge, which a finger can take to seek. */
+/** A line along the top edge, which a finger can take to seek, and which ignores it when [isLocked]. */
 @Composable
-private fun BoxScope.Progress(model: PlayerModel, state: PlayerState, isFloating: Boolean) {
+private fun BoxScope.Progress(model: PlayerModel, state: PlayerState, isFloating: Boolean, isLocked: Boolean) {
     val seeking = model.seeking
     val range by rememberUpdatedState(seeking.range(state))
     val canSeek = seeking.canSeek(state) && !state.isLive
@@ -359,7 +360,14 @@ private fun BoxScope.Progress(model: PlayerModel, state: PlayerState, isFloating
     Box(
         Modifier.align(Alignment.TopCenter).fillMaxWidth().offset(y = (-8).dp).height(16.dp).padding(horizontal = inset)
             .semantics { contentDescription = "$label, ${formatTime(seeking.shownSecond)}" }
-            .pointerInput(model, canSeek) {
+            .pointerInput(model, canSeek, isLocked) {
+                // Takes the touches all the same, as a swipe meant for something else would skip the video instead.
+                if (isLocked) return@pointerInput awaitEachGesture {
+                    do {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                }
                 if (!canSeek) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown()

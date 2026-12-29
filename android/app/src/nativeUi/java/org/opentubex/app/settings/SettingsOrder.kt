@@ -81,10 +81,11 @@ internal class OrderTexts(val add: String?, val empty: String? = null, val turne
  * Edits which items of a list show and in which order.
  *
  * @param above more settings after the hint
+ * @param aboveTarget the key of the one among them that a search leads to
  * @param below more settings after the list
  */
 @Composable
-internal fun OrderEditor(list: String, texts: OrderTexts, modifier: Modifier = Modifier, hint: String? = null, above: LazyListScope.() -> Unit = {}, below: LazyListScope.() -> Unit = {}) {
+internal fun OrderEditor(list: String, texts: OrderTexts, modifier: Modifier = Modifier, hint: String? = null, above: LazyListScope.() -> Unit = {}, aboveTarget: String? = null, below: LazyListScope.() -> Unit = {}) {
     val actions = LocalSettingsScope.current.actions
     val state = rememberSlice<ListInput, OrderedList>("settings.orderedList", ListInput(list)).value ?: return
     // What a drag shows until it ends, and until the core has saved it.
@@ -114,7 +115,7 @@ internal fun OrderEditor(list: String, texts: OrderTexts, modifier: Modifier = M
     }
     val highlight = LocalHighlight.current
     // A search can lead to an item of the list by its name. Otherwise the buttons stand for the list.
-    val target = if (highlight?.key == list) order.find { it.label == highlight.label }?.id ?: EDITOR_ACTIONS else highlight?.key
+    val target = if (highlight?.key == list) aboveTarget ?: order.find { it.label == highlight.label }?.id ?: EDITOR_ACTIONS else highlight?.key
     RevealHighlight(scroll, target)
     LazyColumn(modifier.ftScrollbar(scroll), scroll, pagePadding(12.dp, 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (hint != null) item("hint") { EditorHint(hint) }

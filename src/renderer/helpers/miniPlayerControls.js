@@ -1,5 +1,5 @@
 // The mini players show their playback buttons in one row, in the saved order.
-// The title and the volume have a fixed place, so they are switches instead.
+// The title, the volume and the seek bar have a fixed place, so they are switches instead.
 
 export const MINI_PLAYER_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'previous', labelKey: 'Video.Previous', icon: ['fas', 'backward-step'] },
@@ -9,13 +9,18 @@ export const MINI_PLAYER_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'next', labelKey: 'Video.Next', icon: ['fas', 'forward-step'] },
 ])
 
+// Listed while it is on, so that lists saved before it existed keep seeking.
+const LOCK_SEEK_BAR = Object.freeze({ id: 'lockSeekBar', labelKey: 'Settings.Mini Player Controls.Lock Seek Bar' })
+
 export const MINI_PLAYER_SWITCH_DEFINITIONS = Object.freeze({
   floating: Object.freeze([
     { id: 'title', labelKey: 'Settings.Mini Player Controls.Video Title' },
     { id: 'volume', labelKey: 'Settings.Channel Settings.Volume' },
+    LOCK_SEEK_BAR,
   ]),
   phone: Object.freeze([
     { id: 'title', labelKey: 'Settings.Mini Player Controls.Title and Channel' },
+    LOCK_SEEK_BAR,
   ]),
 })
 

@@ -98,4 +98,13 @@ function toggleSwitch(id, shown) {
 .miniPlayerSwitches > .switch-ctn {
   inline-size: auto;
 }
+
+/* Too narrow for one row: line the switches up below each other. */
+@media (width <= 680px) {
+  .miniPlayerSwitches {
+    flex-direction: column;
+    inline-size: fit-content;
+    margin-inline: auto;
+  }
+}
 </style>

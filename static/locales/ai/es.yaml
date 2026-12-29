@@ -507,6 +507,7 @@ Settings:
     Play and Pause: "Reproducir y pausar"
     Video Title: "Título del vídeo"
     Title and Channel: "Título y canal"
+    Lock Seek Bar: "Bloquear la barra de progreso"
     Desktop Hint: "Los botones aparecen en este orden en la parte inferior del minirreproductor."
     Mobile Hint: "Desliza el minirreproductor hacia arriba para volver al vídeo, o hacia los lados para reproducir el vídeo siguiente o el anterior."
     Desktop Mini Player: "Minirreproductor de escritorio"
