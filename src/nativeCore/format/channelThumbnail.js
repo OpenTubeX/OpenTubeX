@@ -4,7 +4,8 @@ import { invidiousImageUrlToInvidious, youtubeImageUrlToInvidious } from '../../
 
 const SIZE = 176
 const INVIDIOUS_PATH = /^.+ggpht\/(.+)/
-const URL_SIZE = /(.+=\w)\d+(.+)/
+// Not in a query, where a number means something else.
+const URL_SIZE = /^([^?]+=\w)\d+(.+)/
 /** Saves refreshed avatars together, as each save updates everything that shows subscriptions. */
 const SAVE_DELAY_MS = 2000
 const REQUEST_INTERVAL_MS = 500

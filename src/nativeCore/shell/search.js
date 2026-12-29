@@ -9,6 +9,7 @@ import { waitForLoadedPageTitle } from '../../renderer/helpers/loadedPageTitles'
 import { getActiveSearchFilters, getSearchFilterLabels } from '../../renderer/helpers/searchFilterLabels'
 import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../renderer/helpers/searchPlatforms'
 import { CHANNEL_HANDLE_REGEX, formatSubscriberCount, getMediumVideoThumbnailUrl, searchFiltersMatch, showInvidiousFallbackToast } from '../../renderer/helpers/utils'
+import { decode } from '../../renderer/helpers/unloadedTabTitles'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import i18n from '../../renderer/i18n/index'
 import store from '../../renderer/store/index'
@@ -423,7 +424,7 @@ export const searchApi = {
     if (encoded === undefined) return
     const settings = tabSearchSettings(tabId)
     if (searchFiltersMatch(getSearchSettingsFromRouteQuery(query, store.getters.getLastSearchPlatform), settings)) return
-    const destination = textDestination(decodeURIComponent(encoded), settings)
+    const destination = textDestination(decode(encoded), settings)
     await openPage({
       ...destination,
       tabId,

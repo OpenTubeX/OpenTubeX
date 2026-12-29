@@ -132,6 +132,7 @@ import { useRoute } from 'vue-router'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getHashtagLocal, getHashtagShortsLocal, getHashtagVideosLocal, HASHTAG_PAGE_SIZE, hasHashtagShortsTab, parseLocalHashtagHeader, parseLocalListVideo, parseShort } from '../../helpers/api/local'
+import { decode } from '../../helpers/unloadedTabTitles'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { formatNumber, getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../../helpers/utils'
 import { getHashtagInvidious } from '../../helpers/api/invidious'
@@ -262,7 +263,7 @@ async function getHashtag() {
   const generation = ++requestGeneration
   // Hashtag pages only exist in lowercase, querying them with the casing used in
   // a video description (e.g. `#ShiorinSketch`) returns no videos at all
-  hashtag.value = decodeURIComponent(route.params.hashtag).toLowerCase()
+  hashtag.value = decode(route.params.hashtag).toLowerCase()
   if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'local') {
     await getLocalHashtag(generation)
   } else {

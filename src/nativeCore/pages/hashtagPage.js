@@ -11,6 +11,7 @@ import {
   parseLocalListVideo,
   parseShort,
 } from '../../renderer/helpers/api/local'
+import { decode } from '../../renderer/helpers/unloadedTabTitles'
 import { parseInRequestLanguage } from '../../renderer/helpers/youtube-text'
 import { channelsText, t, videosText } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
@@ -25,7 +26,7 @@ const parseShorts = feed => parseInRequestLanguage(feed, () => feed.videos.map((
 export function createHashtagPage({ hashtag: address, incognito = false }, page) {
   // Hashtag pages only exist in lowercase. The casing of a description finds no videos at all.
   // Links of YouTube reach the route encoded twice.
-  const hashtag = decodeURIComponent(decodeURIComponent(address)).toLowerCase()
+  const hashtag = decode(decode(address)).toLowerCase()
   const status = shallowReactive({
     tab: /** @type {'videos' | 'shorts'} */ ('videos'),
     loading: true,
