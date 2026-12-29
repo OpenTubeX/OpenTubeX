@@ -1111,14 +1111,14 @@ onMounted(async () => {
     // Pages without the subscription feed open with the startup snapshot, and
     // feed pages when it holds what they show. It keeps every new entry, so it
     // is enough for the New feed of any profile and group. A link to a group
-    // can open another tab.
+    // can open another tab and shows only that group's part of the snapshot.
     const { tab, group } = store.getters.getActiveTab?.route.query ?? {}
     const tabs = visibleSubscriptionTabs.value
     const openedTab = [tab, readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)].find(id => tabs.includes(id)) ?? tabs[0]
-    const opensNewFeed = path === '/subscriptions' && group === undefined && openedTab === 'new'
-    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || opensNewFeed ||
+    const opensNewFeed = path === '/subscriptions' && openedTab === 'new'
+    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || (group === undefined && (opensNewFeed ||
       ((path === '/subscriptions' || path === '/home') &&
-        store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)
+        store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without
