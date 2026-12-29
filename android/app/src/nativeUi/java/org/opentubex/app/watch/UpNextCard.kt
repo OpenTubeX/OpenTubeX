@@ -70,6 +70,12 @@ private val GRID_COLUMN = 400.dp
 
 internal fun upNextColumns(width: Dp): Int = ((width - 32.dp) / GRID_COLUMN).toInt().coerceAtLeast(1)
 
+/** Names the row that starts with a video. */
+private fun upNextKey(list: ItemList, index: Int) = "upNext:${list.key(index)}"
+
+/** Tells which row of Up Next has a key, or null for other entries of the page. */
+internal fun upNextRow(list: ItemList, key: Any, columns: Int): Int? = (0 until list.count step columns).firstOrNull { upNextKey(list, it) == key }?.div(columns)
+
 /**
  * Up Next as rows of the page: videos like this one, or downloads while there is no connection.
  *
@@ -92,7 +98,7 @@ internal fun LazyListScope.upNext(ui: WatchUi, upNext: UpNext?, list: ItemList?,
         return
     }
     val rows = (count + columns - 1) / columns
-    items(rows, key = { "upNext:${list!!.key(it * columns)}" }, contentType = { "video" }) { row ->
+    items(rows, key = { upNextKey(list!!, it * columns) }, contentType = { "video" }) { row ->
         UpNextPart(isFirst = false, isLast = row == rows - 1, inset) {
             Row(Modifier.padding(top = 8.dp)) {
                 for (index in row * columns until (row + 1) * columns) Box(Modifier.weight(1f)) { if (index < count) Recommendation(ui, list!!, index) }

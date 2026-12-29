@@ -24,7 +24,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.currentCompositionLocalContext
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +33,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -338,14 +338,20 @@ private var lastPlaces = PanelPlaces()
 /** Up Next is somewhere below the cards of the page, whose number changes. */
 @Composable
 private fun FollowUpNext(list: ItemList, state: LazyListState, columns: Int = 1) {
-    val before by remember(state) {
-        derivedStateOf {
-            state.layoutInfo.visibleItemsInfo.firstOrNull { it.contentType == "upNextHeader" }?.let { it.index + 1 }
+    var before by remember(list) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(list, state, columns) {
+        var last: Pair<Any, Int>? = null
+        snapshotFlow {
+            val shown = state.layoutInfo.visibleItemsInfo
+            shown.firstOrNull { it.contentType == "upNextHeader" }?.index to shown.firstOrNull { it.contentType == "video" }?.let { it.key to it.index }
+        }.collect { (header, row) ->
+            if (header != null) before = header + 1
+            // The list stays at its first entry, so another place of that one means that something above it changed.
+            else if (row != null && (before == null || row.first == last?.first && row.second != last?.second)) upNextRow(list, row.first, columns)?.let { before = row.second - it }
+            last = row
         }
     }
-    var known by remember(list) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(before) { if (before != null) known = before }
-    known?.let { FollowRows(list, state, it, columns) }
+    before?.let { FollowRows(list, state, it, columns) }
 }
 
 /** The cards about the video itself, from its title on. On tablets, its description and summary are panels. */

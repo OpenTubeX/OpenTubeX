@@ -168,7 +168,7 @@ private fun PreviewColumn(panels: List<OrderedItem>, modifier: Modifier, hasVide
     val tall = panels.count { it.id in TALL_PANELS }
     val low = panels.size - tall
     val room = maxHeight - PREVIEW_GAP * (panels.size - 1).coerceAtLeast(0) - 40.dp * tall
-    val video = if (hasVideo) (room - 34.dp - 28.dp * low).coerceIn(40.dp, maxWidth * 9 / 16) else 0.dp
+    val video = if (hasVideo) (room - 34.dp - 28.dp * low).coerceAtLeast(40.dp).coerceAtMost(maxWidth * 9 / 16) else 0.dp
     val rowHeight = if (low == 0) 0.dp else ((room - if (hasVideo) video + 34.dp else 0.dp) / low).coerceIn(22.dp, 34.dp)
     Column(verticalArrangement = Arrangement.spacedBy(PREVIEW_GAP)) {
         if (hasVideo) {

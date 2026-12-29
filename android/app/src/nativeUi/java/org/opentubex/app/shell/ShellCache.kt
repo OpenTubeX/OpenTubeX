@@ -8,7 +8,6 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -22,6 +21,7 @@ import org.opentubex.app.core.replaceStartText
 internal object ShellCache {
     private val values = ConcurrentHashMap<String, JsonElement>()
     private var file: File? = null
+    private val writer = Dispatchers.IO.limitedParallelism(1)
 
     /** Whether an earlier run left something to draw. */
     val isFilled: Boolean get() = values.isNotEmpty()
@@ -33,18 +33,18 @@ internal object ShellCache {
 
     operator fun get(name: String): JsonElement? = values[name]
 
+    /** Main thread only. */
     fun put(name: String, value: JsonElement) {
         if (values.put(name, value) == value) return
         val target = file ?: return
-        synchronized(this) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
+        // One after the other, each with all that is known by then.
+        Core.scope.launch(writer) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
     }
 
-    /** Applies what the user changed to a value that the core sends again only later. */
-    inline fun <reified Value : Any> update(name: String, crossinline change: (Value) -> Value) {
-        Core.scope.launch(Dispatchers.IO) {
-            val value = get(name)?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: return@launch
-            put(name, Core.json.encodeToJsonElement(change(value)))
-        }
+    /** Applies what the user changed to a value that the core sends again only later. Main thread only. */
+    inline fun <reified Value : Any> update(name: String, change: (Value) -> Value) {
+        val value = get(name)?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: return
+        put(name, Core.json.encodeToJsonElement(change(value)))
     }
 }
 
@@ -63,7 +63,7 @@ internal inline fun <reified Value : Any> rememberCachedSlice(name: String, init
         val before = ShellCache[name]
         if (before != null) delay(1000)
         // Not over what [ShellCache.update] changed meanwhile.
-        if (ShellCache[name] === before) withContext(Dispatchers.IO) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
+        if (ShellCache[name] === before) ShellCache.put(name, Core.json.encodeToJsonElement(value))
     }
     return CachedSlice(value, isCurrent = sent != null)
 }

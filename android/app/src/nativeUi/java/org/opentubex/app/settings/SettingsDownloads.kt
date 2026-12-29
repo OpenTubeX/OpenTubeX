@@ -165,10 +165,8 @@ internal fun DownloadTemplatesPage() {
                     if (draft != savedDraft) {
                         if (previous.isEmpty() || editedName != previous) return@save
                         // Opened again before it was saved, so the page shows what it was.
-                        if (name == previous) {
-                            if (options == loaded) options = current
-                            name = saved
-                        }
+                        if (options == loaded) options = current
+                        if (name == previous) name = saved
                     }
                     // What was changed meanwhile stays, and is not saved yet.
                     source = "custom:$saved"
