@@ -255,7 +255,7 @@ export function completeExtensionLocale(folder, messages, source) {
 
 // Commits that land the pull requests the Crowdin workflow opens bring
 // Crowdin's own translations, which must not go back. A squash commit starts
-// with the pull request's title, a rebased one has the workflow's commit
+// with the pull request's title or, like a rebased one, the workflow's commit
 // message, and a merge commit names the workflow's branch.
 const CROWDIN_PR_TITLE = 'New Crowdin translations'
 const CROWDIN_COMMIT_MESSAGE = 'chore(i18n): update translations from Crowdin'
@@ -263,7 +263,7 @@ const CROWDIN_MERGE_SUBJECT = /^Merge pull request #\d+ from [^/\s]+\/l10n_devel
 
 /** Whether a commit with this subject landed a Crowdin workflow pull request. */
 export function isCrowdinCommit(subject) {
-  return subject.startsWith(CROWDIN_PR_TITLE) || subject === CROWDIN_COMMIT_MESSAGE || CROWDIN_MERGE_SUBJECT.test(subject)
+  return subject.startsWith(CROWDIN_PR_TITLE) || subject.startsWith(CROWDIN_COMMIT_MESSAGE) || CROWDIN_MERGE_SUBJECT.test(subject)
 }
 
 /** Calls `onChange` with the key path of every translated string in `after` that is new or differs from `before`. */
