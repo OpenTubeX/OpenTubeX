@@ -10,6 +10,8 @@
 //   of FreeTube's translations. The merge only touches the strings that
 //   changed, adds new ones next to their en-US neighbors, and keeps strings
 //   Crowdin doesn't have, such as ones that came from upstream.
+// - Keeps the committed `Locale Name`, the language's own name for the language
+//   picker, because translators tend to translate "English (US)" instead.
 // - Ignores empty translations, which Crowdin exports as null YAML values.
 // - Sets `language` and `direction` in each browser-extension locale, which the
 //   options page needs, from the locale's folder name, so that translators
@@ -202,6 +204,7 @@ function download() {
   for (const path of [...changed, ...untracked]) {
     const downloaded = readYaml(readFileSync(join(ROOT, path), 'utf8')) ?? {}
     const base = untracked.includes(path) ? '' : git('show', `HEAD:${path}`)
+    if (readYaml(base)?.['Locale Name']) delete downloaded['Locale Name']
     const output = mergeTranslations(base, downloaded, source)
 
     if (output === '') {
