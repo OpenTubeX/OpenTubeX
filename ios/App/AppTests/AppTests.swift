@@ -459,7 +459,7 @@ final class AppTests: XCTestCase {
     func testHomeWidgetsCacheContinueWatchingAndOpenTheirLinks() async throws {
         try await openApplication()
         XCTAssertNotNil(HomeWidgetStore.directory, "The app and its widgets must share an App Group")
-        _ = try await evaluate("testStore.dispatch('updateHistory', { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19, watchProgress: 7.5, timeWatched: Date.now(), isWatched: false, type: 'video' }); true")
+        _ = try await evaluate("testStore.dispatch('updateHistory', { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19, watchProgress: 7.5, timeWatched: Date.now(), isWatched: false, type: 'video', lastViewedPlaylistId: 'PLwidget', lastViewedPlaylistType: 'local' }); true")
         var deadline = Date().addingTimeInterval(15)
         // History can already hold this video, so wait for the new progress too.
         while HomeWidgetStore.videos().first.map({ $0.videoId != "jNQXAC9IVRw" || $0.watchProgress != 7 }) ?? true && Date() < deadline {
@@ -480,8 +480,8 @@ final class AppTests: XCTestCase {
         }
         _ = await UIApplication.shared.open(try XCTUnwrap(URL(string: "opentubex://open/search")))
         try await wait("document.activeElement?.closest('.searchInput') != null")
-        _ = await UIApplication.shared.open(try XCTUnwrap(URL(string: "opentubex://https://www.youtube.com/watch?v=jNQXAC9IVRw&t=7s")))
-        try await wait("testRouter.currentRoute.value.path === '/watch/jNQXAC9IVRw' && testRouter.currentRoute.value.query.timestamp == 7")
+        _ = await UIApplication.shared.open(try XCTUnwrap(URL(string: "opentubex://open/video/jNQXAC9IVRw/7")))
+        try await wait("testRouter.currentRoute.value.path === '/watch/jNQXAC9IVRw' && testRouter.currentRoute.value.query.timestamp == 7 && testRouter.currentRoute.value.query.playlistId === 'PLwidget'")
 
         // The watch page saves its video to history, so leave it first.
         _ = try await evaluate("testRouter.push('/subscriptions'); true")

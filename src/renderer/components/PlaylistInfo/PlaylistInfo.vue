@@ -1199,9 +1199,14 @@ async function addPlaylistToQueue() {
   }
   if (videos.length === 0) return
 
-  // Media from other sites plays on its media page, like from its feed.
   store.commit('addVideosToWatchQueue', {
-    videos: deepCopy(videos).map(video => isExternalMediaHistoryId(video.videoId) ? { ...video, route: savedVideoRoute(video.videoId) } : video)
+    videos: deepCopy(videos).map(video => ({
+      ...video,
+      // The history remembers it, while the queue decides what plays next
+      fromPlaylist: { playlistId: props.id, playlistType: props.infoSource, playlistItemId: video.playlistItemId },
+      // Media from other sites plays on its media page, like from its feed.
+      ...(isExternalMediaHistoryId(video.videoId) ? { route: savedVideoRoute(video.videoId) } : {}),
+    }))
   })
   showToast({ message: t('Playlist.Playlist Added to Queue'), icon: ['fas', 'queue'] })
 }
