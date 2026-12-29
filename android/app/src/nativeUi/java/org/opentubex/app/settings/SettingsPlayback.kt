@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -289,17 +290,26 @@ private fun SpeedName(speed: QuickSpeed, modifier: Modifier) = Row(modifier, Arr
     val keys = "Settings.Player Settings"
     if (isNaming) {
         var isOnReset by remember { mutableStateOf(false) }
-        CommitField(speed.name, t("$keys.Playback Speed Name"), Modifier.weight(1f).outlineBounds(), placeholder = speed.automaticName, icon = "font") { name ->
-            // The field also commits as it goes, which must not undo the reset.
-            if (!isNaming) return@CommitField
-            // Keys that move on to the button beside it still have to find it there.
-            isNaming = isOnReset
-            if (name != speed.name) actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = name)) }
+        var isFocused by remember { mutableStateOf(false) }
+        var wasOnReset by remember { mutableStateOf(false) }
+        // Leaving the field saves the name and closes the editor. Leaving the button only has to close it.
+        LaunchedEffect(isOnReset, isFocused) {
+            if (wasOnReset && !isFocused) isNaming = false
+            wasOnReset = isOnReset
         }
-        FtIconButton("arrow-rotate-left", t("$keys.Use Automatic Playback Speed Name"), {
-            isNaming = false
-            actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = "")) }
-        }, Modifier.onFocusChanged { isOnReset = it.isFocused })
+        Row(Modifier.weight(1f).onFocusChanged { isFocused = it.hasFocus }, Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+            CommitField(speed.name, t("$keys.Playback Speed Name"), Modifier.weight(1f).outlineBounds(), placeholder = speed.automaticName, icon = "font") { name ->
+                // The field also commits as it goes, which must not undo the reset.
+                if (!isNaming) return@CommitField
+                // Keys that move on to the button beside it still have to find it there.
+                isNaming = isOnReset
+                if (name != speed.name) actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = name)) }
+            }
+            FtIconButton("arrow-rotate-left", t("$keys.Use Automatic Playback Speed Name"), {
+                isNaming = false
+                actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = "")) }
+            }, Modifier.onFocusChanged { isOnReset = it.isFocused })
+        }
     } else {
         Text(speed.name.ifEmpty { speed.automaticName }, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = Otx.type.plain.copy(fontWeight = FontWeight.Medium))
         FtIconButton("pen-to-square", t("$keys.Edit Playback Speed Name"), { isNaming = true })
