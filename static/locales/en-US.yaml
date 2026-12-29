@@ -4994,7 +4994,7 @@ App Icon:
 App Lock:
   Title: "App lock"
   Enable: "Require screen lock"
-  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, also hides its preview in recent apps."
+  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. Also hides its preview in recent apps."
   Lock After: "Lock after"
   Immediately: "Immediately"
   1 Minute: "1 minute"

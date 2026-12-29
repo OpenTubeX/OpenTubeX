@@ -3645,7 +3645,7 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
+  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"

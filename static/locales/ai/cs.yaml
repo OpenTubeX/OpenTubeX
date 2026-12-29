@@ -3644,7 +3644,7 @@ App Icon:
 App Lock:
   Title: "Zámek aplikace"
   Enable: "Vyžadovat zámek obrazovky"
-  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. V Androidu 13 a novějším také skryje svůj náhled v nedávných aplikacích."
+  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. Také skryje svůj náhled v nedávných aplikacích."
   Lock After: "Zamknout po"
   Immediately: "Okamžitě"
   1 Minute: "1 minutě"

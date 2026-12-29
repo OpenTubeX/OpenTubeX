@@ -4159,7 +4159,7 @@ App Icon:
 App Lock:
   Title: "Programėlės užraktas"
   Enable: "Reikalauti ekrano užrakto"
-  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje."
+  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. Peržiūra paslepiama ir paskutinių programėlių rodinyje."
   Lock After: "Užrakinti po"
   Immediately: "Iš karto"
   1 Minute: "1 minutės"

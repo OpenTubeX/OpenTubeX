@@ -3661,7 +3661,7 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"

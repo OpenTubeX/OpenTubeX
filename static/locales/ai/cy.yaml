@@ -3698,7 +3698,7 @@ App Icon:
 App Lock:
   Title: "Clo ap"
   Enable: "Gofyn am glo sgrin"
-  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Ar Android 13 a hwyrach, mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
+  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
   Lock After: "Cloi ar ôl"
   Immediately: "Ar unwaith"
   1 Minute: "1 munud"

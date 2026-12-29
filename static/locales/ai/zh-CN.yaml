@@ -3644,7 +3644,7 @@ App Icon:
 App Lock:
   Title: "应用锁"
   Enable: "要求屏幕锁定"
-  Enable Tooltip: "返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。在 Android 13 及更高版本中，还会在最近使用的应用中隐藏其预览。"
+  Enable Tooltip: "返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。还会在最近使用的应用中隐藏其预览。"
   Lock After: "锁定时间"
   Immediately: "立即"
   1 Minute: "1 分钟"

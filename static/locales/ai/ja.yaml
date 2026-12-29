@@ -3644,7 +3644,7 @@ App Icon:
 App Lock:
   Title: "アプリロック"
   Enable: "画面ロックを必須にする"
-  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。Android 13 以降では、最近使用したアプリでのプレビューも非表示にします。"
+  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。最近使用したアプリでのプレビューも非表示にします。"
   Lock After: "ロックするまでの時間"
   Immediately: "すぐに"
   1 Minute: "1 分"

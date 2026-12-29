@@ -3669,7 +3669,7 @@ App Icon:
 App Lock:
   Title: "Sovelluslukitus"
   Enable: "Vaadi näytön lukitus"
-  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Android 13:ssa ja uudemmissa piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
+  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
   Lock After: "Lukitse viiveellä"
   Immediately: "Heti"
   1 Minute: "1 minuutti"

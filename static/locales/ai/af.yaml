@@ -3944,7 +3944,7 @@ App Icon:
 App Lock:
   Title: "Toepslot"
   Enable: "Vereis skermslot"
-  Enable Tooltip: "Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer. Op Android 13 en later word sy voorskou ook in onlangse toepassings versteek."
+  Enable Tooltip: "Vra vir jou vingerafdruk, gesig, PIN, patroon of wagwoord wanneer jy na OpenTubeX terugkeer. Sy voorskou word ook in onlangse toepassings versteek."
   Lock After: "Sluit na"
   Immediately: "Onmiddellik"
   1 Minute: "1 minuut"

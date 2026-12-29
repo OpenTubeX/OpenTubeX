@@ -3645,7 +3645,7 @@ App Icon:
 App Lock:
   Title: "Uygulama kilidi"
   Enable: "Ekran kilidini zorunlu kıl"
-  Enable Tooltip: "OpenTubeX'e döndüğünüzde parmak izi, yüz, PIN, desen veya parola ister. Android 13 ve sonrasında son uygulamalardaki önizlemesini de gizler."
+  Enable Tooltip: "OpenTubeX'e döndüğünüzde parmak izi, yüz, PIN, desen veya parola ister. Son uygulamalardaki önizlemesini de gizler."
   Lock After: "Şu süre sonra kilitle"
   Immediately: "Hemen"
   1 Minute: "1 dakika"

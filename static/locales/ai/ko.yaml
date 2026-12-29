@@ -4113,7 +4113,7 @@ App Icon:
 App Lock:
   Title: "앱 잠금"
   Enable: "화면 잠금 필요"
-  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱의 미리보기도 숨깁니다."
+  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. 최근 앱의 미리보기도 숨깁니다."
   Lock After: "잠금 시간"
   Immediately: "즉시"
   1 Minute: "1분"
