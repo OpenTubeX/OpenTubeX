@@ -52,6 +52,7 @@ async function prepareArchive() {
       collection === 'playlists' ? 'videos' : undefined
     ),
     findProfiles: () => open('profiles').findAsync({}),
+    findSetting: async id => (await open('settings').findOneAsync({ _id: id }))?.value,
     // Windows send the settings they show. Scheduled backups resolve the saved ones like the app does.
     async readSettings() {
       if (currentSettings) return currentSettings

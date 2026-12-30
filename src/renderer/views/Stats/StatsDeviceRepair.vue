@@ -88,7 +88,7 @@ import { useI18n } from 'vue-i18n'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import store from '../../store'
-import { combineWatchStatsDays, containsWatchStatsDevice, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
+import { containsWatchStatsDevice, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { showToast } from '../../helpers/utils'
 import { getDataScope } from '../../../datastores/handlers/index'
 
@@ -104,10 +104,11 @@ const overlap = ref('')
 const emptyPreview = '—'
 // Freeze the histories shown in the preview. The save rejects changed data.
 const source = JSON.parse(JSON.stringify(props.source))
-const { currentDeviceId, currentDeviceName, localDays, devices, localReset } = JSON.parse(JSON.stringify({
+const { currentDeviceId, currentDeviceName, localDays, ownDays, devices, localReset } = JSON.parse(JSON.stringify({
   currentDeviceId: store.getters.getSyncServerDeviceId,
   currentDeviceName: store.getters.getSyncServerDeviceName || t('Settings.Sync Settings.This Device'),
-  localDays: store.getters.getWatchSecondsByDate,
+  localDays: store.getters.getSavedWatchSecondsByDate,
+  ownDays: store.getters.getWatchSecondsByDate,
   devices: store.getters.getSyncedWatchStats,
   localReset: store.getters.getActiveWatchStatsReset,
 }))
@@ -116,11 +117,15 @@ const previewScope = getDataScope()
 const target = devices.find(device => containsWatchStatsDevice(device, currentDeviceId))
 const replacedDevices = target?.replacedDevices ?? []
 const currentDays = target
-  ? watchStatsDeviceDays(target, currentDeviceId, localDays, localReset)
-  : localDays
+  ? watchStatsDeviceDays(target, currentDeviceId, ownDays, localReset)
+  : ownDays
 const sourceDays = watchStatsDeviceDays(source)
 const overlapDays = Object.keys(sourceDays).filter(date => sourceDays[date] > 0 && currentDays[date] > 0).length
-const resultDays = computed(() => overlap.value ? combineWatchStatsDays(currentDays, sourceDays, overlap.value) : {})
+const results = {
+  max: store.getters.getWatchSecondsAfterReplacing(source.deviceId, 'max'),
+  sum: store.getters.getWatchSecondsAfterReplacing(source.deviceId, 'sum'),
+}
+const resultDays = computed(() => results[overlap.value] ?? {})
 const total = days => Object.values(days).reduce((sum, seconds) => sum + seconds, 0)
 
 async function apply() {

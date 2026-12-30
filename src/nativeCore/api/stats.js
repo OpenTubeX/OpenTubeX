@@ -11,7 +11,6 @@ import { getPlatformChannelPreferenceKey } from '../../renderer/helpers/platform
 import { findFollowedChannel } from '../../renderer/helpers/platformFeed'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../renderer/helpers/sync-server-sessions'
 import {
-  combineWatchStatsDays,
   containsWatchStatsDevice,
   syncedWatchStatsAvailable,
   watchChannelsForDevice,
@@ -386,15 +385,16 @@ export const statsApi = {
     const source = deepCopy(getters.getSyncedWatchStats.find((/** @type {any} */ entry) => entry.deviceId === deviceId))
     if (!source) throw new Error(t('Settings.Sync Settings.Sync failed', { error: '' }))
     const currentId = getters.getSyncServerDeviceId
-    const localDays = deepCopy(getters.getWatchSecondsByDate)
+    const localDays = deepCopy(getters.getSavedWatchSecondsByDate)
+    const ownDays = deepCopy(getters.getWatchSecondsByDate)
     const localReset = deepCopy(getters.getActiveWatchStatsReset ?? null)
     const target = deepCopy(getters.getSyncedWatchStats.find((/** @type {any} */ entry) => containsWatchStatsDevice(entry, currentId)) ?? null)
-    const currentDays = /** @type {Record<string, number>} */ (target ? watchStatsDeviceDays(target, currentId, localDays, localReset) : localDays)
+    const currentDays = /** @type {Record<string, number>} */ (target ? watchStatsDeviceDays(target, currentId, ownDays, localReset) : ownDays)
     const sourceDays = /** @type {Record<string, number>} */ (watchStatsDeviceDays(source))
     const token = crypto.randomUUID()
     replacements.clear()
     replacements.set(token, { source, localDays, currentDays, replacedDevices: target?.replacedDevices ?? [], localReset, previewScope: getDataScope() })
-    const combined = (/** @type {'max' | 'sum'} */ overlap) => duration(sum(combineWatchStatsDays(currentDays, sourceDays, overlap)))
+    const combined = (/** @type {'max' | 'sum'} */ overlap) => duration(sum(getters.getWatchSecondsAfterReplacing(deviceId, overlap)))
     return {
       token,
       sourceName: source.deviceName || source.deviceId,

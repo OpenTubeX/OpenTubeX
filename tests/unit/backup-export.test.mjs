@@ -52,6 +52,7 @@ async function loadExport({ cancel = false, sections = ['settings', 'profiles', 
       backupLibrary: {
         openDatastore: () => ({ findAsync: () => Object.assign(read(), { sort() { return this } }), findOneAsync: read }),
         findProfiles: read,
+        findSetting: read,
       },
       // Writes still being serialized in this window are sent before the archive.
       DBPlaylistHandlers: { sent: () => sendWrites('playlist') },

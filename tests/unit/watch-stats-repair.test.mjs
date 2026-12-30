@@ -6,7 +6,7 @@ import { loadSyncStore } from '../helpers/sync-server.mjs'
 
 const helpers = await loadModule('src/renderer/helpers/sync-watch-stats.js')
 
-async function fixture({ sourceChanged = false, localChanged = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
+async function fixture({ sourceChanged = false, localChanged = false, importedMeanwhile = false, conflict = false, uploadFails = false, nested = false, rootChanged = false, resetChanged = false, snapshotSavedElsewhere = null, accountReplaced = false } = {}) {
   const key = Buffer.alloc(32, 1).toString('base64')
   const salt = Buffer.alloc(16, 2).toString('base64')
   const settings = {
@@ -45,6 +45,11 @@ async function fixture({ sourceChanged = false, localChanged = false, conflict =
   const snapshot = structuredClone(source)
   if (sourceChanged) remote[0].days['2026-10-01'] = 70
   const records = [{ date: '2026-10-02', seconds: localChanged ? 130 : 120 }]
+  if (importedMeanwhile) {
+    // The old device counts it, so only the saved time changed.
+    records[0].seconds += 30
+    records[0].imports = [{ id: 'import', devices: [{ id: 'old', resetId: null, seconds: 100 }], added: 30, channels: {} }]
+  }
   class Client {
     constructor(url, token) { this.token = token }
 
@@ -143,7 +148,7 @@ test('revision conflicts preserve concurrent changes to other devices', async ()
   })
 })
 
-for (const change of ['sourceChanged', 'localChanged']) {
+for (const change of ['sourceChanged', 'localChanged', 'importedMeanwhile']) {
   test(`replacement refuses a stale preview after ${change}`, async () => {
     const f = await fixture({ [change]: true })
     await assert.rejects(f.run('max'), /Replacement changed/)

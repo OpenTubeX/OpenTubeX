@@ -81,7 +81,7 @@ import { createSyncScheduler } from '../../helpers/sync-server-scheduler'
 import { catchUpSyncServerSnapshot, isSettingSyncEnabled, readSavedSettingEditTimes, whenSyncServerSnapshotLoaded } from './settings'
 import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../helpers/subscription-seen-videos'
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
-import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
+import { containsWatchStatsDevice, mergeWatchStats, ownWatchStatsDays, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
 import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { syncLiveReminders } from '../../helpers/sync-live-reminders'
@@ -2470,14 +2470,16 @@ const actions = {
           )
           const devices = remote.data ?? []
           const records = await DBWatchStatsHandlers.find()
+          // Compared with everything saved, also imported time that only the result includes
           const days = Object.fromEntries(records.map(record => [record.date, record.seconds]))
+          const ownDays = ownWatchStatsDays(records, devices, settings.syncServerDeviceId, savedReset)
           const current = devices.find(device => containsWatchStatsDevice(device, settings.syncServerDeviceId))
           const previous = devices.find(device => device.deviceId === source.deviceId)
           assertCurrentAccount(client)
           if (!areJsonValuesEqual(previous, source) || !areJsonValuesEqual(days, localDays) ||
               !areJsonValuesEqual(current?.replacedDevices ?? [], replacedDevices) ||
               !areJsonValuesEqual(savedWatchStatsReset(rootState.settings, dataScope), localReset) ||
-              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, days, localReset) : days, currentDays)) {
+              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, ownDays, localReset) : ownDays, currentDays)) {
             commit('setSyncedWatchStats', devices)
             throw new Error(i18n.global.t('Stats.Replacement changed'))
           }

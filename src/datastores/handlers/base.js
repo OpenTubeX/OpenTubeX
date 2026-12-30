@@ -23,6 +23,7 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
+import { recordWatchStatsImport, adjustWatchStatsImports } from '../../renderer/helpers/watchStatsImports'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
@@ -975,13 +976,23 @@ class WatchStats {
       for (const imported of backup.records) {
         byDate.set(imported.date, mergeBackupWatchStatsRecord(byDate.get(imported.date), imported))
       }
-      const records = [...byDate.values()]
       const retainedCurrent = currentRecords.filter(record => byDate.get(record.date) === record)
       const retainedImported = backup.records.filter(record => byDate.get(record.date) === record)
       const adjustment = mergeBackupWatchStatsAdjustment(
         retainedCurrent, currentAdjustment, retainedImported, backup.adjustment
       )
       const currentByDate = new Map(currentRecords.map(record => [record.date, record]))
+      // Importing the same backup again adds no time, and nothing to remember.
+      const addsTime = backup.records.some(({ date }) => byDate.get(date).seconds > (currentByDate.get(date)?.seconds ?? 0))
+      const importId = uid(16)
+      for (const imported of backup.records) {
+        const { date } = imported
+        const current = currentByDate.get(date)
+        const merged = byDate.get(date)
+        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, importId, backup.device))
+        else if (merged === imported) byDate.set(date, { ...imported, imports: current?.imports })
+      }
+      const records = [...byDate.values()]
       // Imported ids could match another stored document, so days keep their
       // stored id and new ones get their own.
       const changed = records
@@ -1136,7 +1147,7 @@ class WatchStats {
       const seconds = Math.max(0, Number(record.seconds) - previousAdjustedSeconds + adjustedSeconds)
 
       adjusted.push({
-        ...record,
+        ...adjustWatchStatsImports(record, (adjustedSeconds - previousAdjustedSeconds) / baselineSeconds),
         seconds,
         historyEstimateSeconds: baselineSeconds,
         historyAdjustedSeconds: adjustedSeconds,
@@ -2731,6 +2742,7 @@ function compactAllDatastores() {
 const backupLibrary = {
   openDatastore: (scope, collection) => scopedHandlers(scope)[collection].db[collection],
   findProfiles: () => Profiles.find(),
+  findSetting: async id => (await db.settings.findOneAsync({ _id: id }))?.value,
 }
 
 export {
