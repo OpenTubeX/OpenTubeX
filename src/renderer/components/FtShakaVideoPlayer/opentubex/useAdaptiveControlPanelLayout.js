@@ -2,6 +2,12 @@ import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 import { clampOverlayScrollLeft } from '../../../helpers/overlayScrollbars'
 import { isRendered } from '../../../helpers/rendered'
 
+// The chapter title shrinks to the first width before the button drops its
+// chevron, and to the second before it turns into an icon, since fewer letters
+// say less than the icon. At 36px, the button is as wide as a phone's 56px icon.
+const MIN_CHAPTER_TITLE_WIDTH_WITH_CHEVRON = 60
+const MIN_CHAPTER_TITLE_WIDTH = 36
+
 /**
  * OpenTubeX's control bar decoration and adaptive layout: groups the volume and time controls,
  * adds the glass backgrounds, and applies compact modes in priority order while the bar overflows.
@@ -46,6 +52,7 @@ export function useAdaptiveControlPanelLayout({
 
   const controlPanelCompactClasses = [
     'ft-controls-hide-highlight-label',
+    'ft-controls-hide-chapters-chevron',
     'ft-controls-compact-chapters',
     'ft-controls-stack-times',
     'ft-controls-tighten-times',
@@ -58,6 +65,7 @@ export function useAdaptiveControlPanelLayout({
   // The control that a compact mode makes smaller or hides. The other modes compact the time display.
   const compactedControls = {
     'ft-controls-hide-highlight-label': '.ft-shaka-highlight-button:not(.ft-shaka-highlight-button-collapsed)',
+    'ft-controls-hide-chapters-chevron': '.ft-chapters-button',
     'ft-controls-compact-chapters': '.ft-chapters-button',
     'ft-controls-overflow-pip': '.shaka-pip-button',
     'ft-controls-overflow-captions': '.caption-toggle-button',
@@ -97,6 +105,20 @@ export function useAdaptiveControlPanelLayout({
       ? values => Math.max(0, ...values)
       : values => values.reduce((sum, value) => sum + value, 0)
     return total(fullWidths) - total(widths)
+  }
+
+  /**
+   * How much narrower the chapter button can get before its title is too short
+   * to be useful. Negative once the title is already shorter than that.
+   * @param {HTMLElement} controlPanel
+   */
+  function measureChapterTitleSlack(controlPanel) {
+    if (controlPanel.classList.contains('ft-controls-compact-chapters')) return 0
+    const title = controlPanel.querySelector(':scope > .ft-chapters-button:not(.shaka-hidden) > .ft-chapters-current-title')
+    const minimum = controlPanel.classList.contains('ft-controls-hide-chapters-chevron')
+      ? MIN_CHAPTER_TITLE_WIDTH
+      : MIN_CHAPTER_TITLE_WIDTH_WITH_CHEVRON
+    return title ? title.clientWidth - Math.min(title.scrollWidth, minimum) : 0
   }
 
   /**
@@ -140,6 +162,7 @@ export function useAdaptiveControlPanelLayout({
         ((Number.parseFloat(style.marginLeft) || 0) * inlineScale) +
         ((Number.parseFloat(style.marginRight) || 0) * inlineScale)
     }
+    contentWidth -= measureChapterTitleSlack(controlPanel) * inlineScale
 
     return {
       overflows: crossesPanelEdge || contentWidth > controlPanelBounds.width + inlineScale,
@@ -354,11 +377,13 @@ export function useAdaptiveControlPanelLayout({
       }
     }
 
-    // Moving buttons into the menu can free enough space to give the time
-    // display its padding back.
-    if (measurementPanel.classList.contains('ft-controls-overflow-pip')) {
-      measurementPanel.classList.remove('ft-controls-tighten-times')
-      measurementPanel.classList.toggle('ft-controls-tighten-times', controlPanelOverflows(measurementPanel))
+    // Stacking the times or moving buttons into the menu can free enough space
+    // to bring back the chapter title and the time display's padding.
+    if (measurementPanel.classList.contains('ft-controls-stack-times')) {
+      for (const compactClass of ['ft-controls-compact-chapters', 'ft-controls-tighten-times', 'ft-controls-hide-chapters-chevron']) {
+        measurementPanel.classList.remove(compactClass)
+        measurementPanel.classList.toggle(compactClass, controlPanelOverflows(measurementPanel))
+      }
     }
 
     for (const compactClass of controlPanelCompactClasses) {
@@ -514,10 +539,11 @@ export function useAdaptiveControlPanelLayout({
       }
       // A control that resized on its own, such as the volume slider closing
       // after hover, changes what fits, so the panel's next resize measures
-      // again instead of keeping its compact modes. The preset strip only
-      // shrinks along with the panel.
+      // again instead of keeping its compact modes. The preset strip and the
+      // chapter button only shrink along with the panel, and a new chapter
+      // title measures again on its own.
       if (entries.some(({ target }) => target !== controlPanel && target !== timeDisplayGroup &&
-        !target.classList.contains('ft-quick-playback-rate-bar'))) {
+        !target.matches('.ft-quick-playback-rate-bar, .ft-chapters-button'))) {
         measuredControlPanelWidth = 0
         uncompactedContentWidth = 0
       }
