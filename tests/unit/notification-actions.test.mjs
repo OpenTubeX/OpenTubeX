@@ -45,6 +45,7 @@ test('a window runs one notification action at a time, so a profile switch leave
   }
   const queued = [{ action: 'queue', text: 'first' }, { action: 'queue', text: 'second' }]
   const taken = []
+  let lastTakenBeforeSaving = 'none'
   const configured = []
   const ran = []
   let finishFirst
@@ -73,9 +74,10 @@ test('a window runs one notification action at a time, so a profile switch leave
       dataScopeLoading: () => null,
       showToast: () => {},
       systemNotificationButtons: () => ({ labels: {}, playlistId: null }),
-      async runShareAction(_action, text) {
+      async runShareAction(_action, text, _signal, canWrite) {
         ran.push(text)
         if (text === 'first') await new Promise(resolve => { finishFirst = resolve })
+        else if (canWrite()) lastTakenBeforeSaving = taken.at(-1)
         return { ok: true, message: '' }
       },
     })
@@ -102,6 +104,8 @@ test('a window runs one notification action at a time, so a profile switch leave
     const stopAgain = startSystemNotificationActions()
     await settle()
     assert.deepEqual(ran, ['first', 'second'])
+    // If this window closed after it saved, another one would otherwise save it twice.
+    assert.equal(lastTakenBeforeSaving, undefined)
     stopAgain()
   } finally {
     Object.assign(globalThis, { window, document })

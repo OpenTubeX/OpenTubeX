@@ -20,11 +20,17 @@ export function startSystemNotificationActions() {
   /**
    * @param {import('../../main/notificationActions').QueuedNotificationAction} entry
    * @param {string | null} scope the data scope it is for
-   * @returns {Promise<boolean>} false when the window went away, which leaves the action to another one
+   * @returns {Promise<boolean>} false when the window went away before it saved, which leaves the action to another one
    */
   async function runAction({ action, text, playlistId }, scope) {
+    const canWrite = () => {
+      if (shownScope() !== scope) return false
+      // Tells that it ran right before it saves, as another window would save it twice if this one closed afterwards.
+      notificationHistory.takeAction(undefined)
+      return true
+    }
     try {
-      const { ok, message } = await runShareAction(action, text, controller.signal, () => shownScope() === scope, playlistId)
+      const { ok, message } = await runShareAction(action, text, controller.signal, canWrite, playlistId)
       if (ok) showToast({ message, icon: ACTION_ICONS[action] })
       else showFailure(message)
     } catch (error) {
@@ -56,7 +62,7 @@ export function startSystemNotificationActions() {
   async function run() {
     for (let ran = true; ran;) {
       const scope = controller.signal.aborted ? undefined : shownScope()
-      // Also without a scope, as this tells the main process that the last one ran.
+      // Also without a scope, as this tells the main process that the last one ended, such as when it failed.
       const entry = await notificationHistory.takeAction(scope)
       if (entry === null) return
       ran = await runAction(entry, scope)
