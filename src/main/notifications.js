@@ -1,4 +1,4 @@
-import { BrowserWindow, Notification } from 'electron'
+import { app, BrowserWindow, Notification } from 'electron'
 import path from 'path'
 
 import { IpcChannels } from '../constants'
@@ -38,6 +38,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
       return window && !window.isDestroyed() ? window.webContents : null
     }
   })
+  app.on('browser-window-focus', (_event, window) => notificationActions.use(window.webContents))
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
     file: path.join(userDataPath, 'notification-history.json'),

@@ -22,9 +22,11 @@ test('a button acts on the profile and playlist of the window used last when it 
   assert.equal(actions.take(null), null)
   assert.deepEqual(actions.take('separate-profile'), { action: 'playlist', text: 'https://www.youtube.com/watch?v=abcdefghijk', playlistId: 'watchLater' })
   assert.equal(actions.take('separate-profile'), null)
-  // Without a window, notifications keep the last ones.
+  // Without a window, notifications keep the last ones, also of a window that closed before one appeared.
   lastUsed = null
   assert.deepEqual(actions.getButtons(target).map(({ label }) => label), ['Music'])
+  actions.use(separate)
+  assert.deepEqual(actions.getButtons(target).map(({ label }) => label), ['Watch Later', 'Add to Queue'])
 })
 
 test('a window runs one notification action at a time, so a profile switch leaves the others queued', async () => {

@@ -52,6 +52,15 @@ export function createNotificationActions({ notifyWindows, getLastUsedWindow }) 
     },
 
     /**
+     * Keeps the buttons of the window the user switched to, as it can close
+     * before the next notification.
+     * @param {object} window the sender
+     */
+    use(window) {
+      current = buttonsByWindow.get(window) ?? current
+    },
+
+    /**
      * @param {unknown} scope the data scope that the window shows
      * @returns {QueuedNotificationAction | null} the next action for it to run, which no other window gets
      */
