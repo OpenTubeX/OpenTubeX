@@ -99,7 +99,7 @@
             :description="t('Tooltips.Player Settings.Continue Playback When Screen Is Locked')"
             :icon="['fas', 'lock']"
           />
-          <BatteryExemptionRow v-if="!IS_IOS && !store.getters.getTelevision" />
+          <BatteryExemptionRow v-if="!IS_IOS && !store.getters.getTelevisionDevice" />
           <FtSettingSwitchRow
             v-if="continuePlaybackWhenScreenIsLocked"
             setting="switchToAudioInBackground"
