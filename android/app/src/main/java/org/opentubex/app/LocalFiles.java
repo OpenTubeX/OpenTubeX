@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -156,8 +158,11 @@ public final class LocalFiles {
         }
     }
 
-    /** Keeps the access to the files after a restart, as far as the app that shared them allows. */
-    synchronized void remember(List<String> remembered) throws IOException, JSONException {
+    /**
+     * Keeps the access to the files after a restart, as far as the app that shared them allows.
+     * @param kept other files that must not make room for them, such as queued ones
+     */
+    synchronized void remember(List<String> remembered, List<String> kept) throws IOException, JSONException {
         Set<Uri> taken = new LinkedHashSet<>();
         for (String id : remembered) {
             Entry entry = entries.get(id);
@@ -172,8 +177,9 @@ public final class LocalFiles {
                 // Most apps give access until this one is closed only
             }
         }
-        List<String> order = new ArrayList<>(saved);
-        saved = new LinkedHashSet<>(order.subList(Math.max(0, order.size() - MAX_SAVED_FILES), order.size()));
+        Set<String> needed = new HashSet<>(remembered);
+        needed.addAll(kept);
+        for (Iterator<String> ids = saved.iterator(); saved.size() > MAX_SAVED_FILES && ids.hasNext(); ) if (!needed.contains(ids.next())) ids.remove();
         save();
     }
 

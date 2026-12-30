@@ -4,7 +4,7 @@ import { shallowRef } from 'vue'
 import { getLocalMediaMimeType } from '../../localFiles.js'
 import { formatDurationAsTimestamp } from '../../renderer/helpers/durationFormat'
 import { formatBytes } from '../../renderer/helpers/fileSize'
-import { clearRecentLocalFiles, getLocalFileTitle, getRecentLocalFiles, openLocalFiles } from '../../renderer/helpers/localFiles'
+import { clearRecentLocalFiles, getLocalFileTitle, getRecentLocalFiles, openLocalFiles, requestLocalFiles } from '../../renderer/helpers/localFiles'
 import { localFiles } from '../../renderer/platform/localFiles'
 import store from '../../renderer/store/index'
 
@@ -30,11 +30,7 @@ export const localFileSlices = {
 
 export const localFilesApi = {
   /** @param {{ folder: boolean }} input */
-  'localFiles.choose': async ({ folder }) => {
-    const files = await localFiles?.choose({ folder })
-    // Nothing changes when the user cancels the picker
-    if (files) await openLocalFiles(files)
-  },
+  'localFiles.choose': ({ folder }) => requestLocalFiles(async () => await localFiles?.choose({ folder }) ?? null),
   /** @param {{ id: string }} input */
   'localFiles.openRecent': async ({ id }) => {
     const file = getRecentLocalFiles().find(record => record.id === id)

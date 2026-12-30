@@ -159,7 +159,7 @@ function createMobileFiles() {
       // Only iOS ends the access to a file, which it gives a token for
       return { ...details, url: Capacitor.convertFileSrc(uri), release: () => { if (token) plugin.release({ token }).catch(() => {}) } }
     },
-    remember: ids => plugin.remember({ ids }),
+    remember: (ids, kept) => plugin.remember({ ids, kept }),
     keepOnly: ids => plugin.keepOnly({ ids }),
   }
 }

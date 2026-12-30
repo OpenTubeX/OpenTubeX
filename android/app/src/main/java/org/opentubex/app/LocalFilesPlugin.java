@@ -124,7 +124,7 @@ public class LocalFilesPlugin extends Plugin {
     @PluginMethod
     public void remember(PluginCall call) {
         run(call, () -> {
-            files().remember(call.getArray("ids").toList());
+            files().remember(call.getArray("ids").toList(), call.getArray("kept").toList());
             return new JSONObject();
         });
     }

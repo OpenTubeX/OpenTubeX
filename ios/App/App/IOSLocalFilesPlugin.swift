@@ -76,9 +76,17 @@ final class LocalFileRegistry {
         return (entry.path.map { url.appendingPathComponent($0) } ?? url, url)
     }
 
-    func remember(_ ids: [String]) throws {
+    /// - Parameter kept: other files that must not make room for them, such as queued ones
+    func remember(_ ids: [String], kept: [String] = []) throws {
         let known = ids.filter { entries[$0] != nil }
-        saved = (saved.filter { !known.contains($0) } + known).suffix(Self.maxSavedFiles)
+        let needed = Set(known + kept)
+        saved = saved.filter { !known.contains($0) } + known
+        var surplus = saved.count - Self.maxSavedFiles
+        saved.removeAll { id in
+            guard surplus > 0, !needed.contains(id) else { return false }
+            surplus -= 1
+            return true
+        }
         try save()
     }
 
@@ -285,7 +293,10 @@ public final class IOSLocalFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentP
         }
     }
 
-    @objc func remember(_ call: CAPPluginCall) { change(call) { try self.registry.remember($0) } }
+    @objc func remember(_ call: CAPPluginCall) {
+        let kept = call.getArray("kept", String.self) ?? []
+        change(call) { try self.registry.remember($0, kept: kept) }
+    }
 
     @objc func keepOnly(_ call: CAPPluginCall) { change(call) { try self.registry.keepOnly($0) } }
 
