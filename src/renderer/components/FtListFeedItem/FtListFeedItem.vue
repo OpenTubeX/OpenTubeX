@@ -288,7 +288,7 @@
             />
           </component>
           <FtInlineMetadata
-            v-if="publishedText || viewCountText || streamCategory"
+            v-if="publishedText || viewCountText || streamCategory || hiddenByDailyLimit > 0"
             class="videoInfo"
             icon-labels
           >
@@ -321,6 +321,10 @@
               :icon="['fas', 'clock']"
               class="statIcon"
             />{{ publishedText }}</span>
+            <span v-if="hiddenByDailyLimit > 0"><FtIcon
+              :icon="['fas', 'eye-slash']"
+              class="statIcon"
+            />{{ t('Channel.More videos hidden', { count: formatNumber(hiddenByDailyLimit) }, hiddenByDailyLimit) }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
             v-if="watchDateText"
@@ -498,7 +502,7 @@ const props = defineProps({
    * Items from other platforms can also say how long they are, how often they
    * were viewed, whether they are live, what their channel's avatar is, and
    * details like chapters, see PlatformItem.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount' | 'subscriptionHiddenVideoCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
    */
   data: {
     type: Object,
@@ -710,6 +714,8 @@ const publishedText = computed(() => {
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
+/** How many others of its day the channel's daily limit hides */
+const hiddenByDailyLimit = computed(() => props.data.subscriptionHiddenVideoCount ?? 0)
 // Like YouTube's, scheduled streams say so until they start
 const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
   (props.data.published === null || props.data.published > now.value))

@@ -9,7 +9,9 @@ const { groupsApi } = await import('../../src/nativeCore/api/playlists.js')
 const { libraryApi, librarySlices } = await import('../../src/nativeCore/api/library.js')
 const { confirmUnsubscription } = await import('../../src/renderer/helpers/contextMenuPrompts.js')
 const { feedsApi } = await import('../../src/nativeCore/api/feeds.js')
-const core = await connectNativeCore({ ...groupsApi, ...feedsApi })
+const { settingListSlices } = await import('../../src/nativeCore/api/settingsLists.js')
+const { subscriptionApi, subscriptionSlices } = await import('../../src/nativeCore/actions/subscriptions.js')
+const core = await connectNativeCore({ ...groupsApi, ...feedsApi, ...subscriptionApi })
 
 test('saving what the editor of a group started with keeps its icon', async () => {
   await store.dispatch('grabAllProfiles', 'All Channels')
@@ -53,4 +55,41 @@ test('a group keeps the channels of other platforms and the feeds in it, and ope
   assert.deepEqual(items.map(item => [item.id, item.included]), [[members[1], true], [members[0], true]])
   assert.deepEqual(await core.call('feeds.openGroup', { id, tab: 'videos', newFeedTab: 'videos' }), { tab: 'new', newFeedTab: 'platforms' })
   assert.deepEqual(await core.call('feeds.openGroup', { id, tab: 'feeds', newFeedTab: 'feeds' }), { tab: 'feeds', newFeedTab: 'feeds' })
+})
+
+test('the subscription settings also list followed channels of other sites, and change several together', async () => {
+  await store.dispatch('grabAllProfiles', 'All Channels')
+  await store.dispatch('updateFollowedChannels', [
+    { platform: 'twitch', id: '1001', name: 'Streamer', url: 'https://www.twitch.tv/streamer', notifications: [] },
+    { platform: 'kick', id: 'kicker', name: 'Kicker', url: 'https://kick.com/kicker' },
+    { platform: 'odysee', id: '@other:1', name: 'Other', url: 'https://odysee.com/@other:1' },
+  ])
+  const states = () => settingListSlices['settings.subscriptionChannels']({}).channels
+    .filter(({ platform }) => platform)
+    .map(({ id, limit, notifications }) => [id, limit, ...notifications.map(({ id, state }) => `${id} ${state}`)])
+  assert.deepEqual(states(), [
+    ['kick:kicker', 'unlimited', 'live on', 'videos off'],
+    ['odysee:@other:1', 'unlimited', 'videos off'],
+    ['twitch:1001', 'unlimited', 'live off', 'videos off', 'clips off'],
+  ])
+
+  const ids = ['twitch:1001', 'kick:kicker']
+  const { preferences, follow } = subscriptionSlices['subscription.options']({ ids })
+  assert.equal(preferences, null)
+  assert.deepEqual(follow.platforms.map(({ name }) => name), ['Twitch', 'Kick'])
+  assert.deepEqual(follow.notifications.map(({ id, state }) => `${id} ${state}`), ['live mixed', 'videos off', 'clips off'])
+  await core.call('follow.toggleNotification', { ids, type: 'live' })
+  await core.call('follow.toggleNotification', { ids, type: 'clips' })
+  await core.call('follow.setDailyLimit', { ids: ['twitch:1001'], limit: 2 })
+  assert.equal(subscriptionSlices['subscription.options']({ ids }).follow.dailyLimit.choice, 'mixed')
+  await core.call('follow.setBell', { platform: 'odysee', id: '@other:1', enabled: true })
+  assert.deepEqual(states(), [
+    ['kick:kicker', 'unlimited', 'live on', 'videos off'],
+    ['odysee:@other:1', 'unlimited', 'videos on'],
+    ['twitch:1001', 2, 'live on', 'videos off', 'clips on'],
+  ])
+  assert.deepEqual(store.getters.getFollowedChannels.map(({ notifications, dailyVideoLimit }) => [notifications, dailyVideoLimit]), [[['live', 'clips'], 2], [undefined, undefined], [['videos'], undefined]])
+  await core.call('follow.setDailyLimit', { ids: ['twitch:1001'], limit: 'unlimited' })
+  assert.equal('dailyVideoLimit' in store.getters.getFollowedChannels[0], false)
+  await store.dispatch('updateFollowedChannels', [])
 })

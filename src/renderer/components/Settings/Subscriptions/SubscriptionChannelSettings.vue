@@ -62,21 +62,18 @@
         </div>
         <div
           v-if="selectedChannelIds.size > 0"
+          ref="bulkSettingsScroller"
+          v-overlay-scrollbars
           class="bulkFeedTypeSettings"
           role="group"
           :aria-labelledby="`${id}-selection-summary`"
         >
-          <FtSubscriptionPreferences
-            :feed-type-states="selectedFeedTypeStates"
-            :notification-feed-type-states="uploadNotificationsAvailable ? selectedNotificationFeedTypeStates : null"
-            :daily-video-limit="selectedDailyVideoLimit"
-            :show-members-only="restrictedPlaybackConfigured ? selectedMembersOnlyState : null"
-            :track-removed-videos="removedVideoTrackingEnabled ? selectedTrackRemovedVideosState : null"
-            @toggle-feed-type="updateSelectedFeedType"
-            @update-daily-video-limit="updateSelectedChannelLimit"
-            @update-show-members-only="updateSelectedShowMembersOnly"
-            @update-track-removed-videos="updateSelectedTrackRemovedVideos"
-          />
+          <div
+            ref="bulkSettingsContent"
+            class="selectedChannelPreferences"
+          >
+            <FtSelectedChannelPreferences :channel-ids="selectedChannelIds" />
+          </div>
         </div>
       </div>
     </div>
@@ -119,7 +116,7 @@
                 class="channelSelectionOption"
                 hide-labels
                 :model-value="isChannelSelected(channel.id) ? [channel.id] : []"
-                :labels="[channel.name || channel.id]"
+                :labels="[channel.followed ? `${channel.name} (${channel.platform.name})` : channel.name || channel.id]"
                 :values="[channel.id]"
                 @update:model-value="toggleChannelSelection(channel.id)"
               />
@@ -142,9 +139,21 @@
                 dir="auto"
               >
                 {{ channel.name || channel.id }}
+                <span
+                  v-if="channel.followed"
+                  class="channelPlatform"
+                ><FtIcon
+                  class="channelPlatformIcon"
+                  :icon="PLATFORM_ICONS[channel.platform.id]"
+                />{{ channel.platform.name }}</span>
               </p>
             </div>
+            <PlatformFollowPreferences
+              v-if="channel.followed"
+              :channels="[channel.followed]"
+            />
             <FtSubscriptionPreferences
+              v-else
               :feed-type-states="channelFeedTypeStates(channel)"
               :notification-feed-type-states="uploadNotificationsAvailable ? channelFeedTypeStates(channel, 'notificationFeedTypes') : null"
               :daily-video-limit="channelSettings(channel).dailyVideoLimit"
@@ -195,12 +204,16 @@ import { useScrollClamp } from '../../../composables/useScrollClamp'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
+import FtSelectedChannelPreferences from '../../FtSelectedChannelPreferences/FtSelectedChannelPreferences.vue'
 import FtSubscriptionPreferences from '../../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
 import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
+import PlatformFollowPreferences from '../../PlatformFollowPreferences/PlatformFollowPreferences.vue'
 
 import store from '../../../store/index'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
+import { getFollowedChannels } from '../../../helpers/platformFeed'
 import { useSubscriptionChannelSettings } from '../../../composables/useSubscriptionChannelSettings'
+import { getPlatformChannelKey, getPlatformMetadata, PLATFORM_ICONS } from '../../../../platforms/routes'
 
 const { locale, t } = useI18n()
 const id = useId()
@@ -211,17 +224,27 @@ const channelsPerPage = 24
 const channelSettingsScroller = useTemplateRef('channelSettingsScroller')
 const channelSettingsContent = useTemplateRef('channelSettingsContent')
 useScrollClamp(channelSettingsScroller, channelSettingsContent)
+// Another selection can have fewer settings
+useScrollClamp(useTemplateRef('bulkSettingsScroller'), useTemplateRef('bulkSettingsContent'))
 const selectedChannelIds = shallowRef(new Set())
 
 watch(showManager, (open) => {
   if (open) resetChannelPage()
 })
 
+/** The subscriptions on YouTube, and the followed channels on other platforms */
 const channels = computed(() => {
   const subscriptions = store.getters.getSubscriptionRootProfile?.subscriptions ?? []
+  const followedChannels = getFollowedChannels().map(followed => ({
+    id: getPlatformChannelKey(followed),
+    name: followed.name,
+    thumbnail: followed.avatar,
+    platform: getPlatformMetadata(followed.platform),
+    followed
+  }))
   const collator = new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' })
 
-  return [...subscriptions].sort((a, b) => (
+  return [...subscriptions, ...followedChannels].sort((a, b) => (
     collator.compare(a.name || a.id, b.name || b.id)
   ))
 })
@@ -235,9 +258,6 @@ const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedCh
   focusItem: index => channelSettingsContent.value?.querySelectorAll('.channelSelectionOption input')[index]?.focus()
 })
 
-const selectedChannels = computed(() => channels.value.filter(channel => (
-  selectedChannelIds.value.has(channel.id)
-)))
 const selectedChannelCountText = computed(() => t('Profile.{number} selected', {
   number: selectedChannelIds.value.size
 }))
@@ -257,16 +277,7 @@ const {
   updateFeedType,
   updateChannelLimit,
   updateShowMembersOnly,
-  selectedFeedTypeStates,
-  selectedNotificationFeedTypeStates,
-  selectedMembersOnlyState,
-  selectedTrackRemovedVideosState,
-  selectedDailyVideoLimit,
-  updateSelectedFeedType,
-  updateSelectedShowMembersOnly,
-  updateSelectedTrackRemovedVideos,
-  updateSelectedChannelLimit,
-} = useSubscriptionChannelSettings(selectedChannels)
+} = useSubscriptionChannelSettings([])
 
 watch(channels, (channelList) => {
   const channelIds = new Set(channelList.map(channel => channel.id))

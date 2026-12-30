@@ -5,7 +5,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { getWatchedCommentTarget, isOwnWatchedComment, isPostWatchedComment } from '../../commentReplyTracking.js'
 import { getPlatform } from '../../platforms/index.js'
-import { getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
+import { getPlatformChannelKey, getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
 import {
   CHANNEL_PREFERENCE_TYPES, fetchChannelInfo, getAudioTrackName, getCachedChannelInfo, parseChannelPreferences,
   rememberChannelInfo, removeChannelPreference, saveChannelPreference, updateChannelPreferences,
@@ -29,6 +29,7 @@ import { normalizeSubscriptionChannelSettings, SUBSCRIPTION_FEED_TYPES } from '.
 import store from '../../renderer/store/index'
 import { getMediumVideoThumbnailUrl, getRelativeTimeFromDate } from '../../renderer/helpers/utils'
 import { isYouTubeHostname } from '../../youTubeHostname.js'
+import { followNotifications } from '../actions/subscriptions.js'
 import { routeText } from '../format/routes.js'
 import { readPickedText } from './settingsFiles.js'
 import { saveSetting } from './settingsSave.js'
@@ -350,9 +351,20 @@ export const subscriptionsByName = computed(() => {
   return /** @type {any[]} */ ([...rootProfile()?.subscriptions ?? []]).sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
 })
 
+/** The subscriptions, and the followed channels on other platforms, which `followed` holds. */
+const channelsWithSettings = computed(() => {
+  const collator = nameCollator()
+  const followed = getFollowedChannels().map(channel => ({
+    id: getPlatformChannelKey(channel), name: channel.name, thumbnail: channel.avatar, followed: channel,
+  }))
+  return followed.length === 0
+    ? subscriptionsByName.value
+    : [...subscriptionsByName.value, ...followed].sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
+})
+
 /** @param {{ query?: string, limit?: number }} input */
 function subscriptionChannels({ query = '', limit = 24 }) {
-  const subscriptions = subscriptionsByName.value
+  const subscriptions = channelsWithSettings.value
   const shown = filterBySearch(subscriptions, query, CHANNEL_SEARCH_FIELDS, { locale: locale() })
   return {
     count: subscriptions.length,
@@ -369,6 +381,14 @@ function subscriptionChannels({ query = '', limit = 24 }) {
 
 /** @param {any} channel */
 function subscriptionPreferences(channel) {
+  if (channel.followed) {
+    return {
+      id: channel.id,
+      platform: platformOf(channel.id),
+      notifications: followNotifications([channel.followed]),
+      limit: limitOf(channel.followed.dailyVideoLimit ?? null),
+    }
+  }
   const settings = subscriptionSettings(channel)
   return {
     id: channel.id,
@@ -436,7 +456,7 @@ export const settingListSlices = {
   },
   'settings.subscriptionChannels': subscriptionChannels,
   /** Those of every channel, as a selection can have more than the list shows. */
-  'settings.subscriptionPreferences': () => (rootProfile()?.subscriptions ?? []).map(subscriptionPreferences),
+  'settings.subscriptionPreferences': () => channelsWithSettings.value.map(subscriptionPreferences),
   /** The comments whose replies are watched, the latest first. */
   'settings.watchedComments': () => [...watchedComments.value].sort((/** @type {any} */ a, /** @type {any} */ b) => b.postedAt - a.postedAt)
     .map((/** @type {any} */ thread) => {

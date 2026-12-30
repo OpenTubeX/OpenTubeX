@@ -182,7 +182,7 @@ import { getRssFeedItemKey, refreshRssFeeds, rssFeedsRefreshing } from '../helpe
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import {
   getFollowedChannels,
-  platformFeed,
+  limitedPlatformFeed,
   platformFeedLoading,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded,
@@ -386,7 +386,7 @@ const newPlatformItems = computed(() => {
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(store.getters.getHistoryCacheById)
   const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-  const { live, videos } = platformFeed.value
+  const { live, videos } = limitedPlatformFeed.value
   const items = filterFollowedFeedItems(sortNewestFirst([...live, ...videos].filter(item => (
     item.isNew === true && keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })) &&
     // Every broadcast of a channel shares its address, so live streams are never watched
@@ -397,7 +397,7 @@ const newPlatformItems = computed(() => {
 // Watched items leave the list, also before startup has read the whole history
 useEarlyHistoryEntries(() => [
   ...includesRssFeeds.value ? rssItems.value.filter(item => item.isNew === true) : [],
-  ...includesPlatforms.value ? [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => item.isNew === true && !item.isLive) : []
+  ...includesPlatforms.value ? [...limitedPlatformFeed.value.live, ...limitedPlatformFeed.value.videos].filter(item => item.isNew === true && !item.isLive) : []
 ].map(item => getExternalMediaHistoryId(item.url)))
 // The New feed lists the new items of followed channels without opening their tab first
 watch(platformChannels, refreshPlatformFeedIfNeeded, { immediate: true })

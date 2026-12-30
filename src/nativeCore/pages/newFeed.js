@@ -14,7 +14,7 @@ import {
   isNewSubscriptionFeedContentType,
   SUBSCRIPTION_FEED_CATEGORIES,
 } from '../../renderer/helpers/newSubscriptionFeed'
-import { getFollowedChannels, platformFeed, platformFeedLoading, refreshPlatformFeedIfNeeded, shownFollowedChannels } from '../../renderer/helpers/platformFeed'
+import { getFollowedChannels, limitedPlatformFeed, platformFeedLoading, refreshPlatformFeedIfNeeded, shownFollowedChannels } from '../../renderer/helpers/platformFeed'
 import { getRssFeedItemKey, rssFeedsRefreshing } from '../../renderer/helpers/rssFeeds'
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../../renderer/helpers/sharedNewSubscriptionFeed'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../../renderer/helpers/subscription-channels'
@@ -92,7 +92,7 @@ export function createNewFeed(_input, page) {
     store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
     const history = toRaw(store.getters.getHistoryCacheById)
     const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-    const { live, videos } = platformFeed.value
+    const { live, videos } = limitedPlatformFeed.value
     const items = filterFollowedFeedItems(sortNewestFirst(/** @type {any[]} */ ([...live, ...videos]).filter(item => item.isNew === true && keys.has(itemChannelKey(item)) &&
       // Every broadcast of a channel shares its address, so live streams are never watched.
       (item.isLive === true || !isExternalMediaWatched(item.url, history)))), store.getters, itemChannelKey)

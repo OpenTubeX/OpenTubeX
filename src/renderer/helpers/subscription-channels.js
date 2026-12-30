@@ -52,6 +52,19 @@ export function hasSubscriptionNotifications(settings) {
 }
 
 /**
+ * Whether a setting is on for all, none or a `mixed` part of some channels.
+ * @template T
+ * @param {T[]} channels
+ * @param {(channel: T) => boolean} isEnabled
+ * @returns {boolean | 'mixed'}
+ */
+export function getSelectedState(channels, isEnabled) {
+  const enabledCount = channels.filter(isEnabled).length
+  if (enabledCount === 0) return false
+  return enabledCount === channels.length || 'mixed'
+}
+
+/**
  * Copies saved preferences without replacing refreshed channel metadata.
  * Missing fields in the saved channel reset their corresponding overrides.
  * @param {object} channel
@@ -345,7 +358,7 @@ function getLimitedChannelIds(video, subscriptionsById) {
 /**
  * @param {object} video
  */
-function getLocalPublicationDay(video) {
+export function getLocalPublicationDay(video) {
   const timestamp = video.published ?? video.publishedTime
   const date = new Date(timestamp)
 

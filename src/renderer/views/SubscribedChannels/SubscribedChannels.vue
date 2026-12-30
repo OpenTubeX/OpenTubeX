@@ -474,7 +474,7 @@
     />
     <FtSubscriptionSettingsPrompt
       v-if="showSettingsPrompt"
-      :channel-ids="selectedIdList"
+      :channel-ids="selectedIds"
       :description="selectedCountText"
       @close="showSettingsPrompt = false"
     />
@@ -536,7 +536,7 @@ import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { checkYoutubeChannelId, loadChannelSummary } from '../../helpers/channels'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
-import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
+import { getPlatformChannelKey, getPlatformChannelRoute, parsePlatformChannelKey, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
 import {
   filterByGroup,
   getGroupsByChannelId,
@@ -1313,14 +1313,23 @@ function closeGroupsPrompt() {
   groupsChanged = false
 }
 
-/** Only YouTube channels have subscription settings and can be unsubscribed from together */
-const onlyYouTubeSelected = computed(() => selectedIdList.value.every(id => store.getters.getActiveSubscribedChannelIdSet.has(id)))
+/** Only YouTube channels can be unsubscribed from together */
+const onlyYouTubeSelected = computed(() => selectedIdList.value.every(isSubscribedOnYouTube))
+/** RSS feeds have other settings */
+const selectionHasSettings = computed(() => selectedIdList.value.every(id => (
+  isSubscribedOnYouTube(id) || parsePlatformChannelKey(id) !== null
+)))
+
+/** @param {string} id */
+function isSubscribedOnYouTube(id) {
+  return store.getters.getActiveSubscribedChannelIdSet.has(id)
+}
 
 // The header's checkbox selects all shown channels
 const bulkActions = computed(() => [
   { id: 'selectNone', label: t('Profile.Select None'), icon: ['fas', 'xmark'], run: clearSelection },
   { id: 'groups', label: t('Subscription Groups.Groups'), icon: ['fas', 'layer-group'], run: () => { showGroupsPrompt.value = true } },
-  ...(onlyYouTubeSelected.value
+  ...(selectionHasSettings.value
     ? [{ id: 'settings', label: t('Channel.Subscription settings'), icon: ['fas', 'sliders'], run: () => { showSettingsPrompt.value = true } }]
     : []),
   ...(hideUnsubscribeButton.value || !onlyYouTubeSelected.value
