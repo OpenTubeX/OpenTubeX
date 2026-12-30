@@ -3,13 +3,10 @@
 // the interface does, and the app's local server hands over the content.
 import { Capacitor } from '@capacitor/core'
 import { shallowRef } from 'vue'
-import { files } from '../renderer/platform/files'
+import { files, UNTYPED_PICKER_EXTENSIONS } from '../renderer/platform/files'
 
 /** @typedef {{ uri: string, name: string }} PickedFile */
 /** @typedef {{ id: number, description: string, mimeTypes: string[], extensions: string[], multiple: boolean }} FileRequest */
-
-/** Android has no MIME types for these, so its picker offers every file. */
-const UNTYPED_EXTENSIONS = new Set(['.db', '.opml', '.srt', '.vtt'])
 
 /** What the user is asked to pick. @type {import('vue').ShallowRef<FileRequest | null>} */
 export const fileRequest = shallowRef(null)
@@ -35,7 +32,7 @@ async function pickFiles({ description, acceptedTypes, multiple = true }) {
     fileRequest.value = {
       id: ++lastId,
       description,
-      mimeTypes: extensions.some(extension => UNTYPED_EXTENSIONS.has(extension)) ? ['*/*'] : Object.keys(acceptedTypes),
+      mimeTypes: extensions.some(extension => UNTYPED_PICKER_EXTENSIONS.has(extension)) ? ['*/*'] : Object.keys(acceptedTypes),
       extensions,
       multiple,
     }

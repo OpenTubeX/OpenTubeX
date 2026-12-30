@@ -63,7 +63,7 @@ test('matches files in any copy of the folder, and never guesses between two of 
 test('importing again adds nothing twice, and files found later replace the entries without one', () => {
   const { records } = parseDownloaderExport(ytdlnis)
   const list = (downloads, nextId) => Object.fromEntries(downloads.map(({ files, externalUrl, videoId, mode }, index) => [nextId + index, {
-    id: nextId + index, imported: true, mode, videoId, status: files.length > 0 ? 'completed' : 'cancelled', files: files.map(() => ({ videoId })), retryPayload: externalUrl ? { externalUrl } : { videoId }
+    id: nextId + index, imported: true, mode, videoId, status: files.length > 0 ? 'completed' : 'cancelled', files: files.map(path => ({ videoId, path: `content://documents/tree/x/document/${encodeURIComponent(`primary:${path}`)}` })), retryPayload: externalUrl ? { externalUrl } : { videoId }
   }]))
 
   const withoutFolder = planDownloadImport(records, [], {})
@@ -79,4 +79,23 @@ test('importing again adds nothing twice, and files found later replace the entr
   // A download of the app itself stays, whatever its state
   const own = { 9: { id: 9, mode: 'video', videoId: 'aaaaaaaaaaa', status: 'cancelled', files: [], retryPayload: { videoId: 'aaaaaaaaaaa' } } }
   assert.deepEqual(planDownloadImport(records, files, own).replacedIds, [])
+
+  const entry = (mode, ...paths) => ({ ...records[1], mode, paths })
+  const file = path => ({ path, size: 1, modified: 1 })
+
+  // Files that the folder didn't have at the first import
+  const parts = [entry('video', '/a/Part 1.mp4', '/a/Part 2.mp4')]
+  const firstPart = list(planDownloadImport(parts, [file('a/Part 1.mp4')], {}).downloads, 1)
+  assert.deepEqual(planDownloadImport(parts, [file('a/Part 1.mp4')], firstPart).downloads, [])
+  const bothParts = planDownloadImport(parts, [file('a/Part 1.mp4'), file('a/Part 2.mp4')], firstPart)
+  assert.deepEqual([bothParts.downloads.map(download => download.files), bothParts.replacedIds], [[['a/Part 1.mp4', 'a/Part 2.mp4']], [1]])
+  // An entry whose file isn't found again stays
+  const others = [entry('video', '/a/Part 2.mp4', '/a/Part 3.mp4')]
+  assert.deepEqual(planDownloadImport(others, [file('a/Part 2.mp4'), file('a/Part 3.mp4')], firstPart).replacedIds, [])
+
+  // The video and the audio of the same media are separate downloads
+  const formats = [entry('video', '/a/Video.mp4'), entry('audio', '/a/Audio.m4a')]
+  const bothFormats = planDownloadImport(formats, [], {})
+  assert.equal(bothFormats.missing, 2)
+  assert.deepEqual(planDownloadImport(formats, [file('a/Audio.m4a')], list(bothFormats.downloads, 1)).replacedIds, [2])
 })

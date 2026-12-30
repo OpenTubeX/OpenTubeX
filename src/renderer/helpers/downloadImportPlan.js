@@ -72,6 +72,9 @@ function createFileFinder(files) {
 /** @param {{ videoId?: string, externalUrl?: string }} media */
 const mediaId = ({ videoId, externalUrl }) => (externalUrl ? getExternalMediaHistoryId(externalUrl) : videoId) || null
 
+/** The name of a listed file, which Android gives the address of a document. @param {string} path */
+const listedFileName = path => fileName(path.startsWith('content:') ? decodeURIComponent(path) : path).normalize('NFC')
+
 /**
  * What an import adds: downloads whose files are in the picked folder, and
  * the others as canceled ones, which can be downloaded again.
@@ -81,55 +84,83 @@ const mediaId = ({ videoId, externalUrl }) => (externalUrl ? getExternalMediaHis
  */
 export function planDownloadImport(entries, files, downloads) {
   const findFile = createFileFinder(files)
-  /** Media that needs no entry without a file, as it is listed or gets one with a file */
+  /** The video and the audio of the same media are different downloads @param {string} mode @param {string | null} id */
+  const keyOf = (mode, id) => `${mode} ${id}`
+  /** Downloads that need no entry without a file, as they are listed or get one with a file */
   const listed = new Set()
+  /** Those that need no entry with a file either, whatever the folder has */
   const listedWithFile = new Set()
-  /** @type {Map<string, number[]>} */
+  /** Entries of earlier imports without a file @type {Map<string, number[]>} */
   const replaceable = new Map()
+  /** Entries of earlier imports and the names of their files @type {Map<string, { id: number, names: string[] }[]>} */
+  const imported = new Map()
   for (const download of Object.values(downloads)) {
     const externalUrl = download.retryPayload?.externalUrl
-    const ids = [mediaId({ videoId: download.videoId, externalUrl }), ...externalUrl ? [] : (download.files ?? []).map((/** @type {any} */ file) => file.videoId)].filter(Boolean)
+    const listedFiles = download.files ?? []
+    const ids = [mediaId({ videoId: download.videoId, externalUrl }), ...externalUrl ? [] : listedFiles.map((/** @type {any} */ file) => file.videoId)].filter(Boolean)
     const isGone = download.status === 'cancelled' || download.availability === 'missing'
-    for (const id of new Set(ids)) {
-      listed.add(id)
-      if (!isGone && download.status !== 'failed') listedWithFile.add(`${download.mode} ${id}`)
-      if (isGone && download.imported === true) replaceable.set(id, [...replaceable.get(id) ?? [], download.id])
+    for (const key of new Set(ids.map(id => keyOf(download.mode, id)))) {
+      listed.add(key)
+      if (isGone) {
+        if (download.imported === true) replaceable.set(key, [...replaceable.get(key) ?? [], download.id])
+      } else if (download.imported === true && !download.chatFile) {
+        const names = listedFiles.filter((/** @type {any} */ file) => file.available !== false).map((/** @type {any} */ file) => listedFileName(file.path))
+        imported.set(key, [...imported.get(key) ?? [], { id: download.id, names }])
+      } else if (download.status !== 'failed') {
+        listedWithFile.add(key)
+      }
     }
+  }
+
+  /** @type {Map<string, Set<FolderFile>>} */
+  const matched = new Map()
+  const planned = entries.map(entry => {
+    const key = keyOf(entry.mode, mediaId(entry))
+    const entryFiles = [...new Set(entry.paths.map(findFile))].filter(file => file !== undefined)
+    matched.set(key, new Set([...matched.get(key) ?? [], ...entryFiles]))
+    return { entry, key, entryFiles }
+  })
+  // Unless the folder has more files than an earlier import found
+  for (const [key, earlier] of imported) {
+    if (earlier.flatMap(({ names }) => names).length >= (matched.get(key)?.size ?? 0)) listedWithFile.add(key)
   }
 
   const usedFiles = new Set()
   const replacedIds = new Set()
   /** @type {ImportedDownload[]} */
   const found = []
-  /** @type {DownloaderEntry[]} */
+  /** @type {typeof planned} */
   const withoutFile = []
   let listedCount = 0
-  for (const entry of entries) {
-    const id = /** @type {string} */ (mediaId(entry))
-    if (listedWithFile.has(`${entry.mode} ${id}`)) {
+  for (const plannedEntry of planned) {
+    const { entry, key } = plannedEntry
+    if (listedWithFile.has(key)) {
       listedCount++
       continue
     }
-    const entryFiles = [...new Set(entry.paths.map(findFile))].filter(file => file !== undefined && !usedFiles.has(file))
+    const entryFiles = plannedEntry.entryFiles.filter(file => !usedFiles.has(file))
     if (entryFiles.length === 0) {
-      withoutFile.push(entry)
+      withoutFile.push(plannedEntry)
       continue
     }
     for (const file of entryFiles) usedFiles.add(file)
-    for (const replacedId of replaceable.get(id) ?? []) replacedIds.add(replacedId)
-    listed.add(id)
-    found.push(toDownload(entry, /** @type {FolderFile[]} */ (entryFiles)))
+    for (const replacedId of replaceable.get(key) ?? []) replacedIds.add(replacedId)
+    const foundNames = new Set([...matched.get(key) ?? []].map(file => segments(file.path).at(-1)))
+    for (const { id, names } of imported.get(key) ?? []) {
+      if (names.every(name => foundNames.has(name))) replacedIds.add(id)
+    }
+    listed.add(key)
+    found.push(toDownload(entry, entryFiles))
   }
 
   /** @type {ImportedDownload[]} */
   const missing = []
-  for (const entry of withoutFile) {
-    const id = mediaId(entry)
-    if (listed.has(id)) {
+  for (const { entry, key } of withoutFile) {
+    if (listed.has(key)) {
       listedCount++
       continue
     }
-    listed.add(id)
+    listed.add(key)
     missing.push(toDownload(entry, []))
   }
 

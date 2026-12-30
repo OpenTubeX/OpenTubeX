@@ -4,8 +4,10 @@ import static java.util.Arrays.asList;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.UriPermission;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.provider.DocumentsContract;
 import android.util.AtomicFile;
 import android.util.Log;
 import androidx.documentfile.provider.DocumentFile;
@@ -741,6 +743,7 @@ final class YtDlpDownloads {
      */
     synchronized JSONArray importDownloads(JSONArray downloads, Map<String, ImportedFile> files) throws Exception {
         List<JSONObject> added = new ArrayList<>();
+        Set<Uri> folders = new HashSet<>();
         for (int i = 0; i < downloads.length(); i++) {
             JSONObject download = downloads.getJSONObject(i);
             String videoId = download.optString("videoId");
@@ -761,6 +764,7 @@ final class YtDlpDownloads {
                 ImportedFile file = files.get(paths.getString(n));
                 if (file == null) continue;
                 destinations.put(file.uri.toString());
+                folders.add(folderOf(file.uri));
                 size += file.size;
                 JSONObject item = new JSONObject().put("videoId", videoId).put("path", file.uri.toString()).put("title", download.optString("title"))
                     .put("author", download.optString("author")).put("extension", file.extension).put("available", true);
@@ -780,9 +784,12 @@ final class YtDlpDownloads {
             added.add(record);
         }
         for (JSONObject record : added) records.put(record.getLong("id"), record);
-        try { save(); }
-        catch (IllegalStateException error) {
+        try {
+            for (Uri folder : folders) context.getContentResolver().takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            save();
+        } catch (IllegalStateException | SecurityException error) {
             for (JSONObject record : added) records.remove(record.getLong("id"));
+            releaseImportedFolders();
             throw error;
         }
         JSONArray ids = new JSONArray();
@@ -805,6 +812,27 @@ final class YtDlpDownloads {
         for (String path : paths) {
             try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
             catch (SecurityException ignored) { /* It was revoked already. */ }
+        }
+    }
+
+    private static Uri folderOf(Uri file) {
+        return DocumentsContract.buildTreeDocumentUri(file.getAuthority(), DocumentsContract.getTreeDocumentId(file));
+    }
+
+    /** Gives up the permissions for the folders of imported downloads that no record uses. The app may write to its other folders. */
+    private void releaseImportedFolders() {
+        Set<Uri> used = new HashSet<>();
+        for (JSONObject record : records.values()) {
+            JSONArray destinations = record.optJSONArray("destinations");
+            for (int i = 0; destinations != null && i < destinations.length(); i++) {
+                Uri file = Uri.parse(destinations.optString(i));
+                if (DocumentsContract.isTreeUri(file)) used.add(folderOf(file));
+            }
+        }
+        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            Uri folder = permission.getUri();
+            if (!DocumentsContract.isTreeUri(folder) || permission.isWritePermission() || used.contains(folder)) continue;
+            context.getContentResolver().releasePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
     }
 
@@ -1546,6 +1574,7 @@ final class YtDlpDownloads {
             removed.put(id);
         }
         releaseImportedFiles(releasedFiles);
+        releaseImportedFolders();
         return removed;
     }
 

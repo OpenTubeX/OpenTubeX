@@ -277,7 +277,6 @@ public final class YtDlpPlugin extends Plugin {
         run(call, () -> {
             Uri tree = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null : result.getData().getData();
             if (tree == null) return new JSONObject();
-            getContext().getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Set<String> names = new HashSet<>();
             JSONArray wanted = call.getArray("names");
             for (int i = 0; i < wanted.length(); i++) names.add(Normalizer.normalize(wanted.getString(i), Normalizer.Form.NFC));

@@ -418,7 +418,9 @@ public class YtDlpDownloadsTest {
             .put("mode", "audio").put("duration", 61).put("completedAt", 1700000000000L).put("files", new JSONArray().put("Audio/Song.m4a"));
         JSONObject saved = new JSONObject().put("videoId", "").put("externalUrl", "http://example.org/video.mp4").put("title", "Saved")
             .put("mode", "video").put("completedAt", JSONObject.NULL).put("files", new JSONArray().put("Not in the folder.mp4"));
+        assertFalse(keepsFolder());
         JSONArray ids = downloads.importDownloads(new JSONArray().put(song).put(saved), files);
+        assertTrue(keepsFolder());
 
         JSONArray list = new YtDlpDownloads(context, state, () -> {}).list();
         JSONObject found = list.getJSONObject(0);
@@ -434,6 +436,13 @@ public class YtDlpDownloadsTest {
         JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
         downloads.add(list.getJSONObject(1).getJSONObject("retryPayload"), args, config, ids.getLong(1));
         assertFalse(downloads.list(new JSONArray().put(ids.getLong(1))).getJSONObject(0).has("imported"));
+
+        downloads.clear(new JSONArray().put(ids.getLong(0)));
+        assertFalse("The app gives up its access to a folder that no download uses", keepsFolder());
+    }
+
+    private boolean keepsFolder() {
+        return context.getContentResolver().getPersistedUriPermissions().stream().anyMatch(permission -> permission.getUri().equals(Uri.parse(folderUri)));
     }
 
     @Test public void automaticDownloadsWaitForChargingAndUnmeteredNetwork() throws Exception {
