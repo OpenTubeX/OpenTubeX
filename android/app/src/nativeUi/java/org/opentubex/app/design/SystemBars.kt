@@ -43,8 +43,6 @@ internal fun Window.setBarIcons(dark: Boolean) {
     }
 }
 
-internal fun Window.hasDarkBarIcons() = WindowCompat.getInsetsController(this, decorView).isAppearanceLightStatusBars
-
 /** For a window above the interface that covers all of it, whose content continues behind the system bars. */
 @Suppress("DEPRECATION")
 internal fun Window.coverScreen() {

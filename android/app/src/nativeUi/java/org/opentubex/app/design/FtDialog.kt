@@ -1,6 +1,5 @@
 package org.opentubex.app.design
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -182,8 +181,8 @@ internal fun FtDialogWindow(
     // Its margin for TVs is in the insets of the main window only.
     val outer = WindowInsets.systemBars
     val takesFocus = takesFocusFromField()
-    val behind = (LocalView.current.parent as? DialogWindowProvider)?.window ?: LocalActivity.current?.window
-    val hasDarkIconsBehind = remember(behind) { behind?.hasDarkBarIcons() == true }
+    // As SystemBars has them, except above another dialog, with its scrim.
+    val hasDarkIconsBehind = LocalView.current.parent !is DialogWindowProvider && Otx.colors.background.isBright()
     FullWindowDialog(close, takesFocus) {
         val window = (LocalView.current.parent as DialogWindowProvider).window
         // The scrim is dark behind the bars of light themes too, until it leaves.
