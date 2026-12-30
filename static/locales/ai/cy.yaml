@@ -3230,7 +3230,7 @@ Tooltips:
     Pause When Muted: "Yn seibio'r fideo pan fyddwch yn ei dawelu neu'n troi'r sain i lawr i 0, ac yn ailddechrau pan fyddwch yn troi'r sain yn ôl i fyny. Ar Android ac iOS, mae hyn hefyd yn berthnasol i sain cyfryngau'r ddyfais."
     Continue Playback When Screen Is Locked: 'Yn cadw sain yn chwarae yn y cefndir ac yn darparu rheolyddion cyfryngau Android. Diffoddwch hyn i oedi pan nad yw’r ap yn weladwy mwyach.'
     Picture in Picture Buttons: "Y botymau wrth ymyl Chwarae a Seibio. Os nad ydyn nhw ar gael ar gyfer fideo, bydd y lleill yn ymddangos yn eu lle."
-    Unrestricted Battery Use: "Yn atal Android rhag oedi’r chwarae pan fydd y sgrin wedi’i diffodd. Mae angen hyn ar rai ffonau."
+    Unrestricted Battery Use: "Yn atal Android rhag stopio’r chwarae yn y cefndir. Mae angen hyn ar rai ffonau."
     Switch to Audio in Background: 'Yn chwarae fformatau sain tra bo’r ap yn y cefndir neu’r sgrin i ffwrdd, sy’n arbed data a batri. Mae Llun-mewn-Llun yn cadw’r fideo. Mae’r fideo’n dychwelyd pan fyddwch yn agor yr ap eto. Mae angen parhau i chwarae pan fydd y sgrin wedi’i chloi.'
     Ignore Headphone Controls: 'Yn anwybyddu gorchmynion chwarae, oedi a hepgor o ddyfeisiau Bluetooth, clustffonau â gwifren ac allweddi cyfryngau ar fysellfyrddau, fel nad yw tapiau damweiniol ar glustffonau yn torri ar draws y chwarae. Mae''r rheolyddion yn yr ap ac yn yr hysbysiad cyfryngau yn dal i weithio.'
     Seek With Headphone Controls: "Mae’r botymau nesaf a blaenorol ar ddyfeisiau Bluetooth, clustffonau â gwifren a bysellfyrddau yn neidio ymlaen ac yn ôl yn y fideo yn lle newid fideo. Os na ellir neidio mewn fideo, fel rhai ffrydiau byw, maen nhw’n dal i newid fideo. Mae’r rheolyddion yn yr hysbysiad cyfryngau yn aros yr un fath."

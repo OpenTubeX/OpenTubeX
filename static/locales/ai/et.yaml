@@ -3066,7 +3066,7 @@ Tooltips:
     Pause When Muted: "Peatab video, kui selle vaigistad või helitugevuse 0-ni keerad, ja jätkab, kui helitugevuse uuesti suuremaks keerad. Androidis ja iOS-is kehtib see ka seadme meedia helitugevuse kohta."
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Picture in Picture Buttons: "Nupud esitamise ja peatamise kõrval. Kui need pole video jaoks saadaval, kuvatakse nende asemel teised."
-    Unrestricted Battery Use: "Ei lase Androidil taasesitust peatada, kui ekraan on välja lülitatud. Mõned telefonid vajavad seda."
+    Unrestricted Battery Use: "Ei lase Androidil taustal taasesitust peatada. Mõned telefonid vajavad seda."
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
     Seek With Headphone Controls: "Bluetooth-seadmete, juhtmega kõrvaklappide ja klaviatuuride nupud Järgmine ja Eelmine liiguvad videos edasi ja tagasi, mitte ei vaheta videot. Kui videot ei saa kerida, näiteks mõnda otseülekannet, vahetavad need endiselt videot. Meediateavituse juhtnupud jäävad samaks."

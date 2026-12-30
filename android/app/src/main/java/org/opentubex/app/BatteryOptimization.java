@@ -10,7 +10,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 
-/** Android's battery optimization, which phone makers extend to stop apps that play with the screen off. */
+/** Android's battery optimization, which phone makers extend to stop apps that play in the background. */
 final class BatteryOptimization {
     private BatteryOptimization() {}
 

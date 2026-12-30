@@ -3226,7 +3226,7 @@ Tooltips:
     Pause When Muted: "Pauzira videozapis kada ga utišate ili smanjite glasnoću na 0, a nastavlja ga kada ponovno pojačate glasnoću. Na Androidu i iOS-u to vrijedi i za glasnoću medija na uređaju."
     Continue Playback When Screen Is Locked: 'Nastavlja reprodukciju zvuka u pozadini i pruža Android kontrole medija. Isključite ovo za pauziranje kada aplikacija više nije vidljiva.'
     Picture in Picture Buttons: "Gumbi pored reprodukcije i pauze. Ako nisu dostupni za videozapis, umjesto njih se prikazuju drugi."
-    Unrestricted Battery Use: "Sprječava Android da pauzira reprodukciju dok je zaslon isključen. Nekim je telefonima to potrebno."
+    Unrestricted Battery Use: "Sprječava Android da zaustavi reprodukciju u pozadini. Nekim je telefonima to potrebno."
     Switch to Audio in Background: 'Reproducira audioformate dok je aplikacija u pozadini ili je zaslon isključen, čime štedi podatke i bateriju. Slika u slici zadržava video. Video se vraća kad ponovno otvorite aplikaciju. Zahtijeva nastavak reprodukcije kad je zaslon zaključan.'
     Ignore Headphone Controls: 'Zanemaruje naredbe za reprodukciju, pauzu i preskakanje s Bluetooth uređaja, žičanih slušalica i medijskih tipki na tipkovnicama, kako slučajni dodiri slušalica ne bi prekinuli reprodukciju. Kontrole u aplikaciji i u medijskoj obavijesti i dalje rade.'
     Seek With Headphone Controls: "Tipke za sljedeće i prethodno na Bluetooth uređajima, žičanim slušalicama i tipkovnicama premotavaju videozapis naprijed i natrag umjesto da mijenjaju videozapis. Ako se videozapis ne može premotavati, kao neki prijenosi uživo, i dalje mijenjaju videozapis. Kontrole u medijskoj obavijesti ostaju iste."

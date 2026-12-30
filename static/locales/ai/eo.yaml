@@ -3313,7 +3313,7 @@ Tooltips:
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Picture in Picture Buttons: "La butonoj apud Ludi kaj Paŭzigi. Se ili ne disponeblas por video, la aliaj aperas anstataŭe."
-    Unrestricted Battery Use: "Malhelpas Android paŭzigi la ludadon dum la ekrano estas malŝaltita. Kelkaj telefonoj bezonas tion."
+    Unrestricted Battery Use: "Malhelpas Android ĉesigi la ludadon en la fono. Kelkaj telefonoj bezonas tion."
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
     Seek With Headphone Controls: "La butonoj sekva kaj antaŭa de Bluetooth-aparatoj, dratitaj aŭdiloj kaj klavaroj saltas antaŭen kaj malantaŭen en la video anstataŭ ŝanĝi la videon. Se oni ne povas salti en video, ekzemple en iuj rektaj elsendoj, ili plu ŝanĝas la videon. La regiloj en la aŭdvida sciigo restas samaj."
