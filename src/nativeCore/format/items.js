@@ -307,7 +307,6 @@ function formatVideo(data, context, short) {
     : badge.isLive ? t('Video.Live') : badge.isUpcoming ? t('Video.Upcoming') : badge.isStation ? t('Video.Station') : null
   const badgeText = status ?? duration.text
   const isNew = getters.getShowNewSubscriptionFeedIndicators && isNewInFeed(video, context) && !context.newFeed && !watched
-  const hiddenCount = Number.isInteger(video.subscriptionHiddenVideoCount) ? video.subscriptionHiddenVideoCount : 0
   // As in useThumbnailPlayback.js.
   const previews = getters.getThumbnailPreviewMode !== 'off' && getters.getThumbnailPreference !== 'hidden' && !short &&
     !getters.getUseDataSaverThumbnails && !getters.getShowFamilyFriendlyOnly && !getters.getWellbeingStopsAutoplay
@@ -336,7 +335,7 @@ function formatVideo(data, context, short) {
     isNew,
     views: getters.getHideVideoViews ? undefined : audienceText(video, badge, toNumber(shownViewCount(video, context))),
     date: publishedText(video, badge, context),
-    hiddenVideos: hiddenCount > 0 ? t('Channel.More videos hidden', { count: formatNumber(hiddenCount) }, hiddenCount) : undefined,
+    hiddenVideos: hiddenVideosText(video.subscriptionHiddenVideoCount),
     watchDate: watched ? watchDateText(history) : undefined,
     tags: videoTags(video),
     description: typeof video.description === 'string' && video.description !== '' ? video.description.slice(0, MAX_DESCRIPTION_LENGTH) : undefined,
@@ -383,6 +382,9 @@ function streamTogether(item, avatar) {
 export function isMediaUpcoming(item) {
   return item.isUpcoming === true && !item.isLive && (item.published === null || item.published > now.value)
 }
+
+/** How many others the limit of a channel hides from a feed. @param {number | undefined} count */
+const hiddenVideosText = (count = 0) => count > 0 ? t('Channel.More videos hidden', { count: formatNumber(count) }, count) : undefined
 
 /** Items of other sites and feeds. @param {any} data @param {ItemContext} context */
 function formatMedia(data, context) {
@@ -462,6 +464,7 @@ function formatMedia(data, context) {
     date: item.published == null || item.isLive
       ? undefined
       : context.page === 'history' || (getters.getShowExactPublishDates && item.published <= now.value) ? dateText(item.published) : relativeText(item.published),
+    hiddenVideos: hiddenVideosText(item.subscriptionHiddenVideoCount),
     category,
     watchDate: watched ? watchDateText(history) : undefined,
     chapters: chapters.map((/** @type {any} */ chapter, /** @type {number} */ index) => {

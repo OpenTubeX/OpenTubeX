@@ -170,6 +170,7 @@ export const SETTING_TARGETS = [
   { row: 'musicVisualizer', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Music Visualizer'], settings: ['musicVisualizer'], icon: 'music' },
   { row: 'pauseOnStreamRecovery', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Pause on Stream Recovery'], settings: ['pauseOnStreamRecovery'], icon: 'pause' },
   { row: 'continuePlaybackWhenScreenIsLocked', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Continue Playback When Screen Is Locked'], settings: ['continuePlaybackWhenScreenIsLocked'], icon: 'lock' },
+  { row: 'batteryExemption', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Unrestricted Battery Use'], settings: [], icon: 'battery-charging' },
   { row: 'switchToAudioInBackground', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Switch to Audio in Background'], settings: ['switchToAudioInBackground'], icon: 'headphones' },
   { row: 'ignoreHeadphoneControls', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Ignore Headphone Controls'], settings: ['ignoreHeadphoneControls'], icon: 'ban' },
   { row: 'seekWithHeadphoneControls', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Seek With Headphone Controls'], settings: ['seekWithHeadphoneControls'], icon: 'forward-fast' },

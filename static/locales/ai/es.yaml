@@ -1126,6 +1126,7 @@ Settings:
       Unavailable: No se pudieron ajustar los controles de reproducción.
     yt-dlp Streaming: "Streaming con yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuar la reproducción con la pantalla bloqueada'
+    Unrestricted Battery Use: "Uso de batería sin restricciones"
     Switch to Audio in Background: 'Cambiar a formatos de audio en segundo plano'
     Ignore Headphone Controls: 'Ignorar los controles de los auriculares'
     Seek With Headphone Controls: "Retroceder y avanzar con los botones de los auriculares"
@@ -3151,6 +3152,7 @@ Tooltips:
     Pause When Muted: "Pausa el vídeo cuando lo silencias o bajas el volumen a 0, y lo reanuda cuando vuelves a subir el volumen. En Android e iOS, también se aplica al volumen multimedia del dispositivo."
     Continue Playback When Screen Is Locked: 'Mantiene el audio reproduciéndose en segundo plano y proporciona controles multimedia de Android. Desactívalo para pausar cuando la aplicación deje de estar visible.'
     Picture in Picture Buttons: "Los botones junto a Reproducir y Pausar. Si no están disponibles en un vídeo, aparecen los otros."
+    Unrestricted Battery Use: "Puede ayudar si tu teléfono detiene la reproducción en segundo plano."
     Switch to Audio in Background: 'Reproduce formatos de audio mientras la aplicación está en segundo plano o la pantalla está apagada, lo que ahorra datos y batería. La imagen en imagen mantiene el vídeo. El vídeo vuelve cuando abres la aplicación de nuevo. Requiere continuar la reproducción con la pantalla bloqueada.'
     Ignore Headphone Controls: 'Ignora los comandos de reproducción, pausa y salto de los dispositivos Bluetooth, los auriculares con cable y las teclas multimedia de los teclados, para que los toques accidentales en los auriculares no interrumpan la reproducción. Los controles de la aplicación y de la notificación multimedia siguen funcionando.'
     Seek With Headphone Controls: "Los botones siguiente y anterior de los dispositivos Bluetooth, los auriculares con cable y los teclados avanzan y retroceden dentro del vídeo en lugar de cambiar de vídeo. Si no se puede avanzar ni retroceder en un vídeo, como en algunas emisiones en directo, siguen cambiando de vídeo. Los controles de la notificación multimedia no cambian."

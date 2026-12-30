@@ -107,8 +107,12 @@ test.describe('completed download filters', () => {
     const toggleFilters = page.locator('.downloadSectionHeading').getByRole('button', { name: 'Search Filters' })
     await toggleFilters.click()
     const scrollDown = async () => {
-      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+      // Rows that mount at the end can be taller than estimated, such as with a long file path.
+      await expect.poll(() => scroller.evaluate(async element => {
+        element.scrollTop = element.scrollHeight
+        for (let frame = 0; frame < 3; frame++) await new Promise(resolve => requestAnimationFrame(resolve))
+        return element.scrollTop > 0 && element.scrollHeight - element.clientHeight - element.scrollTop <= 1
+      })).toBe(true)
     }
     const expectClamped = async () => {
       await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)

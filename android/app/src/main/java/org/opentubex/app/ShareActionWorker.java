@@ -15,10 +15,10 @@ import androidx.work.WorkerParameters;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Runs the actions the share menu queued: the app's renderer runs them if it
+ * Runs the actions the share menu and upload notifications queued: the app's renderer runs them if it
  * is loaded, otherwise a hidden one does. Android would freeze or end the
- * process while the renderer runs them, as the share menu's activity already
- * finished.
+ * process while the renderer runs them, as the share menu's activity or the
+ * notification's receiver already finished.
  */
 public final class ShareActionWorker extends Worker {
     private static final String WORK = "share-actions";

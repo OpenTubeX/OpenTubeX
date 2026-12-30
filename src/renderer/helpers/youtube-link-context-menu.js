@@ -3,6 +3,9 @@ import { videoLinkDownloadPrompt } from './contextMenuPrompts'
 import {
   getExternalMediaLinkDetails,
   getExternalMediaLinkMenuItems,
+  loadMediaLinkEntry,
+  markMediaLinkAsWatched,
+  quickBookmarkMenuItems,
   removeFromHistoryMenuItem,
   showHistoryUpdateFailed,
   unwatchMenuItem
@@ -12,6 +15,8 @@ import { getPlatformChannelRoute } from '../../platforms/routes'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
+import { saveVideoAsWatched } from './markAsWatched'
+import { loadVideoDetails } from './videoDetails'
 import { openElsewhereMenuItems } from './openElsewhereMenuItems'
 import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
@@ -155,59 +160,82 @@ export function getVideoLinkDetails(link) {
 }
 
 /**
- * The video's details for the watch queue, a playlist or the history. The
- * history has them already, otherwise they load like for shared links.
- * @param {string} videoId
- * @param {boolean} forHistory Whether the details replace the history record, which then must have been read. An entry
- *   saved while the video was live or upcoming then loads its current state, keeping its progress.
- */
-async function loadVideo(videoId, forHistory) {
-  // Startup may not have read the history yet
-  try {
-    await store.dispatch('ensureHistoryEntries', [videoId])
-  } catch (error) {
-    // A record built without the stored one would replace its details.
-    if (forHistory) throw error
-    console.error(error)
-  }
-  const entry = store.getters.getHistoryCacheById[videoId]
-  if (entry && (!forHistory || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
-  // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
-  const { loadVideoMetadata } = await import('./videoMetadata')
-  const video = await loadVideoMetadata(videoId, new AbortController().signal)
-  if (!entry) return video
-  // Only the state, since the backends don't load every detail the entry has
-  return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
-}
-
-/**
  * Runs an action with the video's details, or reports that they didn't load.
  * An action whose details load after a profile switch is dropped, so that it
  * can't write into the other profile's data.
+ * @template Result
  * @param {string} videoId
  * @param {(key: string) => string} t
- * @param {(video: object) => unknown} action
- * @param {boolean} [forHistory] See `loadVideo`
+ * @param {(video: object) => Result} action
+ * @param {boolean} [forHistory] See `loadVideoDetails`
+ * @returns {Promise<Awaited<Result> | null>} the action's result, or null without the details
  */
 async function withVideo(videoId, t, action, forHistory = false) {
   const scope = getDataScope()
   let video
   try {
-    video = await loadVideo(videoId, forHistory)
+    video = await loadVideoDetails(videoId, forHistory)
   } catch (error) {
     console.error('Unable to load video information for a link', error)
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
-    return
+    return null
   }
-  if (scope !== getDataScope()) return
-  await action(video)
+  if (scope !== getDataScope()) return null
+  return await action(video)
+}
+
+/**
+ * Loads the playlist entry of what a link plays, or reports that it didn't load.
+ * @param {VideoLink | import('./external-media-link-context-menu').ExternalMediaLink} link
+ * @param {(key: string) => string} t
+ * @returns {Promise<object | null>}
+ */
+export function loadLinkPlaylistEntry(link, t) {
+  if ('externalUrl' in link) return loadMediaLinkEntry(link.externalUrl, t)
+  const { videoId } = link
+  // Like video cards, playlists don't keep descriptions or watch progress
+  return withVideo(videoId, t, ({ title, author, authorId, lengthSeconds, published }) => (
+    { videoId, title, author, authorId, lengthSeconds, published }
+  ))
+}
+
+/**
+ * @param {VideoLink | import('./external-media-link-context-menu').ExternalMediaLink} link
+ * @param {(key: string) => string} t
+ * @param {boolean} [fully] whether it also counts as played to its end
+ */
+export function markLinkAsWatched(link, t, fully = false) {
+  if ('externalUrl' in link) return markMediaLinkAsWatched(link.externalUrl, t, fully)
+  const { videoId } = link
+  const thumbnail = getLinkThumbnail(videoId)
+  // `loadVideoDetails` returns the history entry if there is one, which keeps its progress,
+  // with the current state of a stream that was live when it was saved
+  return withVideo(videoId, t, async (video) => {
+    // Like video cards, which offer it only for videos that already ended
+    if (!canMarkHistoryEntryAsWatched(video)) {
+      showToast({ message: t('Video.Live videos cannot be marked as watched'), image: thumbnail, icon: ['fas', 'circle-exclamation'] })
+      return
+    }
+    if (!await saveVideoAsWatched(videoId, video, fully)) {
+      showHistoryUpdateFailed(t)
+      return
+    }
+    showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
+  }, true)
+}
+
+/** @param {string} videoId */
+function getLinkThumbnail(videoId) {
+  const { getBackendPreference, getCurrentInvidiousInstanceUrl, getThumbnailPreference } = store.getters
+  return getVideoThumbnailUrl(videoId, getBackendPreference, getCurrentInvidiousInstanceUrl, getThumbnailPreference)
 }
 
 /**
  * Commands for a linked video, like those of video cards.
  * @param {VideoLink | import('./external-media-link-context-menu').ExternalMediaLink} video
  * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
- * @param {{ morphFrom?: Element | null }} [options] the link, which morphs into new tabs
+ * @param {{ morphFrom?: Element | null, hasPlaylistButton?: boolean }} [options] `morphFrom` is the link, which
+ *   morphs into new tabs. The menu leaves out "Add to Playlist" for links that have a button for it.
  * @returns {object[]}
  */
 export function getVideoLinkMenuItems(video, i18n, options = {}) {
@@ -216,16 +244,17 @@ export function getVideoLinkMenuItems(video, i18n, options = {}) {
 }
 
 /**
- * @param {VideoLink} video
+ * @param {VideoLink} link
  * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
- * @param {{ morphFrom?: Element | null }} [options]
+ * @param {{ morphFrom?: Element | null, hasPlaylistButton?: boolean }} [options]
  * @returns {object[]}
  */
-function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, { t, locale }, { morphFrom = null } = {}) {
+function getYouTubeVideoLinkMenuItems(link, { t, locale }, { morphFrom = null, hasPlaylistButton = false } = {}) {
+  const { videoId, title, query, avatar = null } = link
   const path = `/watch/${videoId}`
   const playlistId = query.playlistId ?? ''
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
-  const thumbnail = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference, invidiousUrl, store.getters.getThumbnailPreference)
+  const thumbnail = getLinkThumbnail(videoId)
   const displayTitle = title || videoId
   const items = openElsewhereMenuItems(t, options => openInternalPath({ path, query, title: title || undefined, avatar, morphFrom, ...options }))
 
@@ -239,25 +268,20 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   })
   items.push(
     { type: 'separator' },
-    { label: t('Video.Play Next'), shortLabel: t('Video.Play Next'), quickAction: true, icon: ['fas', 'play-next'], run: () => addToQueue(true) },
-    { label: t('Video.Add to Queue'), shortLabel: t('Video.Queue'), quickAction: true, icon: ['fas', 'add-to-queue'], run: () => addToQueue(false) },
-    {
-      label: t('User Playlists.Add to Playlist'),
-      icon: ['fac', 'playlist-add'],
-      run: () => withVideo(videoId, t, video => store.dispatch('showAddToPlaylistPromptForManyVideos', {
-        // Like video cards, playlists don't keep descriptions or watch progress
-        videos: [{
-          videoId,
-          title: video.title,
-          author: video.author,
-          authorId: video.authorId,
-          lengthSeconds: video.lengthSeconds,
-          published: video.published
-        }]
-      }))
-    },
-    { type: 'separator' }
+    { label: t('Video.Play Next'), actionId: 'playNext', shortLabel: t('Video.Play Next'), quickAction: true, icon: ['fas', 'play-next'], run: () => addToQueue(true) },
+    { label: t('Video.Add to Queue'), actionId: 'addToQueue', shortLabel: t('Video.Queue'), quickAction: true, icon: ['fas', 'add-to-queue'], run: () => addToQueue(false) }
   )
+  if (!hasPlaylistButton && !store.getters.getHidePlaylists) {
+    items.push({
+      label: t('User Playlists.Add to Playlist'),
+      icon: store.getters.getPlaylistVideoCounts.has(videoId) ? ['fac', 'playlist-check'] : ['fac', 'playlist-add'],
+      run: async () => {
+        const video = await loadLinkPlaylistEntry(link, t)
+        if (video) store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: [video] })
+      }
+    }, ...quickBookmarkMenuItems(videoId, thumbnail, () => loadLinkPlaylistEntry(link, t)))
+  }
+  items.push({ type: 'separator' })
 
   const historyEntry = store.getters.getHistoryCacheById[videoId]
   if (isHistoryEntryWatched(historyEntry)) {
@@ -265,38 +289,16 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   } else {
     items.push({
       label: t('Video.Mark As Watched'),
+      actionId: 'history',
       icon: ['fas', 'eye'],
-      // `loadVideo` returns the history entry if there is one, which keeps its progress,
-      // with the current state of a stream that was live when it was saved
-      run: () => withVideo(videoId, t, async (video) => {
-        // Like video cards, which offer it only for videos that already ended
-        if (!canMarkHistoryEntryAsWatched(video)) {
-          showToast({ message: t('Video.Live videos cannot be marked as watched'), image: thumbnail, icon: ['fas', 'circle-exclamation'] })
-          return
-        }
-        const saved = await store.dispatch('updateHistory', {
-          ...video,
-          videoId,
-          watchProgress: video.watchProgress ?? 0,
-          isWatched: true,
-          timeWatched: video.timeWatched ?? Date.now(),
-          isLive: false,
-          isStation: false,
-          isUpcoming: false,
-          type: 'video'
-        })
-        if (saved === false) {
-          showHistoryUpdateFailed(t)
-          return
-        }
-        showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
-      }, true)
+      run: () => markLinkAsWatched(link, t)
     })
   }
   if (historyEntry) items.push(removeFromHistoryMenuItem(videoId, thumbnail, t))
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download'),
+      actionId: 'download',
       target: () => ({ videoId, title: displayTitle, thumbnail }),
       customize: () => { videoLinkDownloadPrompt.value = { videoId, title: displayTitle, thumbnail } },
       t,
@@ -313,11 +315,13 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   const youTubeUrl = `https://www.youtube.com/watch?v=${videoId}${youTubeParameters.size > 0 ? `&${youTubeParameters}` : ''}`
   const copyItems = [{
     label: t('Context Menu.Copy YouTube Link'),
+    actionId: 'copyYoutube',
     icon: ['fab', 'youtube'],
     run: () => copyToClipboard(youTubeShareUrl, { messageOnSuccess: t('Share.YouTube URL copied to clipboard') })
   }]
   const openItems = [{
     label: t('Video.Open in YouTube'),
+    actionId: 'openYoutube',
     icon: ['fab', 'youtube'],
     run: () => openExternalLink(youTubeUrl)
   }]

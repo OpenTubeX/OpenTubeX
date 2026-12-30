@@ -123,6 +123,11 @@ const props = defineProps({
   videoData: {
     type: Object,
     required: true
+  },
+  /** Loads what playlists save, or null when that failed, for videos whose `videoData` lacks details. */
+  loadVideoData: {
+    type: Function,
+    default: null
   }
 })
 
@@ -279,16 +284,24 @@ async function togglePlaylist(playlist) {
   } else {
     // Concurrent activations are collapsed by the store, so a rapid second
     // click (or the quick bookmark button) cannot append a duplicate entry
-    await saveVideoInPlaylist(playlist, props.videoData, videoThumbnail.value)
+    const image = videoThumbnail.value
+    const videoData = await getVideoData()
+    if (videoData) await saveVideoInPlaylist(playlist, videoData, image)
   }
 }
 
-function openCreatePlaylistPrompt() {
+async function getVideoData() {
+  return props.loadVideoData ? await props.loadVideoData() : props.videoData
+}
+
+async function openCreatePlaylistPrompt() {
   closeDropdown()
+  const videoData = await getVideoData()
+  if (!videoData) return
   store.dispatch('showCreatePlaylistPrompt', {
     title: store.getters.getNewPlaylistDefaultProperties.title || '',
     // The new playlist is created with this video already in it
-    videos: [{ ...props.videoData }],
+    videos: [{ ...videoData }],
   })
 }
 </script>

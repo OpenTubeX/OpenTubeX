@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
@@ -65,6 +66,7 @@ import org.opentubex.app.player.stage.PlayerStage
 @Immutable
 private data class Fit(
     val hidesHighlightLabel: Boolean = false,
+    val hidesChapterChevron: Boolean = false,
     val compactsChapter: Boolean = false,
     val stacksTimes: Boolean = false,
     val tightensTimes: Boolean = false,
@@ -75,6 +77,7 @@ private data class Fit(
         val STEPS: List<Fit> = buildList {
             add(Fit())
             add(last().copy(hidesHighlightLabel = true))
+            add(last().copy(hidesChapterChevron = true))
             add(last().copy(compactsChapter = true))
             add(last().copy(stacksTimes = true))
             add(last().copy(tightensTimes = true))
@@ -82,6 +85,10 @@ private data class Fit(
         }
     }
 }
+
+/** The chapter's title narrows to the first width before its button drops the chevron, and to the second before it turns into an icon. */
+private val MIN_CHAPTER_TITLE_WIDTH_WITH_CHEVRON = 60.dp
+private val MIN_CHAPTER_TITLE_WIDTH = 36.dp
 
 /** The IDs of the setting `controlBarButtons` that phones and tablets show. */
 private val BAR_BUTTONS = setOf("timestampMarker", "captions", "menu", "rotateScreen", "fullscreen", "pictureInPicture")
@@ -123,11 +130,12 @@ internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Bo
 
     // The first arrangement that fits is measured with the real texts.
     SubcomposeLayout(modifier.fillMaxWidth().height(BAR_HEIGHT)) { constraints ->
-        val row = @Composable { fit: Fit, showsOthers: Boolean ->
+        val row = @Composable { fit: Fit, showsOthers: Boolean, narrowsTitle: Boolean ->
             Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
                 TimeDisplay(model, state, isGlass, fit.stacksTimes, fit.tightensTimes)
                 if (showsOthers) Row(fades, verticalAlignment = Alignment.CenterVertically) {
-                    if ("chapters" in buttons && model.chapters.isNotEmpty()) ChapterButton(model, isGlass, fit.compactsChapter)
+                    // Without a limit, a weight would leave it no width at all.
+                    if ("chapters" in buttons && model.chapters.isNotEmpty()) ChapterButton(model, isGlass, fit, narrowsTitle, if (narrowsTitle) Modifier else Modifier.weight(1f, fill = false))
                     if (highlight != null) HighlightButton(isGlass, showsLabel = model.sponsorBlock.showsHighlightLabel && !fit.hidesHighlightLabel) { model.sponsorBlock.skipToHighlight() }
                 }
             }
@@ -139,23 +147,28 @@ internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Bo
         }
         val loose = Constraints(maxHeight = constraints.maxHeight)
         val quick = if (showsQuickSpeeds && speedIsAdjustable) subcompose("speeds") { Box(fades) { if (others > 0f) QuickSpeedBar(model, state, isGlass) } } else emptyList()
-        val minimumQuick = if (quick.isEmpty()) 0 else 180.dp.roundToPx()
-        var chosen = Fit.STEPS.last()
-        for ((index, fit) in Fit.STEPS.withIndex()) {
-            val width = subcompose("start$index") { row(fit, true) }.sumOf { it.measure(loose).width } + subcompose("end$index") { end(fit) }.sumOf { it.measure(loose).width }
-            chosen = fit
-            if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) break
+        val reservedQuick = if (quick.isEmpty()) 0 else minOf(180.dp.roundToPx(), quick.sumOf { it.maxIntrinsicWidth(constraints.maxHeight) }) + 7.dp.roundToPx()
+        val leastStartWidths = HashMap<Fit, Int>()
+        fun fits(key: String, fit: Fit): Boolean {
+            val startWidth = subcompose("start$key") { row(fit, true, true) }.sumOf { it.measure(loose).width }
+            val endWidth = subcompose("end$key") { end(fit) }.sumOf { it.measure(loose).width }
+            leastStartWidths[fit] = startWidth
+            return startWidth + endWidth + reservedQuick <= constraints.maxWidth
         }
-        // What moved into the menu can leave the time its room again.
-        if ("pictureInPicture" in chosen.hidden && chosen.tightensTimes) {
-            val loosened = chosen.copy(tightensTimes = false)
-            val width = subcompose("start-loose") { row(loosened, true) }.sumOf { it.measure(loose).width } + subcompose("end-loose") { end(loosened) }.sumOf { it.measure(loose).width }
-            if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) chosen = loosened
+        var chosen = Fit.STEPS.withIndex().firstOrNull { (index, fit) -> fits("$index", fit) }?.value ?: Fit.STEPS.last()
+        // Stacked times and what moved into the menu can leave the chapter's title and the time their room again.
+        if (chosen.stacksTimes) {
+            val restored = listOf<(Fit) -> Fit>({ it.copy(compactsChapter = false) }, { it.copy(tightensTimes = false) }, { it.copy(hidesChapterChevron = false) })
+            restored.forEachIndexed { index, restore ->
+                val fit = restore(chosen)
+                if (fit != chosen && fits("-restored$index", fit)) chosen = fit
+            }
         }
-        val startPart = subcompose("start") { row(chosen, others > 0f) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
         val endPart = if (others == 0f) emptyList() else subcompose("end") { Box(fades) { end(chosen) } }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
-        val startWidth = startPart.sumOf { it.width }
         val endWidth = endPart.sumOf { it.width }
+        val startRoom = maxOf(constraints.maxWidth - endWidth - reservedQuick, leastStartWidths.getValue(chosen))
+        val startPart = subcompose("start") { row(chosen, others > 0f, false) }.map { it.measure(loose.copy(maxWidth = startRoom)) }
+        val startWidth = startPart.sumOf { it.width }
         val quickPart = quick.map { it.measure(loose.copy(maxWidth = (constraints.maxWidth - startWidth - endWidth - 7.dp.roundToPx()).coerceAtLeast(0))) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             startPart.forEach { it.place(0, 0) }
@@ -244,8 +257,9 @@ private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean
     }
 }
 
+/** The current chapter, whose title takes the room that is left, or with [narrowsTitle] the least that it needs. */
 @Composable
-private fun ChapterButton(model: PlayerModel, isGlass: Boolean, isCompact: Boolean) {
+private fun ChapterButton(model: PlayerModel, isGlass: Boolean, fit: Fit, narrowsTitle: Boolean, modifier: Modifier) {
     val isOpen = if (PlayerStage.fullscreen.isActive) PlayerStage.docks.isOpen("chapters") else PlayerStage.isPhone && model.offers.panels.open == "chapters"
     val active = Otx.colors.played
     val corner = 20.dp * Otx.shapes.roundness
@@ -253,7 +267,7 @@ private fun ChapterButton(model: PlayerModel, isGlass: Boolean, isCompact: Boole
     val title = model.chapters.getOrNull(model.currentChapter)?.title ?: model.video.chapters.title
     PlayerSurface(
         t("Chapters.Chapters"), { model.openChapters() },
-        Modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass).then(if (!isOpen) Modifier else Modifier.drawBehind {
+        modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass).then(if (!isOpen) Modifier else Modifier.drawBehind {
             val line = 1.dp.toPx()
             val area = Size(size.width - line, 40.dp.toPx() - line)
             val start = Offset(line / 2, (size.height - area.height) / 2)
@@ -262,10 +276,12 @@ private fun ChapterButton(model: PlayerModel, isGlass: Boolean, isCompact: Boole
             drawRoundRect(active.copy(alpha = 0.6f), start, area, radius, Stroke(line))
         }),
     ) {
-        if (isCompact) Box(Modifier.width(BAR_HEIGHT), Alignment.Center) { FtIcon("player:chapters", null, Modifier.size(24.dp), if (isOpen) active else OnVideo) }
-        else Row(Modifier.widthIn(max = minOf(260.dp, Otx.window.width * 0.28f)).padding(start = 12.dp, end = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f, fill = false), OnVideo, style = Otx.type.caption.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            FtIcon("angle-right", null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, OnVideo)
+        val showsChevron = !fit.hidesChapterChevron
+        if (fit.compactsChapter) Box(Modifier.width(BAR_HEIGHT), Alignment.Center) { FtIcon("player:chapters", null, Modifier.size(24.dp), if (isOpen) active else OnVideo) }
+        else Row(Modifier.widthIn(max = 260.dp).padding(start = if (showsChevron) 12.dp else 10.dp, end = if (showsChevron) 9.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            val widest = if (!narrowsTitle) Dp.Unspecified else if (showsChevron) MIN_CHAPTER_TITLE_WIDTH_WITH_CHEVRON else MIN_CHAPTER_TITLE_WIDTH
+            Text(title, Modifier.weight(1f, fill = false).widthIn(max = widest), OnVideo, style = Otx.type.caption.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (showsChevron) FtIcon("angle-right", null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, OnVideo)
         }
     }
 }

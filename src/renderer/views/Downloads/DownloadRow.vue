@@ -437,6 +437,7 @@ import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
@@ -582,6 +583,7 @@ function getThumbnailSwipeAction(direction) {
               explicitFields: !watched && fully ? ['watchProgress'] : [],
             })
         if (saved === false) failed.push(listed.videoId)
+        else if (!watched) removeWatchedVideoNotifications([listed.videoId])
       }
       if (failed.length > 0) {
         console.error('The history could not be updated for', failed)

@@ -1,4 +1,4 @@
-import { BrowserWindow, Notification } from 'electron'
+import { app, BrowserWindow, Notification } from 'electron'
 import path from 'path'
 
 import { IpcChannels } from '../constants'
@@ -7,6 +7,7 @@ import { getDownloadTarget, getFeedItemNotificationTarget, isNotificationAboutRo
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { getMainTranslator } from './mainTranslator'
 import { supportsNativeNotifications } from './nativeNotifications'
+import { createNotificationActions } from './notificationActions'
 import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from './notificationHistory'
 import { loadNotificationImage, setNotificationImagesAllowed } from './notificationImage'
 import { createAppRouteUrl } from './openUrl'
@@ -24,8 +25,37 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDo
  * @param {string} options.rootAppUrl the app page that in-app routes open in
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
  * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
+ * @param {() => BrowserWindow | null} options.getMainWindow the window that was used last
+ * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for the buttons of system notifications when there is none
  */
-export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow }) {
+export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getMainWindow, getBackgroundWindow }) {
+  const notificationActions = createNotificationActions({
+    async notifyWindows() {
+      if (await getBackgroundWindow()) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+    },
+    getLastUsedWindow() {
+      const window = getMainWindow()
+      return window && !window.isDestroyed() ? window.webContents : null
+    }
+  })
+  /** @type {WeakSet<import('electron').WebContents>} */
+  const followedSenders = new WeakSet()
+  /**
+   * Hands the action of a window that closes or reloads to the other ones, or
+   * to the next one that opens, as opening one could keep the app from quitting.
+   * @param {import('electron').WebContents} sender
+   */
+  function releaseActionWhenGone(sender) {
+    if (followedSenders.has(sender)) return
+    followedSenders.add(sender)
+    const release = () => {
+      if (notificationActions.release(sender)) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+    }
+    sender.once('destroyed', release)
+    sender.on('render-process-gone', release)
+    sender.on('did-navigate', release)
+  }
+  app.on('browser-window-focus', (_event, window) => notificationActions.use(window.webContents))
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
     file: path.join(userDataPath, 'notification-history.json'),
@@ -105,6 +135,11 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     // Like system notifications, the bell only keeps them while it shows.
     if (notification && showsInAppNotifications(notificationMode)) return notificationHistory.record(notification)
   })
+  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (event, buttons) => notificationActions.configure(event.sender, buttons))
+  handleTrusted(IpcChannels.NOTIFICATION_ACTION_TAKE, ({ sender }, scope) => {
+    releaseActionWhenGone(sender)
+    return notificationActions.take(sender, scope)
+  }, null)
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
     const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return
@@ -150,27 +185,40 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
    * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null, isWanted?: () => boolean }} options
    */
   function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target, isWanted }) {
-    return notify({ title, body, thumbnail, createdAt, target, isWanted, showSystemNotification: isStillWanted => showSystemUrlNotification({ title, body, url, silent, thumbnail }, isStillWanted) })
+    return notify({ title, body, thumbnail, createdAt, target, isWanted, showSystemNotification: isStillWanted => showSystemUrlNotification({ title, body, url, silent, thumbnail, target }, isStillWanted) })
       .catch(error => console.error('Failed to show a notification', error))
   }
 
   const activeNotifications = new Set()
 
   /**
-   * @param {{ title: string, body: string, url: string, silent: boolean, thumbnail?: string }} options
+   * @param {{ title: string, body: string, url: string, silent: boolean, thumbnail?: string, target: import('../notificationHistory').NotificationHistoryTarget | null }} options
    * @param {() => boolean} isWanted whether notifications still show once the thumbnail loaded
    */
-  async function showSystemUrlNotification({ title, body, url, silent, thumbnail }, isWanted) {
+  async function showSystemUrlNotification({ title, body, url, silent, thumbnail, target }, isWanted) {
     if (!supportsNativeNotifications(Notification)) return
 
     const icon = await loadNotificationImage(thumbnail)
     if (!isWanted()) return
-    const notification = new Notification({ title, body, silent, ...(icon ? { icon } : {}) })
+    const buttons = notificationActions.getButtons(target)
+    const notification = new Notification({
+      title,
+      body,
+      silent,
+      ...(icon ? { icon } : {}),
+      actions: buttons.map(({ label }) => ({ type: /** @type {const} */ ('button'), text: label }))
+    })
     activeNotifications.add(notification)
     notification.once('close', () => activeNotifications.delete(notification))
     notification.once('click', () => {
       activeNotifications.delete(notification)
       openUrl(url)
+    })
+    notification.once('action', ({ actionIndex }) => {
+      activeNotifications.delete(notification)
+      buttons[actionIndex]?.run()
+      // Not every system closes a notification whose button was pressed.
+      notification.close()
     })
     notification.show()
     return notification

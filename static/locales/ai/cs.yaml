@@ -1181,6 +1181,7 @@ Settings:
       Unavailable: Nepodařilo se upravit ovládání přehrávání.
     yt-dlp Streaming: "Streamování přes yt-dlp"
     Continue Playback When Screen Is Locked: 'Pokračovat v přehrávání při zamčené obrazovce'
+    Unrestricted Battery Use: "Neomezené využití baterie"
     Switch to Audio in Background: 'Na pozadí přepnout na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovat ovládání ze sluchátek'
     Seek With Headphone Controls: "Přetáčet tlačítky na sluchátkách"
@@ -3191,6 +3192,7 @@ Tooltips:
     Pause When Muted: "Pozastaví video, když ho ztlumíte nebo snížíte hlasitost na 0, a obnoví ho, když hlasitost znovu zvýšíte. V systémech Android a iOS to platí i pro hlasitost médií zařízení."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk přehrávaný na pozadí a zpřístupní ovládání médií systému Android. Vypnutím se přehrávání pozastaví, jakmile aplikace přestane být viditelná.'
     Picture in Picture Buttons: "Tlačítka vedle přehrávání a pozastavení. Pokud pro video nejsou dostupná, zobrazí se místo nich ta druhá."
+    Unrestricted Battery Use: "Může pomoci, pokud telefon zastavuje přehrávání na pozadí."
     Switch to Audio in Background: 'Přehrává zvukové formáty, když aplikace běží na pozadí nebo je obrazovka vypnutá, což šetří data i baterii. Obraz v obraze video zachová. Video se vrátí, jakmile aplikaci znovu otevřete. Vyžaduje pokračování přehrávání při zamčené obrazovce.'
     Ignore Headphone Controls: 'Ignoruje příkazy k přehrávání, pozastavení a přeskočení z Bluetooth zařízení, kabelových sluchátek a multimediálních kláves na klávesnicích, aby náhodná klepnutí na sluchátka nepřerušila přehrávání. Ovládání v aplikaci a v oznámení médií funguje dál.'
     Seek With Headphone Controls: "Tlačítka další a předchozí na Bluetooth zařízeních, kabelových sluchátkách a klávesnicích přeskakují ve videu vpřed a zpět místo přepínání videí. Pokud video nelze přetáčet, například některé živé přenosy, dál přepínají videa. Ovládání v oznámení médií zůstává stejné."

@@ -5,8 +5,9 @@ import { loadModule } from '../helpers/load-module.mjs'
 const calls = []
 let loadThemes = async () => []
 let checkReplies = async () => calls.push('replies')
-/** @type {{ action: string, text: string, scope?: string | null }[]} */
+/** @type {{ id: string, action: string, text: string, scope?: string | null, fromNotification?: boolean }[]} */
 let sharedActions = []
+let sharedActionWorks = true
 /** @type {(() => Promise<unknown>) | null} */
 let notificationSync = null
 // Notifications wait for this sync, so it must not skip a recent one.
@@ -28,13 +29,15 @@ const { runAndroidBackgroundTasks } = await loadModule('src/renderer/startup/and
   pendingShareActions: async () => sharedActions.slice(),
   drainShareActions: async (run, accepts) => {
     for (const entry of sharedActions.filter(accepts)) {
+      const message = await run(entry)
+      if (message === false) continue
       sharedActions.splice(sharedActions.indexOf(entry), 1)
-      calls.push(`toast ${await run(entry)}`)
+      calls.push(`toast ${message}`)
     }
   },
   runShareAction: async action => {
     calls.push(`share ${action}`)
-    return { ok: true, message: `${action} done` }
+    return { ok: sharedActionWorks, message: `${action} ${sharedActionWorks ? 'done' : 'failed'}` }
   },
   // A profile that no longer exists shares its actions with the shared data.
   shareActionScope: scope => scope === 'deleted-profile' ? null : scope ?? null,
@@ -298,6 +301,23 @@ test('the share menu\'s actions run in the data of the profile they were shared 
   assert.ok(reset > queue && reset < calls.indexOf(SYNC))
   assert.ok(calls.lastIndexOf('setAllPlaylists []') > queue)
   assert.equal(calls.at(-1), 'finish')
+})
+
+test('a button of a notification that fails without the app is left to it, unlike shares, which tell the user', async () => {
+  calls.length = 0
+  sharedActionWorks = false
+  sharedActions = [
+    { id: '1', action: 'watched', text: 'https://youtu.be/abcdefghijk', fromNotification: true },
+    { id: '2', action: 'queue', text: 'https://youtu.be/abcdefghijk' },
+  ]
+  try {
+    await runAndroidBackgroundTasks(createStore(), 'share')
+    assert.deepEqual(sharedActions.map(({ id }) => id), ['1'])
+    assert.deepEqual(calls.filter(call => call.startsWith('toast')), ['toast queue failed'])
+  } finally {
+    sharedActionWorks = true
+    sharedActions = []
+  }
 })
 
 test('a renderer loaded for the share menu runs only its actions', async () => {

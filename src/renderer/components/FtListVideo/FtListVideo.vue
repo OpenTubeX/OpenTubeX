@@ -636,7 +636,7 @@ import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpe
 import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
-import { withThumbnail } from '../../helpers/notificationHistory'
+import { removeWatchedVideoNotifications, withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
@@ -2716,6 +2716,7 @@ async function markAsWatched(fullySeen = false) {
     showHistoryUpdateFailed()
     return
   }
+  removeWatchedVideoNotifications([videoId])
   // The card shows another video now, whose thumbnail the toast would show.
   if (id.value !== videoId) return
 

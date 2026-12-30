@@ -2,7 +2,7 @@
 // The channels the profile is subscribed to or follows, on every site, and its RSS feeds.
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import store from '../../renderer/store/index'
-import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
+import { getPlatformChannelKey, getPlatformChannelRoute, parsePlatformChannelKey, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
 import { moveItemToRenderedOrder } from '../../orderedItems'
 import { onLastUploadChange } from '../../renderer/helpers/channelIndex'
 import { formatDate } from '../../renderer/helpers/dateFormat.js'
@@ -261,8 +261,11 @@ export function createSubscribedChannels(input, page) {
   })
   watch(() => getters.getActiveProfile._id, () => { query.value = '' })
   const selectable = () => isListView.value ? shownEntries.value : []
-  /** Only YouTube channels have subscription settings, and can be unsubscribed from together. */
-  const onlyYouTubeSelected = () => [...selected.value].every(key => getters.getActiveSubscribedChannelIdSet.has(key))
+  const isSubscribed = (/** @type {string} */ key) => getters.getActiveSubscribedChannelIdSet.has(key)
+  /** Only YouTube channels can be unsubscribed from together. */
+  const onlyYouTubeSelected = () => [...selected.value].every(isSubscribed)
+  /** RSS feeds have other settings. */
+  const selectionHasSettings = () => [...selected.value].every(key => isSubscribed(key) || parsePlatformChannelKey(key) !== null)
   const followsAnything = () => getters.getSubscriptionRootProfile.subscriptions.length > 0 || getFollowedChannels().length > 0 || feeds().length > 0
 
   /** @param {Entry} entry */
@@ -350,7 +353,7 @@ export function createSubscribedChannels(input, page) {
       ids: [...selected.value],
       text: selected.value.size > 0 ? t('Profile.{number} selected', { number: selected.value.size }) : null,
       all: selectedShown === 0 ? 'off' : selectedShown === shown.length ? 'on' : 'mixed',
-      hasSettings: onlyYouTubeSelected(),
+      hasSettings: selectionHasSettings(),
       canUnsubscribe: !getters.getHideUnsubscribeButton && onlyYouTubeSelected(),
     }
   }

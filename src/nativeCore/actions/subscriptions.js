@@ -2,18 +2,19 @@
 // Subscriptions of YouTube channels, and follows of channels on other sites:
 // their buttons, settings and notifications.
 import { reactive } from 'vue'
+import { platformNotificationsAvailable, usePlatformFollowSettings } from '../../renderer/composables/usePlatformFollowSettings'
 import { useSubscriptionChannelSettings } from '../../renderer/composables/useSubscriptionChannelSettings'
 import store from '../../renderer/store/index'
-import { findPlatformMetadata, getPlatformChannelKey } from '../../platforms/routes.js'
+import { getPlatformChannelKey, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
 import { offerGroupsForFollowed } from '../../renderer/helpers/addToGroupToast'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannel, unsubscribeFromChannels } from '../../renderer/helpers/channel-subscriptions'
 import { confirmUnsubscription } from '../../renderer/helpers/contextMenuPrompts'
-import { supportsNotificationHistory } from '../../renderer/helpers/notificationHistory'
 import {
   findFollowedChannel,
   followPlatformChannel,
+  getFollowedChannels,
+  getMainNotificationType,
   getPlatformChannelNotifications,
-  PLATFORM_NOTIFICATION_TYPES,
   unfollowPlatformChannel,
   updatePlatformChannelNotifications,
 } from '../../renderer/helpers/platformFeed'
@@ -51,6 +52,23 @@ function savedChannels(ids) {
 
 /** @param {string[]} ids */
 const settingsOf = ids => useSubscriptionChannelSettings(() => savedChannels(ids))
+
+/** @param {string[]} keys their keys in the groups */
+function followedChannelsOf(keys) {
+  const wanted = new Set(keys)
+  return getFollowedChannels().filter(channel => wanted.has(getPlatformChannelKey(channel)))
+}
+
+/** What followed channels can notify about, and whether they do. @param {import('../../renderer/helpers/platformFeed').FollowedChannel[]} channels */
+export const followNotifications = channels => usePlatformFollowSettings(channels).notificationTypes.value
+  .map(({ id, label, icon, state }) => ({ id, label, icon: iconName(icon), state: stateOf(state) }))
+
+/** `count` is the limit, and null for the other choices. @param {number | null | undefined | 'mixed'} limit */
+const dailyLimit = limit => ({
+  choice: limit === 'mixed' ? 'mixed' : limit === undefined ? 'global' : limit === null ? 'unlimited' : 'count',
+  count: typeof limit === 'number' ? limit : null,
+  max: MAX_SUBSCRIPTION_DAILY_VIDEO_LIMIT,
+})
 
 const bellAvailable = () => supportsUploadNotifications && getters.getNotificationMode !== 'off'
 
@@ -101,14 +119,15 @@ function groupStates(ids) {
 
 /**
  * The settings of one channel, or of several that are changed together.
- * @param {{ ids: string[] }} input
+ * @param {{ ids: string[] }} input their keys in the groups. Only several can have channels on other platforms.
  */
 function subscriptionOptions({ ids }) {
   const [id] = ids
   const single = ids.length === 1
-  const subscribed = !single || getters.getActiveSubscribedChannelIdSet.has(id)
+  const followed = followedChannelsOf(ids)
+  const followedPlatforms = new Set(followed.map(channel => channel.platform))
+  const subscribed = single ? getters.getActiveSubscribedChannelIdSet.has(id) : savedChannels(ids).length > 0
   const settings = settingsOf(ids)
-  const limit = settings.selectedDailyVideoLimit.value
   const profiles = sharingProfiles()
   const active = getters.getActiveProfile._id
   const canNotify = bellAvailable()
@@ -125,13 +144,15 @@ function subscriptionOptions({ ids }) {
             notifies: canNotify ? stateOf(settings.selectedNotificationFeedTypeStates.value[type]) : null,
           })),
           notificationsOff: single && canNotify && !savedChannels(ids).some(channel => hasSubscriptionNotifications(settings.channelSettings(channel))),
-          /** `count` is the limit, and null for the other choices. */
-          dailyLimit: {
-            choice: limit === 'mixed' ? 'mixed' : limit === undefined ? 'global' : limit === null ? 'unlimited' : 'count',
-            count: typeof limit === 'number' ? limit : null,
-            max: MAX_SUBSCRIPTION_DAILY_VIDEO_LIMIT,
-          },
+          dailyLimit: dailyLimit(settings.selectedDailyVideoLimit.value),
           membersOnly: settings.restrictedPlaybackConfigured.value ? stateOf(settings.selectedMembersOnlyState.value) : null,
+        }
+      : null,
+    follow: followed.length > 0
+      ? {
+          platforms: PLATFORM_METADATA.filter(platform => followedPlatforms.has(platform.id)).map(platform => ({ name: platform.name, icon: iconName(PLATFORM_ICONS[platform.id]) })),
+          notifications: followNotifications(followed),
+          dailyLimit: dailyLimit(usePlatformFollowSettings(followed).dailyLimit.value),
         }
       : null,
     profiles: single && profiles.length > 1
@@ -242,16 +263,15 @@ export const subscriptionApi = {
 
   'follow.toggle': toggleFollow,
   'follow.setBell': setFollowBell,
-  /** @param {{ platform: string, id: string, type: 'live' | 'videos' | 'clips' }} input */
-  'follow.toggleNotification': async ({ platform, id, type }) => {
-    const channel = findFollowedChannel(platform, id)
-    if (!channel) return
+  /** Changes what followed channels notify about. Mixed ones turn on. @param {{ ids: string[], type: 'live' | 'videos' | 'clips' }} input */
+  'follow.toggleNotification': async ({ ids, type }) => {
     // The selection is no longer what the bell confirmed.
     latestBell++
     bellToast?.abort()
-    const current = getPlatformChannelNotifications(channel)
-    await updatePlatformChannelNotifications(channel, current.includes(type) ? current.filter(item => item !== type) : [...current, type])
+    await usePlatformFollowSettings(followedChannelsOf(ids)).toggleNotification(type)
   },
+  /** @param {{ ids: string[], limit: 'global' | 'unlimited' | number }} input */
+  'follow.setDailyLimit': ({ ids, limit }) => usePlatformFollowSettings(followedChannelsOf(ids)).updateDailyLimit(String(limit)),
 }
 
 /** Follows that are being saved, whose buttons wait. */
@@ -260,24 +280,14 @@ const busyFollows = reactive(new Set())
 /** What the follow button of a channel on another site shows. @param {{ platform: string, id: string }} input */
 function followButton({ platform, id }) {
   const channel = findFollowedChannel(platform, id)
-  const metadata = findPlatformMetadata(platform)
-  // Other platforms' live streams aren't announced.
-  const canNotify = supportsNotificationHistory && metadata?.liveNotifications === true && channel && getters.getNotificationMode !== 'off'
-  const notifications = channel ? getPlatformChannelNotifications(channel) : []
-  const labels = { live: t('Global.Live'), videos: t('Global.Videos'), clips: t('Subscriptions.Platforms.Clips') }
-  const icons = { live: 'tower-broadcast', videos: 'video', clips: 'film' }
   return {
     followed: Boolean(channel),
     label: channel ? t('Subscriptions.Platforms.Following') : t('Subscriptions.Platforms.Follow'),
     busy: busyFollows.has(`${platform}:${id}`),
-    bell: canNotify ? { on: notifications.length > 0, label: t('Channel.Notify about new uploads') } : null,
+    bell: channel && platformNotificationsAvailable() ? { on: getPlatformChannelNotifications(channel).length > 0, label: t('Channel.Notify about new uploads') } : null,
     optionsLabel: t('Subscriptions.Platforms.Follow Settings'),
     /** Its key in the groups. */
     key: channel ? getPlatformChannelKey(channel) : null,
-    notifications: canNotify
-      ? PLATFORM_NOTIFICATION_TYPES.filter(type => type !== 'clips' || metadata?.feedClips === true)
-          .map(type => ({ id: type, label: labels[type], icon: icons[type], on: notifications.includes(type) }))
-      : [],
   }
 }
 
@@ -306,15 +316,18 @@ async function toggleFollow({ platform, id }) {
   }
 }
 
-/** Turning notifications on starts with live streams, which also show without a refresh of the feed. @param {{ platform: string, id: string, enabled: boolean }} input */
+/** @param {{ platform: string, id: string, enabled: boolean }} input */
 async function setFollowBell({ platform, id, enabled }) {
   const bell = ++latestBell
   const channel = findFollowedChannel(platform, id)
   if (!channel) return
-  const saved = await updatePlatformChannelNotifications(channel, enabled ? ['live'] : [])
+  const type = getMainNotificationType(platform)
+  const saved = await updatePlatformChannelNotifications([channel], () => enabled ? [type] : [])
   if (!saved || bell !== latestBell) return
   if (!enabled) {
     showBellToast({ message: t('Channel.Upload Notifications Off', { channelName: channel.name }), icon: ['fas', 'bell-slash'] })
+  } else if (type === 'videos') {
+    showBellToast({ message: t('Channel.Upload Notifications On', { channelName: channel.name }), icon: ['fas', 'bell'] })
   } else if (getters.getTwitchLiveNotifications) {
     showBellToast({ message: t('Subscriptions.Platforms.Live Notifications On', { channel: channel.name }), icon: ['fas', 'bell'] })
   } else {

@@ -8,6 +8,7 @@ import {
   getRetentionCutoff,
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 
 // Skips the datastore's cleanup query when nothing has expired. Records
 // without a watch time never match it.
@@ -348,7 +349,9 @@ const actions = {
         .map(record => ({ ...record, isWatched: true }))
       if (records.length === 0) return 0
       // Tells the listened episode cleanup that this isn't listening
-      return await dispatch('updateSubscriptionHistory', { records, bulk: true })
+      const markedCount = await dispatch('updateSubscriptionHistory', { records, bulk: true })
+      removeWatchedVideoNotifications(records.map(record => record.videoId))
+      return markedCount
     } catch (errMessage) {
       console.error(errMessage)
       return 0

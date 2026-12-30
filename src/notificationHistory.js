@@ -289,6 +289,31 @@ export function getNotificationOpenFeedItem(url) {
   return getFeedItemNotificationTarget(new URL(url).searchParams.get('feedItem'))
 }
 
+/** @typedef {'playlist' | 'queue' | 'watched'} NotificationAction the `ShareAction` a button of a system notification runs */
+
+/**
+ * What the buttons of a system notification do, which only those about videos
+ * and RSS feed items have, and the address they act on. Mirrored by
+ * UploadNotifications.java.
+ * @param {NotificationHistoryTarget | null} target
+ * @returns {{ actions: NotificationAction[], text: string }}
+ */
+export function getNotificationActions(target) {
+  if (target?.kind === 'feed-item') {
+    const query = new URLSearchParams({ feedItem: target.query?.url ?? '' })
+    return { actions: ['playlist', 'queue', 'watched'], text: `opentubex://notification?${query}` }
+  }
+  const videoId = target && ['video', 'short', 'live'].includes(target.kind) && target.path.startsWith('/watch/')
+    ? target.path.slice('/watch/'.length)
+    : null
+  if (!videoId) return { actions: [], text: '' }
+  return {
+    // A stream counts as watched only once it ended.
+    actions: target?.kind === 'live' ? ['playlist', 'queue'] : ['playlist', 'queue', 'watched'],
+    text: `https://www.youtube.com/watch?v=${videoId}`
+  }
+}
+
 /**
  * Where a download notification leads: the downloaded video, or the downloads
  * for other files, which the player cannot play.

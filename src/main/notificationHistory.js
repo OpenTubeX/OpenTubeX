@@ -169,7 +169,7 @@ export function createNotificationHistory({ file, dismissalsFile, onChange, onDi
 
 /**
  * Keeps system notifications in step with their entries: opening or
- * dismissing one marks its entry read, and reading or removing the entry closes it.
+ * dismissing one, or pressing one of its buttons, marks its entry read, and reading or removing the entry closes it.
  * @param {(id: string) => unknown} markRead
  * @param {NodeJS.Platform} [platform]
  */
@@ -183,10 +183,12 @@ export function createSystemNotificationLinks(markRead, platform = process.platf
      */
     link(entry, notification) {
       links.set(entry.id, notification)
-      notification.once('click', () => {
+      const open = () => {
         links.delete(entry.id)
         markRead(entry.id)
-      })
+      }
+      notification.once('click', open)
+      notification.once('action', open)
       notification.on('close', details => {
         // Windows also reports notifications that time out into the action
         // center, where closing them still removes them. macOS only reports

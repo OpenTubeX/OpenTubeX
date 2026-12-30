@@ -1182,6 +1182,7 @@ Settings:
       Unavailable: Tidak dapat menyesuaikan kontrol pemutaran.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Lanjutkan pemutaran saat layar terkunci'
+    Unrestricted Battery Use: "Penggunaan baterai tanpa batasan"
     Switch to Audio in Background: 'Beralih ke format audio di latar belakang'
     Ignore Headphone Controls: 'Abaikan kontrol headphone'
     Seek With Headphone Controls: "Mundur dan maju cepat dengan tombol headphone"
@@ -3208,6 +3209,7 @@ Tooltips:
     Pause When Muted: "Menjeda video saat Anda membisukannya atau menurunkan volumenya ke 0, dan melanjutkannya saat Anda menaikkan volume lagi. Di Android dan iOS, ini juga berlaku untuk volume media perangkat."
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Picture in Picture Buttons: "Tombol di samping Putar dan Jeda. Jika tidak tersedia untuk suatu video, tombol lainnya akan ditampilkan."
+    Unrestricted Battery Use: "Dapat membantu jika ponsel Anda menghentikan pemutaran di latar belakang."
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
     Seek With Headphone Controls: "Tombol berikutnya dan sebelumnya pada perangkat Bluetooth, headphone berkabel, dan keyboard memajukan dan memundurkan video, bukan mengganti video. Jika video tidak dapat dimajukan atau dimundurkan, seperti beberapa siaran langsung, tombol tersebut tetap mengganti video. Kontrol di notifikasi media tetap sama."

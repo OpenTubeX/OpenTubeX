@@ -414,6 +414,8 @@ data class SubscriptionOptions(
     val title: String = "",
     val description: String? = null,
     val preferences: SubscriptionPreferences? = null,
+    /** Null without followed channels of other sites. */
+    val follow: FollowPreferences? = null,
     val profiles: List<ProfileChip> = emptyList(),
     /** Null while the channel is not subscribed to. */
     val groups: List<GroupState>? = null,
@@ -454,12 +456,25 @@ data class FollowButton(
     val optionsLabel: String = "",
     /** The followed channel in subscription groups. */
     val key: String? = null,
+)
+
+/** What the feeds show of followed channels of other sites, and what those notify about. */
+@Immutable
+@Serializable
+data class FollowPreferences(
+    val platforms: List<ChannelPlatform> = emptyList(),
     val notifications: List<FollowNotification> = emptyList(),
+    val dailyLimit: DailyLimit = DailyLimit(),
 )
 
 @Immutable
 @Serializable
-data class FollowNotification(val id: String, val label: String, val icon: String? = null, val on: Boolean = false)
+data class ChannelPlatform(val name: String, val icon: String? = null)
+
+/** The [state] is `on`, `off`, or `mixed` when only some of the channels have it. */
+@Immutable
+@Serializable
+data class FollowNotification(val id: String, val label: String, val icon: String? = null, val state: String = "off")
 
 @Serializable
 data class PlatformChannelId(val platform: String, val id: String)

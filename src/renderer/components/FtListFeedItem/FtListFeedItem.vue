@@ -288,7 +288,7 @@
             />
           </component>
           <FtInlineMetadata
-            v-if="publishedText || viewCountText || streamCategory"
+            v-if="publishedText || viewCountText || streamCategory || hiddenByLimit > 0"
             class="videoInfo"
             icon-labels
           >
@@ -321,6 +321,10 @@
               :icon="['fas', 'clock']"
               class="statIcon"
             />{{ publishedText }}</span>
+            <span v-if="hiddenByLimit > 0"><FtIcon
+              :icon="['fas', 'eye-slash']"
+              class="statIcon"
+            />{{ t('Channel.More videos hidden', { count: formatNumber(hiddenByLimit) }, hiddenByLimit) }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
             v-if="watchDateText"
@@ -457,6 +461,7 @@ import { useWatchDate } from '../../composables/useWatchDate'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -498,7 +503,7 @@ const props = defineProps({
    * Items from other platforms can also say how long they are, how often they
    * were viewed, whether they are live, what their channel's avatar is, and
    * details like chapters, see PlatformItem.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount' | 'subscriptionHiddenVideoCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
    */
   data: {
     type: Object,
@@ -710,6 +715,8 @@ const publishedText = computed(() => {
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
+/** How many others the limit of the channel hides */
+const hiddenByLimit = computed(() => props.data.subscriptionHiddenVideoCount ?? 0)
 // Like YouTube's, scheduled streams say so until they start
 const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
   (props.data.published === null || props.data.published > now.value))
@@ -1010,7 +1017,10 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, setSeen)
+    if (saved !== false) {
+      markAsSeen(data, setSeen)
+      removeWatchedVideoNotifications([id])
+    }
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null

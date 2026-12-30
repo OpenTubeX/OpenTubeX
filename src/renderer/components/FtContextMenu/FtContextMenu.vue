@@ -605,10 +605,12 @@ function openWebMenu(event) {
  * @param {import('../../helpers/youtube-link-context-menu').VideoLink} video
  */
 function openVideoLinkMenu(event, video) {
+  const link = event.target instanceof Element ? event.target.closest('a[href]') : null
   openLocalMenu({
     detail: {
       items: ref(getVideoLinkMenuItems(video, { t, locale }, {
-        morphFrom: event.target instanceof Element ? event.target.closest('a[href]') : null
+        morphFrom: link,
+        hasPlaylistButton: link?.hasAttribute('data-has-playlist-button')
       })),
       x: event.clientX,
       y: event.clientY,

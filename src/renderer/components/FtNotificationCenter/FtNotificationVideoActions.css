@@ -1,0 +1,38 @@
+/* Next to the link of the row instead of inside it, as links can't hold buttons. */
+.notificationVideoActions {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 4px;
+  inset-inline-end: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+
+  /* The gaps between the buttons belong to the link. */
+  pointer-events: none;
+}
+
+.videoAction {
+  pointer-events: auto;
+}
+
+/* The top end corner of the 112px wide thumbnail, inside the row's padding. */
+.notificationVideoActions.onThumbnail {
+  inset-block: 14px auto;
+  inset-inline: 14px auto;
+  inline-size: 104px;
+}
+
+@media (hover: hover) {
+  .videoAction {
+    opacity: 0;
+    transition: opacity var(--motion-fast-effects);
+  }
+
+  .notificationRow:hover .videoAction,
+  .notificationRow:has(:focus-visible) .videoAction,
+  .videoAction.bookmarked,
+  .addToPlaylistAction:has(> [aria-expanded='true']) {
+    opacity: 1;
+  }
+}
