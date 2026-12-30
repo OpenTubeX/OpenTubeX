@@ -102,7 +102,7 @@ internal class PageCardEnd(private val below: Dp) {
     }
 
     fun height(density: Density, max: Int): Int {
-        height = lerp(heldHeight, listEnd(density).coerceAtMost(max), progress)
+        height = lerp(heldHeight.coerceAtMost(max), listEnd(density).coerceAtMost(max), progress)
         return height
     }
 
