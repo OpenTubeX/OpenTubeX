@@ -641,8 +641,8 @@ Settings:
     Label: Prestanda
   Indicators: Indikatorer
   New Settings:
-    Show New Settings: Markera inställningar som lades till i den senaste versionen
-    Description: Tillagd i den senaste versionen
+    Show New Settings: Markera nya inställningar med en prick tills du använder dem
+    Description: Ny inställning
   General Settings:
     Vim Navigation:
       Label: 'Navigering i Vim-stil'

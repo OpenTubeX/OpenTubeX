@@ -762,8 +762,8 @@ Settings:
     Label: Zmogljivost
   Indicators: Kazalniki
   New Settings:
-    Show New Settings: Označi nastavitve, dodane v najnovejši različici
-    Description: Dodano v najnovejši različici
+    Show New Settings: Označi nove nastavitve s piko, dokler jih ne uporabite
+    Description: Nova nastavitev
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
     Vim Navigation:

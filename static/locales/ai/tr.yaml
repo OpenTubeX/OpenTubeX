@@ -641,8 +641,8 @@ Settings:
     Label: Performans
   Indicators: Göstergeler
   New Settings:
-    Show New Settings: En son sürümde eklenen ayarları işaretle
-    Description: En son sürümde eklendi
+    Show New Settings: Yeni ayarları kullanana kadar bir noktayla işaretle
+    Description: Yeni ayar
   General Settings:
     Vim Navigation:
       Label: 'Vim tarzı gezinme'

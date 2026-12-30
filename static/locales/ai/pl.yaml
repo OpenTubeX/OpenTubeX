@@ -1617,8 +1617,8 @@ Settings:
     Label: Wydajność
   Indicators: Wskaźniki
   New Settings:
-    Show New Settings: Oznaczaj ustawienia dodane w najnowszej wersji
-    Description: Dodano w najnowszej wersji
+    Show New Settings: Oznaczaj nowe ustawienia kropką, dopóki ich nie użyjesz
+    Description: Nowe ustawienie
   Subscription Tabs:
     Title: "Karty subskrypcji"
     Customize: "Dostosuj karty subskrypcji"

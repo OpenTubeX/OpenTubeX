@@ -641,8 +641,8 @@ Settings:
     Label: Afköst
   Indicators: Vísar
   New Settings:
-    Show New Settings: Merkja stillingar sem bættust við í nýjustu útgáfunni
-    Description: Bætt við í nýjustu útgáfunni
+    Show New Settings: Merkja nýjar stillingar með punkti þar til þú notar þær
+    Description: Ný stilling
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'

@@ -651,8 +651,8 @@ Settings:
     Label: Перформансе
   Indicators: Индикатори
   New Settings:
-    Show New Settings: Означи подешавања додата у најновијој верзији
-    Description: Додато у најновијој верзији
+    Show New Settings: Означи нова подешавања тачком док их не употребите
+    Description: Ново подешавање
   General Settings:
     Vim Navigation:
       Label: 'Навигација у стилу Vim'

@@ -646,8 +646,8 @@ Settings:
     Label: ביצועים
   Indicators: מחוונים
   New Settings:
-    Show New Settings: סימון הגדרות שנוספו בגרסה האחרונה
-    Description: נוסף בגרסה האחרונה
+    Show New Settings: סימון הגדרות חדשות בנקודה עד שמשתמשים בהן
+    Description: הגדרה חדשה
   General Settings:
     Vim Navigation:
       Label: 'ניווט בסגנון Vim'

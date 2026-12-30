@@ -658,8 +658,8 @@ Settings:
     Label: செயல்திறன்
   Indicators: குறிகாட்டிகள்
   New Settings:
-    Show New Settings: சமீபத்திய பதிப்பில் சேர்க்கப்பட்ட அமைப்புகளைக் குறியிடு
-    Description: சமீபத்திய பதிப்பில் சேர்க்கப்பட்டது
+    Show New Settings: புதிய அமைப்புகளை நீங்கள் பயன்படுத்தும் வரை புள்ளியால் குறியிடு
+    Description: புதிய அமைப்பு
   General Settings:
     Vim Navigation:
       Label: 'Vim பாணி வழிசெலுத்தல்'

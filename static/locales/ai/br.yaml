@@ -640,8 +640,8 @@ Settings:
     Label: Digonusted
   Indicators: Merkerioù
   New Settings:
-    Show New Settings: Merkañ an arventennoù ouzhpennet er stumm diwezhañ
-    Description: Ouzhpennet er stumm diwezhañ
+    Show New Settings: Merkañ an arventennoù nevez gant ur pik betek ma vint implijet ganeoc'h
+    Description: Arventenn nevez
   General Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'

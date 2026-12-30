@@ -642,8 +642,8 @@ Settings:
     Label: Perfformiad
   Indicators: Dangosyddion
   New Settings:
-    Show New Settings: Marcio gosodiadau a ychwanegwyd yn y fersiwn ddiweddaraf
-    Description: Ychwanegwyd yn y fersiwn ddiweddaraf
+    Show New Settings: Marcio gosodiadau newydd â dot nes i chi eu defnyddio
+    Description: Gosodiad newydd
   General Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'

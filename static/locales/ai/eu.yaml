@@ -641,8 +641,8 @@ Settings:
     Label: Errendimendua
   Indicators: Adierazleak
   New Settings:
-    Show New Settings: Markatu azken bertsioan gehitutako ezarpenak
-    Description: Azken bertsioan gehitua
+    Show New Settings: Markatu ezarpen berriak puntu batekin erabili arte
+    Description: Ezarpen berria
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'

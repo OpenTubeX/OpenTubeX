@@ -2,6 +2,9 @@ package org.opentubex.app.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,11 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -35,6 +40,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -45,7 +57,6 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -207,7 +218,7 @@ internal fun MarkedLabel(
     color: Color = Otx.colors.text,
 ) {
     val marksImpact by rememberSetting("showPerformanceImpactIndicators", false)
-    val marksNew by rememberSetting("showNewSettingIndicators", false)
+    val marksNew by rememberSetting("showNewSettingIndicators", true)
     val showsImpact = impact != null && marksImpact
     val showsNew = isNew && marksNew
     val highlights by rememberSetting("highlightChangedSettings", true)
@@ -221,7 +232,7 @@ internal fun MarkedLabel(
     }
     val after = ArrayList<Pair<Dp, @Composable () -> Unit>>()
     if (showsImpact) after += IMPACT_SIZE to { ImpactMark(impact!!) }
-    if (showsNew) after += newBadgeWidth() to { NewBadge() }
+    if (showsNew) after += NEW_DOT to { NewBadge() }
     if (help != null) after += 24.dp to { FtHelp(help) }
     if (marks != null) shownMarks(marks, highlights).forEach { mark -> after += 24.dp to { MarkButton(mark) } }
     if (after.isEmpty()) return Text(label, modifier, color, style = style)
@@ -312,26 +323,39 @@ internal fun ImpactMark(impact: SettingsTree.PerformanceImpact) {
     )
 }
 
-private val BADGE_PADDING = 7.dp
+private val NEW_DOT = 6.dp
 
-@Composable
-private fun badgeStyle() = Otx.type.caption.copy(fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-
-@Composable
-private fun newBadgeWidth(): Dp = textWidth(t("Global.New"), badgeStyle()) + BADGE_PADDING * 2
-
-/** That the previous release does not have a setting. */
+/** That a newer version added a setting, which the user has not seen yet. */
 @Composable
 internal fun NewBadge() {
     val interactions = remember { MutableInteractionSource() }
     val meaning = t("Settings.New Settings.Description")
     Box(Modifier.hoverable(interactions)) {
-        Text(
-            t("Global.New"), Modifier.background(Otx.colors.primary, Otx.shapes.full).padding(horizontal = BADGE_PADDING).semantics { contentDescription = meaning },
-            Otx.colors.onPrimary, maxLines = 1, softWrap = false, style = badgeStyle(),
-        )
+        Spacer(Modifier.size(NEW_DOT).background(Otx.colors.primary, CircleShape).semantics { contentDescription = meaning })
         HoverTooltip(meaning, interactions)
     }
+}
+
+private val ACTIVATING_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)
+
+/**
+ * Marks a new setting as seen once something in it is tapped, or opens, such as
+ * a select. Changing the setting marks it in the core.
+ */
+@Composable
+internal fun MarksSeen(setting: String?, isNew: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val mark = remember(setting, isNew) { if (setting == null || !isNew) null else ({ SettingsPages.markSeen(listOf(setting)); Unit }) }
+    val input = if (mark == null) Modifier else Modifier.pointerInput(mark) {
+        awaitEachGesture {
+            // Before the control consumes them
+            awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
+            if (waitForUpOrCancellation(PointerEventPass.Initial) != null) mark()
+        }
+    }.onPreviewKeyEvent {
+        if (it.type == KeyEventType.KeyUp && it.key in ACTIVATING_KEYS) mark()
+        false
+    }
+    CompositionLocalProvider(LocalOnOpen provides (mark ?: {})) { Box(modifier.then(input)) { content() } }
 }
 
 /** The whole row switches. */
@@ -350,9 +374,13 @@ internal fun SwitchRow(row: SettingsRow, checked: Boolean, enabled: Boolean, onC
 @Composable
 internal fun LinkRow(row: SettingsRow, enabled: Boolean = true, control: (@Composable (Modifier) -> Unit)? = null, onClick: () -> Unit) {
     val interactions = remember { MutableInteractionSource() }
+    val onOpen = LocalOnOpen.current
     RowFrame(
         row,
-        Modifier.focusRing(interactions, 8.dp * Otx.shapes.roundness).clickable(interactions, ripple(color = Otx.colors.text), enabled, role = Role.Button, onClick = onClick),
+        Modifier.focusRing(interactions, 8.dp * Otx.shapes.roundness).clickable(interactions, ripple(color = Otx.colors.text), enabled, role = Role.Button) {
+            onOpen()
+            onClick()
+        },
         end = { FtIcon("angle-right", null, Modifier.size(21.6.dp), Otx.colors.textTertiary) },
         control = control,
     )

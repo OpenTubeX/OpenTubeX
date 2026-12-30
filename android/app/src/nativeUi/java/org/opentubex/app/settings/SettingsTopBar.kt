@@ -156,9 +156,9 @@ private fun tools(): List<Tool> {
         } else null,
         Tool("eye", indicators, indicators, showsIndicators) {
             showsIndicators = true
-            scope.overlays.sheet(indicators) {
+            scope.overlays.sheet(indicators) { close ->
                 DisposableEffect(Unit) { onDispose { showsIndicators = false } }
-                Indicators()
+                Indicators(close)
             }
         },
     )
@@ -166,10 +166,11 @@ private fun tools(): List<Tool> {
 
 /** What the rows of the settings can point out beside their names. */
 @Composable
-private fun ColumnScope.Indicators() = Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(start = 24.dp, top = 8.dp, end = 24.dp), Arrangement.spacedBy(6.dp)) {
+private fun ColumnScope.Indicators(close: () -> Unit) = Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(start = 24.dp, top = 8.dp, end = 24.dp), Arrangement.spacedBy(6.dp)) {
     Indicator("highlightChangedSettings", true, t("Settings.Highlight Changed Settings Label"), t("Settings.Highlight Changed Settings"), "pen")
     Indicator("showPerformanceImpactIndicators", false, t("Settings.Performance Impact.Label"), t("Settings.Performance Impact.Show Performance Impact"), "gauge-high")
-    Indicator("showNewSettingIndicators", false, t("Global.New"), t("Settings.New Settings.Show New Settings"), "bullhorn")
+    Indicator("showNewSettingIndicators", true, t("Global.New"), t("Settings.New Settings.Show New Settings"), "bullhorn")
+    FtButton(t("Subscriptions.Mark All as Seen"), { close(); SettingsPages.markSeen() }, Modifier.fillMaxWidth(), "check-double", enabled = SettingsPages.newSettings.isNotEmpty())
 }
 
 @Composable

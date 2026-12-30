@@ -78,6 +78,7 @@ import org.opentubex.app.design.userText
 import org.opentubex.app.settings.ImpactMark
 import org.opentubex.app.settings.Mark
 import org.opentubex.app.settings.MarkButtons
+import org.opentubex.app.settings.MarksSeen
 import org.opentubex.app.settings.NewBadge
 import org.opentubex.app.settings.SettingsActions
 import org.opentubex.app.shell.IdInput
@@ -312,7 +313,7 @@ private fun SettingSection(section: QuickSettingSection, isPaired: Boolean) {
                 "slider" -> 0.dp
                 else -> 1.dp
             }
-            Row(Modifier.padding(top = (gapAbove - own).coerceAtLeast(0.dp)), Arrangement.spacedBy(8.dp)) { for (setting in row) Box(Modifier.weight(1f)) { QuickSettingControl(setting) } }
+            Row(Modifier.padding(top = (gapAbove - own).coerceAtLeast(0.dp)), Arrangement.spacedBy(8.dp)) { for (setting in row) MarksSeen(setting.id, setting.marks?.isNew == true, Modifier.weight(1f)) { QuickSettingControl(setting) } }
             gapAbove = 16.dp - room(row.first())
         }
     }

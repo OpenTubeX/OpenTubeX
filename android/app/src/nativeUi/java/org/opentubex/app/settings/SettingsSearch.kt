@@ -104,7 +104,8 @@ internal fun SearchResults(modifier: Modifier) {
     var limit by remember { mutableStateOf(PAGE) }
     var found by remember { mutableStateOf<SearchPage?>(null) }
     LaunchedEffect(window.isPhone, window.isTablet) {
-        snapshotFlow { place.query.trim() to limit }.distinctUntilChanged().collectLatest { (query, count) ->
+        // Settings that the user has seen lose their tag.
+        snapshotFlow { Triple(place.query.trim(), limit, SettingsPages.newSettings) }.distinctUntilChanged().collectLatest { (query, count) ->
             if (query.isEmpty()) return@collectLatest
             try {
                 found = Core.call<SearchInput, SearchPage>("settings.search", SearchInput(query, count, window.isPhone, window.isTablet))
@@ -166,7 +167,7 @@ internal fun SearchResults(modifier: Modifier) {
 @Composable
 private fun shownTags(query: String): Set<String> {
     val marksImpact by rememberSetting("showPerformanceImpactIndicators", false)
-    val marksNew by rememberSetting("showNewSettingIndicators", false)
+    val marksNew by rememberSetting("showNewSettingIndicators", true)
     val queryHasTag = remember(query) { QUERY_TAG.containsMatchIn(query) }
     return setOfNotNull("performance".takeIf { queryHasTag || marksImpact }, "new".takeIf { queryHasTag || marksNew })
 }

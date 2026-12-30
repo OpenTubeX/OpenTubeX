@@ -633,8 +633,8 @@ Settings:
     Label: Prestaties
   Indicators: Indicatoren
   New Settings:
-    Show New Settings: Instellingen markeren die in de nieuwste versie zijn toegevoegd
-    Description: Toegevoegd in de nieuwste versie
+    Show New Settings: Nieuwe instellingen met een stip markeren totdat je ze gebruikt
+    Description: Nieuwe instelling
   General Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'

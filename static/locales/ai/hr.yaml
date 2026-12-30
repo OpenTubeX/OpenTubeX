@@ -643,8 +643,8 @@ Settings:
     Label: Performanse
   Indicators: Pokazatelji
   New Settings:
-    Show New Settings: Označi postavke dodane u najnovijoj verziji
-    Description: Dodano u najnovijoj verziji
+    Show New Settings: Označi nove postavke točkom dok ih ne upotrijebiš
+    Description: Nova postavka
   General Settings:
     Vim Navigation:
       Label: 'Navigacija u stilu Vim'

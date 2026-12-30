@@ -137,6 +137,21 @@ function isDependentSettingShown(key, getters) {
 /** @typedef {'performance' | 'new'} SettingsSearchTag what `#` followed by the tag's name filters by */
 
 /**
+ * The tags of settings by the message key of their label.
+ * @param {Set<string>} unseenNewSettings the new settings that still have their dot
+ * @returns {Record<string, SettingsSearchTag[]>}
+ */
+export function getSettingsSearchTags(unseenNewSettings) {
+  /** @type {Record<string, SettingsSearchTag[]>} */
+  const tags = { ...process.env.SETTINGS_SEARCH_TAGS }
+  for (const [settingKey, messageKeys] of Object.entries(process.env.NEW_SETTINGS)) {
+    if (!unseenNewSettings.has(settingKey)) continue
+    for (const key of messageKeys) tags[key] = [...(tags[key] ?? []), 'new']
+  }
+  return tags
+}
+
+/**
  * Builds the localized setting labels used by both Settings search and the
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.

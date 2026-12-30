@@ -613,8 +613,8 @@ Settings:
     Label: Performances
   Indicators: Indicateurs
   New Settings:
-    Show New Settings: Signaler les paramètres ajoutés dans la dernière version
-    Description: Ajouté dans la dernière version
+    Show New Settings: Signaler les nouveaux paramètres par un point jusqu'à ce que vous les utilisiez
+    Description: Nouveau paramètre
   General Settings:
     Vim Navigation:
       Label: 'Navigation de style Vim'

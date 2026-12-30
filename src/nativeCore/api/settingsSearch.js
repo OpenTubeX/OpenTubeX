@@ -9,7 +9,7 @@ import { RELATED_SETTINGS } from '../../renderer/helpers/relatedSettings.js'
 import { getSettingsCategories, resolveSettingsSection } from '../../renderer/helpers/settingsCategories.js'
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../renderer/helpers/settings-search-config.js'
 import {
-  createSettingsSearchIndex, findSettingsSearchTarget, normalizeSettingsSearchText, searchSettings, splitSettingsSearchLabel,
+  createSettingsSearchIndex, findSettingsSearchTarget, getSettingsSearchTags, normalizeSettingsSearchText, searchSettings, splitSettingsSearchLabel,
 } from '../../renderer/helpers/settingsSearch.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import { tmWithFallback } from '../../renderer/i18n/index'
@@ -50,7 +50,7 @@ function createIndex(sections, { phoneLayout, tabletLayout }) {
   return createSettingsSearchIndex(/** @type {any} */ ({
     sections,
     tm: tmWithFallback,
-    tags: process.env.SETTINGS_SEARCH_TAGS,
+    tags: getSettingsSearchTags(store.getters.getUnseenNewSettings),
     store,
     usingElectron: false,
     isCapacitor: true,

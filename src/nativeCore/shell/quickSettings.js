@@ -136,7 +136,7 @@ function marksOf(id) {
     synced: canSync ? isSettingSyncEnabled(settings, id) : null,
     profile: store.getters.isSettingProfileSpecificValue(id) ? store.getters.getActiveProfile?.name ?? '' : null,
     performanceImpact: settings.showPerformanceImpactIndicators ? getSettingPerformanceImpact(id) : null,
-    isNew: settings.showNewSettingIndicators && /** @type {any} */ (process.env.NEW_SETTINGS).includes(id),
+    isNew: settings.showNewSettingIndicators && store.getters.getUnseenNewSettings.has(id),
   }
 }
 

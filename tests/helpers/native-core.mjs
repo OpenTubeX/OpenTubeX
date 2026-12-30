@@ -32,9 +32,11 @@ const DEFINES = {
   SETTINGS_SEARCH_ICONS: {},
   SETTINGS_SEARCH_TAGS: {
     'Global.Ambient Mode': ['performance'],
-    'Settings.General Settings.Exact Publish Dates.Label': ['new'],
   },
-  NEW_SETTINGS: [],
+  NEW_SETTINGS: {
+    showExactPublishDates: ['Settings.General Settings.Exact Publish Dates.Label'],
+    watchPageLayout: ['Settings.Watch Page Layout.Customize'],
+  },
 }
 
 const ALIASES = {

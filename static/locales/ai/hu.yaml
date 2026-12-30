@@ -640,8 +640,8 @@ Settings:
     Label: Teljesítmény
   Indicators: Jelzések
   New Settings:
-    Show New Settings: A legújabb verzióban hozzáadott beállítások megjelölése
-    Description: A legújabb verzióban hozzáadva
+    Show New Settings: Az új beállítások megjelölése ponttal, amíg nem használja őket
+    Description: Új beállítás
   General Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'

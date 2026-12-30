@@ -594,8 +594,8 @@ Settings:
     Label: Desempenho
   Indicators: Indicadores
   New Settings:
-    Show New Settings: Marcar configurações adicionadas na versão mais recente
-    Description: Adicionada na versão mais recente
+    Show New Settings: Marcar novas configurações com um ponto até você usá-las
+    Description: Nova configuração
   General Settings:
     Vim Navigation:
       Label: 'Navegação no estilo Vim'

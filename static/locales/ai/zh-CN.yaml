@@ -640,8 +640,8 @@ Settings:
     Label: 性能
   Indicators: 指示标记
   New Settings:
-    Show New Settings: 标记最新版本中新增的设置
-    Description: 最新版本中新增
+    Show New Settings: 用圆点标记新设置，直到你使用它们
+    Description: 新设置
   General Settings:
     Vim Navigation:
       Label: 'Vim 风格导航'

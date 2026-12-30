@@ -1192,8 +1192,8 @@ Settings:
       Disk: disk
   Indicators: Indicators
   New Settings:
-    Show New Settings: Mark settings added in the latest version
-    Description: Added in the latest version
+    Show New Settings: Mark new settings with a dot until you use them
+    Description: New setting
   Restart Required: "Restart required"
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?

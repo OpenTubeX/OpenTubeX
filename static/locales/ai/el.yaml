@@ -641,8 +641,8 @@ Settings:
     Label: Επιδόσεις
   Indicators: Ενδείξεις
   New Settings:
-    Show New Settings: Επισήμανση ρυθμίσεων που προστέθηκαν στην τελευταία έκδοση
-    Description: Προστέθηκε στην τελευταία έκδοση
+    Show New Settings: Επισήμανση νέων ρυθμίσεων με μια κουκκίδα μέχρι να τις χρησιμοποιήσετε
+    Description: Νέα ρύθμιση
   General Settings:
     Vim Navigation:
       Label: 'Πλοήγηση τύπου Vim'

@@ -641,8 +641,8 @@ Settings:
     Label: Výkon
   Indicators: Indikátory
   New Settings:
-    Show New Settings: Označit nastavení přidaná v nejnovější verzi
-    Description: Přidáno v nejnovější verzi
+    Show New Settings: Označit nová nastavení tečkou, dokud je nepoužijete
+    Description: Nové nastavení
   General Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'

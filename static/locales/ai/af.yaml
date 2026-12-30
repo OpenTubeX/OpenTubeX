@@ -856,8 +856,8 @@ Settings:
     Label: Werkverrigting
   Indicators: Aanwysers
   New Settings:
-    Show New Settings: Merk instellings wat in die nuutste weergawe bygevoeg is
-    Description: Bygevoeg in die nuutste weergawe
+    Show New Settings: Merk nuwe instellings met 'n kolletjie totdat jy hulle gebruik
+    Description: Nuwe instelling
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:

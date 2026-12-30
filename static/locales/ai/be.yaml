@@ -668,8 +668,8 @@ Settings:
     Label: Прадукцыйнасць
   Indicators: Індыкатары
   New Settings:
-    Show New Settings: Пазначаць налады, дададзеныя ў апошняй версіі
-    Description: Дададзена ў апошняй версіі
+    Show New Settings: Пазначаць новыя налады кропкай, пакуль вы імі не скарыстаецеся
+    Description: Новая налада
   General Settings:
     Vim Navigation:
       Label: 'Навігацыя ў стылі Vim'

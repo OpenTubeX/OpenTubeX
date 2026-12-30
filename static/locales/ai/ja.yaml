@@ -641,8 +641,8 @@ Settings:
     Label: パフォーマンス
   Indicators: インジケーター
   New Settings:
-    Show New Settings: 最新バージョンで追加された設定に印を付ける
-    Description: 最新バージョンで追加
+    Show New Settings: 新しい設定に、使用するまで点を表示する
+    Description: 新しい設定
   General Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
