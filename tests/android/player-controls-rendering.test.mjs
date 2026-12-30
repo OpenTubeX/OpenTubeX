@@ -21,7 +21,9 @@ before(async () => {
   const start = source.indexOf('  const controlPanelCompactClasses = [')
   const end = source.lastIndexOf('  /**', source.indexOf('  function scheduleControlPanelLayout('))
   assert.ok(start >= 0 && end > start, 'the layout functions must be found in their source')
-  layoutSource = source.slice(start, end)
+  const constants = source.match(/^const MIN_\w+ = \d+$/gm)
+  assert.ok(constants, 'the size limits must be found in the source')
+  layoutSource = `${constants.join('\n')}\n${source.slice(start, end)}`
 })
 after(async () => { await browser?.close() })
 

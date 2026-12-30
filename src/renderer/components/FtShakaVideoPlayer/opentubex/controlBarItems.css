@@ -142,11 +142,6 @@
   font-size: 13px;
 }
 
-:deep(.ft-controls-stack-times > .shaka-spacer) {
-  min-inline-size: 0;
-  padding: 0;
-}
-
 :deep(.ft-controls-stack-times > .ft-volume-control-group > .shaka-volume-bar-container) {
   margin-inline: 0;
 }
@@ -212,10 +207,13 @@
 :deep(.shaka-controls-button-panel > .ft-quick-playback-rate-bar) {
   width: fit-content;
   min-width: 0;
-  max-width: none;
+  max-width: max-content;
   height: var(--ft-control-pill-size);
   padding-inline: 6px;
-  flex: 0 1 auto;
+
+  /* Takes the free space before the spacer does. When it runs out, the strip
+     narrows to this size, then the chapter title, then the strip again. */
+  flex: 9999 1 min(70vw, 180px);
 }
 
 /* Shaka cancels faster speeds at the live edge, and slower ones only fall
@@ -224,8 +222,8 @@
   display: none;
 }
 
-/* Give the presets room before reserving any empty space between controls. */
-:deep(.shaka-controls-button-panel:has(> .ft-quick-playback-rate-bar) > .shaka-spacer) {
+/* Give the presets and the chapter title room before reserving any empty space between controls. */
+:deep(.shaka-controls-button-panel > .shaka-spacer) {
   flex-basis: 0;
   min-inline-size: 0;
   padding: 0;
@@ -235,7 +233,7 @@
   /* Reserve a usable preset strip before collapsing other controls. The live
      strip can shrink further when even the compact controls do not fit. */
   max-width: min(70vw, 180px);
-  flex-shrink: 0;
+  flex: none;
 }
 
 :deep(.ft-quick-playback-rate-bar::-webkit-scrollbar) {
