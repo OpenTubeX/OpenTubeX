@@ -131,7 +131,6 @@ import { vSaferHtml } from '../../directives/vSaferHtml'
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
 
-import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getOriginalChannelName } from '../../helpers/api/local'
 import { observeResize, unobserveResize } from '../../helpers/sharedResizeObserver'
@@ -165,8 +164,7 @@ const hideUnsubscribeButton = computed(() => {
   return store.getters.getHideUnsubscribeButton
 })
 
-/** Channels on the AiSList warnlist are labelled instead of being hidden */
-const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, {
+const isAiSlopWarned = computed(() => store.getters.getIsAiSlopLabeled({
   authorId: props.data.id ?? props.data.authorId
 }))
 

@@ -56,7 +56,7 @@ const status = computed(() => {
 
   return t('Settings.AiSList Settings.Loaded Status', {
     blocked: formatNumber(store.getters.getAiSlopBlockedChannels.size),
-    warned: formatNumber(store.getters.getAiSlopWarnedChannels.size),
+    warned: formatNumber(store.getters.getAiSlopLabeledCount),
     date: formatShortDateTime(fetchedAt, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat)
   })
 })
