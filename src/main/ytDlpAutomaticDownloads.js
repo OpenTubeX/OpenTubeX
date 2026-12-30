@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { app, BrowserWindow, net, Notification } from 'electron'
+import { app, net, Notification } from 'electron'
 import { readSetting } from './settings'
 import { TabManager } from './tabs/TabManager'
 import { IpcChannels } from '../constants'
@@ -34,16 +34,20 @@ const activeDownloadNotifications = new Set()
 
 /** @type {ReturnType<typeof import('./notificationHistory').createNotifier> | null} */
 let notify = null
-/** @type {(window: BrowserWindow) => void} */
+/** @type {(window: import('electron').BrowserWindow) => void} */
 let showWindow = window => window.show()
+/** @type {() => Promise<import('electron').BrowserWindow | null>} */
+let getWindow = async () => null
 
 /**
  * @param {typeof notify} notifier
  * @param {typeof showWindow} showNotifiedWindow brings a window to the front, also from the tray
+ * @param {typeof getWindow} getNotifiedWindow opens a window when there is none
  */
-export function setAutomaticDownloadNotifier(notifier, showNotifiedWindow) {
+export function setAutomaticDownloadNotifier(notifier, showNotifiedWindow, getNotifiedWindow) {
   notify = notifier
   showWindow = showNotifiedWindow
+  getWindow = getNotifiedWindow
 }
 
 export function showAutomaticDownloadNotification(payload, phase, downloadId = null) {
@@ -80,27 +84,26 @@ export async function showDownloadSystemNotification({ title, body, thumbnail, t
   notification.once('close', () => activeDownloadNotifications.delete(notification))
   notification.once('click', () => {
     activeDownloadNotifications.delete(notification)
-    const browserWindow = BrowserWindow.getAllWindows().find(window => (
-      !window.isDestroyed() && TabManager.getForWindow(window.id)
-    )) ?? BrowserWindow.getAllWindows().find(window => !window.isDestroyed())
-    if (browserWindow) {
-      showWindow(browserWindow)
-
-      if (target.path === '/downloads') {
-        browserWindow.webContents.send(IpcChannels.SHOW_SETTINGS_WINDOW, { view: 'downloads' })
-      } else {
-        TabManager.getForWindow(browserWindow.id)?.createTabWithPreference({
-          route: target.path,
-          query: target.query,
-          makeActive: true
-        }).catch(error => {
-          console.error('Failed to open a downloaded video', error)
-        })
-      }
-    }
+    openDownloadTarget(target).catch(error => console.error('Failed to open a download from its notification', error))
   })
   notification.show()
   return notification
+}
+
+/** @param {import('../notificationHistory').NotificationHistoryTarget} target */
+async function openDownloadTarget(target) {
+  const browserWindow = await getWindow()
+  if (!browserWindow) return
+  showWindow(browserWindow)
+  const tabManager = TabManager.getForWindow(browserWindow.id)
+  // A window that opened for this only listens once its page loaded.
+  await tabManager?.waitForInitialPresentation()
+  if (browserWindow.isDestroyed()) return
+  if (target.path === '/downloads') {
+    browserWindow.webContents.send(IpcChannels.SHOW_SETTINGS_WINDOW, { view: 'downloads' })
+  } else {
+    await tabManager?.createTabWithPreference({ route: target.path, query: target.query, makeActive: true })
+  }
 }
 
 /**

@@ -838,7 +838,8 @@ final class UploadNotifications {
         if (silent) builder.setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         String tag = tag(feedType);
-        manager.notify(tag, notificationId, builder.build());
+        Notification shown = builder.build();
+        manager.notify(tag, notificationId, shown);
         if (thumbnail == null) return;
         // Show the notification right away and add the thumbnail once it loads.
         THUMBNAILS.execute(() -> {
@@ -859,7 +860,7 @@ final class UploadNotifications {
                 .setOnlyAlertOnce(true);
             // Shares the monitor of suppress, so a notification it removes meanwhile stays removed.
             synchronized (UploadNotifications.class) {
-                if (!isActive(manager, tag, notificationId)) return;
+                if (!isActive(manager, tag, notificationId, shown.when)) return;
                 try {
                     manager.notify(tag, notificationId, builder.build());
                 } catch (RuntimeException error) {
@@ -935,10 +936,13 @@ final class UploadNotifications {
         return intent.putExtra(EXTRA_FEED_TYPE, feedType).putExtra(EXTRA_ID, id).putExtra(EXTRA_LIVE, live);
     }
 
-    /** Whether a notification is still shown, so adding its thumbnail does not bring back a dismissed one. */
-    private static boolean isActive(NotificationManager manager, String tag, int id) {
+    /**
+     * Whether a notification is still shown, so adding its thumbnail does not bring back a dismissed
+     * one, or one that a later notification with its ID replaced, such as a failure once a retry completed.
+     */
+    private static boolean isActive(NotificationManager manager, String tag, int id, long when) {
         for (StatusBarNotification notification : manager.getActiveNotifications()) {
-            if (notification.getId() == id && tag.equals(notification.getTag())) return true;
+            if (notification.getId() == id && tag.equals(notification.getTag()) && notification.getNotification().when == when) return true;
         }
         return false;
     }

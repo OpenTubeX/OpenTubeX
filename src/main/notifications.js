@@ -26,7 +26,7 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDo
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
  * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
  * @param {() => BrowserWindow | null} options.getMainWindow the window that was used last
- * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for the buttons of system notifications when there is none
+ * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for system notifications when there is none
  */
 export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getMainWindow, getBackgroundWindow }) {
   const notificationActions = createNotificationActions({
@@ -96,7 +96,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
     link: systemNotificationLinks.link
   })
-  setAutomaticDownloadNotifier(notify, showWindow)
+  setAutomaticDownloadNotifier(notify, showWindow, getBackgroundWindow)
   // The entry that announced an automatic download's start is over once it ended,
   // which can happen while no window is open.
   setEndedDownloadListener(async id => {
