@@ -21,7 +21,7 @@ import {
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
-import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { releaseAndroidRotationFullscreenHandoff, setAndroidRotationFullscreenPosterShown } from '../../helpers/player/androidFullscreen'
 import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 import { defineComponent, getCurrentInstance, inject, markRaw, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -752,6 +752,9 @@ export default defineComponent({
         !this.waitingForConnection && !this.customShortsPlayerActive && this.isTabPresented !== false &&
         (this.isFamilyFriendly !== false || !this.showFamilyFriendlyOnly)
     },
+    posterShownInFullWindow: function () {
+      return this.loadingInFullWindow && this.streamPlaceholderShown
+    },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
       if (this.tvLayout) return 'fullwindow_always_on'
@@ -1180,6 +1183,13 @@ export default defineComponent({
       handler(covers) {
         if (covers) this.fullWindowCover.show(this.handleBackWhileLoading, this.startInline)
         else this.fullWindowCover.hide()
+      }
+    },
+    posterShownInFullWindow: {
+      // The previous player hands its fullscreen over in the same render.
+      flush: 'post',
+      handler(shown) {
+        setAndroidRotationFullscreenPosterShown(this.$el, shown)
       }
     },
     isTabPresented: {

@@ -57,7 +57,8 @@ export function useAndroidSystemBars({
     const fullscreen = presentation.isNativeFullscreenActive() || getAndroidRotationFullscreen()
     const keepHidden = !process.env.IS_IOS && store.getters.getKeepStatusBarHiddenInFullscreen
     syncAndroidTransientSystemBars(active && fullscreen && keepHidden)
-    syncVideoBehindStatusBar(active && fullscreen)
+    // Android's fullscreen stays on screen after it ended, until the display has turned back.
+    syncVideoBehindStatusBar(active && (fullscreen || presentation.androidFullscreenHostActive.value))
     const visible = shouldShowAndroidStatusBar({
       active,
       fullscreen,
@@ -91,7 +92,10 @@ export function useAndroidSystemBars({
     })
   }
 
-  watch(() => store.getters.getKeepStatusBarHiddenInFullscreen, () => syncAndroidStatusBarVisibility())
+  watch([
+    () => store.getters.getKeepStatusBarHiddenInFullscreen,
+    presentation.androidFullscreenHostActive
+  ], () => syncAndroidStatusBarVisibility())
 
   // Native fullscreen covers the WebView only, so hide the navigation bar
   // like rotation fullscreen does.

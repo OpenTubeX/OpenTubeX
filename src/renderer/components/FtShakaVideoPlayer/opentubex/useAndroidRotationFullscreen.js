@@ -6,6 +6,7 @@ import {
   observeAndroidDisplayRotation,
   observeAndroidDeviceRotation,
   setAndroidNavigationBarVisible,
+  setVideoBehindStatusBar,
 } from '../../../helpers/androidUi'
 
 /** @param {HTMLElement} host */
@@ -157,8 +158,12 @@ export function useAndroidRotationFullscreen({
     const handoff = {
       orientationLocked: androidRotationOrientationLocked,
       released: false,
+      setPosterShown(shown) {
+        if (!handoff.released) setVideoBehindStatusBar(shown).catch(() => {})
+      },
       release() {
         if (handoff.released) return
+        handoff.setPosterShown(false)
         handoff.released = true
         handoff.stopRotation()
         if (handoff.orientationLocked) setLandscapeOrientation(false).catch(() => {})

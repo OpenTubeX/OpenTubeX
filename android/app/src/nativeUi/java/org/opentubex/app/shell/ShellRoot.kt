@@ -289,7 +289,7 @@ private fun BoxScope.Shell(session: TabSession, layout: ShellLayout, video: Back
     }
 
     if (layout.isTv) TvRail(tab, navigation, status, margin, Modifier.zIndex(1f).then(inert))
-    else if (!layout.hasBottomBar) RailArea(tab, navigation, railCovers, top, Modifier.zIndex(1f).then(inert))
+    else if (!layout.hasBottomBar) RailArea(tab, navigation, railCovers, top, Modifier.zIndex(if (railCovers) 1.1f else 1f).then(inert))
 
     PageSheetSlot.content?.let { sheet -> Box(Modifier.fillMaxSize().zIndex(1.2f).graphicsLayer { alpha = PageSheetSlot.opacity() }.then(inert)) { sheet() } }
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -114,7 +115,7 @@ internal fun OrganizerScreen(session: TabSession, canSendTabs: Boolean, modifier
     val title = t("Tab Organizer.Title")
     var isMenuOpen by remember { mutableStateOf(false) }
     if (!Organizer.isOpen) isMenuOpen = false
-    if (Organizer.isOpen) BehindSystemBars(BarLevel.Organizer, top = Otx.colors.card, bottom = background)
+    if (Organizer.isOpen) BehindSystemBars(BarLevel.Organizer, top = Otx.colors.card.compositeOver(background), bottom = background)
     Box(
         modifier
             .fillMaxSize()

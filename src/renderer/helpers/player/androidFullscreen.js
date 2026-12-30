@@ -20,6 +20,15 @@ export function bindAndroidFullscreen(controls, { isActive, prepareEnter, finish
 // video. Android rotation fullscreen passes from one player to the next here.
 export const androidRotationFullscreenHandoffs = new WeakMap()
 
+/**
+ * While no player has adopted rotation fullscreen, tells whether the poster of
+ * the next video is behind the status bar. It is on black in every theme,
+ * unlike the shimmer before it.
+ */
+export function setAndroidRotationFullscreenPosterShown(host, shown) {
+  androidRotationFullscreenHandoffs.get(host)?.setPosterShown(shown)
+}
+
 /** Ends rotation fullscreen that no player adopted before its page closed. */
 export function releaseAndroidRotationFullscreenHandoff(host) {
   androidRotationFullscreenHandoffs.get(host)?.release()

@@ -146,7 +146,8 @@ internal fun BottomSheet(
     val shape = Otx.shapes.sheet
     val beside = ((Otx.window.width - MAX_WIDTH) / 2).coerceAtLeast(0.dp)
     val shade = Color.Black.copy(alpha = if (isClosing) 0f else SHEET_SCRIM)
-    val isBehindBar = !isClosing && beside == 0.dp && WindowInsets.navigationBars.getBottom(density) > 0
+    // Beside the sheet of a wide window the bar is over the scrim, but its controls are in the middle.
+    val isBehindBar = !isClosing && WindowInsets.navigationBars.getBottom(density) > 0
     BehindSystemBars(BarLevel.Layer, shade, if (isBehindBar) colors.card.compositeOver(shade) else shade)
 
     Box(Modifier.fillMaxSize()) {
