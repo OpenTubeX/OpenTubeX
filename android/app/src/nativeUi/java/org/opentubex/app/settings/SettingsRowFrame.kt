@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -338,13 +339,13 @@ internal fun NewBadge() {
 private val ACTIVATING_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)
 
 /**
- * Marks a new setting as seen once something in it is tapped, such as a select
- * that opens. Changing the setting marks it in the core.
+ * Marks a new setting as seen once something in it is tapped, or opens, such as
+ * a select. Changing the setting marks it in the core.
  */
-internal fun Modifier.marksSeen(setting: String?, isNew: Boolean): Modifier {
-    if (setting == null || !isNew) return this
-    val mark = { SettingsPages.markSeen(listOf(setting)) }
-    return pointerInput(setting) {
+@Composable
+internal fun MarksSeen(setting: String?, isNew: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val mark = remember(setting, isNew) { if (setting == null || !isNew) null else ({ SettingsPages.markSeen(listOf(setting)); Unit }) }
+    val input = if (mark == null) Modifier else Modifier.pointerInput(mark) {
         awaitEachGesture {
             // Before the control consumes them
             awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
@@ -354,6 +355,7 @@ internal fun Modifier.marksSeen(setting: String?, isNew: Boolean): Modifier {
         if (it.type == KeyEventType.KeyUp && it.key in ACTIVATING_KEYS) mark()
         false
     }
+    CompositionLocalProvider(LocalOnOpen provides (mark ?: {})) { Box(modifier.then(input)) { content() } }
 }
 
 /** The whole row switches. */
@@ -372,9 +374,13 @@ internal fun SwitchRow(row: SettingsRow, checked: Boolean, enabled: Boolean, onC
 @Composable
 internal fun LinkRow(row: SettingsRow, enabled: Boolean = true, control: (@Composable (Modifier) -> Unit)? = null, onClick: () -> Unit) {
     val interactions = remember { MutableInteractionSource() }
+    val onOpen = LocalOnOpen.current
     RowFrame(
         row,
-        Modifier.focusRing(interactions, 8.dp * Otx.shapes.roundness).clickable(interactions, ripple(color = Otx.colors.text), enabled, role = Role.Button, onClick = onClick),
+        Modifier.focusRing(interactions, 8.dp * Otx.shapes.roundness).clickable(interactions, ripple(color = Otx.colors.text), enabled, role = Role.Button) {
+            onOpen()
+            onClick()
+        },
         end = { FtIcon("angle-right", null, Modifier.size(21.6.dp), Otx.colors.textTertiary) },
         control = control,
     )

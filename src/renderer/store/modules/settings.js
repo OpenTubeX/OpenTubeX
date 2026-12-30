@@ -2137,7 +2137,8 @@ const customActions = {
 
       // Nothing is new to a new user, or about settings that were already changed.
       if (!settingsById.has('seenNewSettings')) {
-        await dispatch('markNewSettingsSeen', isFreshInstallation ? getters.getUnseenNewSettings : settingsById.keys())
+        const changed = [...settingsById.keys(), ...Object.values(profileSettings).flatMap(settings => Object.keys(settings))]
+        await dispatch('markNewSettingsSeen', isFreshInstallation ? getters.getUnseenNewSettings : changed)
       }
 
       const keyboardShortcutsEntry = userSettings.find(entry => entry._id === 'keyboardShortcuts')

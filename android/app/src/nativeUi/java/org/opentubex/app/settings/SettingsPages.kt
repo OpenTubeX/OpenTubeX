@@ -256,7 +256,10 @@ internal val JsonElement.text: String get() = (this as? JsonPrimitive)?.contentO
 internal val JsonElement.number: Float? get() = (this as? JsonPrimitive)?.floatOrNull
 internal val JsonElement.isOn: Boolean get() = (this as? JsonPrimitive)?.booleanOrNull == true
 
-internal val SettingsRow.isNew: Boolean get() = settingId in SettingsPages.newSettings
+/** The setting whose dot a row shows. One that opens a page stands for the setting there, if that is the only one. */
+internal val SettingsRow.dotSetting: String? get() = settingId ?: subpages.singleOrNull()?.sections?.singleOrNull()?.rows?.singleOrNull()?.settingId
+
+internal val SettingsRow.isNew: Boolean get() = dotSetting in SettingsPages.newSettings
 
 internal fun SettingsRow.label(): String = SettingsPages.texts(id)?.label ?: labelKey?.let { t(it) }.orEmpty()
 

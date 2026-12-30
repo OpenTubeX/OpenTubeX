@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -65,6 +66,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.opentubex.app.core.t
+
+/**
+ * Runs when a control opens something, for what is around the control. A screen
+ * reader opens it without a touch or a key that could be seen from there.
+ */
+internal val LocalOnOpen = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** Longer lists get a search field. */
 private const val SEARCH_FROM = 11
@@ -176,6 +183,7 @@ private fun SelectField(
     onClick: () -> Unit,
 ) {
     val interactions = remember { MutableInteractionSource() }
+    val onOpen = LocalOnOpen.current
     val focused by interactions.collectIsFocusedAsState()
     val byKeyboard = LocalInputModeManager.current.inputMode == InputMode.Keyboard
     val colors = Otx.colors
@@ -191,7 +199,10 @@ private fun SelectField(
                     interactions,
                     PressStyle(Color.Transparent, colors.text.copy(alpha = 0.04f), colors.text.copy(alpha = 0.08f), radius = 4.dp * Otx.shapes.roundness),
                 )
-                .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList, onClick = onClick)
+                .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList) {
+                    onOpen()
+                    onClick()
+                }
                 .semantics {
                     contentDescription = label
                     stateDescription = value

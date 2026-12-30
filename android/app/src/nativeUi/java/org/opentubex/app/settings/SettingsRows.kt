@@ -388,10 +388,12 @@ private fun CompactSwitch(row: SettingsRow, checked: Boolean, enabled: Boolean, 
 internal fun ActionButton(row: SettingsRow, modifier: Modifier = Modifier, label: String = row.buttonLabelKey?.let { t(it) } ?: row.label()) {
     val scope = LocalSettingsScope.current
     val action = RowActions[row.id]
+    val onOpen = LocalOnOpen.current
     var isRunning by remember { mutableStateOf(false) }
     FtButton(
         label,
         {
+            onOpen()
             val subpage = row.subpages.firstOrNull()
             if (subpage != null) scope.place.openSubpage(subpage.id)
             else scope.actions.run({ isRunning = false }) {
