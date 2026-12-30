@@ -205,6 +205,7 @@
 }
 
 :deep(.shaka-controls-button-panel > .ft-quick-playback-rate-bar) {
+  width: fit-content;
   min-width: 0;
   max-width: max-content;
   height: var(--ft-control-pill-size);
@@ -232,7 +233,7 @@
   /* Reserve a usable preset strip before collapsing other controls. The live
      strip can shrink further when even the compact controls do not fit. */
   max-width: min(70vw, 180px);
-  flex-shrink: 0;
+  flex: none;
 }
 
 :deep(.ft-quick-playback-rate-bar::-webkit-scrollbar) {
