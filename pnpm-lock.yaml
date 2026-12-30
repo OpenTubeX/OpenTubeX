@@ -172,16 +172,16 @@ overrides:
 patchedDependencies:
   '@capacitor-community/screen-brightness@8.0.0': 92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8
   '@capacitor/android': d0a73385ba92ade7727bc14ee50a13edbcd37f0cb28cf549ada11a3836d253dd
-  '@capacitor/local-notifications@9.0.0': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
-  '@capacitor/share@9.0.2': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
-  '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
-  '@capawesome/capacitor-clipboard@0.1.2': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
-  '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
+  '@capacitor/local-notifications@9.0.1': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
+  '@capacitor/share@9.0.3': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
+  '@capawesome/capacitor-app-shortcuts@9.0.0': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
+  '@capawesome/capacitor-clipboard@9.0.0': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
+  '@capawesome/capacitor-screen-orientation@9.0.0': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
   '@fontsource-variable/figtree@6.0.0': 646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.48': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
   shaka-player@5.4.0: 35600a7c492a845d955756dea963e7ea03c2ab9e0dd69db09afe9660e491d7fa
-  vue-sonner@2.0.9: f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214
+  vue-sonner@2.1.0: 144f1c7d00dd594fdc6e94a5efc9cb0da0ab9f5e2335c0294c560ca6f3a15a7b
   youtubei.js@18.3.0: a9fe40e42a52bffaa3e3b835cf47769ab183a32ecb37f15c930588ccca3a05b8
 
 importers:
@@ -222,20 +222,20 @@ importers:
         specifier: ^9.2.1
         version: 9.2.1(@capacitor/core@9.2.1)
       '@capacitor/local-notifications':
-        specifier: ^9.0.0
-        version: 9.0.0(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.2.1)
+        specifier: ^9.0.1
+        version: 9.0.1(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.2.1)
       '@capacitor/share':
-        specifier: ^9.0.2
-        version: 9.0.2(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.2.1)
+        specifier: ^9.0.3
+        version: 9.0.3(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.2.1)
       '@capawesome/capacitor-app-shortcuts':
-        specifier: ^8.0.2
-        version: 8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.2.1)
+        specifier: ^9.0.0
+        version: 9.0.0(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.2.1)
       '@capawesome/capacitor-clipboard':
-        specifier: ^0.1.2
-        version: 0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.2.1)
+        specifier: ^9.0.0
+        version: 9.0.0(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.2.1)
       '@capawesome/capacitor-screen-orientation':
-        specifier: ^8.0.4
-        version: 8.0.4(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.2.1)
+        specifier: ^9.0.0
+        version: 9.0.0(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.2.1)
       '@capawesome/capacitor-settings-launcher':
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.2.1)
@@ -369,8 +369,8 @@ importers:
         specifier: ^5.7.6
         version: 5.7.7(@rspack/core@2.3.7)(@vue/compiler-sfc@3.5.48)(vue@3.5.48)
       vue-sonner:
-        specifier: ^2.0.9
-        version: 2.0.9(patch_hash=f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214)
+        specifier: ^2.1.0
+        version: 2.1.0(patch_hash=144f1c7d00dd594fdc6e94a5efc9cb0da0ab9f5e2335c0294c560ca6f3a15a7b)
       vuex:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.48)
@@ -660,33 +660,33 @@ packages:
     peerDependencies:
       '@capacitor/core': ^9.2.0
 
-  '@capacitor/local-notifications@9.0.0':
-    resolution: {integrity: sha512-yWewzHPjC/RK6Uw/plFL94p5mUCS9is3SdEhBXnqBnq7VPyzzTq+IhUR28iFeEWNpQFMuvuN0rQF4WKBuMTeNw==}
+  '@capacitor/local-notifications@9.0.1':
+    resolution: {integrity: sha512-21n+SrtB7Oh19QYFgmQg3fIYhBlCqYyav2HnCNxqdpovIv4JYxAeEQK+OrXOXLLbcXuo8g2bFeZvxsAqFaY+5A==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/share@9.0.2':
-    resolution: {integrity: sha512-xWbMyQNSSXX+FXGjJJoYClf86xFlVDjl40A6ucjJmK8h55eFwYA7DobuENOO2EGPYQwEHmPoMa/GFT1DlutAwg==}
+  '@capacitor/share@9.0.3':
+    resolution: {integrity: sha512-0vpyFfZob0f0dLu2ZnDkVwBb926eqMPg6hrHM2/fJ32XpVMO90PXJZt6QHOjtmU1c8RjM2hSjzLIMlHBi1n0EA==}
     peerDependencies:
       '@capacitor/core': '>=9.0.0'
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
 
-  '@capawesome/capacitor-app-shortcuts@8.0.2':
-    resolution: {integrity: sha512-gvwF+oc+dvBDN88TI/MNUYEUpWoTdHP2ZRyZ5P1/nHOgw4vzU2LMflZg+Pi85I78Vx7tt+EX1JpsOYYJnX+v5w==}
+  '@capawesome/capacitor-app-shortcuts@9.0.0':
+    resolution: {integrity: sha512-yqPTAcqXIvJ498E3At0MI8ggYzF6KTNGFrXoXrsjEp5P+5nONjVStrQGMrD563DFyEdQ6fo6yL4FdgUIzqOjew==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capawesome/capacitor-clipboard@0.1.2':
-    resolution: {integrity: sha512-MJO7Yl7Xd21PpWbhR9Tbxz3JZ8MnCRWDr9/idchDjgUncm6QWajBze8FhVoEKmzlWoeXY7xNKEyXjHTsuRGwtg==}
+  '@capawesome/capacitor-clipboard@9.0.0':
+    resolution: {integrity: sha512-bZJErObpyMwRFRnZX5kZFDl5O7sbUHkFDOj2xj540OA8X4JGWUXah9TRYPYOOTPGH1bBXKM0moG3OMCCdWqmNg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capawesome/capacitor-screen-orientation@8.0.4':
-    resolution: {integrity: sha512-6hmA31YRIcaG2PPWO0vXDdTcdulohp7k6qD78/Ouo57KfWBCWJTAYyGO1DJmByZgyr74jJLsk77kvzyxj1ydYg==}
+  '@capawesome/capacitor-screen-orientation@9.0.0':
+    resolution: {integrity: sha512-J9Vzc0i0wSU3nM6Hi1zcszacWFjhKbkLwuYyVTjRBMHR2wqKAbAlIysil1dxrgsu/wpzsUnbKxQdpaYFpzkAhA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capawesome/capacitor-settings-launcher@9.0.0':
     resolution: {integrity: sha512-0n7N4RyPffJDLc+3qT0UKGP3ex8iTFYR4nZfyiOuPas3hS5Fs3YHgsIxirSmvQvvtEc5npYFlv4qAlfRVB07+A==}
@@ -4205,8 +4205,8 @@ packages:
     resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
-  tar@8.1.7:
-    resolution: {integrity: sha512-3UV/00hTZUoslA2syKZQlFlQwxNwy40Qcy3YCKBV3dOCkhbseSsF3GtTRXoFAoJXFtfm7QrBM0nkfj0CQED+AQ==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   temp-file@3.4.0:
@@ -4460,12 +4460,12 @@ packages:
       vite:
         optional: true
 
-  vue-sonner@2.0.9:
-    resolution: {integrity: sha512-i6BokNlNDL93fpzNxN/LZSn6D6MzlO+i3qXt6iVZne3x1k7R46d5HlFB4P8tYydhgqOrRbIZEsnRd3kG7qGXyw==}
+  vue-sonner@2.1.0:
+    resolution: {integrity: sha512-zGIi3tacP8XUFuhBCyUFjDGTFwn/RG7IYV640Fe6f0W8UrnqlZK8lh0zA1hWOBqyi6iGu7WSvE2xSA0nLRdCAg==}
     peerDependencies:
-      '@nuxt/kit': ^4.0.3
-      '@nuxt/schema': ^4.0.3
-      nuxt: ^4.0.3
+      '@nuxt/kit': ^4.0.3 || ^5.0.0-0
+      '@nuxt/schema': ^4.0.3 || ^5.0.0-0
+      nuxt: ^4.0.3 || ^5.0.0-0
     peerDependenciesMeta:
       '@nuxt/kit':
         optional: true
@@ -4716,7 +4716,7 @@ snapshots:
       prompts: 2.4.2
       rimraf: 6.1.3
       semver: 7.8.6
-      tar: 8.1.7
+      tar: 8.2.3
       tslib: 2.8.1
       xcode: 4.0.0
       xml2js: 0.6.2
@@ -4744,25 +4744,25 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.2.1
 
-  '@capacitor/local-notifications@9.0.0(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.2.1)':
+  '@capacitor/local-notifications@9.0.1(patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 
-  '@capacitor/share@9.0.2(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.2.1)':
+  '@capacitor/share@9.0.3(patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 
   '@capacitor/synapse@1.0.4': {}
 
-  '@capawesome/capacitor-app-shortcuts@8.0.2(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.2.1)':
+  '@capawesome/capacitor-app-shortcuts@9.0.0(patch_hash=2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 
-  '@capawesome/capacitor-clipboard@0.1.2(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.2.1)':
+  '@capawesome/capacitor-clipboard@9.0.0(patch_hash=729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 
-  '@capawesome/capacitor-screen-orientation@8.0.4(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.2.1)':
+  '@capawesome/capacitor-screen-orientation@9.0.0(patch_hash=553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217)(@capacitor/core@9.2.1)':
     dependencies:
       '@capacitor/core': 9.2.1
 
@@ -7981,7 +7981,7 @@ snapshots:
       nopt: 10.0.1
       proc-log: 7.0.0
       semver: 7.8.6
-      tar: 8.1.7
+      tar: 8.2.3
       tinyglobby: 0.2.17
       undici: 8.12.2
       which: 7.0.0
@@ -8612,7 +8612,7 @@ snapshots:
       minizlib: 3.1.0
       yallist: 5.0.0
 
-  tar@8.1.7: {}
+  tar@8.2.3: {}
 
   temp-file@3.4.0:
     dependencies:
@@ -8899,7 +8899,7 @@ snapshots:
       - unloader
       - webpack
 
-  vue-sonner@2.0.9(patch_hash=f67d6f4944f0a3921d7cd4299194e84895c141fdec42e05e96b57145175e4214): {}
+  vue-sonner@2.1.0(patch_hash=144f1c7d00dd594fdc6e94a5efc9cb0da0ab9f5e2335c0294c560ca6f3a15a7b): {}
 
   vue@3.5.48(typescript@7.1.2):
     dependencies:

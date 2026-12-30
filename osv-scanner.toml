@@ -13,7 +13,7 @@ name = "tar"
 version = "7.5.24"
 ecosystem = "npm"
 vulnerability.ignore = true
-reason = "tar: only fixed in 8, which replaces the whole API that node-gyp, electron-builder and the Capacitor CLI use. They only extract the checksum-verified Electron and Node.js header downloads and Capacitor's bundled templates, never untrusted archives."
+reason = "tar: only fixed in 8, which replaces the whole API that electron-builder and its node-gyp 12 use. They only extract the checksum-verified Electron and Node.js header downloads, never untrusted archives."
 
 [[PackageOverrides]]
 name = "glob"
