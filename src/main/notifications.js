@@ -14,7 +14,7 @@ import { createAppRouteUrl } from './openUrl'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
 import { NOTIFICATION_MODES, showsInAppNotifications } from '../notificationModes'
-import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
+import { setAutomaticDownloadNotifier, showDownloadSystemNotification } from './ytDlpAutomaticDownloads'
 import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDownloads'
 
 /**
@@ -26,7 +26,7 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDo
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
  * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
  * @param {() => BrowserWindow | null} options.getMainWindow the window that was used last
- * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for the buttons of system notifications when there is none
+ * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for system notifications when there is none
  */
 export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getMainWindow, getBackgroundWindow }) {
   const notificationActions = createNotificationActions({
@@ -96,8 +96,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     showInApp: (window, entry) => window.webContents.send(IpcChannels.NOTIFICATION_SHOW_IN_APP, entry),
     link: systemNotificationLinks.link
   })
-  setAutomaticDownloadNotifier(notify, showWindow)
-  // The bell keeps the downloads the user started, which only the renderers' toasts announce.
+  setAutomaticDownloadNotifier(notify, showWindow, getBackgroundWindow)
   // The entry that announced an automatic download's start is over once it ended,
   // which can happen while no window is open.
   setEndedDownloadListener(async id => {
@@ -105,10 +104,10 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
       .filter(entry => entry.kind === 'download-started' && entry.query?.downloadId === String(id))
     await Promise.all(started.map(entry => notificationHistory.remove(entry.id)))
   })
+  // The renderers show toasts for the downloads the user started.
   setFinishedDownloadListener(async download => {
+    if (notificationMode === 'off') return
     const t = await getMainTranslator()
-    // The mode can change while the translations load.
-    if (!showsInAppNotifications(notificationMode)) return
     const completed = download.status === 'completed'
     const notification = parseRecordedNotification({
       ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
@@ -120,7 +119,16 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
           : t('Downloads.Download Failed Template', { title: download.title }),
       thumbnail: notificationImagesAllowed() ? download.thumbnail : undefined
     })
-    if (notification) await notificationHistory.record(notification)
+    if (!notification) return
+    const { title, body, thumbnail, ...target } = notification
+    await notify({
+      title,
+      body,
+      thumbnail,
+      target,
+      hasToast: true,
+      showSystemNotification: isWanted => showDownloadSystemNotification({ title, body, thumbnail, target }, isWanted)
+    })
   })
   handleTrusted(IpcChannels.NOTIFICATION_HISTORY_LIST, () => notificationHistory.list(), [])
   handleTrusted(IpcChannels.NOTIFICATION_HISTORY_MARK_READ, (_event, id) => (

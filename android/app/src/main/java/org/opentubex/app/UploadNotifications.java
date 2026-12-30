@@ -20,11 +20,13 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -60,12 +62,20 @@ final class UploadNotifications {
     static final String LIKE_FEED_TYPE = "comment-like";
     /** New items of RSS feeds, such as podcast episodes, whose ID is their link */
     static final String FEED_ITEM_FEED_TYPE = "rss";
+    // Finished downloads, whose ID is the download's, followed by `/videoId` when the player can play it
+    static final String DOWNLOAD_COMPLETED_FEED_TYPE = "download-completed";
+    static final String DOWNLOAD_FAILED_FEED_TYPE = "download-failed";
     // Matches the in-app notification history limit.
     private static final int SHOWN_LIMIT = 100;
     private static final long[] THUMBNAIL_RETRY_DELAYS_MILLIS = { 2000, 5000 };
     // Loads notification thumbnails one at a time; the thread ends when idle.
     private static final ThreadPoolExecutor THUMBNAILS = new ThreadPoolExecutor(0, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+    // The notifications whose thumbnail still loads, by their tag and ID. The system keeps listing a canceled one
+    // for a moment, so its thumbnail would bring it back.
+    private static final Map<String, Notification> AWAITING_THUMBNAILS = new HashMap<>();
     private static final String TAG = "new-upload";
+    // Apart from the uploads, as reading all news on another device leaves this device's downloads alone.
+    private static final String DOWNLOAD_TAG = "download";
     // Silent notifications share a group whose (absent) summary is the only member allowed to alert.
     private static final String QUIET_GROUP = "quiet-new-uploads";
     private static final int KNOWN_ID_LIMIT = 200;
@@ -187,7 +197,30 @@ final class UploadNotifications {
         boolean system = !"inApp".equals(mode);
         String thumbnail = thumbnailUrl(configuration, feedType, upload.getString("id"));
         deliver(context, feedType, upload.getString("id"), upload.optBoolean("live"), title, body, thumbnail, history,
-            system, silent);
+            system, silent, false);
+    }
+
+    /**
+     * Shows that a download completed or failed.
+     * @param notifications the mode, titles and thumbnail address, which the app saves with the download configuration
+     */
+    static void deliverDownload(Context context, JSONObject record, JSONObject notifications) {
+        String mode = notifications.optString("mode", "off");
+        if (mode.equals("off")) return;
+        boolean completed = record.optString("status").equals("completed");
+        boolean automatic = record.optBoolean("automatic");
+        String videoId = record.optString("videoId");
+        String id = String.valueOf(record.optLong("id"));
+        // Mirrors getDownloadTarget in src/notificationHistory.js.
+        if (completed && Set.of("video", "audio").contains(record.optString("mode")) && videoId.matches("[\\w-]+")) id += "/" + videoId;
+        JSONObject payload = record.optJSONObject("retryPayload");
+        boolean youtube = videoId.matches("[\\w-]{11}") && (payload == null || !payload.has("externalUrl"));
+        String result = completed ? "completed" : "failed";
+        deliver(context, completed ? DOWNLOAD_COMPLETED_FEED_TYPE : DOWNLOAD_FAILED_FEED_TYPE, id, false,
+            notifications.optString(automatic ? result + "AutomaticTitle" : result + "Title"),
+            record.optString("title"),
+            youtube ? thumbnailUrl(notifications, "videos", videoId) : null,
+            !mode.equals("system"), !mode.equals("inApp"), false, !automatic);
     }
 
     /**
@@ -198,12 +231,15 @@ final class UploadNotifications {
      * `comment-heart` and whose ID is `videoId/commentId`, or `postId/commentId`,
      * and like milestones, whose `feedType` is `comment-like` and whose ID is
      * `videoId/commentId/count`, where `count` is the milestone, such as 10,
-     * and new items of RSS feeds, whose `feedType` is `rss` and whose ID is their link.
+     * and new items of RSS feeds, whose `feedType` is `rss` and whose ID is their link,
+     * and finished downloads, see deliverDownload.
+     * @param hasToast whether the visible app shows a toast for it on its own
      */
     static synchronized void deliver(Context context, String feedType, String id, boolean live, String title,
-        String body, String thumbnail, boolean history, boolean system, boolean silent) {
+        String body, String thumbnail, boolean history, boolean system, boolean silent, boolean hasToast) {
         if (isSuppressed(context, feedType, id)) return;
-        boolean inApp = history && AppVisibility.isVisible();
+        boolean visible = AppVisibility.isVisible();
+        boolean inApp = history && visible;
         if (history) {
             try {
                 recordShown(file(context, SHOWN_FILE), new JSONArray().put(new JSONObject()
@@ -213,7 +249,7 @@ final class UploadNotifications {
                     .put("title", title)
                     .put("body", body)
                     .put("createdAt", System.currentTimeMillis())
-                    .put("inApp", inApp)
+                    .put("inApp", inApp && !hasToast)
                     .putOpt("thumbnail", thumbnail)));
             } catch (Exception error) {
                 android.util.Log.w("OpenTubeXUploads", "Unable to record a shown upload notification", error);
@@ -227,7 +263,7 @@ final class UploadNotifications {
             return;
         }
         // In-app only leaves it to the history, which the app collects once visible.
-        if (!system) return;
+        if (!system || (visible && hasToast)) return;
         try {
             show(context, title, body, feedType, id, live, history, silent, thumbnail);
         } catch (RuntimeException error) {
@@ -265,7 +301,7 @@ final class UploadNotifications {
                 // `when` stays the first delivery's time when a thumbnail is added later.
                 if (TAG.equals(notification.getTag()) && (ids.contains(notification.getId()) ||
                     notification.getNotification().when <= suppressed.optLong("dismissedThrough"))) {
-                    manager.cancel(TAG, notification.getId());
+                    cancel(manager, TAG, notification.getId());
                 }
             }
         } catch (Exception error) {
@@ -367,9 +403,22 @@ final class UploadNotifications {
         return REPLY_FEED_TYPE.equals(feedType) || HEART_FEED_TYPE.equals(feedType) || LIKE_FEED_TYPE.equals(feedType);
     }
 
-    /** Removes the notifications of uploads the user read or removed in the app. */
+    private static boolean isDownloadFeedType(String feedType) {
+        return DOWNLOAD_COMPLETED_FEED_TYPE.equals(feedType) || DOWNLOAD_FAILED_FEED_TYPE.equals(feedType);
+    }
+
+    private static String tag(String feedType) {
+        return isDownloadFeedType(feedType) ? DOWNLOAD_TAG : TAG;
+    }
+
+    /** Removes the notifications of uploads and downloads the user read or removed in the app. */
     static void cancel(Context context, String feedType, String id) {
-        context.getSystemService(NotificationManager.class).cancel(TAG, notificationId(feedType, id));
+        cancel(context.getSystemService(NotificationManager.class), tag(feedType), notificationId(feedType, id));
+    }
+
+    private static synchronized void cancel(NotificationManager manager, String tag, int id) {
+        AWAITING_THUMBNAILS.remove(tag + id);
+        manager.cancel(tag, id);
     }
 
     static JSONArray takeShown(File file) throws Exception {
@@ -714,6 +763,8 @@ final class UploadNotifications {
      * although the broadcasts of a channel share its address.
      */
     static int notificationId(String feedType, String id) {
+        // A download that completes after a retry replaces the news that it failed.
+        if (isDownloadFeedType(feedType)) return id.split("/")[0].hashCode();
         // A heart, a reply, and like milestones could lead to the same comment,
         // and an RSS feed item to an upload.
         return (isLiveFeedType(feedType) || feedType.equals(HEART_FEED_TYPE) || feedType.equals(LIKE_FEED_TYPE) ||
@@ -728,6 +779,11 @@ final class UploadNotifications {
     static String url(String feedType, String id) {
         // RSS feed items lead to their own link
         if (feedType.equals(FEED_ITEM_FEED_TYPE)) return id;
+        // Links of the home screen widgets, see getHomeWidgetPage
+        if (isDownloadFeedType(feedType)) {
+            int separator = id.indexOf('/');
+            return separator < 0 ? "opentubex://open/downloads" : "opentubex://open/download/" + id.substring(0, separator);
+        }
         // Notifications of other platforms lead to the live stream of the channel
         if (isLiveFeedType(feedType)) {
             return (feedType.equals("kick") ? "https://kick.com/" : "https://www.twitch.tv/") +
@@ -761,6 +817,7 @@ final class UploadNotifications {
         OpenTubeXNotificationChannels.createAll(context);
         Notification.Builder builder = new Notification.Builder(context, isCommentFeedType(feedType)
             ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
+            : isDownloadFeedType(feedType) ? OpenTubeXNotificationChannels.FINISHED_DOWNLOADS_ID
             : OpenTubeXNotificationChannels.NEW_UPLOADS_ID);
         Uri openUri = openUri(feedType, url);
         Intent open = new Intent(Intent.ACTION_VIEW, openUri, context, MainActivity.class);
@@ -790,7 +847,12 @@ final class UploadNotifications {
         addActions(context, builder, feedType, id, live, history);
         if (silent) builder.setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        manager.notify(TAG, notificationId, builder.build());
+        String tag = tag(feedType);
+        Notification shown = builder.build();
+        // A later notification with the same ID replaces this one, such as a completed retry its failure.
+        if (thumbnail == null) AWAITING_THUMBNAILS.remove(tag + notificationId);
+        else AWAITING_THUMBNAILS.put(tag + notificationId, shown);
+        manager.notify(tag, notificationId, shown);
         if (thumbnail == null) return;
         // Show the notification right away and add the thumbnail once it loads.
         THUMBNAILS.execute(() -> {
@@ -805,15 +867,14 @@ final class UploadNotifications {
                 }
                 image = AndroidMediaArtwork.loadBlocking(thumbnail);
             }
-            if (image == null) return;
-            builder.setLargeIcon(image)
-                .setStyle(new Notification.BigPictureStyle().bigPicture(image).bigLargeIcon((Icon) null).setSummaryText(body))
-                .setOnlyAlertOnce(true);
-            // Shares the monitor of suppress, so a notification it removes meanwhile stays removed.
+            // Shares the monitor of suppress and cancel, so a notification they remove meanwhile stays removed.
             synchronized (UploadNotifications.class) {
-                if (!isActive(manager, notificationId)) return;
+                if (!AWAITING_THUMBNAILS.remove(tag + notificationId, shown) || image == null || !isActive(manager, tag, notificationId)) return;
+                builder.setLargeIcon(image)
+                    .setStyle(new Notification.BigPictureStyle().bigPicture(image).bigLargeIcon((Icon) null).setSummaryText(body))
+                    .setOnlyAlertOnce(true);
                 try {
-                    manager.notify(TAG, notificationId, builder.build());
+                    manager.notify(tag, notificationId, builder.build());
                 } catch (RuntimeException error) {
                     android.util.Log.w("OpenTubeXUploads", "Unable to add a thumbnail to an upload notification", error);
                 }
@@ -878,6 +939,7 @@ final class UploadNotifications {
      * as their link can lead anywhere.
      */
     static Uri openUri(String feedType, String url) {
+        if (isDownloadFeedType(feedType)) return Uri.parse(url);
         return new Uri.Builder().scheme("opentubex").authority("notification")
             .appendQueryParameter(feedType.equals(FEED_ITEM_FEED_TYPE) ? "feedItem" : "url", url).build();
     }
@@ -887,9 +949,9 @@ final class UploadNotifications {
     }
 
     /** Whether a notification is still shown, so adding its thumbnail does not bring back a dismissed one. */
-    private static boolean isActive(NotificationManager manager, int id) {
+    private static boolean isActive(NotificationManager manager, String tag, int id) {
         for (StatusBarNotification notification : manager.getActiveNotifications()) {
-            if (notification.getId() == id && TAG.equals(notification.getTag())) return true;
+            if (notification.getId() == id && tag.equals(notification.getTag())) return true;
         }
         return false;
     }

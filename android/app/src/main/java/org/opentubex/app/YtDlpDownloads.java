@@ -261,6 +261,8 @@ final class YtDlpDownloads {
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
+        boolean retriedByUser = retryId >= 0;
+        boolean failureNotified = false;
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
             if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
@@ -272,6 +274,7 @@ final class YtDlpDownloads {
                 // Every feed refresh can try a failed one again, which would add a record each time. One with files
                 // keeps its record, as removing it deletes those files and must not include the ones of the retry.
                 long id = record.getLong("id");
+                if (record.optBoolean("automatic")) failureNotified = record.optBoolean("failureNotified");
                 if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id) &&
                     record.getJSONArray("destinations").length() == 0) retryId = id;
             }
@@ -291,6 +294,8 @@ final class YtDlpDownloads {
             .put("cookies", useCookies ? config.optString("cookies") : "");
         record.put("queuePosition", position).put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
         record.put("errorMessage", JSONObject.NULL).put("started", false);
+        if (retriedByUser) record.remove("failureNotified");
+        else if (previous == null && failureNotified) record.put("failureNotified", true);
         clearCurrentVideo(record);
         record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
@@ -1227,7 +1232,21 @@ final class YtDlpDownloads {
 
     private synchronized void updateStatus(long id, String status, String error) {
         setStatus(id, status, error);
+        JSONObject record = records.get(id);
+        JSONObject notifications = configuration.optJSONObject("notifications");
+        boolean enabled = notifications != null && !notifications.optString("mode", "off").equals("off");
+        boolean notify = false;
+        if (status.equals("completed")) {
+            notify = enabled;
+            record.remove("failureNotified");
+        } else if (status.equals("failed") && enabled) {
+            // Feed refreshes keep retrying a failed automatic download, which is no news each time.
+            notify = !record.optBoolean("failureNotified");
+            try { record.put("failureNotified", true); }
+            catch (org.json.JSONException exception) { throw new IllegalStateException(exception); }
+        }
         save();
+        if (notify) UploadNotifications.deliverDownload(context, record, notifications);
     }
 
     /** The caller saves, so that one write can cover several downloads. */
@@ -1346,6 +1365,7 @@ final class YtDlpDownloads {
             for (JSONObject record : records.values()) {
                 if (!record.optString("status").equals("failed")) continue;
                 clearCurrentVideo(record);
+                record.remove("failureNotified");
                 setStatus(record.getLong("id"), paused ? "paused" : "queued", null);
             }
         } else if (!action.equals("refresh")) return false;

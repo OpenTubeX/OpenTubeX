@@ -13,6 +13,7 @@ final class OpenTubeXNotificationChannels {
     static final String MEDIA_PLAYBACK_ID = "media-playback";
     static final String SUBSCRIPTION_REFRESH_ID = "subscription-refresh";
     static final String DOWNLOADS_ID = "yt-dlp-downloads";
+    static final String FINISHED_DOWNLOADS_ID = "finished-downloads";
     static final String LIVE_REMINDERS_ID = "live-reminders";
     static final String NEW_UPLOADS_ID = "new-uploads";
     static final String COMMENT_REPLIES_ID = "comment-replies";
@@ -38,7 +39,9 @@ final class OpenTubeXNotificationChannels {
                 R.string.notification_channel_live_reminders_description, NotificationManager.IMPORTANCE_HIGH, true),
             channel(context, DOWNLOADS_ID, R.string.notification_channel_downloads_name,
                 R.string.notification_channel_downloads_description, NotificationManager.IMPORTANCE_LOW, false),
-            // UploadNotifications owns alerts for new subscription content.
+            // UploadNotifications owns alerts for finished downloads and new subscription content.
+            channel(context, FINISHED_DOWNLOADS_ID, R.string.notification_channel_finished_downloads_name,
+                R.string.notification_channel_finished_downloads_description, NotificationManager.IMPORTANCE_DEFAULT, true),
             channel(context, NEW_UPLOADS_ID, R.string.notification_channel_new_uploads_name,
                 R.string.notification_channel_new_uploads_description, NotificationManager.IMPORTANCE_DEFAULT, true),
             // Replies to watched comments and hearts on the account's

@@ -35,6 +35,17 @@ test('the mobile history keeps dismissals for other devices and closes outdated 
   assert.equal(dismissed, 3)
 })
 
+test('opening the notification of a download marks only its entry read', async () => {
+  const download = (id, kind = 'download-completed') => ({ kind, title: id, body: '', path: '/downloads', query: { downloadId: id }, createdAt: 3 })
+  const added = history.add([download('1'), download('2'), download('1', 'download-failed')])
+  history.markTargetsRead([{ kind: 'download-completed', path: '/downloads', query: { downloadId: '1' } }])
+  const entries = await history.list()
+  assert.deepEqual(added.map(({ id }) => entries.find(entry => entry.id === id).read), [true, false, false])
+  // Other devices don't have the download.
+  assert.equal(dismissed, 3)
+  for (const { id } of added) await history.remove(id)
+})
+
 test('dismissals from other devices apply to existing and later entries without being reported as new', async () => {
   closed.length = 0
   history.add([video('d', 4), video('e', 4)])

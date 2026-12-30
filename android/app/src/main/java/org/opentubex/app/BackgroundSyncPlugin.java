@@ -79,7 +79,7 @@ public class BackgroundSyncPlugin extends Plugin {
         UploadNotifications.deliver(getContext(), feedType, id, Boolean.TRUE.equals(call.getBoolean("live", false)), title,
             call.getString("body", ""), thumbnail != null && thumbnail.startsWith("https://") ? thumbnail : null,
             Boolean.TRUE.equals(call.getBoolean("history", false)), !Boolean.FALSE.equals(call.getBoolean("system", true)),
-            Boolean.TRUE.equals(call.getBoolean("silent", false)));
+            Boolean.TRUE.equals(call.getBoolean("silent", false)), false);
         call.resolve();
     }
 
