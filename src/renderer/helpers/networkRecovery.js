@@ -488,6 +488,25 @@ export async function waitUntilReachable(url, signal) {
   return unreachable
 }
 
+/**
+ * Fetches from a backend. Browsers report a dropped connection like a CORS
+ * failure, which the recovery queue gives up on while the internet is
+ * reachable, so a read is sent once more before it fails.
+ * @param {RequestInfo | URL} input
+ * @param {RequestInit} [init]
+ */
+export async function fetchFromBackend(input, init) {
+  try {
+    return await fetch(input, init)
+  } catch (error) {
+    const request = input instanceof Request ? input : null
+    // Electron marks only failures that a retry cannot fix
+    if (process.env.IS_ELECTRON || !nonNetworkErrors.has(error) ||
+      !isReadOnlyRequest(new URL(request?.url ?? input), init?.method ?? request?.method)) throw error
+    return await fetch(input, init)
+  }
+}
+
 let networkRecoveryBypasses = 0
 
 /**

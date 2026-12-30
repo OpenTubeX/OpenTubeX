@@ -5,11 +5,13 @@ import { nextTick, reactive } from 'vue'
 import { loadModule } from '../helpers/load-module.mjs'
 import { mountComponent } from '../helpers/mount-component.mjs'
 
-test('enabling family friendly results drops searches cached under the other setting', async () => {
+test('changing the backend or family friendly results drops searches cached under the other setting', async () => {
   const { sideEffectHandlers } = await loadModule('src/renderer/store/modules/settings.js')
-  const commits = []
-  sideEffectHandlers.showFamilyFriendlyOnly({ commit: (name, value) => commits.push([name, [...value]]) }, true)
-  assert.deepEqual(commits, [['setSessionSearchHistory', []]])
+  for (const [setting, value] of [['showFamilyFriendlyOnly', true], ['backendPreference', 'invidious']]) {
+    const commits = []
+    sideEffectHandlers[setting]({ commit: (name, value) => commits.push([name, [...value]]) }, value)
+    assert.deepEqual(commits, [['setSessionSearchHistory', []]], setting)
+  }
 })
 
 test('enabling family friendly results searches again instead of keeping unrestricted results', async () => {

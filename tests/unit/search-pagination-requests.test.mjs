@@ -46,7 +46,8 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
     searchParams: { value: '' },
     failedRetry: { value: null },
     retryingWith: { value: null },
-    account: { key: 'first account' }
+    account: { key: 'first account' },
+    backendPreference: { value: backend }
   }
   const continuation = (...args) => {
     requests.push(args)
@@ -64,7 +65,6 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
       YOUTUBE: 'youtube',
       visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
       searchPlatform: { value: 'youtube' },
-      backendPreference: { value: backend },
       backendFallback: { value: !searchError },
       rememberSearchHistory: { value: false },
       isIncognitoTab: { value: incognito },
@@ -207,6 +207,19 @@ test('incognito searches stay out of the cache that regular tabs reuse', async (
   assert.ok(!search.history.some(entry => entry.query === 'private search'))
   // The tab still shows what it found
   assert.equal(search.state.localSearchCompleted.value, true)
+})
+
+test('a page that still loads when the backend changes stays out of the cache', async () => {
+  const search = await createSearch('local')
+  search.select('previous search')
+  const page = search.nextPage()
+  // The setting clears the cache
+  search.history.length = 0
+  search.state.backendPreference.value = 'invidious'
+  search.previous.resolve(search.result('next result'))
+  await page
+  assert.equal(search.state.shownResults.value.length, 2)
+  assert.equal(search.history.length, 0)
 })
 
 test('fills metadata that Local search results omit', async () => {

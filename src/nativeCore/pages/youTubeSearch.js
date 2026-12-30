@@ -80,6 +80,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   /** The sign-in that found the account's results, which their next pages need. @type {any} */
   let account = null
   const controller = new AbortController()
+  /** The preferred backend when the search started. @type {string | null} */
+  let searchBackend = null
 
   const backend = () => ({ backend: getters.getBackendPreference, fallback: getters.getBackendFallback })
   const visible = computed(() => withoutLowViewSearchResults(withoutWatchedDiscoveryVideos(results.value, getters), getters.getSearchMinimumViews))
@@ -98,7 +100,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
 
   /** Regular searches are cached for the session, incognito ones leave no trace. @param {object} [extra] */
   function cache(extra = {}) {
-    if (incognito) return
+    // Pages that still load for the previous backend would come back after a switch
+    if (incognito || getters.getBackendPreference !== searchBackend) return
     store.commit('addToSessionSearchHistory', {
       query,
       data: results.value,
@@ -325,6 +328,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
 
   async function start() {
     requestId++
+    searchBackend = getters.getBackendPreference
     Object.assign(status, { loading: true, failed: false, moreFailed: false, loadingMore: false, notice: null, correction: null, retrying: null, failedRetry: null, hasMore: true })
     list.restart()
     results.value = []

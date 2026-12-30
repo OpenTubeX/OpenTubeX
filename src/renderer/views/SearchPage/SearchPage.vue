@@ -552,8 +552,12 @@ function updateSearchHistoryEntry(searchSettings) {
   store.dispatch('updateSearchHistoryEntry', persistentSearchHistoryPayload)
 }
 
+// The preferred backend when the shown search started
+let searchBackend = null
+
 function checkSearchCache(payload) {
   searchRequestId++
+  searchBackend = backendPreference.value
   abortSearchRequest()
   // Other platforms search on their own
   if (searchPlatform.value !== YOUTUBE) {
@@ -624,7 +628,8 @@ function checkSearchCache(payload) {
  * @param {object} payload
  */
 function cacheSearch(payload) {
-  if (!isIncognitoTab.value) store.commit('addToSessionSearchHistory', payload)
+  // Pages that still load for the previous backend would come back after a switch
+  if (!isIncognitoTab.value && backendPreference.value === searchBackend) store.commit('addToSessionSearchHistory', payload)
 }
 
 // Cancels the local search that a newer one or leaving the page replaced.
