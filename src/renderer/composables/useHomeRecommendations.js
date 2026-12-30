@@ -131,7 +131,7 @@ const rankingContext = computed(() => JSON.stringify({
   hiddenChannels: [...(store.getters.getActiveChannelsHiddenNames ?? [])],
   hiddenVideos: [...(store.getters.getActiveVideosHiddenIds ?? [])],
   // The update time stands in for the list contents, which are too large to serialize
-  aiSlopList: [store.getters.getUseAiSlopList, store.getters.getAiSlopListFetchedAt],
+  aiSlopList: [store.getters.getUseAiSlopList, store.getters.getLabelAiSlopInsteadOfHiding, store.getters.getAiSlopListFetchedAt],
   forbiddenTitles: store.getters.getActiveForbiddenTitles,
   membersOnlyChannels: [...store.getters.getMembersOnlyChannelIdSet],
 }))
@@ -498,7 +498,11 @@ export function useHomeRecommendations(visible) {
   watch(() => store.getters.getActiveVideosHiddenIds, backfill)
   watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)
-  watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
+  watch([
+    () => store.getters.getUseAiSlopList,
+    () => store.getters.getLabelAiSlopInsteadOfHiding,
+    () => store.getters.getAiSlopListFetchedAt,
+  ], updateRanking)
   onScopeDispose(cancelRequest)
   return {
     enabled,

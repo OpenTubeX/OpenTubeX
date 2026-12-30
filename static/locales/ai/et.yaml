@@ -2049,6 +2049,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Peida kanalid, mis postitavad vähese vaevaga tehtud tehisintellekti videoid"
     Hide AI Slop Channels Tooltip: Peidab kogukonna hallatavas AiSListi blokeerimisloendis (aisloplist.com) olevad kanalid otsingutulemustest, populaarsust koguvate videote hulgast ja soovitustest ning märgistab videod, mis pärinevad selle hoiatusloendis olevatelt kanalitelt. Tellimusi see ei mõjuta. Loendid laaditakse GitHubist alla kord päevas.
+    Label AI Slop Channels: "Märgista vähese vaevaga tehtud tehisintellekti videote kanalid peitmise asemel"
     Downloading: Loendite allalaadimine…
     Failed to Download: Loendeid ei õnnestunud alla laadida
     Loaded Status: "Blokeeritud kanalid: {blocked} · Märgistatud kanalid: {warned} · Uuendatud: {date}"

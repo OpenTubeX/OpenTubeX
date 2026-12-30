@@ -2454,6 +2454,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Slėpti kanalus, skelbiančius prastos kokybės DI vaizdo įrašus"
     Hide AI Slop Channels Tooltip: Paslepia bendruomenės prižiūrimame AiSList blokavimo sąraše (aisloplist.com) esančius kanalus paieškos rezultatuose, populiariuose vaizdo įrašuose ir rekomendacijose bei pažymi vaizdo įrašus iš kanalų, esančių jo įspėjimų sąraše. Prenumeratoms tai neturi įtakos. Sąrašai atsisiunčiami iš GitHub kartą per dieną.
+    Label AI Slop Channels: "Žymėti prastos kokybės DI vaizdo įrašų kanalus, užuot juos slėpus"
     Downloading: Atsisiunčiami sąrašai…
     Failed to Download: Nepavyko atsisiųsti sąrašų
     Loaded Status: "Užblokuoti kanalai: {blocked} · Pažymėti kanalai: {warned} · Atnaujinta: {date}"

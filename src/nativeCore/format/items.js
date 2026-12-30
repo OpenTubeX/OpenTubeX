@@ -4,7 +4,6 @@
 import { computed, toRaw } from 'vue'
 import store from '../../renderer/store/index'
 import { youtubeImageUrlToInvidious } from '../../renderer/helpers/api/invidious-image-url'
-import { isOnAiSlopList } from '../../renderer/helpers/aiSlopList'
 import { cardDownloadId } from '../../renderer/helpers/downloadPlayback.js'
 import {
   externalMediaHistoryItem,
@@ -207,7 +206,7 @@ function audienceText(video, { isLive, isUpcoming, isStation }, count) {
 function videoTags(video) {
   const labels = sharedVideoCardLabels.value
   return [
-    isOnAiSlopList(store.getters.getAiSlopWarnedChannels, video) && { id: 'ai', label: labels.possiblyAiGenerated, icon: 'robot' },
+    store.getters.getIsAiSlopLabeled(video) && { id: 'ai', label: labels.possiblyAiGenerated, icon: 'robot' },
     video.isMembersOnly && { id: 'members', label: labels.membersOnly, icon: 'users' },
     video.isNew && { id: 'new', label: labels.newLabel },
     video.is4k && { id: '4k', label: labels.label4k },
@@ -518,7 +517,7 @@ function formatChannel(channel, context) {
       : handle || videos == null ? undefined : videosText(videos),
     description: (local ? channel.descriptionShort : channel.description) || undefined,
     canSubscribe: !getters.getHideUnsubscribeButton && channel.isGame !== true,
-    tags: isOnAiSlopList(getters.getAiSlopWarnedChannels, { authorId: id })
+    tags: getters.getIsAiSlopLabeled({ authorId: id })
       ? [{ id: 'ai', label: sharedVideoCardLabels.value.possiblyAiGenerated, icon: 'robot' }]
       : [],
   }

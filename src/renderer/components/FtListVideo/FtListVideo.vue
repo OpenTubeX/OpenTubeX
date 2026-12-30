@@ -633,7 +633,6 @@ import { createCleanupSignal } from '../../helpers/abortable.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
-import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
@@ -815,8 +814,7 @@ const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
   : uploadedTime.value)
 const isLive = ref(false)
 const isPremiere = ref(false)
-/** Channels on the AiSList warnlist are labelled instead of being hidden */
-const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, props.data))
+const isAiSlopWarned = computed(() => store.getters.getIsAiSlopLabeled(props.data))
 const isUpcoming = ref(false)
 const isStation = ref(false)
 const showDownloadPrompt = ref(false)

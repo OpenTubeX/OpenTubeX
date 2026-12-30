@@ -2200,6 +2200,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlət"
     Hide AI Slop Channels Tooltip: İcma tərəfindən idarə olunan AiSList blok siyahısındakı (aisloplist.com) kanalları axtarış nəticələrindən, trendlərdən və tövsiyələrdən gizlədir, xəbərdarlıq siyahısındakı kanalların videolarını isə etiketləyir. Abunəliklərə təsir etmir. Siyahılar gündə bir dəfə GitHub-dan endirilir.
+    Label AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlətmək əvəzinə işarələ"
     Downloading: Siyahılar endirilir…
     Failed to Download: Siyahılar endirilə bilmədi
     Loaded Status: "Bloklanmış kanallar: {blocked} · İşarələnmiş kanallar: {warned} · Yenilənib: {date}"

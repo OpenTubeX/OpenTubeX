@@ -3,6 +3,7 @@ import { markRaw } from 'vue'
 import {
   AI_SLOP_LIST_MAX_AGE_MS,
   AI_SLOP_LIST_URLS,
+  isOnAiSlopList,
   loadCachedAiSlopList,
   parseAiSlopList,
   removeCachedAiSlopList,
@@ -26,12 +27,34 @@ const state = {
 }
 
 const getters = {
+  /** The channels to hide */
   getAiSlopBlockedChannels(state, _getters, _rootState, rootGetters) {
-    return rootGetters.getUseAiSlopList ? state.aiSlopBlockedChannels : EMPTY_SET
+    return rootGetters.getUseAiSlopList && !rootGetters.getLabelAiSlopInsteadOfHiding
+      ? state.aiSlopBlockedChannels
+      : EMPTY_SET
   },
 
-  getAiSlopWarnedChannels(state, _getters, _rootState, rootGetters) {
-    return rootGetters.getUseAiSlopList ? state.aiSlopWarnedChannels : EMPTY_SET
+  /** Whether to label a video or channel. The blocklist is too large to merge the lists into one set. */
+  getIsAiSlopLabeled(state, _getters, _rootState, rootGetters) {
+    if (!rootGetters.getUseAiSlopList) return () => false
+
+    const lists = rootGetters.getLabelAiSlopInsteadOfHiding
+      ? [state.aiSlopBlockedChannels, state.aiSlopWarnedChannels]
+      : [state.aiSlopWarnedChannels]
+    return video => lists.some(list => isOnAiSlopList(list, video))
+  },
+
+  getAiSlopLabeledCount(state, _getters, _rootState, rootGetters) {
+    if (!rootGetters.getUseAiSlopList) return 0
+
+    const { aiSlopBlockedChannels: blocked, aiSlopWarnedChannels: warned } = state
+    if (!rootGetters.getLabelAiSlopInsteadOfHiding) return warned.size
+
+    let count = blocked.size
+    for (const id of warned) {
+      if (!blocked.has(id)) count++
+    }
+    return count
   },
 
   getAiSlopListFetchedAt(state) {

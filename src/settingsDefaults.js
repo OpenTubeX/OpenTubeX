@@ -599,6 +599,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     useReturnYouTubeDislikes: false,
     returnYouTubeDislikesUrl: 'https://ryd-proxy.kavin.rocks',
     useAiSlopList: false,
+    labelAiSlopInsteadOfHiding: false,
     useSponsorBlock: false,
     videoVolumeMouseScroll: false,
     videoPlaybackRateMouseScroll: false,

@@ -93,14 +93,16 @@ function numberOrUndefined(value) {
 
 /**
  * The block lists, which this app applies by leaving items out. It can't blur
- * them, so it leaves them out in that mode too, like the notifications.
+ * them, so it leaves them out in that mode too, like the notifications. It has
+ * no labels either, so it leaves AI slop channels out even when they should
+ * only be labeled.
  */
 export function blockLists() {
-  const getters = store.getters
+  const { getters, state } = store
   return {
     hiddenChannelNames: getters.getActiveChannelsHiddenNames,
     hiddenVideoIds: getters.getActiveVideosHiddenIds,
-    aiSlopChannels: getters.getAiSlopBlockedChannels,
+    aiSlopChannels: state.aiSlopList.aiSlopBlockedChannels,
     forbiddenTitles: getters.getActiveForbiddenTitles,
   }
 }
