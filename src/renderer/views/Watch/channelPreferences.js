@@ -105,6 +105,7 @@ export const channelPreferencesMethods = {
     } else {
       this.pendingWebAudioTrack = null
       this.pickedAudioTracks.set(this.videoId, track)
+      this.automaticAudioTracks.delete(this.videoId)
     }
     if (track.language !== null) {
       this.handleChannelPreferenceUserSet('audioTrack', track.language)

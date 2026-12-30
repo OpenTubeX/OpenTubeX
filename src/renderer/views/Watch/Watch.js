@@ -508,6 +508,8 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
+      /** @type {Set<string>} the IDs of the videos whose track was last chosen by the Stable Volume setting instead of the user */
+      automaticAudioTracks: markRaw(new Set()),
       /**
        * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those
        * @type {Map<string, Set<string>>}
@@ -998,6 +1000,7 @@ export default defineComponent({
     },
     // The tracks that the streams lack can arrive before or after the player reports its own.
     webStableVolumeTrack: 'playPreferredStableVolume',
+    '$store.getters.getPreferStableVolume': 'forgetPreferredStableVolume',
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {

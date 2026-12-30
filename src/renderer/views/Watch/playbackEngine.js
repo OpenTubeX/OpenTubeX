@@ -228,7 +228,20 @@ export const playbackEngineMethods = {
   playPreferredStableVolume: function () {
     const track = this.webStableVolumeTrack
     if (track === null || !this.$store.getters.getPreferStableVolume || Date.now() < stableVolumePausedUntil) return
+    // The user picked a track that still loads
+    if (this.pendingWebAudioTrack !== null && !this.automaticAudioTracks.has(this.videoId)) return
     this.playWebAudioTrack({ label: track.label, language: this.currentAudioTrack }, false)
+  },
+
+  /**
+   * Lets the videos that changed to Stable Volume by themselves load as usual again once the
+   * setting is off. What plays goes on.
+   * @param {boolean} preferred
+   */
+  forgetPreferredStableVolume: function (preferred) {
+    if (preferred) return
+    for (const videoId of this.automaticAudioTracks) this.pickedAudioTracks.delete(videoId)
+    this.automaticAudioTracks.clear()
   },
 
   /**
@@ -242,10 +255,12 @@ export const playbackEngineMethods = {
     // Vue wraps the track, so compare with what the page keeps
     const pending = this.pendingWebAudioTrack
     const { webAudio, videoId } = this
+    if (pickedByUser) this.automaticAudioTracks.delete(videoId)
+    else this.automaticAudioTracks.add(videoId)
     const load = this.captureLoad({ engine: true, format: true })
     const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0 &&
       // The player can change to a dub right after it loaded
-      (pickedByUser || this.webStableVolumeTrack?.label === track.label)
+      (pickedByUser || (this.$store.getters.getPreferStableVolume && this.webStableVolumeTrack?.label === track.label))
     try {
       const { info, poToken, mintPoToken, clientInfo } = await webAudio.load()
       if (!isPending()) return

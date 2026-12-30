@@ -28,6 +28,7 @@ function createView (load) {
     get webAudioTracks () { return computed.webAudioTracks.call(this) },
     get webStableVolumeTrack () { return computed.webStableVolumeTrack.call(this) },
     $store: { getters: { getPreferStableVolume: true } },
+    automaticAudioTracks: new Set(),
     currentAudioTrack: null,
     audioTrackReported: false,
     videoId: 'video',
@@ -167,6 +168,24 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
   resolve(streams)
   await new Promise(setImmediate)
   assert.equal(dubbed.manifestSrc, 'visionos', 'The player changed to a dub while the streams loaded')
+
+  await t.test('turning the setting off keeps later loads on visionOS, but not for picked tracks', async () => {
+    const slow = Promise.withResolvers()
+    const waiting = await play(undefined, slow.promise)
+    waiting.$store.getters.getPreferStableVolume = false
+    slow.resolve(streams)
+    await new Promise(setImmediate)
+    assert.equal(waiting.manifestSrc, 'visionos', 'The streams arrived after the change')
+
+    const automatic = await play()
+    automatic.forgetPreferredStableVolume(false)
+    assert.equal(automatic.pickedAudioTracks.size, 0)
+    assert.equal(automatic.needsWebStreams('video'), false)
+
+    const picked = await play(view => view.handleAudioTrackUserSet({ label: STABLE_VOLUME, language: 'original' }))
+    picked.forgetPreferredStableVolume(false)
+    assert.equal(picked.needsWebStreams('video'), true)
+  })
 
   const failed = await play(undefined, Promise.reject(new Error('no token')))
   assert.deepEqual(getState(failed), { source: 'visionos', sourceKey: 0, picked: undefined, reloadsWeb: false, pending: null })
