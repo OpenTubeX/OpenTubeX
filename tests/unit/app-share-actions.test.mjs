@@ -8,6 +8,9 @@ const ran = []
 let dataScope = 'old-profile'
 /** @type {Promise<void> | null} */
 let loading = null
+let playlistName = 'Watch Later'
+/** Runs the watchers again, like a change in the store does. */
+let update = () => {}
 
 const store = {
   getters: {
@@ -17,7 +20,13 @@ const store = {
     getPlaylist: () => undefined,
   },
   watch: (getter, callback) => {
-    callback(getter(), undefined)
+    let previous
+    update = () => {
+      const value = getter()
+      if (value !== previous) callback(value, previous)
+      previous = value
+    }
+    update()
     return () => {}
   },
 }
@@ -30,6 +39,7 @@ const { initializeAppShareActions } = await loadModule('src/renderer/helpers/app
   // iOS shows the results as in-app toasts.
   showToast: () => {},
   getSharePlaylistId: () => 'watchLater',
+  systemNotificationButtons: () => ({ labels: { playlist: playlistName }, playlistId: 'watchLater' }),
   SHARE_ACTIONS: new Set(['favorites', 'playlist', 'queue', 'download']),
   shareActionScope: scope => scope ?? null,
   runShareAction: async action => {
@@ -78,6 +88,36 @@ test('later shares go to the profile the app shows before its playlists loaded',
   try {
     const stop = await initializeAppShareActions()
     assert.equal(configured.at(-1).scope, 'next-profile')
+    stop()
+  } finally {
+    store.getters.getPlaylistsReady = true
+    if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR
+    else process.env.IS_CAPACITOR = IS_CAPACITOR
+  }
+})
+
+test("a profile switch never pairs one profile's notification buttons with another's data", async () => {
+  const { IS_CAPACITOR } = process.env
+  process.env.IS_CAPACITOR = 'true'
+  dataScope = 'old-profile'
+  store.getters.getActiveDataScope = 'old-profile'
+  configured.length = 0
+  try {
+    const stop = await initializeAppShareActions()
+    assert.equal(configured.at(-1).notificationButtons.labels.playlist, 'Watch Later')
+    // The switch settles the old profile's writes before it clears its playlists.
+    store.getters.getActiveDataScope = 'new-profile'
+    update()
+    assert.equal(configured.at(-1).scope, 'new-profile')
+    assert.equal(configured.at(-1).notificationButtons, undefined)
+    dataScope = 'new-profile'
+    store.getters.getPlaylistsReady = false
+    update()
+    assert.equal(configured.at(-1).notificationButtons, undefined)
+    playlistName = 'Later'
+    store.getters.getPlaylistsReady = true
+    update()
+    assert.equal(configured.at(-1).notificationButtons.labels.playlist, 'Later')
     stop()
   } finally {
     store.getters.getPlaylistsReady = true

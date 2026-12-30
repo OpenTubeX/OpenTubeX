@@ -47,24 +47,44 @@ export function startSystemNotificationActions() {
     return store.getters.getPlaylistsReady && scope === getDataScope() && dataScopeLoading() === null ? scope : undefined
   }
 
+  let running = false
+  let runAgain = false
+
+  // One at a time, so the others stay queued for their profile when the user switches it.
   async function run() {
-    // Runs the actions for the profile that a switch is loading.
-    dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) start() }).catch(() => {})
-    // One at a time, so the others stay queued for their profile when the user switches it.
     for (let scope; (scope = shownScope()) !== undefined && !controller.signal.aborted;) {
       const entry = await notificationHistory.takeAction(scope)
       if (entry === null) return
       await runAction(entry, scope)
     }
   }
-  const start = () => run().catch(error => console.error('Unable to run the notification actions', error))
+
+  function start() {
+    // Runs the actions for the profile that a switch is loading.
+    dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) start() }).catch(() => {})
+    if (running) {
+      runAgain = true
+      return
+    }
+    running = true
+    run().catch(error => console.error('Unable to run the notification actions', error)).finally(() => {
+      running = false
+      if (!runAgain) return
+      runAgain = false
+      start()
+    })
+  }
 
   const stopListening = notificationHistory.onActionsQueued(start)
-  // The buttons include a playlist's name, so they wait for the playlists.
+  // The buttons include a playlist's name, so they wait for the playlists. A
+  // switch changes the scope before it clears the previous profile's playlists.
   const stopWatching = store.watch(
-    () => store.getters.getPlaylistsReady
-      ? JSON.stringify({ ...systemNotificationButtons(), scope: store.getters.getActiveDataScope })
-      : null,
+    () => {
+      const scope = store.getters.getActiveDataScope
+      return store.getters.getPlaylistsReady && scope === getDataScope()
+        ? JSON.stringify({ ...systemNotificationButtons(), scope })
+        : null
+    },
     buttons => {
       if (buttons === null) return
       notificationHistory.configureActions(JSON.parse(buttons))

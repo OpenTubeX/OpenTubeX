@@ -66,17 +66,20 @@ export async function initializeAppShareActions(openSharedText) {
     }
   }
   const stopWatching = store.watch(() => {
-    const ready = store.getters.getPlaylistsReady
+    const scope = store.getters.getActiveDataScope
+    // A switch changes the scope before it clears the previous profile's playlists.
+    const ready = store.getters.getPlaylistsReady && scope === getDataScope()
     return JSON.stringify({
       ready,
-      scope: store.getters.getActiveDataScope,
+      scope,
       downloads: supportsYtDlp && store.getters.getEnableDownloads,
       ...(ready ? playlistEntry() : {}),
     })
   }, (value, previous) => {
-    const { ready, ...changes } = JSON.parse(value)
+    const { ready, notificationButtons, ...changes } = JSON.parse(value)
     configuration = { ...configuration, ...changes }
-    configureShareActions(configuration)
+    // Without buttons, Android keeps the last ones with the profile they are for.
+    configureShareActions({ ...configuration, ...(ready ? { notificationButtons } : {}) })
     const last = previous ? JSON.parse(previous) : null
     // Runs the actions that waited for the playlists or for this profile.
     if (!last || (ready && !last.ready) || last.scope !== changes.scope) run()
