@@ -508,15 +508,21 @@ useTabLifecycle({
   afterNavigate: restoreActiveSearchFilters
 })
 
-watch(showFamilyFriendlyOnly, (enabled) => {
-  // Replace unrestricted results and ignore responses still loading for them,
-  // the setting cleared the search cache before this runs
-  if (!enabled) return
+/**
+ * Replaces results that a setting made outdated and ignores responses still
+ * loading for them. The setting cleared the search cache before this runs.
+ */
+function restartSearch() {
   // A failed search would keep them
   shownResults.value = []
   nextPageRef.value = null
   search()
+}
+
+watch(showFamilyFriendlyOnly, (enabled) => {
+  if (enabled) restartSearch()
 })
+watch(backendPreference, restartSearch)
 
 onMounted(() => {
   query.value = route.params.query
@@ -552,12 +558,8 @@ function updateSearchHistoryEntry(searchSettings) {
   store.dispatch('updateSearchHistoryEntry', persistentSearchHistoryPayload)
 }
 
-// The preferred backend when the shown search started
-let searchBackend = null
-
 function checkSearchCache(payload) {
   searchRequestId++
-  searchBackend = backendPreference.value
   abortSearchRequest()
   // Other platforms search on their own
   if (searchPlatform.value !== YOUTUBE) {
@@ -628,8 +630,7 @@ function checkSearchCache(payload) {
  * @param {object} payload
  */
 function cacheSearch(payload) {
-  // Pages that still load for the previous backend would come back after a switch
-  if (!isIncognitoTab.value && backendPreference.value === searchBackend) store.commit('addToSessionSearchHistory', payload)
+  if (!isIncognitoTab.value) store.commit('addToSessionSearchHistory', payload)
 }
 
 // Cancels the local search that a newer one or leaving the page replaced.

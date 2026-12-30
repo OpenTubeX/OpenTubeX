@@ -14,10 +14,10 @@ test('changing the backend or family friendly results drops searches cached unde
   }
 })
 
-test('enabling family friendly results searches again instead of keeping unrestricted results', async () => {
+test('enabling family friendly results or changing the backend searches again instead of keeping outdated results', async () => {
   for (const apiUsed of ['local', 'invidious', 'yt-dlp']) {
     const searches = []
-    const getters = reactive({ getShowFamilyFriendlyOnly: true })
+    const getters = reactive({ getShowFamilyFriendlyOnly: true, getBackendPreference: 'local' })
     const { bindings } = await mountComponent('src/renderer/views/SearchPage/SearchPage.vue', {
       stand: {
         checkSearchCache: ({ query }) => searches.push(query),
@@ -36,5 +36,10 @@ test('enabling family friendly results searches again instead of keeping unrestr
     getters.getShowFamilyFriendlyOnly = true
     await nextTick()
     assert.deepEqual(searches, ['query'], apiUsed)
+    bindings.shownResults.value = [{ videoId: 'outdated' }]
+    getters.getBackendPreference = 'invidious'
+    await nextTick()
+    assert.deepEqual(searches, ['query', 'query'], apiUsed)
+    assert.deepEqual([...bindings.shownResults.value], [], apiUsed)
   }
 })
