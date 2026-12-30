@@ -25,7 +25,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 @CapacitorPlugin(name = "YtDlp")
@@ -261,7 +260,15 @@ public final class YtDlpPlugin extends Plugin {
     }
     /** The files of the folder picked last for importDownloads, by their path in it */
     private volatile Map<String, ImportedFile> importedFiles = Map.of();
-    private final AtomicInteger importedFolderPicks = new AtomicInteger();
+    private int importedFolderPicks;
+
+    private synchronized int startImportedFolderSearch() {
+        return ++importedFolderPicks;
+    }
+    /** The search of a folder picked earlier can end later. */
+    private synchronized void endImportedFolderSearch(int pick, Map<String, ImportedFile> found) {
+        if (pick == importedFolderPicks) importedFiles = found;
+    }
 
     @PluginMethod public void chooseImportedDownloadsFolder(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
@@ -276,7 +283,7 @@ public final class YtDlpPlugin extends Plugin {
     }
     @ActivityCallback private void importedDownloadsFolderChosen(PluginCall call, ActivityResult result) {
         if (call == null) return;
-        int pick = importedFolderPicks.incrementAndGet();
+        int pick = startImportedFolderSearch();
         run(call, () -> {
             Uri tree = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null : result.getData().getData();
             if (tree == null) return new JSONObject();
@@ -284,8 +291,7 @@ public final class YtDlpPlugin extends Plugin {
             JSONArray wanted = call.getArray("names");
             for (int i = 0; i < wanted.length(); i++) names.add(Normalizer.normalize(wanted.getString(i), Normalizer.Form.NFC));
             Map<String, ImportedFile> found = ImportedFile.find(getContext().getContentResolver(), tree, names);
-            // The search of a folder picked earlier can end later
-            if (pick == importedFolderPicks.get()) importedFiles = found;
+            endImportedFolderSearch(pick, found);
             JSONArray files = new JSONArray();
             for (Map.Entry<String, ImportedFile> file : found.entrySet()) {
                 files.put(new JSONObject().put("path", file.getKey()).put("size", file.getValue().size).put("modified", file.getValue().modified));

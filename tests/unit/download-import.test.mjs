@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { join } from 'node:path'
 import test from 'node:test'
 
 import { commonFolder, planDownloadImport } from '../../src/renderer/helpers/downloadImportPlan.js'
 import { parseDownloaderExport } from '../../src/renderer/helpers/import/downloaders.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const FOLDER = '/storage/emulated/0/Download/YTDLnis'
 
@@ -100,4 +102,26 @@ test('importing again adds nothing twice, and files found later replace the entr
   const bothFormats = planDownloadImport(formats, [], {})
   assert.equal(bothFormats.missing, 2)
   assert.deepEqual(planDownloadImport(formats, [file('a/Audio.m4a')], list(bothFormats.downloads, 1)).replacedIds, [2])
+})
+
+test('imports from the folder picked last, even when the search of an earlier one ends later', async () => {
+  const picks = ['/slow', '/fast']
+  const slowSearch = Promise.withResolvers()
+  const { handleChooseImportedDownloadsFolder, handleImportDownloads } = await loadModule('src/main/importedDownloads.js', {
+    app: { getPath: () => '/' },
+    BrowserWindow: { fromWebContents: () => null },
+    dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [picks.shift()] }) },
+    opendir: async folder => {
+      if (folder === '/slow') await slowSearch.promise
+      return [{ name: 'Clip.mp4', isDirectory: () => false, isFile: () => true }]
+    },
+    stat: async () => ({ size: 1, mtimeMs: 1 }),
+    addImportedDownloads: async downloads => downloads.map(download => download.paths),
+  })
+  const event = { sender: {} }
+  const slow = handleChooseImportedDownloadsFolder(event, ['Clip.mp4'])
+  await handleChooseImportedDownloadsFolder(event, ['Clip.mp4'])
+  slowSearch.resolve()
+  await slow
+  assert.deepEqual(await handleImportDownloads(event, [{ files: ['Clip.mp4'] }], []), [[join('/fast', 'Clip.mp4')]])
 })
