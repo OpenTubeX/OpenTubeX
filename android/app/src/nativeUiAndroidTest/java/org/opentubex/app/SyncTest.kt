@@ -121,10 +121,10 @@ class SyncTest {
         onMain { SettingsWindow.close() }
         app.open(route)
         app.player.awaitPlaying()
-        onMain { WatchSessions.player.seekTo(20.0) }
-        app.player.awaitProgress()
-        app.player.click(label("Video.Player.Controls.Pause"))
+        // A slow device would only find the button after the last seconds of the video, when it plays it again.
+        onMain { WatchSessions.player.pause() }
         app.player.awaitPaused()
+        app.player.seekTo(20.0)
         val position = app.player.position
 
         // Its name goes on with the number of tabs.
