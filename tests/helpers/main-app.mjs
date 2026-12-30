@@ -25,8 +25,9 @@ export async function runMainApp(stand, { app, platform = 'linux' } = {}) {
     },
     baseHandlers: { __proto__: resolving, settings: { _findAppReadyRelatedSettings: async () => [] } },
     // With this argument, the file runs the app only when it is called.
-    process: { argv: ['--version'], env: {}, on() {}, platform },
+    process: { argv: ['--version'], cwd: () => '/', env: {}, on() {}, platform },
     console: { ...console, log() {} },
+    getFileArgs: () => [],
     readSetting: async () => undefined,
     // Services that quitting waits for
     pictureInPicture: resolving,

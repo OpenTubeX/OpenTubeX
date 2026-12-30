@@ -2740,6 +2740,10 @@ async function handleYoutubeLink(href, {
 function enableOpenUrl() {
   const removeOpenUrl = window.ftElectron.handleOpenUrl(async (url, tabId) => {
     if (!url) return
+    if (Array.isArray(url)) {
+      await openLocalFiles(url, tabId)
+      return
+    }
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
       const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')
@@ -2768,16 +2772,19 @@ async function openExternalMedia(url, doCreateNewTab = false) {
   return openInternalPath({ ...getExternalUrlRoute(url, store.getters.getDisabledPlatforms), doCreateNewTab })
 }
 
-/** @param {import('./platform/localFiles').LocalFile[]} files */
-async function openLocalFiles(files) {
-  const route = queueLocalFiles(files, store.getters.getTabIncognito(presentedTabId.value))
+/**
+ * @param {import('./platform/localFiles').LocalFile[]} files
+ * @param {string | null} [tabId] the tab that opens them, null for the shown one
+ */
+async function openLocalFiles(files, tabId = null) {
+  const route = queueLocalFiles(files, store.getters.getTabIncognito(tabId ?? presentedTabId.value))
   if (route === null) {
     showToast({ message: t('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
     return
   }
   store.commit('setShowOpenFilePrompt', false)
   await store.dispatch('hideSettingsWindow')
-  openInternalPath(route)
+  openInternalPath({ ...route, tabId })
 }
 
 // Autolinker, which finds the links, would otherwise load with the app's startup bundle.

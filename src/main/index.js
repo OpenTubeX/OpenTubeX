@@ -125,7 +125,8 @@ import { getSystemAccentColor, setupSystemInfoIpc } from './systemInfoIpc'
 import { setupToastIpc } from './toastIpc'
 import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
-import { setupLocalFilesIpc } from './localFiles'
+import { getLocalFiles, setupLocalFilesIpc } from './localFiles'
+import { createFileCollector, getFileArgs } from './openedFiles'
 import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
 import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
 import { TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
@@ -168,7 +169,7 @@ async function showIncompleteFactoryReset(undeletedPaths) {
 function printHelp() {
   // eslint-disable-next-line no-console
   console.log(`\
-usage: ${process.argv0} [options...] [url]
+usage: ${process.argv0} [options...] [url | files...]
 Options:
   --help, -h           show this message, then exit
   --version            print the current version, then exit
@@ -928,7 +929,7 @@ function runApp() {
   const PLAYER_CACHE_PATH = `${userDataPath}/player_cache`
 
   if (process.env.NODE_ENV !== 'development') {
-    app.on('second-instance', async (_, commandLine, __) => {
+    app.on('second-instance', async (_, commandLine, workingDirectory) => {
       // Keep the profile locked until cleanup finishes. Opening a window now
       // would lose the launch when the pending quit closes it again.
       // AppImage cannot use Electron's relaunch on its FUSE mount.
@@ -944,6 +945,12 @@ function runApp() {
       // Someone tried to run a second instance
       if (typeof commandLine !== 'undefined') {
         if (sendSyncServerOidcCallback(commandLine.slice(1))) return
+
+        const files = getFileArgs(commandLine, workingDirectory)
+        if (files.length > 0) {
+          openSystemFiles(files)
+          return
+        }
 
         const newStartupUrl = getLinkUrl(commandLine)
 
@@ -1472,6 +1479,7 @@ function runApp() {
       }
     }
     startupWindowsCreated = true
+    startupWindows.resolve()
 
     if (startupUrl) {
       if (directStartupUrl === null || savedSessions.length > 0) {
@@ -1532,6 +1540,7 @@ function runApp() {
 
   const htmlFullscreenWindowIds = new Set()
   // Windows opened while the app runs show right away; see createWindow.
+  const startupWindows = Promise.withResolvers()
   let startupWindowsCreated = false
 
   async function createWindow(
@@ -2559,28 +2568,44 @@ function runApp() {
     // Like links from the command line, only web links may open, not internal app routes
     const newStartupUrl = getNormalizedLinkArg(url)
     if (!newStartupUrl) return
-    if (!(mainWindow && mainWindow.webContents)) {
+    if (!(mainWindow && mainWindow.webContents) && !app.isReady()) {
       startupUrl = newStartupUrl
-      if (app.isReady()) {
-        await createWindowForOpenUrl(startupUrl, {
-          reuseEmptyRootTab: true
-        })
-        startupUrl = null
-      }
       return
     }
+    await openInRunningApp(newStartupUrl, await readSetting('openDeepLinksInNewWindow'))
+  })
 
-    const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
-    if (!openDeepLinksInNewWindow) {
-      showWindowForUrl(mainWindow)
-      openUrlInWindow(mainWindow, newStartupUrl)
+  /**
+   * Opens what another app passes while this one runs.
+   * @param {import('./openUrl').OpenTarget} target
+   * @param {boolean} inNewWindow
+   */
+  async function openInRunningApp(target, inNewWindow) {
+    const hasWindow = mainWindow && mainWindow.webContents
+    if (inNewWindow || !hasWindow) {
+      await createWindowForOpenUrl(target, {
+        ...(hasWindow && { replaceMainWindow: false }),
+        reuseEmptyRootTab: true
+      })
       return
     }
+    showWindowForUrl(mainWindow)
+    openUrlInWindow(mainWindow, target, { reuseEmptyRootTab: typeof target !== 'string' })
+  }
 
-    await createWindowForOpenUrl(newStartupUrl, {
-      replaceMainWindow: false,
-      reuseEmptyRootTab: true
-    })
+  const openSystemFiles = createFileCollector(async paths => {
+    // The files that the app starts with open in its first window
+    const inNewWindow = startupWindowsCreated && await readSetting('openDeepLinksInNewWindow')
+    await startupWindows.promise
+    await openInRunningApp(await getLocalFiles().add(paths), inNewWindow)
+  })
+
+  /*
+   * The Finder opens files (macOS), which can start the app
+   */
+  app.on('open-file', (event, filePath) => {
+    event.preventDefault()
+    openSystemFiles([filePath])
   })
 
   const realtimeAudio = process.platform === 'linux'
@@ -2630,8 +2655,11 @@ function runApp() {
    * Check if an argument was passed and send it over to the GUI (Linux / Windows).
    * Remove app protocol if present
    */
+  const files = getFileArgs(process.argv, process.cwd())
   const url = getLinkUrl(process.argv)
-  if (url) {
+  if (files.length > 0) {
+    openSystemFiles(files)
+  } else if (url) {
     startupUrl = url
   }
 
