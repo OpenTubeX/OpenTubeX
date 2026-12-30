@@ -67,7 +67,7 @@
   padding-block: 2px;
   padding-inline: 8px;
   border-radius: var(--shape-corner-full);
-  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 16%, transparent));
   color: var(--primary-text-color);
   font-size: 0.875rem;
   font-weight: 600;
@@ -524,7 +524,7 @@
   padding-block: 1px;
   padding-inline: 8px;
   border-radius: var(--shape-corner-full);
-  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 16%, transparent));
   color: var(--primary-text-color);
   font-size: 0.75rem;
   line-height: 1.5;

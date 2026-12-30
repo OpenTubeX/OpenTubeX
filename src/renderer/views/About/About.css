@@ -79,7 +79,7 @@
   inline-size: 40px;
   block-size: 40px;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   color: var(--primary-color);
   font-size: 20px;
   grid-area: icon;

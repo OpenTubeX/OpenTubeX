@@ -57,7 +57,7 @@
 
 .dailyVideoLimitOption[aria-pressed='true'],
 .dailyVideoLimitStepper.active {
-  background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
 }
 
 .dailyVideoLimitOption[aria-pressed='true'],

@@ -19,10 +19,10 @@
 }
 
 .buttonList.subscribed {
-  --subscribe-container: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
-  --subscribe-on-container: var(--primary-text-color);
-  --subscribe-hover: color-mix(in srgb, var(--primary-text-color) 8%, var(--subscribe-container));
-  --subscribe-active: color-mix(in srgb, var(--primary-text-color) 12%, var(--subscribe-container));
+  --subscribe-container: var(--tonal-container-color);
+  --subscribe-on-container: var(--on-tonal-container-color);
+  --subscribe-hover: color-mix(in srgb, var(--subscribe-on-container) 8%, var(--subscribe-container));
+  --subscribe-active: color-mix(in srgb, var(--subscribe-on-container) 12%, var(--subscribe-container));
 }
 
 /* Pressing any segment morphs the whole group's outer corners. */

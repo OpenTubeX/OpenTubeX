@@ -277,7 +277,7 @@ onBeforeUnmount(() => {
   padding-block: 2px;
   padding-inline: 10px 2px;
   border-radius: var(--shape-corner-full);
-  background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
   font-size: 13px;
   line-height: 20px;
 }

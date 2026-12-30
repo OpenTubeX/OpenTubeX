@@ -83,7 +83,7 @@
 }
 
 .watchVideoChaptersPanel :deep(.chapterTimestamp) {
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   color: var(--primary-text-color);
 }
 

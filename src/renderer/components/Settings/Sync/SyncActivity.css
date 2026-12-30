@@ -77,7 +77,7 @@
 
 .activityEntryIcon {
   align-items: center;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   block-size: 2.5rem;
   border-radius: 50%;
   color: var(--primary-color);
@@ -100,7 +100,7 @@
    is smooth. */
 .activityDisclosure {
   align-items: center;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   border: 0;
   border-radius: calc(22px * var(--ui-roundness));
   box-sizing: border-box;
@@ -118,7 +118,7 @@
 }
 
 .activityDisclosure:hover {
-  background-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  background-color: var(--tonal-container-hover-color);
 }
 
 .activityDisclosure:active {
