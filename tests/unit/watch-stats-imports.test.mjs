@@ -12,7 +12,7 @@ function createAccount(t) {
     getWatchStats: async () => structuredClone(remote),
     putWatchStats: async devices => { remote = structuredClone(devices) },
   }
-  return async deviceId => {
+  const connect = async deviceId => {
     const { WatchStats } = await loadDatastoreHandlers(t)
     const stand = { DBWatchStatsHandlers: WatchStats, getCurrentSyncServerDeviceInfo: async () => ({ platform: 'android' }) }
     const { syncWatchStats } = await loadModule('src/renderer/helpers/sync-watch-stats.js', stand)
@@ -32,9 +32,9 @@ function createAccount(t) {
     }
     const refresh = async () => module.mutations.setWatchStats(state, await WatchStats.find())
     return {
-      watch: (date, seconds) => WatchStats.addWatchTime(date, seconds, CHANNEL),
+      watch: (date, seconds, channel = CHANNEL) => WatchStats.addWatchTime(date, seconds, channel),
       reset: () => WatchStats.deleteAll(),
-      backup: async () => structuredClone({ records: await WatchStats.find(), adjustment: null }),
+      backup: async () => structuredClone({ records: await WatchStats.find(), adjustment: null, deviceId }),
       restore: backup => WatchStats.mergeBackup(backup),
       saved: () => WatchStats.find(),
       sync: () => syncWatchStats(client, { state: { settings }, commit: (name, value) => module.mutations[name](state, value) }),
@@ -46,10 +46,14 @@ function createAccount(t) {
       async channelSeconds() {
         await refresh()
         const days = helpers.watchChannelsForDevice(getters.getWatchChannelsByDate, state.syncedWatchStats, deviceId, 'all')
-        return Object.fromEntries(Object.entries(days).map(([date, [{ seconds }]]) => [date, seconds]))
+        return Object.fromEntries(Object.entries(days).map(([date, channels]) => [date, Object.fromEntries(channels.map(({ id, seconds }) => [id, seconds]))]))
       },
     }
   }
+  return Object.assign(connect, {
+    /** Changes the synced statistics like another device does. */
+    edit(change) { remote = JSON.parse(JSON.stringify(change(remote))) },
+  })
 }
 
 test('watch time from the backup of a synced device counts once', async t => {
@@ -71,7 +75,7 @@ test('watch time from the backup of a synced device counts once', async t => {
 
   const total = { '2026-05-01': 3600.25, '2026-05-02': 1990.5, '2026-05-03': 5 }
   assert.deepEqual(await current.total(), total)
-  assert.deepEqual(await current.channelSeconds(), total)
+  assert.deepEqual(await current.channelSeconds(), Object.fromEntries(Object.entries(total).map(([date, seconds]) => [date, { [CHANNEL.id]: seconds }])))
   assert.deepEqual(await current.total('local'), { '2026-05-02': 90, '2026-05-03': 5 })
   await old.sync()
   assert.deepEqual(await old.total(), total)
@@ -113,6 +117,58 @@ test('imported watch time stays when no synced device counts it', async t => {
   await old.sync()
   await current.sync()
   assert.deepEqual(await current.total(), { '2026-05-01': 4300, '2026-05-02': 10800, '2026-05-03': 10 })
+})
+
+test('a backup is recognized while its device goes on watching on the only day it holds', async t => {
+  const connect = createAccount(t)
+  const old = await connect('old')
+  await old.watch('2026-05-01', 100)
+  await old.sync()
+  const current = await connect('current')
+  await current.restore(await old.backup())
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 100 })
+  const other = { ...CHANNEL, id: 'UC0000000000000000000002' }
+  await old.watch('2026-05-01', 100, other)
+  await old.sync()
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 200 })
+  assert.deepEqual(await current.channelSeconds(), { '2026-05-01': { [CHANNEL.id]: 100, [other.id]: 100 } })
+})
+
+test('a backup without its device is recognized by the days it has in common with a synced one', async t => {
+  const connect = createAccount(t)
+  const old = await connect('old')
+  await old.watch('2026-05-01', 100.5)
+  await old.watch('2026-05-02', 50)
+  await old.sync()
+  const { deviceId, ...backup } = await old.backup()
+  await old.watch('2026-05-02', 20)
+  await old.sync()
+  const current = await connect('current')
+  await current.restore(backup)
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 100.5, '2026-05-02': 70 })
+})
+
+test('imported watch time counts when a reset of the group that replaced its device cleared it there', async t => {
+  const connect = createAccount(t)
+  const old = await connect('old')
+  await old.watch('2026-05-01', 100)
+  await old.watch('2026-05-02', 50)
+  await old.sync()
+  const { replaceWatchStatsDevice, createWatchStatsReset } = await loadModule('src/renderer/helpers/sync-watch-stats.js')
+  const group = await connect('group')
+  await group.sync()
+  connect.edit(devices => {
+    const replaced = replaceWatchStatsDevice(devices, 'group', 'old', 'max', 1)
+    const reset = createWatchStatsReset(replaced, 'group', 2)
+    return replaced.map(device => device.deviceId === 'group' ? { ...device, days: {}, reset } : device)
+  })
+  const current = await connect('current')
+  await current.restore(await old.backup())
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 100, '2026-05-02': 50 })
 })
 
 test('malformed import notes of a backup are ignored', async t => {

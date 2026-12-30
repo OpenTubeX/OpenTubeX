@@ -22,13 +22,17 @@ export function containsWatchStatsDevice(device, deviceId) {
  */
 export function syncedWatchStatsImports(records, devices, currentDeviceId) {
   const sources = []
-  const collect = (device, inOwnGroup) => {
-    if (device.deviceId !== currentDeviceId) sources.push(device)
+  const collect = (device, counted) => {
+    if (device.deviceId !== currentDeviceId) {
+      sources.push({ deviceId: device.deviceId, days: device.days ?? {}, counted: counted ?? watchStatsDeviceDays(device) })
+    }
     for (const replaced of device.replacedDevices ?? []) {
-      if (!inOwnGroup || replaced.overlap === 'sum') collect(replaced, inOwnGroup)
+      if (counted || replaced.overlap === 'sum') collect(replaced, counted)
     }
   }
-  for (const device of devices) collect(device, containsWatchStatsDevice(device, currentDeviceId))
+  for (const device of devices) {
+    collect(device, containsWatchStatsDevice(device, currentDeviceId) ? null : watchStatsDeviceDays(device))
+  }
   return findSyncedImports(records, sources)
 }
 

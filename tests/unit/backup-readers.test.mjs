@@ -46,6 +46,7 @@ test('Electron and web back up the same data, including playlists whose YouTube 
       { _id: 'history-watch-time-v1', completedAt: 1, adjustment: { seconds: 3 } },
     ])
   }
+  await databases.settings.insertAsync({ _id: 'syncServerDeviceId', value: 'sample-device' })
   await databases.profiles.insertAsync([
     { _id: 'allChannels', name: 'All Channels', bgColor: '#000000', textColor: '#ffffff', icon: { type: 'icon', value: 'circle-user' }, subscriptions: [] },
     { _id: SEPARATE_PROFILE, name: 'Kids', bgColor: '#000000', textColor: '#ffffff', icon: { type: 'icon', value: 'circle-user' }, subscriptions: [], separate: true },
@@ -76,6 +77,8 @@ test('Electron and web back up the same data, including playlists whose YouTube 
 
   assert.deepEqual(web, electron)
   for (const data of [electron, electron.profileData[SEPARATE_PROFILE]]) {
+    // Sync tells by it whose watch time an import brought.
+    assert.equal(data.watchStats.deviceId, 'sample-device')
     // A playlist whose YouTube sync ended is a regular playlist again
     assert.deepEqual(data.playlists.map(playlist => playlist.playlistName).sort(), ['Local', 'Unlinked'])
     assert.deepEqual(data.history.map(record => record.title), ['Newest', 'Legacy'])

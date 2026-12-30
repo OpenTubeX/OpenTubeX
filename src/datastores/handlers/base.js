@@ -989,7 +989,7 @@ class WatchStats {
         const { date } = imported
         const current = currentByDate.get(date)
         const merged = byDate.get(date)
-        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, importId))
+        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, { id: importId, deviceId: backup.deviceId }))
         else if (merged === imported) byDate.set(date, { ...imported, imports: current?.imports })
       }
       const records = [...byDate.values()]
@@ -2742,6 +2742,7 @@ function compactAllDatastores() {
 const backupLibrary = {
   openDatastore: (scope, collection) => scopedHandlers(scope)[collection].db[collection],
   findProfiles: () => Profiles.find(),
+  findSyncDeviceId: async () => (await db.settings.findOneAsync({ _id: 'syncServerDeviceId' }))?.value,
 }
 
 export {
