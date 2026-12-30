@@ -1350,6 +1350,7 @@ Settings:
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
       Rotate Screen Description: Vaihtaa koko näytön pysty- ja vaakasuunnan välillä, vaikka kierto olisi lukittu
+    Prefer Stable Volume: "Suosi Stable Volume -ääniraitaa"
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
     Data Saver:
       Data Saver: "Datansäästö"
@@ -3230,6 +3231,7 @@ Tooltips:
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
+    Prefer Stable Volume: "Toistaa YouTuben Stable Volume -ääniraidan, joka tasoittaa kovia ja hiljaisia kohtia, kun videolla on sellainen. Jälkiäänitetyt videot vaihtavat siihen pian alkamisen jälkeen, ja automaattinen laatu vaihtuu silloin kiinteään, enintään 1080p:n laatuun. Voit edelleen valita soittimessa toisen ääniraidan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
     Rotate Wide Videos to Landscape in Fullscreen: 'Kun valintana on ”Vain koko näytön painikkeella”, ylöspäin pyyhkäisy avaa koko näytön pystysuunnassa. Käännä vaakasuuntaan napauttamalla siellä koko näytön painiketta.'
   Download Settings:

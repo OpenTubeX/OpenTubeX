@@ -40,6 +40,7 @@ class UpcomingMedia(
     val quality: String = "1080",
     val onlyAudio: Boolean = false,
     val audioLanguage: String? = null,
+    val stableVolume: Boolean = false,
     val formats: List<Stream> = emptyList(),
 ) {
     @Serializable
@@ -173,9 +174,10 @@ internal class Prefetcher(
     private fun chooseAudio(media: UpcomingMedia): UpcomingMedia.Stream? {
         val streams = media.formats.filter(UpcomingMedia.Stream::isAudio)
         val known = streams.mapIndexed { index, it ->
-            AudioStream(index, "$index", it.language, it.language, it.codecs, it.bitrate, isOriginal = it.isOriginal, isDub = !it.isOriginal, hasRoles = true, isDrc = it.isDrc)
+            val label = if (!it.isDrc) it.language else it.language?.let { language -> "$language (${AudioStream.STABLE_VOLUME})" } ?: AudioStream.STABLE_VOLUME
+            AudioStream(index, "$index", label, it.language, it.codecs, it.bitrate, isOriginal = it.isOriginal, isDub = !it.isOriginal, hasRoles = true, isDrc = it.isDrc)
         }
-        return AudioSelectionRules.choose(known, AudioChoice(channelLanguage = media.audioLanguage))?.let { streams[it.index] }
+        return AudioSelectionRules.choose(known, AudioChoice(channelLanguage = media.audioLanguage, stableVolume = media.stableVolume))?.let { streams[it.index] }
     }
 
     private fun chooseVideo(media: UpcomingMedia, state: VideoPolicy.State): UpcomingMedia.Stream? {

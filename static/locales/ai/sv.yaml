@@ -1349,6 +1349,7 @@ Settings:
       Cast To: Casta till
       Hide Video Description: Gör videon svart medan den fortsätter spelas upp
       Rotate Screen Description: Växlar helskärm mellan stående och liggande, även när rotationen är låst
+    Prefer Stable Volume: "Föredra Stable Volume"
     Auto Select Dubs: Spela upp videor på språk du inte kan läsa med dubbning
     Data Saver:
       Data Saver: "Datasparläge"
@@ -3221,6 +3222,7 @@ Tooltips:
     Enable Timestamp Notes: 'Lägger till en spelarknapp som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket, samt en knapp Lägg till markör som sparar ögonblicket utan att pausa, så att du kan lägga till en anteckning senare. Båda har även kortkommandon. Sidan Anteckningar samlar dina anteckningar per video, där du kan redigera dem, kopiera dem som Markdown, spara dem i en fil eller, på datorn, lägga till dem i Obsidian.'
     Double-Tap the Sides to Skip: "Dubbeltryck på högra sidan av videon för att spola framåt eller på vänstra sidan för att spola bakåt med intervallet för snabbspolning framåt och bakåt. Varje ytterligare tryck på samma sida spolar igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
+    Prefer Stable Volume: "Spelar upp YouTubes ljudspår Stable Volume, som jämnar ut höga och låga partier, när en video har ett. Dubbade videor byter till det strax efter starten, och automatisk kvalitet blir då en fast kvalitet på högst 1080p. Du kan fortfarande välja ett annat ljudspår i spelaren."
     Auto Select Dubs: När en videos originalljud är på ett språk du inte kan läsa spelas dess dubbning upp på ett språk du kan läsa, om det finns någon. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. Du kan fortfarande välja ett annat ljudspår i spelaren.
     Rotate Wide Videos to Landscape in Fullscreen: 'Med ”Endast med helskärmsknappen” öppnar en svepning uppåt helskärm i stående läge. Tryck på helskärmsknappen där för att rotera till liggande.'
   Download Settings:

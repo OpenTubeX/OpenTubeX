@@ -322,6 +322,7 @@ export const SYNC_SETTING_LABELS = {
   rememberSearchHistory: 'Settings.Privacy Settings.Remember Search History',
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
   autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',
+  preferStableVolume: 'Settings.Player Settings.Prefer Stable Volume',
   enableTimestampNotes: 'Settings.Player Settings.Timestamp Notes.Enable',
   obsidianVault: 'Timestamp Notes.Obsidian Vault',
   timestampNotes: 'Timestamp Notes.Timestamp Notes',

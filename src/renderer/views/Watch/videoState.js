@@ -147,6 +147,8 @@ export function createVideoState() {
     playbackRateAdjustable: null,
     /** @type {string|null} the language to save for the playing audio track, also null without a choice */
     currentAudioTrack: null,
+    /** Whether the player has reported `currentAudioTrack` */
+    audioTrackReported: false,
     /** @type {boolean|null} */
     currentSubtitlesState: null,
     /** @type {number|null} */

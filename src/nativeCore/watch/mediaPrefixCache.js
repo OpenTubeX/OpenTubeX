@@ -41,7 +41,7 @@ function toFormat(format) {
 /**
  * @param {string} videoId
  * @param {any} data raw visionOS `/player` response
- * @param {{ kind?: 'intent' | 'upcoming', startTime?: number, exactStart?: boolean, indexOnly?: boolean, defaultQuality: string, defaultVideoFormat: string, audioLanguage?: string | null }} options
+ * @param {{ kind?: 'intent' | 'upcoming', startTime?: number, exactStart?: boolean, indexOnly?: boolean, defaultQuality: string, defaultVideoFormat: string, audioLanguage?: string | null, stableVolume?: boolean }} options
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
   const formats = (data?.streamingData?.adaptiveFormats ?? []).map(toFormat).filter(Boolean)
@@ -55,6 +55,7 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
     quality: options.defaultQuality,
     onlyAudio: options.defaultVideoFormat === 'audio',
     audioLanguage: options.audioLanguage ?? null,
+    stableVolume: options.stableVolume === true,
     formats,
   })
 }

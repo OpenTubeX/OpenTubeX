@@ -615,6 +615,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     normalizeLoudness: true,
     // Play a dub in a language the user reads when the original audio is in another language
     autoSelectDubs: false,
+    // Play YouTube's Stable Volume version of the audio when a video has one
+    preferStableVolume: false,
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,

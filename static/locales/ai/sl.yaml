@@ -1561,6 +1561,7 @@ Settings:
       Cast To: Predvajaj v
       Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
       Rotate Screen Description: Preklaplja celozaslonski način med pokončno in ležečo usmerjenostjo, tudi ko je sukanje zaklenjeno
+    Prefer Stable Volume: "Prednostno uporabi Stable Volume"
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
     Data Saver:
       Data Saver: "Varčevanje s podatki"
@@ -3716,6 +3717,7 @@ Tooltips:
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
+    Prefer Stable Volume: "Predvaja YouTubov zvočni posnetek Stable Volume, ki izenači glasne in tihe dele, kadar ga videoposnetek ima. Sinhronizirani videoposnetki preklopijo nanj kmalu po začetku, samodejna kakovost pa nato postane stalna kakovost največ 1080p. V predvajalniku lahko še vedno izberete drug zvočni posnetek."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
     Rotate Wide Videos to Landscape in Fullscreen: 'Z možnostjo »Samo z gumbom za celozaslonski način« poteg navzgor odpre celozaslonski način v pokončnem položaju. Tam se dotaknite gumba za celozaslonski način, da zasukate v ležeči položaj.'
   External Player Settings:

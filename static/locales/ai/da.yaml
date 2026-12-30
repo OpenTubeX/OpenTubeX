@@ -1374,6 +1374,7 @@ Settings:
       Cast To: Cast til
       Hide Video Description: Gør videoen sort, mens den fortsætter med at spille
       Rotate Screen Description: Skifter fuld skærm mellem stående og liggende, også når rotation er låst
+    Prefer Stable Volume: "Foretræk Stable Volume"
     Auto Select Dubs: Afspil videoer på sprog, du ikke læser, eftersynkroniseret
     Data Saver:
       Data Saver: "Datasparer"
@@ -3306,6 +3307,7 @@ Tooltips:
     Enable Timestamp Notes: "Tilføjer en afspillerknap, der sætter videoen på pause og åbner en note, der linker til det aktuelle øjeblik, samt en knap Tilføj markør, der gemmer øjeblikket uden pause, så du kan tilføje en note senere. Begge har også tastaturgenveje. Siden Noter samler dine noter efter video, så du kan redigere dem, kopiere dem som Markdown, gemme dem i en fil eller på computeren føje dem til Obsidian."
     Double-Tap the Sides to Skip: "Dobbelttryk på højre side af videoen for at spole frem eller på venstre side for at spole tilbage med intervallet for spol frem/tilbage. Hvert yderligere tryk på samme side spoler igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre i højre side af videoen for at springe til næste kapitel, eller i venstre side for at gå tilbage til starten af det aktuelle kapitel. I de første 3 sekunder af et kapitel går venstre side i stedet til det forrige kapitel, så når du gentager det, går du baglæns gennem kapitlerne."
+    Prefer Stable Volume: "Afspiller YouTubes lydspor Stable Volume, som udjævner høje og lave passager, når en video har et. Eftersynkroniserede videoer skifter til det kort efter starten, og automatisk kvalitet bliver derefter til en fast kvalitet på højst 1080p. Du kan stadig vælge et andet lydspor i afspilleren."
     Auto Select Dubs: Når en videos originale lyd er på et sprog, du ikke læser, afspilles dens eftersynkronisering på et sprog, du læser, hvis den har en. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". Du kan stadig vælge et andet lydspor i afspilleren.
     Rotate Wide Videos to Landscape in Fullscreen: 'Med "Kun med fuldskærmsknappen" åbner et stryg opad fuld skærm i stående format. Tryk på fuldskærmsknappen der for at rotere til liggende.'
   Download Settings:

@@ -153,6 +153,12 @@ class PlayerRulesTest {
         assertEquals("en", chosen(AudioChoice(dubLanguages = listOf("fr"))))
         assertEquals("only", chosen(AudioChoice(channelLanguage = "de"), listOf(audio("only", null))))
 
+        fun stable(choice: AudioChoice) = chosen(choice.copy(stableVolume = true))
+        assertEquals("en-drc", stable(AudioChoice()))
+        assertEquals("en-drc", stable(AudioChoice(channelLanguage = AudioSelectionRules.ORIGINAL)))
+        assertEquals("the dub has no such version", "de", stable(AudioChoice(channelLanguage = "de")))
+        assertEquals("the viewer picked the original", "en", stable(AudioChoice(picked = PickedAudio("en", null))))
+
         val surround = audio("surround", "en", original = true, codecs = "ec-3").copy(channels = 6)
         val stereo = audio("stereo", "en", original = true).copy(channels = 2)
         assertEquals("stereo", chosen(AudioChoice(), listOf(surround, stereo)))

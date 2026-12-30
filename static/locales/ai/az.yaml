@@ -1371,6 +1371,7 @@ Settings:
       Cast To: Yayım hədəfi
       Hide Video Description: Video oynamağa davam edərkən onu qara edir
       Rotate Screen Description: Tam ekranı portret və albom rejimləri arasında dəyişir, fırlanma kilidli olsa belə
+    Prefer Stable Volume: "Stable Volume-a üstünlük ver"
     Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
     Data Saver:
       Data Saver: "Verilənlərə qənaət"
@@ -3252,6 +3253,7 @@ Tooltips:
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
+    Prefer Stable Volume: "Videoda varsa, YouTube-un yüksək və sakit hissələri bərabərləşdirən Stable Volume audio trekini oxudur. Dublyajlı videolar başladıqdan az sonra ona keçir və avtomatik keyfiyyət onda ən çoxu 1080p olan sabit keyfiyyətə çevrilir. Pleyerdə yenə də başqa audio trek seçə bilərsiniz."
     Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
     Rotate Wide Videos to Landscape in Fullscreen: '"Yalnız tam ekran düyməsi ilə" seçildikdə yuxarı sürüşdürmək tam ekranı portret rejimində açır. Albom rejiminə döndərmək üçün orada tam ekran düyməsinə toxunun.'
   Download Settings:

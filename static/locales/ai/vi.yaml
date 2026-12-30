@@ -1350,6 +1350,7 @@ Settings:
       Cast To: Truyền đến
       Hide Video Description: Làm đen video trong khi video vẫn tiếp tục phát
       Rotate Screen Description: Chuyển toàn màn hình giữa dọc và ngang, kể cả khi đã khóa xoay
+    Prefer Stable Volume: "Ưu tiên Stable Volume"
     Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
     Data Saver:
       Data Saver: "Tiết kiệm dữ liệu"
@@ -3238,6 +3239,7 @@ Tooltips:
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
+    Prefer Stable Volume: "Phát bản âm thanh Stable Volume của YouTube, giúp cân bằng các đoạn to và nhỏ, khi video có bản này. Video có lồng tiếng chuyển sang bản này ngay sau khi bắt đầu, và chất lượng tự động khi đó trở thành chất lượng cố định tối đa 1080p. Bạn vẫn có thể chọn bản âm thanh khác trong trình phát."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
     Rotate Wide Videos to Landscape in Fullscreen: 'Với "Chỉ khi dùng nút toàn màn hình", vuốt lên sẽ mở toàn màn hình ở chế độ dọc. Nhấn nút toàn màn hình ở đó để xoay sang ngang.'
   Download Settings:

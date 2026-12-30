@@ -707,8 +707,9 @@ function getAudioInLanguage(audioFormats, language) {
  * @param {any[]} adaptiveFormats
  * @param {string} defaultVideoFormat
  * @param {string | null} [audioLanguage] see `selectPrefetchFormats`
+ * @param {boolean} [stableVolume] see `selectPrefetchFormats`
  */
-function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLanguage = null) {
+function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLanguage = null, stableVolume = false) {
   const audioFormats = adaptiveFormats.filter(f =>
     typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('audio/')
   )
@@ -718,8 +719,9 @@ function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLan
         typeof f?.url === 'string' && typeof f?.mimeType === 'string' && f.mimeType.startsWith('video/')
       )
 
-  // Pick the original audio, or the channel's language, without DRC, preferring Opus (like Shaka's
-  // codec efficiency ranking) and highest bitrate within the chosen codec family.
+  // Pick the original audio, or the channel's language, with DRC only when the user prefers it,
+  // preferring Opus (like Shaka's codec efficiency ranking) and highest bitrate within the chosen
+  // codec family.
   const nonDrcAudio = audioFormats.filter(f => !isDrcAudioFormat(f))
   const audioPool = nonDrcAudio.length > 0 ? nonDrcAudio : audioFormats
   const defaultTrackAudio = audioPool.filter(f => f.audioTrack?.audioIsDefault === true)
@@ -728,8 +730,13 @@ function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLan
     ? channelTrackAudio
     : defaultTrackAudio.length > 0 ? defaultTrackAudio : audioPool
 
+  const drcAudio = stableVolume
+    ? audioFormats.filter(f => isDrcAudioFormat(f) && mainAudio.some(main => main.audioTrack?.id === f.audioTrack?.id))
+    : []
+
   const isOpus = f => Number(extractCodecs(f.mimeType).toLowerCase() === 'opus')
-  const orderedAudio = [...mainAudio].sort((a, b) => isOpus(b) - isOpus(a) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
+  const orderedAudio = [drcAudio, mainAudio].flatMap(formats => [...formats]
+    .sort((a, b) => isOpus(b) - isOpus(a) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0)))
 
   return { orderedAudio, videoFormats }
 }
@@ -819,10 +826,11 @@ function chooseVideoFormat(formats, decodingInfos, selectedAudio, prefs) {
  * @param {string} prefs.fallbackVideoCodec the same values
  * @param {string} prefs.networkQualityLimit
  * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
+ * @param {boolean} [prefs.stableVolume] whether the user prefers Stable Volume
  * @returns {{ video: any | null, audio: any | null } | Promise<{ video: any | null, audio: any | null }>}
  */
 export function selectPrefetchFormats(adaptiveFormats, prefs) {
-  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage, prefs.stableVolume)
   /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
   const decodingInfos = new Map()
 
@@ -913,6 +921,7 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {string} options.fallbackVideoCodec
  * @param {string} options.networkQualityLimit
  * @param {string | null} [options.audioLanguage] the language saved for the channel, or `original`
+ * @param {boolean} [options.stableVolume] whether the user prefers Stable Volume
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
   const formats = data?.streamingData?.adaptiveFormats

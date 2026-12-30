@@ -200,7 +200,7 @@ function renderPlayer(vm, NativePlayer) {
     onPlaybackRateUserSet: (/** @type {number} */ value) => vm.handleChannelPreferenceUserSet('playbackSpeed', value),
     onVideoQualityUpdated: vm.updateVideoQuality,
     onVideoQualityUserSet: vm.handleVideoQualityUserSet,
-    onAudioTrackUpdated: (/** @type {string | null} */ value) => { vm.currentAudioTrack = value },
+    onAudioTrackUpdated: vm.handleAudioTrackUpdated,
     onAudioTrackUserSet: vm.handleAudioTrackUserSet,
     onSubtitlesStateUpdated: vm.updateSubtitlesState,
     onSubtitlesStateUserSet: vm.handleSubtitlesStateUserSet,

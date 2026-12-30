@@ -1550,6 +1550,7 @@ Settings:
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
       Rotate Screen Description: Perjungia viso ekrano režimą tarp stačios ir gulsčios padėties, net kai pasukimas užrakintas
+    Prefer Stable Volume: "Teikti pirmenybę „Stable Volume“"
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
     Data Saver:
       Data Saver: "Duomenų taupymas"
@@ -3634,6 +3635,7 @@ Tooltips:
     Enable Timestamp Notes: 'Prideda grotuvo mygtuką, kuris pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę, kuris įrašo akimirką nepristabdydamas, kad pastabą galėtumėte pridėti vėliau. Abiem mygtukams yra ir sparčiųjų klavišų. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap the Sides to Skip: "Dukart bakstelėkite dešinę vaizdo įrašo pusę, kad persuktumėte pirmyn, arba kairę, kad persuktumėte atgal, greito persukimo pirmyn / atgal intervalu. Kiekvienas kitas bakstelėjimas toje pačioje pusėje persuka dar kartą."
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
+    Prefer Stable Volume: "Leidžia „YouTube“ garso takelį „Stable Volume“, kuris suvienodina garsias ir tylias vietas, kai vaizdo įrašas jį turi. Įgarsinti vaizdo įrašai į jį persijungia netrukus po pradžios, o automatinė kokybė tada tampa fiksuota, ne didesne kaip 1080p. Leistuvėje vis tiek galite pasirinkti kitą garso takelį."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
     Rotate Wide Videos to Landscape in Fullscreen: 'Pasirinkus „Tik viso ekrano mygtuku“, perbraukus aukštyn viso ekrano režimas atidaromas vertikaliai. Ten bakstelėkite viso ekrano mygtuką, kad pasuktumėte horizontaliai.'
   External Player Settings:

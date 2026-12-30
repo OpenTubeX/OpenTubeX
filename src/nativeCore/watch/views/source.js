@@ -51,6 +51,7 @@ function audioChoice(vm) {
     picked: vm.pickedAudioTracks.get(vm.videoId) ?? null,
     channelLanguage: typeof channelLanguage === 'string' && channelLanguage !== '' ? channelLanguage : null,
     dubLanguages: store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null,
+    stableVolume: store.getters.getPreferStableVolume,
   }
 }
 
