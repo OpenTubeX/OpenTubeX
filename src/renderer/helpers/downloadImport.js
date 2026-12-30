@@ -88,9 +88,7 @@ export function createDownloadImport(t) {
       const planned = plan()
       if (state.pending > 0 || planned === null) return false
       return await run(async () => {
-        const { ids } = await ytDlp.importDownloads(planned.downloads)
-        // Entries of an earlier import whose files are found now
-        if (planned.replacedIds.length > 0) await ytDlp.ytDlpClearDownloads(planned.replacedIds)
+        const { ids } = await ytDlp.importDownloads(planned.downloads, planned.replacedIds)
         await refreshDownloadRecords(ytDlp, store, ids)
         showToast({ message: t('Downloads.Import From App.Imported', { count: ids.length }), icon: ['fas', 'download'] })
         return true

@@ -25,6 +25,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 @CapacitorPlugin(name = "YtDlp")
@@ -260,6 +261,7 @@ public final class YtDlpPlugin extends Plugin {
     }
     /** The files of the folder picked last for importDownloads, by their path in it */
     private volatile Map<String, ImportedFile> importedFiles = Map.of();
+    private final AtomicInteger importedFolderPicks = new AtomicInteger();
 
     @PluginMethod public void chooseImportedDownloadsFolder(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
@@ -274,6 +276,7 @@ public final class YtDlpPlugin extends Plugin {
     }
     @ActivityCallback private void importedDownloadsFolderChosen(PluginCall call, ActivityResult result) {
         if (call == null) return;
+        int pick = importedFolderPicks.incrementAndGet();
         run(call, () -> {
             Uri tree = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null : result.getData().getData();
             if (tree == null) return new JSONObject();
@@ -281,7 +284,8 @@ public final class YtDlpPlugin extends Plugin {
             JSONArray wanted = call.getArray("names");
             for (int i = 0; i < wanted.length(); i++) names.add(Normalizer.normalize(wanted.getString(i), Normalizer.Form.NFC));
             Map<String, ImportedFile> found = ImportedFile.find(getContext().getContentResolver(), tree, names);
-            importedFiles = found;
+            // The search of a folder picked earlier can end later
+            if (pick == importedFolderPicks.get()) importedFiles = found;
             JSONArray files = new JSONArray();
             for (Map.Entry<String, ImportedFile> file : found.entrySet()) {
                 files.put(new JSONObject().put("path", file.getKey()).put("size", file.getValue().size).put("modified", file.getValue().modified));
@@ -291,7 +295,11 @@ public final class YtDlpPlugin extends Plugin {
         });
     }
     @PluginMethod public void importDownloads(PluginCall call) {
-        run(call, () -> new JSONObject().put("ids", downloads().importDownloads(call.getArray("downloads"), importedFiles)));
+        run(call, () -> {
+            JSONObject result = downloads().importDownloads(call.getArray("downloads"), importedFiles, call.getArray("replacedIds"));
+            notifyListeners("downloadsRemoved", new JSObject().put("ids", result.getJSONArray("removedIds")));
+            return result;
+        });
     }
     private DocumentFile document(Uri uri) throws IOException {
         DocumentFile document = DocumentFile.fromSingleUri(getContext(), uri);

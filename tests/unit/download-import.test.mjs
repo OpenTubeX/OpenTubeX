@@ -63,7 +63,7 @@ test('matches files in any copy of the folder, and never guesses between two of 
 test('importing again adds nothing twice, and files found later replace the entries without one', () => {
   const { records } = parseDownloaderExport(ytdlnis)
   const list = (downloads, nextId) => Object.fromEntries(downloads.map(({ files, externalUrl, videoId, mode }, index) => [nextId + index, {
-    id: nextId + index, imported: true, mode, videoId, status: files.length > 0 ? 'completed' : 'cancelled', files: files.map(path => ({ videoId, path: `content://documents/tree/x/document/${encodeURIComponent(`primary:${path}`)}` })), retryPayload: externalUrl ? { externalUrl } : { videoId }
+    id: nextId + index, imported: true, mode, videoId, status: files.length > 0 ? 'completed' : 'cancelled', files: files.map(path => ({ videoId, path: `content://documents/tree/x/document/${index}`, name: path.split('/').at(-1) })), retryPayload: externalUrl ? { externalUrl } : { videoId }
   }]))
 
   const withoutFolder = planDownloadImport(records, [], {})
@@ -92,6 +92,8 @@ test('importing again adds nothing twice, and files found later replace the entr
   // An entry whose file isn't found again stays
   const others = [entry('video', '/a/Part 2.mp4', '/a/Part 3.mp4')]
   assert.deepEqual(planDownloadImport(others, [file('a/Part 2.mp4'), file('a/Part 3.mp4')], firstPart).replacedIds, [])
+  const secondPart = planDownloadImport(parts, [file('a/Part 2.mp4')], firstPart)
+  assert.deepEqual([secondPart.downloads.map(download => download.files), secondPart.replacedIds], [[['a/Part 2.mp4']], []])
 
   // The video and the audio of the same media are separate downloads
   const formats = [entry('video', '/a/Video.mp4'), entry('audio', '/a/Audio.m4a')]

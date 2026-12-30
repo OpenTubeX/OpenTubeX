@@ -2483,9 +2483,10 @@ export async function addLocalTwitchVod({ path, chatFile }, details) {
  * Lists the downloads of another app. Those without a file are canceled ones,
  * so that the user can download them again.
  * @param {any[]} downloads the renderer's, with the `paths` that the user gave access to
+ * @param {number[]} replacedIds entries of earlier imports that the new ones replace
  * @returns {Promise<{ ids: number[] }>}
  */
-export async function addImportedDownloads(downloads) {
+export async function addImportedDownloads(downloads, replacedIds) {
   await loadDownloadRecords()
   const records = downloads.flatMap(({ videoId, externalUrl, title, author, mode, thumbnail, completedAt, duration, paths }) => {
     if (!isVideoId(videoId) && !isYtDlpMediaUrl(externalUrl)) return []
@@ -2502,8 +2503,18 @@ export async function addImportedDownloads(downloads) {
       source: youTubeId === '' ? { externalUrl } : { videoId: youTubeId },
     })
   })
+  // One that was retried meanwhile is gone
+  const replaced = replacedIds.map(id => downloadRecords.get(id)).filter(record => record?.imported === true)
+  for (const { id } of replaced) downloadRecords.delete(id)
   for (const record of records) downloadRecords.set(record.id, record)
-  await saveDownloadRecords()
+  try {
+    await saveDownloadRecords()
+  } catch (error) {
+    for (const { id } of records) downloadRecords.delete(id)
+    for (const record of replaced) downloadRecords.set(record.id, record)
+    throw error
+  }
+  if (replaced.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, replaced.map(record => record.id))
   for (const record of records) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, record)
   return { ids: records.map(record => record.id) }
 }

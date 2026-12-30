@@ -865,8 +865,8 @@ export default {
    * Lists downloads from another app.
    * @param {import('../renderer/helpers/downloadImportPlan').ImportedDownload[]} downloads
    */
-  importDownloads: (downloads) => {
-    return ipcRenderer.invoke(IpcChannels.IMPORT_DOWNLOADS, downloads)
+  importDownloads: (downloads, replacedIds) => {
+    return ipcRenderer.invoke(IpcChannels.IMPORT_DOWNLOADS, downloads, replacedIds)
   },
 
   /**

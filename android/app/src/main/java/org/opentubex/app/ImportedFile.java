@@ -27,12 +27,14 @@ final class ImportedFile {
     private static final int MAX_VISITED_ENTRIES = 200_000;
 
     final Uri uri;
+    final String name;
     final String extension;
     final long size;
     final long modified;
 
     private ImportedFile(Uri uri, String name, long size, long modified) {
         this.uri = uri;
+        this.name = name;
         extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
         this.size = size;
         this.modified = modified;

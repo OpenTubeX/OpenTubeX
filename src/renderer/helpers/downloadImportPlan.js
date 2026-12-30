@@ -72,8 +72,8 @@ function createFileFinder(files) {
 /** @param {{ videoId?: string, externalUrl?: string }} media */
 const mediaId = ({ videoId, externalUrl }) => (externalUrl ? getExternalMediaHistoryId(externalUrl) : videoId) || null
 
-/** The name of a listed file, which Android gives the address of a document. @param {string} path */
-const listedFileName = path => fileName(path.startsWith('content:') ? decodeURIComponent(path) : path).normalize('NFC')
+/** The name of a listed file, whose path is the address of a document on Android. @param {{ name?: string, path: string }} file */
+const listedFileName = file => (file.name ?? fileName(file.path)).normalize('NFC')
 
 /**
  * What an import adds: downloads whose files are in the picked folder, and
@@ -104,7 +104,7 @@ export function planDownloadImport(entries, files, downloads) {
       if (isGone) {
         if (download.imported === true) replaceable.set(key, [...replaceable.get(key) ?? [], download.id])
       } else if (download.imported === true && !download.chatFile) {
-        const names = listedFiles.filter((/** @type {any} */ file) => file.available !== false).map((/** @type {any} */ file) => listedFileName(file.path))
+        const names = listedFiles.filter((/** @type {any} */ file) => file.available !== false).map(listedFileName)
         imported.set(key, [...imported.get(key) ?? [], { id: download.id, names }])
       } else if (download.status !== 'failed') {
         listedWithFile.add(key)
@@ -120,9 +120,13 @@ export function planDownloadImport(entries, files, downloads) {
     matched.set(key, new Set([...matched.get(key) ?? [], ...entryFiles]))
     return { entry, key, entryFiles }
   })
-  // Unless the folder has more files than an earlier import found
+  /** @param {string} key */
+  const matchedNames = key => [...matched.get(key) ?? []].map(file => /** @type {string} */ (segments(file.path).at(-1)))
+  // Unless the folder has files that earlier imports didn't find
   for (const [key, earlier] of imported) {
-    if (earlier.flatMap(({ names }) => names).length >= (matched.get(key)?.size ?? 0)) listedWithFile.add(key)
+    const earlierNames = earlier.flatMap(({ names }) => names)
+    const names = matchedNames(key)
+    if (names.length <= earlierNames.length && names.every(name => earlierNames.includes(name))) listedWithFile.add(key)
   }
 
   const usedFiles = new Set()
@@ -145,9 +149,9 @@ export function planDownloadImport(entries, files, downloads) {
     }
     for (const file of entryFiles) usedFiles.add(file)
     for (const replacedId of replaceable.get(key) ?? []) replacedIds.add(replacedId)
-    const foundNames = new Set([...matched.get(key) ?? []].map(file => segments(file.path).at(-1)))
+    const foundNames = matchedNames(key)
     for (const { id, names } of imported.get(key) ?? []) {
-      if (names.every(name => foundNames.has(name))) replacedIds.add(id)
+      if (names.every(name => foundNames.includes(name))) replacedIds.add(id)
     }
     listed.add(key)
     found.push(toDownload(entry, entryFiles))

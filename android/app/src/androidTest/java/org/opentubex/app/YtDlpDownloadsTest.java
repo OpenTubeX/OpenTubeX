@@ -419,7 +419,7 @@ public class YtDlpDownloadsTest {
         JSONObject saved = new JSONObject().put("videoId", "").put("externalUrl", "http://example.org/video.mp4").put("title", "Saved")
             .put("mode", "video").put("completedAt", JSONObject.NULL).put("files", new JSONArray().put("Not in the folder.mp4"));
         assertFalse(keepsFolder());
-        JSONArray ids = downloads.importDownloads(new JSONArray().put(song).put(saved), files);
+        JSONArray ids = downloads.importDownloads(new JSONArray().put(song).put(saved), files, new JSONArray()).getJSONArray("ids");
         assertTrue(keepsFolder());
 
         JSONArray list = new YtDlpDownloads(context, state, () -> {}).list();
@@ -431,13 +431,22 @@ public class YtDlpDownloadsTest {
         assertEquals("cancelled", list.getJSONObject(1).getString("status"));
         assertFalse(downloads.remove(ids.getLong(0)));
 
+        allowSaving(state, false);
+        assertThrows(IllegalStateException.class, () -> downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0))));
+        allowSaving(state, true);
+        assertEquals("A failed import changes nothing", 2, downloads.list().length());
+        JSONObject replaced = downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0)));
+        assertEquals(ids.getLong(0), replaced.getJSONArray("removedIds").getLong(0));
+        assertEquals(2, downloads.list().length());
+        assertTrue(keepsFolder());
+
         // Downloaded by the app, its files are the app's to delete
         JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
         JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
         downloads.add(list.getJSONObject(1).getJSONObject("retryPayload"), args, config, ids.getLong(1));
         assertFalse(downloads.list(new JSONArray().put(ids.getLong(1))).getJSONObject(0).has("imported"));
 
-        downloads.clear(new JSONArray().put(ids.getLong(0)));
+        downloads.clear(replaced.getJSONArray("ids"));
         assertFalse("The app gives up its access to a folder that no download uses", keepsFolder());
     }
 

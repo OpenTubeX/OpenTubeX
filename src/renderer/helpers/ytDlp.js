@@ -238,7 +238,7 @@ const capacitor = {
     const { name, files } = await native.chooseImportedDownloadsFolder(request)
     return files ? { name, files } : null
   },
-  importDownloads: downloads => native.importDownloads({ downloads }),
+  importDownloads: (downloads, replacedIds) => native.importDownloads({ downloads, replacedIds }),
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),

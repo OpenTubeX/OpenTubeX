@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -135,7 +135,7 @@ test('lists the downloads of another app, keeps their files, and saves all entri
     { videoId: 'aaaaaaaaaaa', title: 'A song', author: 'Example', mode: 'audio', duration: 61, completedAt: 1700000000000, paths: [path] },
     { videoId: '../1', externalUrl: 'file:///etc/passwd', title: 'Invalid', mode: 'video', paths: [] },
     ...unfinished,
-  ])
+  ], [])
   assert.equal(ids.length, 251)
   const [song, saved] = await downloads.handleYtDlpListDownloads(appEvent, ids.slice(0, 2))
   assert.deepEqual([song.status, song.availability, song.completedAt, song.sizeBytes], ['completed', 'available', 1700000000000, 5])
@@ -147,8 +147,23 @@ test('lists the downloads of another app, keeps their files, and saves all entri
   const stored = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
   assert.equal(stored.filter(record => record.imported).length, 251)
 
+  // An import whose list can't be saved changes nothing, and the next try replaces the entry
+  const found = [{ videoId: '', externalUrl: 'https://media.example/0', title: 'Saved 0', mode: 'video', paths: [path] }]
+  const listed = async () => (await downloads.handleYtDlpListDownloads(appEvent)).filter(record => record.imported).map(record => record.id).sort((a, b) => a - b)
+  if (process.platform !== 'win32' && process.getuid() !== 0) {
+    await chmod(userData, 0o500)
+    try {
+      await assert.rejects(downloads.addImportedDownloads(found, [ids[1]]))
+    } finally {
+      await chmod(userData, 0o700)
+    }
+    assert.deepEqual(await listed(), ids)
+  }
+  const replacement = await downloads.addImportedDownloads(found, [ids[1]])
+  assert.deepEqual(await listed(), [...ids.toSpliced(1, 1), ...replacement.ids])
+
   assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, ids[0], true), false)
-  await downloads.handleYtDlpClearDownloads(appEvent, ids)
+  await downloads.handleYtDlpClearDownloads(appEvent, [...ids, ...replacement.ids])
   assert.equal(existsSync(path), true)
 })
 

@@ -740,8 +740,9 @@ final class YtDlpDownloads {
      * Lists the downloads of another app, like addImportedDownloads in src/main/ytDlpDownloads.js.
      * Those without a file are canceled ones, so that the user can download them again.
      * @param files the ones in the folders that the user picked, by their path there
+     * @param replacedIds entries of earlier imports that the new ones replace
      */
-    synchronized JSONArray importDownloads(JSONArray downloads, Map<String, ImportedFile> files) throws Exception {
+    synchronized JSONObject importDownloads(JSONArray downloads, Map<String, ImportedFile> files, JSONArray replacedIds) throws Exception {
         List<JSONObject> added = new ArrayList<>();
         Set<Uri> folders = new HashSet<>();
         for (int i = 0; i < downloads.length(); i++) {
@@ -766,7 +767,7 @@ final class YtDlpDownloads {
                 destinations.put(file.uri.toString());
                 folders.add(folderOf(file.uri));
                 size += file.size;
-                JSONObject item = new JSONObject().put("videoId", videoId).put("path", file.uri.toString()).put("title", download.optString("title"))
+                JSONObject item = new JSONObject().put("videoId", videoId).put("path", file.uri.toString()).put("name", file.name).put("title", download.optString("title"))
                     .put("author", download.optString("author")).put("extension", file.extension).put("available", true);
                 if (download.optDouble("duration") > 0) item.put("duration", download.get("duration"));
                 media.put(item);
@@ -783,21 +784,33 @@ final class YtDlpDownloads {
             }
             added.add(record);
         }
+        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
+        JSONArray removedIds = new JSONArray();
+        for (int i = 0; i < replacedIds.length(); i++) {
+            long id = replacedIds.getLong(i);
+            JSONObject record = records.get(id);
+            // One that was retried meanwhile stays
+            if (record == null || !record.optBoolean("imported")) continue;
+            records.remove(id);
+            removedIds.put(id);
+        }
         for (JSONObject record : added) records.put(record.getLong("id"), record);
         try {
             for (Uri folder : folders) context.getContentResolver().takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             save();
         } catch (IllegalStateException | SecurityException error) {
-            for (JSONObject record : added) records.remove(record.getLong("id"));
+            records.clear();
+            records.putAll(previous);
             releaseImportedFolders();
             throw error;
         }
+        releaseImportedFolders();
         JSONArray ids = new JSONArray();
         for (JSONObject record : added) {
             ids.put(record.getLong("id"));
             publish(record);
         }
-        return ids;
+        return new JSONObject().put("ids", ids).put("removedIds", removedIds);
     }
 
     /** The files of a record that the user added, which the app keeps a permission for. */

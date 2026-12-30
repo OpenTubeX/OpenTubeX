@@ -20,6 +20,9 @@ const MAX_VISITED_ENTRIES = 200_000
  */
 const pickedFolders = new WeakMap()
 
+/** The last pick of each window @type {WeakMap<import('electron').WebContents, symbol>} */
+const lastPicks = new WeakMap()
+
 /**
  * @param {string} root
  * @param {Set<string>} names
@@ -67,21 +70,25 @@ export async function handleChooseImportedDownloadsFolder(event, names) {
 
   const [root] = result.filePaths
   const wanted = new Set(names.filter(name => typeof name === 'string').map(name => name.normalize('NFC')))
+  const pick = Symbol(root)
+  lastPicks.set(event.sender, pick)
   const files = await findMediaFiles(root, wanted)
-  pickedFolders.set(event.sender, new Map(files.map(file => [file.path, file.absolutePath])))
+  // The search of a folder picked earlier can end later
+  if (lastPicks.get(event.sender) === pick) pickedFolders.set(event.sender, new Map(files.map(file => [file.path, file.absolutePath])))
   return { name: basename(root) || root, files: files.map(({ path, size, modified }) => ({ path, size, modified })) }
 }
 
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {unknown} downloads
+ * @param {unknown} replacedIds
  * @returns {Promise<{ ids: number[] }>}
  */
-export async function handleImportDownloads(event, downloads) {
-  if (!Array.isArray(downloads)) return { ids: [] }
+export async function handleImportDownloads(event, downloads, replacedIds) {
+  if (!Array.isArray(downloads) || !Array.isArray(replacedIds)) return { ids: [] }
   const folder = pickedFolders.get(event.sender)
   return await addImportedDownloads(downloads.map(download => ({
     ...download,
     paths: Array.isArray(download?.files) ? download.files.flatMap(path => folder?.get(path) ?? []) : []
-  })))
+  })), replacedIds)
 }
