@@ -247,6 +247,18 @@ data class LocalVod(
     val canAdd: Boolean = false,
 )
 
+/** The slice `downloads.import`. */
+@Immutable
+@Serializable
+data class DownloadImport(
+    val backup: PickedFileState = PickedFileState(),
+    val folder: PickedFileState = PickedFileState(),
+    val canChooseFolder: Boolean = false,
+    val summary: List<String> = emptyList(),
+    val busy: Boolean = false,
+    val canImport: Boolean = false,
+)
+
 @Immutable
 @Serializable
 data class PickedFileState(val label: String = "", val name: String? = null, val error: String? = null)

@@ -3288,6 +3288,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Salvesta Twitchi VOD-ide vestluse kordus'
   Chat Not Saved: 'Vestluse kordust ei salvestatud.'
+  Import From App:
+    Title: 'Impordi rakendusest Seal või YTDLnis'
+    Description: 'Vali varukoopia, mille teisest rakendusest eksportisid. Selle allalaadimiste siin esitamiseks vali ka kaust, milles need on. Failid jäävad oma kohale.'
+    Backup File: 'Varukoopia fail'
+    Downloads Folder: 'Allalaadimiste kaust'
+    Saved In: 'Salvestatud kausta: {folder}'
+    Invalid Backup: 'Sellest failist ei leitud Seali ega YTDLnise allalaadimisi.'
+    Files Found: 'Leitud failid: {count}'
+    Files Not Found: 'Faili ei leitud, uuesti allalaadimiseks jaotises „Tühistatud“: {count}'
+    Already Listed: 'Juba loendis: {count}'
+    Unsupported: 'Pole toetatud: {count}'
+    Imported: 'Imporditud allalaadimised: {count}'
   Saved Twitch VOD:
     Add: 'Lisa salvestatud Twitchi VOD'
     Description: 'Vali selles seadmes Twitchi VOD ja selle TwitchDownloaderiga JSON-ina salvestatud vestlus, et neid koos esitada. Failid jäävad oma kohale.'

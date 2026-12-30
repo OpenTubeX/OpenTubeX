@@ -2573,6 +2573,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Zapisuj powtórkę czatu VOD-ów z Twitcha'
   Chat Not Saved: 'Powtórka czatu nie została zapisana.'
+  Import From App:
+    Title: 'Importuj z Seal lub YTDLnis'
+    Description: 'Wybierz kopię zapasową wyeksportowaną z drugiej aplikacji. Aby odtwarzać tutaj jej pobrane pliki, wybierz też folder, w którym się znajdują. Pliki pozostaną na swoim miejscu.'
+    Backup File: 'Plik kopii zapasowej'
+    Downloads Folder: 'Folder pobranych plików'
+    Saved In: 'Zapisano w: {folder}'
+    Invalid Backup: 'W tym pliku nie znaleziono pobrań z Seal ani YTDLnis.'
+    Files Found: 'Znalezione pliki: {count}'
+    Files Not Found: 'Bez pliku, w sekcji „Anulowano” do ponownego pobrania: {count}'
+    Already Listed: 'Już na liście: {count}'
+    Unsupported: 'Nieobsługiwane: {count}'
+    Imported: 'Zaimportowane pobrania: {count}'
   Saved Twitch VOD:
     Add: 'Dodaj zapisany VOD z Twitcha'
     Description: 'Wybierz VOD z Twitcha na tym urządzeniu i jego czat, zapisany jako JSON w TwitchDownloaderze, aby odtworzyć je razem. Pliki pozostają na swoim miejscu.'

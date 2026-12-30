@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,9 +66,11 @@ import org.opentubex.app.items.cards.ItemImage
 import org.opentubex.app.items.sheets.copyLink
 import org.opentubex.app.items.showSheet
 import org.opentubex.app.model.DownloadDetails
+import org.opentubex.app.model.DownloadImport
 import org.opentubex.app.model.LocalVod
 import org.opentubex.app.model.PageInput
 import org.opentubex.app.model.PagesInput
+import org.opentubex.app.model.PickedFileState
 import org.opentubex.app.shell.overlays.PromptPlace
 import org.opentubex.app.shell.overlays.promptButtonGap
 import org.opentubex.app.shell.overlays.promptInset
@@ -172,6 +175,7 @@ internal fun showAddDownload() = showSheet(t("Downloads.Add Download"), prompt =
             FtButton(t("Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
         }
         FtButton(t("Downloads.Saved Twitch VOD.Add"), { close(); showLocalVod() }, Modifier.padding(vertical = 5.dp), icon = "folder-open", variant = ButtonVariant.Text)
+        FtButton(t("Downloads.Import From App.Title"), { close(); showImport() }, Modifier.padding(vertical = 5.dp), icon = "file-arrow-down", variant = ButtonVariant.Text)
     }
 }
 
@@ -184,10 +188,8 @@ private fun showLocalVod() {
         Column(Modifier.align(Alignment.CenterHorizontally).width(minOf(460.dp, Otx.window.width * 0.75f)), Arrangement.spacedBy(16.dp)) {
             Text(t("Downloads.Saved Twitch VOD.Description"), Modifier.fillMaxWidth(), Otx.colors.textSecondary, textAlign = TextAlign.Center, style = Otx.type.plain)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                for ((kind, file) in listOf("media" to state.media, "chat" to state.chat)) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
-                    FtButton(file.label, { act("downloads.localVod.choose", VodFile(page, kind)) }, icon = if (kind == "media") "film" else "message", variant = ButtonVariant.Tonal, enabled = !state.busy)
-                    file.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Otx.type.body.userText()) }
-                    file.error?.let { Text(it, color = Otx.colors.errorText, textAlign = TextAlign.Center, style = Otx.type.body) }
+                for ((kind, file) in listOf("media" to state.media, "chat" to state.chat)) {
+                    FilePicker(file, icon = if (kind == "media") "film" else "message", enabled = !state.busy) { act("downloads.localVod.choose", VodFile(page, kind)) }
                 }
             }
             state.summary?.let { Text(it, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = Otx.type.body.copy(fontWeight = FontWeight.Medium).userText()) }
@@ -195,6 +197,39 @@ private fun showLocalVod() {
                 FtButton({ scope.launch { if (ask<PageInput, Boolean>("downloads.localVod.add", PageInput(page)) == true) close() } }, tone = Tone.Primary, enabled = state.canAdd) {
                     if (state.busy) FtLoader(LoaderSize.Inline) else FtButtonIcon("plus")
                     Text(t("Downloads.Saved Twitch VOD.Add"))
+                }
+                FtButton(t("Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilePicker(file: PickedFileState, icon: String, enabled: Boolean, choose: () -> Unit) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+    FtButton(file.label, choose, icon = icon, variant = ButtonVariant.Tonal, enabled = enabled)
+    file.name?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Otx.type.body.userText()) }
+    file.error?.let { Text(it, color = Otx.colors.errorText, textAlign = TextAlign.Center, style = Otx.type.body) }
+}
+
+/** The downloads of Seal or YTDLnis, from the backup they export and the folder they saved to. */
+private fun showImport() {
+    val page = "import-${sheets.incrementAndGet()}"
+    showSheet(t("Downloads.Import From App.Title"), { act("page.close", PagesInput(listOf(page))) }, PromptPlace(520.dp, shrinksTitle = false)) { close ->
+        val state = rememberSlice("downloads.import", PageInput(page), DownloadImport())
+        val scope = rememberCoroutineScope()
+        Column(Modifier.align(Alignment.CenterHorizontally).width(minOf(460.dp, Otx.window.width * 0.75f)), Arrangement.spacedBy(16.dp)) {
+            Text(t("Downloads.Import From App.Description"), Modifier.fillMaxWidth(), Otx.colors.textSecondary, textAlign = TextAlign.Center, style = Otx.type.plain)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilePicker(state.backup, "file-arrow-down", !state.busy) { act("downloads.import.chooseBackup", PageInput(page)) }
+                FilePicker(state.folder, "folder-open", state.canChooseFolder) { act("downloads.import.chooseFolder", PageInput(page)) }
+            }
+            if (state.summary.isNotEmpty()) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+                for (line in state.summary) Text(line, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = Otx.type.body)
+            }
+            FtButtonGroup(Modifier.fillMaxWidth(), spreads = true) {
+                FtButton({ scope.launch { if (ask<PageInput, Boolean>("downloads.import.run", PageInput(page)) == true) close() } }, tone = Tone.Primary, enabled = state.canImport) {
+                    if (state.busy) FtLoader(LoaderSize.Inline) else FtButtonIcon("plus")
+                    Text(t("Settings.Data Settings.Import"))
                 }
                 FtButton(t("Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
             }

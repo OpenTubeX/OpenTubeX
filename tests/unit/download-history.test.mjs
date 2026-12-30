@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -127,6 +127,46 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   assert.equal(existsSync(path) && existsSync(chatFile), true)
 })
 
+test('lists the downloads of another app, keeps their files, and saves all entries without one', async () => {
+  const path = join(userData, 'from-seal.m4a')
+  await writeFile(path, 'audio')
+  const unfinished = Array.from({ length: 250 }, (_, index) => ({ videoId: '', externalUrl: `https://media.example/${index}`, title: `Saved ${index}`, mode: 'video', paths: [] }))
+  const { ids } = await downloads.addImportedDownloads([
+    { videoId: 'aaaaaaaaaaa', title: 'A song', author: 'Example', mode: 'audio', duration: 61, completedAt: 1700000000000, paths: [path] },
+    { videoId: '../1', externalUrl: 'file:///etc/passwd', title: 'Invalid', mode: 'video', paths: [] },
+    ...unfinished,
+  ], [])
+  assert.equal(ids.length, 251)
+  const [song, saved] = await downloads.handleYtDlpListDownloads(appEvent, ids.slice(0, 2))
+  assert.deepEqual([song.status, song.availability, song.completedAt, song.sizeBytes], ['completed', 'available', 1700000000000, 5])
+  assert.deepEqual(song.files, [{ videoId: 'aaaaaaaaaaa', path, title: 'A song', author: 'Example', duration: 61, available: true }])
+  assert.equal((await downloads.getYtDlpDownloadFile(ids[0], 'aaaaaaaaaaa'))?.path, path)
+  assert.deepEqual([saved.status, saved.retryPayload.externalUrl, saved.destinations], ['cancelled', 'https://media.example/0', []])
+
+  await downloads.flushYtDlpDownloadRecords()
+  const stored = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
+  assert.equal(stored.filter(record => record.imported).length, 251)
+
+  // An import whose list can't be saved changes nothing, and the next try replaces the entry
+  const found = [{ videoId: '', externalUrl: 'https://media.example/0', title: 'Saved 0', mode: 'video', paths: [path] }]
+  const listed = async () => (await downloads.handleYtDlpListDownloads(appEvent)).filter(record => record.imported).map(record => record.id).sort((a, b) => a - b)
+  if (process.platform !== 'win32' && process.getuid() !== 0) {
+    await chmod(userData, 0o500)
+    try {
+      await assert.rejects(downloads.addImportedDownloads(found, [ids[1]]))
+    } finally {
+      await chmod(userData, 0o700)
+    }
+    assert.deepEqual(await listed(), ids)
+  }
+  const replacement = await downloads.addImportedDownloads(found, [ids[1]])
+  assert.deepEqual(await listed(), [...ids.toSpliced(1, 1), ...replacement.ids])
+
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, ids[0], true), false)
+  await downloads.handleYtDlpClearDownloads(appEvent, [...ids, ...replacement.ids])
+  assert.equal(existsSync(path), true)
+})
+
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
   await downloads.handleYtDlpClearDownloads(appEvent, [402])
   await downloads.flushYtDlpDownloadRecords()
@@ -176,4 +216,57 @@ test('downloads only save to other folders that the user picked', async () => {
   child.close()
   assert.deepEqual([status.status, status.destinations], ['completed', [saved]])
   await downloads.flushYtDlpDownloadRecords()
+})
+
+test('an import that waits or fails keeps what else changed the list meanwhile', async () => {
+  let failNextWrite = false
+  let onWrite = () => {}
+  const { downloads } = await loadDownloads(userData, {
+    stand: {
+      readJsonState: async () => [],
+      writeFileAtomic: async () => {
+        const fails = failNextWrite
+        failNextWrite = false
+        onWrite()
+        await new Promise(resolve => setTimeout(resolve, 20))
+        if (fails) throw new Error('The disk is full')
+      },
+    }
+  })
+  /** Runs an operation while the list of a failing import is written */
+  const duringFailingImport = async (items, replacedIds, operation) => {
+    const writing = new Promise(resolve => { onWrite = resolve })
+    failNextWrite = true
+    const failing = assert.rejects(downloads.addImportedDownloads(items, replacedIds), /The disk is full/)
+    await writing
+    const [result] = await Promise.all([operation(), failing])
+    return result
+  }
+  const listedIds = async () => (await downloads.handleYtDlpListDownloads(appEvent)).map(record => record.id)
+  const imported = name => ({ videoId: '', externalUrl: `https://media.example/${name}`, title: name, mode: 'video', paths: [join(userData, `${name}.mp4`)] })
+  const addVod = name => downloads.addLocalTwitchVod(
+    { path: join(userData, `${name}.mp4`), chatFile: join(userData, `${name}.json`) }, { videoId: '123', title: name }
+  )
+  const clip = [imported('clip')]
+
+  // Another import replaces the same entry
+  const first = await downloads.addImportedDownloads(clip, [])
+  const second = await duringFailingImport(clip, first.ids, () => downloads.addImportedDownloads(clip, first.ids))
+  assert.deepEqual(await listedIds(), second.ids)
+
+  // The user clears the entry that the import replaces
+  assert.equal(await duringFailingImport(clip, second.ids, () => downloads.handleYtDlpClearDownloads(appEvent, second.ids)), true)
+  assert.deepEqual(await listedIds(), [])
+
+  // The user adds the same file with a chat
+  const vod = await duringFailingImport(clip, [], () => addVod('clip'))
+  assert.deepEqual(await listedIds(), [vod.id])
+
+  // The entry to replace gets a chat while the import waits
+  const other = [imported('other')]
+  const plain = await downloads.addImportedDownloads(other, [])
+  const [, withChat, waiting] = await Promise.all([
+    downloads.addImportedDownloads([], []), addVod('other'), downloads.addImportedDownloads(other, plain.ids),
+  ])
+  assert.deepEqual(await listedIds(), [vod.id, withChat.id, ...waiting.ids])
 })

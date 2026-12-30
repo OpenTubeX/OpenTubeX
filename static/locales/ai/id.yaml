@@ -3431,6 +3431,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Simpan pemutaran ulang chat VOD Twitch'
   Chat Not Saved: 'Pemutaran ulang chat tidak disimpan.'
+  Import From App:
+    Title: 'Impor dari Seal atau YTDLnis'
+    Description: 'Pilih cadangan yang Anda ekspor dari aplikasi lain. Untuk memutar unduhannya di sini, pilih juga folder tempatnya berada. Berkas tetap di tempatnya.'
+    Backup File: 'Berkas cadangan'
+    Downloads Folder: 'Folder unduhan'
+    Saved In: 'Disimpan di: {folder}'
+    Invalid Backup: 'Tidak ada unduhan dari Seal atau YTDLnis di berkas ini.'
+    Files Found: 'Berkas ditemukan: {count}'
+    Files Not Found: 'Tanpa berkas, tercantum di “Dibatalkan” untuk diunduh lagi: {count}'
+    Already Listed: 'Sudah ada di daftar: {count}'
+    Unsupported: 'Tidak didukung: {count}'
+    Imported: 'Unduhan yang diimpor: {count}'
   Saved Twitch VOD:
     Add: 'Tambah VOD Twitch tersimpan'
     Description: 'Pilih VOD Twitch di perangkat ini dan chatnya, yang disimpan sebagai JSON dengan TwitchDownloader, untuk memutarnya bersama. Berkas tetap di tempatnya.'

@@ -853,6 +853,23 @@ export default {
   },
 
   /**
+   * Picks the folder with the files of downloads from another app.
+   * @param {{ names: string[], folder: string }} request the names of the files to find in it,
+   *   and where they were on the other device, which only Android opens first
+   */
+  chooseImportedDownloadsFolder: ({ names }) => {
+    return ipcRenderer.invoke(IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, names)
+  },
+
+  /**
+   * Lists downloads from another app.
+   * @param {import('../renderer/helpers/downloadImportPlan').ImportedDownload[]} downloads
+   */
+  importDownloads: (downloads, replacedIds) => {
+    return ipcRenderer.invoke(IpcChannels.IMPORT_DOWNLOADS, downloads, replacedIds)
+  },
+
+  /**
    * @param {number[]} ids
    */
   ytDlpClearDownloads: (ids) => {

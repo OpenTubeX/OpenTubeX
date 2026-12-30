@@ -3470,6 +3470,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Chatherhaling van Twitch-VOD''s opslaan'
   Chat Not Saved: 'De chatherhaling is niet opgeslagen.'
+  Import From App:
+    Title: 'Importeren uit Seal of YTDLnis'
+    Description: 'Kies de back-up die je uit de andere app hebt geëxporteerd. Kies ook de map met de downloads om ze hier af te spelen. De bestanden blijven waar ze zijn.'
+    Backup File: 'Back-upbestand'
+    Downloads Folder: 'Downloadmap'
+    Saved In: 'Opgeslagen in: {folder}'
+    Invalid Backup: 'Er zijn geen downloads van Seal of YTDLnis in dit bestand gevonden.'
+    Files Found: 'Gevonden bestanden: {count}'
+    Files Not Found: 'Geen bestand gevonden, onder ‘Geannuleerd’ om opnieuw te downloaden: {count}'
+    Already Listed: 'Al in de lijst: {count}'
+    Unsupported: 'Niet ondersteund: {count}'
+    Imported: 'Geïmporteerde downloads: {count}'
   Saved Twitch VOD:
     Add: 'Een opgeslagen Twitch-VOD toevoegen'
     Description: 'Kies een Twitch-VOD op dit apparaat en de bijbehorende chat, met TwitchDownloader opgeslagen als JSON, om ze samen af te spelen. De bestanden blijven waar ze zijn.'

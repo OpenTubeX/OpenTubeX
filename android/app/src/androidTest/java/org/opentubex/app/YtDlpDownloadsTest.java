@@ -18,6 +18,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -401,7 +402,62 @@ public class YtDlpDownloadsTest {
         assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
         assertEquals(0, persisted.list().length());
         assertEquals(Set.of(), persistedUris(context, folder));
+        // An import can't replace it
+        long added = persisted.addLocalTwitchVod(media, "mp4", 5, chat, vod);
+        assertEquals(0, persisted.importDownloads(new JSONArray(), Map.of(), new JSONArray().put(added)).getJSONArray("removedIds").length());
+        assertEquals(1, persisted.list().length());
+        assertEquals(Set.of(media, chat), persistedUris(context, folder));
+        persisted.clear(new JSONArray().put(added));
         assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
+    }
+
+    @Test public void importedDownloadsUseTheFilesOfAFolderAndCanBeDownloadedAgain() throws Exception {
+        DocumentFile folder = DocumentFile.fromTreeUri(context, Uri.parse(folderUri));
+        DocumentFile audio = folder.createDirectory("Audio");
+        try (OutputStream output = context.getContentResolver().openOutputStream(audio.createFile("audio/mp4", "Song.m4a").getUri())) { output.write(new byte[5]); }
+        folder.createFile("video/mp4", "Unrelated.mp4");
+        Map<String, ImportedFile> files = ImportedFile.find(context.getContentResolver(), Uri.parse(folderUri), Set.of("Song.m4a"));
+        assertEquals(Set.of("Audio/Song.m4a"), files.keySet());
+
+        YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
+        JSONObject song = new JSONObject().put("videoId", "aaaaaaaaaaa").put("externalUrl", "").put("title", "A song").put("author", "Example")
+            .put("mode", "audio").put("duration", 61).put("completedAt", 1700000000000L).put("files", new JSONArray().put("Audio/Song.m4a"));
+        JSONObject saved = new JSONObject().put("videoId", "").put("externalUrl", "http://example.org/video.mp4").put("title", "Saved")
+            .put("mode", "video").put("completedAt", JSONObject.NULL).put("files", new JSONArray().put("Not in the folder.mp4"));
+        assertFalse(keepsFolder());
+        JSONArray ids = downloads.importDownloads(new JSONArray().put(song).put(saved), files, new JSONArray()).getJSONArray("ids");
+        assertTrue(keepsFolder());
+
+        JSONArray list = new YtDlpDownloads(context, state, () -> {}).list();
+        JSONObject found = list.getJSONObject(0);
+        assertEquals("completed", found.getString("status"));
+        assertEquals("available", found.getString("availability"));
+        assertEquals(5, found.getInt("sizeBytes"));
+        assertEquals("m4a", found.getJSONArray("files").getJSONObject(0).getString("extension"));
+        assertEquals("cancelled", list.getJSONObject(1).getString("status"));
+        assertFalse(downloads.remove(ids.getLong(0)));
+
+        allowSaving(state, false);
+        assertThrows(IllegalStateException.class, () -> downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0))));
+        allowSaving(state, true);
+        assertEquals("A failed import changes nothing", 2, downloads.list().length());
+        JSONObject replaced = downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0)));
+        assertEquals(ids.getLong(0), replaced.getJSONArray("removedIds").getLong(0));
+        assertEquals(2, downloads.list().length());
+        assertTrue(keepsFolder());
+
+        // Downloaded by the app, its files are the app's to delete
+        JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
+        JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
+        downloads.add(list.getJSONObject(1).getJSONObject("retryPayload"), args, config, ids.getLong(1));
+        assertFalse(downloads.list(new JSONArray().put(ids.getLong(1))).getJSONObject(0).has("imported"));
+
+        downloads.clear(replaced.getJSONArray("ids"));
+        assertFalse("The app gives up its access to a folder that no download uses", keepsFolder());
+    }
+
+    private boolean keepsFolder() {
+        return context.getContentResolver().getPersistedUriPermissions().stream().anyMatch(permission -> permission.getUri().equals(Uri.parse(folderUri)));
     }
 
     @Test public void automaticDownloadsWaitForChargingAndUnmeteredNetwork() throws Exception {

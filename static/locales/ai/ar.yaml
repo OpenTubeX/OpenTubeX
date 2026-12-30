@@ -3390,6 +3390,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'حفظ إعادة الدردشة لمقاطع Twitch VOD'
   Chat Not Saved: 'لم تُحفظ إعادة الدردشة.'
+  Import From App:
+    Title: 'الاستيراد من Seal أو YTDLnis'
+    Description: 'اختر النسخة الاحتياطية التي صدّرتها من التطبيق الآخر. لتشغيل تنزيلاته هنا، اختر أيضًا المجلد الذي توجد فيه. تبقى الملفات في مكانها.'
+    Backup File: 'ملف النسخة الاحتياطية'
+    Downloads Folder: 'مجلد التنزيلات'
+    Saved In: 'محفوظة في: {folder}'
+    Invalid Backup: 'لم يُعثر في هذا الملف على تنزيلات من Seal أو YTDLnis.'
+    Files Found: 'الملفات التي عُثر عليها: {count}'
+    Files Not Found: 'لم يُعثر على ملف، مدرجة ضمن «تم الإلغاء» لتنزيلها مجددًا: {count}'
+    Already Listed: 'موجودة بالفعل في القائمة: {count}'
+    Unsupported: 'غير مدعومة: {count}'
+    Imported: 'التنزيلات المستوردة: {count}'
   Saved Twitch VOD:
     Add: 'إضافة Twitch VOD محفوظ'
     Description: 'اختر Twitch VOD على هذا الجهاز ودردشته المحفوظة بتنسيق JSON باستخدام TwitchDownloader لتشغيلهما معًا. تبقى الملفات في مكانها.'

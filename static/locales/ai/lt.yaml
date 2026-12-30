@@ -3913,6 +3913,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Įrašyti „Twitch“ VOD pokalbio pakartojimą'
   Chat Not Saved: 'Pokalbio pakartojimas neįrašytas.'
+  Import From App:
+    Title: 'Importuoti iš „Seal“ arba „YTDLnis“'
+    Description: 'Pasirinkite atsarginę kopiją, eksportuotą iš kitos programos. Kad galėtumėte čia leisti jos atsisiuntimus, pasirinkite ir aplanką, kuriame jie yra. Failai lieka savo vietoje.'
+    Backup File: 'Atsarginės kopijos failas'
+    Downloads Folder: 'Atsisiuntimų aplankas'
+    Saved In: 'Įrašyta į: {folder}'
+    Invalid Backup: 'Šiame faile nerasta „Seal“ arba „YTDLnis“ atsisiuntimų.'
+    Files Found: 'Rasta failų: {count}'
+    Files Not Found: 'Failas nerastas, skiltyje „Atšaukta“ galima atsisiųsti iš naujo: {count}'
+    Already Listed: 'Jau yra sąraše: {count}'
+    Unsupported: 'Nepalaikoma: {count}'
+    Imported: 'Importuota atsisiuntimų: {count}'
   Saved Twitch VOD:
     Add: 'Pridėti įrašytą „Twitch“ VOD'
     Description: 'Pasirinkite šiame įrenginyje esantį „Twitch“ VOD ir jo pokalbį, su „TwitchDownloader“ įrašytą kaip JSON, kad leistumėte juos kartu. Failai lieka savo vietoje.'

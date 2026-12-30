@@ -3431,6 +3431,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Αποθήκευση της επανάληψης συνομιλίας των Twitch VOD'
   Chat Not Saved: 'Η επανάληψη συνομιλίας δεν αποθηκεύτηκε.'
+  Import From App:
+    Title: 'Εισαγωγή από Seal ή YTDLnis'
+    Description: 'Επιλέξτε το αντίγραφο ασφαλείας που εξαγάγατε από την άλλη εφαρμογή. Για να αναπαράγετε τις λήψεις της εδώ, επιλέξτε και τον φάκελο όπου βρίσκονται. Τα αρχεία παραμένουν στη θέση τους.'
+    Backup File: 'Αρχείο αντιγράφου ασφαλείας'
+    Downloads Folder: 'Φάκελος λήψεων'
+    Saved In: 'Αποθηκευμένα σε: {folder}'
+    Invalid Backup: 'Δεν βρέθηκαν λήψεις από Seal ή YTDLnis σε αυτό το αρχείο.'
+    Files Found: 'Αρχεία που βρέθηκαν: {count}'
+    Files Not Found: 'Χωρίς αρχείο, στην ενότητα «Ακυρώθηκε» για νέα λήψη: {count}'
+    Already Listed: 'Ήδη στη λίστα: {count}'
+    Unsupported: 'Δεν υποστηρίζονται: {count}'
+    Imported: 'Λήψεις που εισήχθησαν: {count}'
   Saved Twitch VOD:
     Add: 'Προσθήκη αποθηκευμένου Twitch VOD'
     Description: 'Επιλέξτε ένα Twitch VOD σε αυτήν τη συσκευή και τη συνομιλία του, αποθηκευμένη ως JSON με το TwitchDownloader, για να τα αναπαραγάγετε μαζί. Τα αρχεία μένουν στη θέση τους.'

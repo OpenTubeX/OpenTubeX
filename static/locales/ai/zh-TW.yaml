@@ -3418,6 +3418,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: '儲存 Twitch VOD 的聊天重播'
   Chat Not Saved: '聊天重播未儲存。'
+  Import From App:
+    Title: '從 Seal 或 YTDLnis 匯入'
+    Description: '選擇從另一個應用程式匯出的備份。若要在此播放其下載內容，請一併選擇存放它們的資料夾。檔案會保留在原位置。'
+    Backup File: '備份檔案'
+    Downloads Folder: '下載資料夾'
+    Saved In: '儲存位置：{folder}'
+    Invalid Backup: '在此檔案中找不到 Seal 或 YTDLnis 的下載內容。'
+    Files Found: '找到的檔案：{count}'
+    Files Not Found: '找不到檔案，列於「已取消」以便重新下載：{count}'
+    Already Listed: '已在清單中：{count}'
+    Unsupported: '不支援：{count}'
+    Imported: '已匯入的下載：{count}'
   Saved Twitch VOD:
     Add: '新增已儲存的 Twitch VOD'
     Description: '選擇此裝置上的 Twitch VOD 及其聊天記錄（以 TwitchDownloader 儲存為 JSON），即可一起播放。檔案會留在原處。'

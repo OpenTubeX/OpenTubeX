@@ -3368,6 +3368,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Salvar a repetição do chat dos VODs da Twitch'
   Chat Not Saved: 'A repetição do chat não foi salva.'
+  Import From App:
+    Title: 'Importar do Seal ou YTDLnis'
+    Description: 'Escolha o backup que você exportou do outro aplicativo. Para reproduzir os downloads dele aqui, escolha também a pasta em que estão. Os arquivos ficam onde estão.'
+    Backup File: 'Arquivo de backup'
+    Downloads Folder: 'Pasta de downloads'
+    Saved In: 'Salvo em: {folder}'
+    Invalid Backup: 'Nenhum download do Seal ou YTDLnis foi encontrado neste arquivo.'
+    Files Found: 'Arquivos encontrados: {count}'
+    Files Not Found: 'Sem arquivo, em “Cancelado” para baixar novamente: {count}'
+    Already Listed: 'Já na lista: {count}'
+    Unsupported: 'Não compatíveis: {count}'
+    Imported: 'Downloads importados: {count}'
   Saved Twitch VOD:
     Add: 'Adicionar um VOD da Twitch salvo'
     Description: 'Escolha um VOD da Twitch neste dispositivo e o chat dele, salvo como JSON com o TwitchDownloader, para reproduzi-los juntos. Os arquivos ficam onde estão.'

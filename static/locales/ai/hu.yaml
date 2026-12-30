@@ -3414,6 +3414,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'A Twitch VOD-ok csevegés-visszajátszásának mentése'
   Chat Not Saved: 'A csevegés visszajátszása nem lett elmentve.'
+  Import From App:
+    Title: 'Importálás a Sealből vagy a YTDLnisből'
+    Description: 'Válaszd ki a másik alkalmazásból exportált biztonsági mentést. Ha itt szeretnéd lejátszani a letöltéseit, válaszd ki a mappájukat is. A fájlok a helyükön maradnak.'
+    Backup File: 'Biztonsági mentés fájlja'
+    Downloads Folder: 'Letöltések mappája'
+    Saved In: 'Mentés helye: {folder}'
+    Invalid Backup: 'Ebben a fájlban nem található Seal- vagy YTDLnis-letöltés.'
+    Files Found: 'Megtalált fájlok: {count}'
+    Files Not Found: 'Fájl nélkül, újra letölthető itt: „Megszakítva”: {count}'
+    Already Listed: 'Már a listában: {count}'
+    Unsupported: 'Nem támogatott: {count}'
+    Imported: 'Importált letöltések: {count}'
   Saved Twitch VOD:
     Add: 'Mentett Twitch VOD hozzáadása'
     Description: 'Válasszon egy Twitch VOD-ot ezen az eszközön és a TwitchDownloaderrel JSON-ként mentett csevegését, hogy együtt játssza le őket. A fájlok a helyükön maradnak.'

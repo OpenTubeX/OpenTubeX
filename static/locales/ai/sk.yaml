@@ -3414,6 +3414,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Ukladať záznam četu Twitch VOD'
   Chat Not Saved: 'Záznam četu nebol uložený.'
+  Import From App:
+    Title: 'Importovať zo Seal alebo YTDLnis'
+    Description: 'Vyberte zálohu, ktorú ste exportovali z druhej aplikácie. Ak chcete jej stiahnuté súbory prehrávať tu, vyberte aj priečinok, v ktorom sú. Súbory zostanú na svojom mieste.'
+    Backup File: 'Súbor zálohy'
+    Downloads Folder: 'Priečinok so stiahnutými súbormi'
+    Saved In: 'Uložené v: {folder}'
+    Invalid Backup: 'V tomto súbore sa nenašli žiadne sťahovania zo Seal ani YTDLnis.'
+    Files Found: 'Nájdené súbory: {count}'
+    Files Not Found: 'Súbor sa nenašiel, uvedené v časti „Zrušené“ na opätovné stiahnutie: {count}'
+    Already Listed: 'Už v zozname: {count}'
+    Unsupported: 'Nepodporované: {count}'
+    Imported: 'Importované sťahovania: {count}'
   Saved Twitch VOD:
     Add: 'Pridať uložené Twitch VOD'
     Description: 'Vyberte Twitch VOD v tomto zariadení a jeho čet uložený ako JSON pomocou TwitchDownloadera, aby ste ich prehrali spolu. Súbory zostanú na svojom mieste.'

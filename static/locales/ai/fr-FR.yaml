@@ -3385,6 +3385,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Enregistrer la rediffusion du chat des VOD Twitch'
   Chat Not Saved: 'La rediffusion du chat n’a pas été enregistrée.'
+  Import From App:
+    Title: 'Importer depuis Seal ou YTDLnis'
+    Description: 'Choisissez la sauvegarde exportée depuis l’autre application. Pour lire ses téléchargements ici, choisissez aussi le dossier où ils se trouvent. Les fichiers restent où ils sont.'
+    Backup File: 'Fichier de sauvegarde'
+    Downloads Folder: 'Dossier des téléchargements'
+    Saved In: 'Enregistrés dans : {folder}'
+    Invalid Backup: 'Aucun téléchargement de Seal ou YTDLnis n’a été trouvé dans ce fichier.'
+    Files Found: 'Fichiers trouvés : {count}'
+    Files Not Found: 'Sans fichier, sous « Annulé » pour les retélécharger : {count}'
+    Already Listed: 'Déjà dans la liste : {count}'
+    Unsupported: 'Non pris en charge : {count}'
+    Imported: 'Téléchargements importés : {count}'
   Saved Twitch VOD:
     Add: 'Ajouter une VOD Twitch enregistrée'
     Description: 'Choisissez une VOD Twitch sur cet appareil et son chat, enregistré en JSON avec TwitchDownloader, pour les lire ensemble. Les fichiers restent où ils sont.'

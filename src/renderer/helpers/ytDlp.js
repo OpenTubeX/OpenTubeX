@@ -233,6 +233,12 @@ const capacitor = {
     return token ? { token, name, url: url ?? Capacitor.convertFileSrc(token) } : null
   },
   addLocalTwitchVod: vod => native.addLocalTwitchVod(vod),
+  // null when the user picked none
+  async chooseImportedDownloadsFolder(request) {
+    const { name, files } = await native.chooseImportedDownloadsFolder(request)
+    return files ? { name, files } : null
+  },
+  importDownloads: (downloads, replacedIds) => native.importDownloads({ downloads, replacedIds }),
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),

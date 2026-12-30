@@ -3796,6 +3796,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Lagre reprisen av praten for Twitch-VOD-ar'
   Chat Not Saved: 'Reprisen av praten vart ikkje lagra.'
+  Import From App:
+    Title: 'Importer frå Seal eller YTDLnis'
+    Description: 'Vel tryggingskopien du eksporterte frå den andre appen. Vel òg mappa nedlastingane ligg i for å spele dei av her. Filene blir verande der dei er.'
+    Backup File: 'Tryggingskopifil'
+    Downloads Folder: 'Nedlastingsmappe'
+    Saved In: 'Lagra i: {folder}'
+    Invalid Backup: 'Fann ingen nedlastingar frå Seal eller YTDLnis i denne fila.'
+    Files Found: 'Filer funne: {count}'
+    Files Not Found: 'Inga fil funnen, vist under «Avbroten» for ny nedlasting: {count}'
+    Already Listed: 'Allereie i lista: {count}'
+    Unsupported: 'Ikkje støtta: {count}'
+    Imported: 'Importerte nedlastingar: {count}'
   Saved Twitch VOD:
     Add: 'Legg til ein lagra Twitch-VOD'
     Description: 'Vel ein Twitch-VOD på denne eininga og praten hans, lagra som JSON med TwitchDownloader, for å spele dei av saman. Filene blir der dei er.'

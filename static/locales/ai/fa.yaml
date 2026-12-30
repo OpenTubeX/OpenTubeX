@@ -3521,6 +3521,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'ذخیرهٔ بازپخش گفت‌وگوی VODهای Twitch'
   Chat Not Saved: 'بازپخش گفت‌وگو ذخیره نشد.'
+  Import From App:
+    Title: 'درون‌برد از Seal یا YTDLnis'
+    Description: 'پشتیبانی را که از برنامهٔ دیگر برون‌برد کرده‌اید انتخاب کنید. برای پخش بارگیری‌های آن در اینجا، پوشه‌ای را که در آن هستند هم انتخاب کنید. پرونده‌ها سر جایشان می‌مانند.'
+    Backup File: 'پروندهٔ پشتیبان'
+    Downloads Folder: 'پوشهٔ بارگیری‌ها'
+    Saved In: 'ذخیره‌شده در: {folder}'
+    Invalid Backup: 'در این پرونده هیچ بارگیری‌ای از Seal یا YTDLnis پیدا نشد.'
+    Files Found: 'پرونده‌های پیداشده: {count}'
+    Files Not Found: 'بدون پرونده، در «لغوشده» برای بارگیری دوباره: {count}'
+    Already Listed: 'از پیش در فهرست: {count}'
+    Unsupported: 'پشتیبانی‌نشده: {count}'
+    Imported: 'بارگیری‌های درون‌برده: {count}'
   Saved Twitch VOD:
     Add: 'افزودن Twitch VOD ذخیره‌شده'
     Description: 'یک Twitch VOD در این دستگاه و گفت‌وگوی آن را که با TwitchDownloader به‌صورت JSON ذخیره شده انتخاب کنید تا با هم پخش شوند. فایل‌ها سر جای خود می‌مانند.'

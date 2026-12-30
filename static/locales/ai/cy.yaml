@@ -3454,6 +3454,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Cadw ailchwarae sgwrs VODs Twitch'
   Chat Not Saved: 'Ni chadwyd ailchwarae''r sgwrs.'
+  Import From App:
+    Title: 'Mewnforio o Seal neu YTDLnis'
+    Description: 'Dewiswch y copi wrth gefn a allforiwyd gennych o’r ap arall. I chwarae ei lawrlwythiadau yma, dewiswch hefyd y ffolder lle maen nhw. Mae’r ffeiliau’n aros lle maen nhw.'
+    Backup File: 'Ffeil copi wrth gefn'
+    Downloads Folder: 'Ffolder lawrlwythiadau'
+    Saved In: 'Cadwyd yn: {folder}'
+    Invalid Backup: 'Ni chafwyd hyd i lawrlwythiadau o Seal neu YTDLnis yn y ffeil hon.'
+    Files Found: 'Ffeiliau a ganfuwyd: {count}'
+    Files Not Found: 'Heb ffeil, wedi’u rhestru o dan “Wedi''i ganslo” i’w lawrlwytho eto: {count}'
+    Already Listed: 'Eisoes yn y rhestr: {count}'
+    Unsupported: 'Heb eu cefnogi: {count}'
+    Imported: 'Lawrlwythiadau a fewnforiwyd: {count}'
   Saved Twitch VOD:
     Add: 'Ychwanegu VOD Twitch a gadwyd'
     Description: 'Dewiswch VOD Twitch ar y ddyfais hon a''i sgwrs, wedi''i chadw fel JSON gyda TwitchDownloader, i''w chwarae gyda''i gilydd. Mae''r ffeiliau''n aros lle maen nhw.'

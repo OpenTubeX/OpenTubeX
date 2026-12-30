@@ -4880,6 +4880,18 @@ Downloads:
     Descriptive: '{language} (audio description)'
   Save Chat Replay: 'Save the chat replay of Twitch VODs'
   Chat Not Saved: 'The chat replay was not saved.'
+  Import From App:
+    Title: 'Import from Seal or YTDLnis'
+    Description: 'Choose the backup you exported from the other app. To play its downloads here, also choose the folder they are in. The files stay where they are.'
+    Backup File: 'Backup file'
+    Downloads Folder: 'Downloads folder'
+    Saved In: 'Saved in: {folder}'
+    Invalid Backup: 'No downloads from Seal or YTDLnis were found in this file.'
+    Files Found: 'Files found: {count}'
+    Files Not Found: 'No file found, listed under “Canceled” to download again: {count}'
+    Already Listed: 'Already in the list: {count}'
+    Unsupported: 'Not supported: {count}'
+    Imported: 'Imported downloads: {count}'
   Saved Twitch VOD:
     Add: 'Add a saved Twitch VOD'
     Description: 'Choose a Twitch VOD on this device and its chat, saved as JSON with TwitchDownloader, to play them together. The files stay where they are.'

@@ -1,9 +1,10 @@
 // @ts-check
-// Downloads: their list, the prompt that starts them, and Twitch recordings saved with other tools.
+// Downloads: their list, the prompt that starts them, and those that other apps and tools saved.
 import store from '../../renderer/store/index'
 import { shallowReactive } from 'vue'
 import { formatDate } from '../../renderer/helpers/dateFormat.js'
 import { describeLocalTwitchVod, readLocalChat, readLocalMedia } from '../../renderer/helpers/localTwitchVod'
+import { createDownloadImport } from '../../renderer/helpers/downloadImport'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { registerMenu } from '../actions/menus.js'
@@ -112,6 +113,16 @@ const localVod = definePage({
   },
 })
 
+/** Adds the downloads of Seal and YTDLnis from their exports. */
+const appImport = definePage({
+  name: 'downloadImport',
+  identity: () => null,
+  create() {
+    const importer = createDownloadImport(/** @type {any} */ (t))
+    return { ...importer, state: importer.view }
+  },
+})
+
 /** @typedef {{ page: string }} PageInput */
 /** @typedef {{ id: number }} Download */
 
@@ -127,6 +138,7 @@ export const downloadSlices = {
   /** Input: `{ page, ...DownloadTarget, playlistPage? }`, where the last is the page of the playlist whose videos can be chosen */
   'downloads.prompt': prompt.slice,
   'downloads.localVod': localVod.slice,
+  'downloads.import': appImport.slice,
   /** @param {Download} input */
   'downloads.details': input => withDownload(input, downloadDetails),
 }
@@ -193,4 +205,11 @@ export const downloadsApi = {
   'downloads.localVod.choose': input => localVod.get(input).choose(input.kind),
   /** @param {PageInput} input */
   'downloads.localVod.add': input => localVod.get(input).add(),
+
+  /** @param {PageInput} input */
+  'downloads.import.chooseBackup': input => appImport.get(input).chooseBackup(),
+  /** @param {PageInput} input */
+  'downloads.import.chooseFolder': input => appImport.get(input).chooseFolder(),
+  /** Resolves to whether the downloads are in the list now. @param {PageInput} input */
+  'downloads.import.run': input => appImport.get(input).import(),
 }
