@@ -2015,6 +2015,7 @@ Settings:
     Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
+    Hide Search Shorts: "Oculta els vídeos curts als resultats de cerca"
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
     Blocked Items:
       Blocked Items: Elements bloquejats
@@ -2137,6 +2138,7 @@ Settings:
       Sharing Actions: Accions per compartir
       Watched in Subscriptions: Vídeos vistos a les subscripcions
       Watched in Search and Recommendations: Vídeos vistos a la cerca i les recomanacions
+      Search Shorts: "Vídeos curts als resultats de cerca"
       Startup Splash: Pantalla d’inici
       Header Sync Indicator: "Estat de la sincronització"
       Featured Channels: Canals destacats
@@ -3827,6 +3829,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg és necessari per combinar fluxos de vídeo i àudio separats i per convertir àudio. De manera predeterminada, l'OpenTubeX suposa que es pot trobar FFmpeg mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos dels resultats de la cerca, d’A continuació a la pàgina de reproducció i de les recomanacions de YouTube a l’Inici. La reproducció automàtica també se’ls salta."
+    Hide Search Shorts: "Les cerques filtrades per vídeos curts encara els mostren. Els servidors d'Invidious i Yattee no marquen els vídeos curts, de manera que els seus continuen visibles."
     Hide Playlist Stats: Amaga el nombre de vídeos, el nombre de visualitzacions, la data de l’última actualització i la durada total a les pàgines de llistes de reproducció.
     Count Watch Time From: "\"Tots els dispositius\" compta tots els dispositius que sincronitzen les estadístiques de visualització. \"Aquest dispositiu\" només compta el que mireu aquí."
     When a Limit Is Reached: "\"Posa en pausa la reproducció\" us permet afegir 15 minuts o ignorar el límit per avui. \"Reprodueix només els vídeos que hi càpiguen\" no inicia vídeos que superarien el límit i deixa que un vídeo en reproducció acabi, mentre que les emissions en directe i els vídeos en bucle continuen posant-se en pausa. Amb una contrasenya de la configuració, només podeu augmentar un límit a la Configuració."

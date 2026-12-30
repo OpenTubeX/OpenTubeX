@@ -1716,6 +1716,7 @@ Settings:
     Notify About Inactive Channels: Upozorňovat na kanály bez nahrávání
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrýt zhlédnutá videa ve vyhledávání a doporučeních"
+    Hide Search Shorts: "Skrýt Shorts ve výsledcích hledání"
     Hide Full Screen Video Title: Skrýt název videa v režimu celého okna nebo celé obrazovky
     Blocked Items:
       Blocked Items: Blokované položky
@@ -1803,6 +1804,7 @@ Settings:
       Sharing Actions: Akce sdílení
       Watched in Subscriptions: Zhlédnutá videa v odběrech
       Watched in Search and Recommendations: Zhlédnutá videa ve vyhledávání a doporučeních
+      Search Shorts: "Shorts ve výsledcích hledání"
       Startup Splash: Úvodní obrazovka
       Header Sync Indicator: "Stav synchronizace"
       Featured Channels: Doporučené kanály
@@ -3250,6 +3252,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg je nutný ke slučování samostatných streamů obrazu a zvuku a k převodu zvuku. OpenTubeX ve výchozím nastavení předpokládá, že nástroj FFmpeg lze najít pomocí proměnné prostředí PATH. V případě potřeby zde můžete nastavit vlastní cestu.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryje zhlédnutá videa z výsledků vyhledávání, z části Další na stránce přehrávání a z doporučení YouTube na domovské stránce. Automatické přehrávání je také přeskočí."
+    Hide Search Shorts: "Hledání filtrovaná na Shorts je nadále zobrazují. Servery Invidious a Yattee Shorts neoznačují, takže jejich výsledky zůstanou viditelné."
     Hide Playlist Stats: Skryje počet videí, počet zhlédnutí, datum poslední aktualizace a celkovou délku na stránkách playlistů.
     Count Watch Time From: "„Všechna zařízení“ započítává každé zařízení, které synchronizuje statistiky sledování. „Toto zařízení“ započítává jen to, co sledujete zde."
     When a Limit Is Reached: "„Pozastavit přehrávání“ umožňuje přidat 15 minut nebo limit pro dnešek ignorovat. „Přehrávat jen videa, která se vejdou“ nespustí videa, která by limit překročila, a nechá přehrávané video dohrát, přičemž živé přenosy a videa ve smyčce se stále pozastaví. S heslem nastavení lze limit zvýšit pouze v Nastavení."

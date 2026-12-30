@@ -1717,6 +1717,7 @@ Settings:
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
+    Hide Search Shorts: "Ẩn Shorts trong kết quả tìm kiếm"
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
     Blocked Items:
       Blocked Items: Mục bị chặn
@@ -1805,6 +1806,7 @@ Settings:
       Sharing Actions: Nút chia sẻ
       Watched in Subscriptions: Video đã xem trong mục đăng ký
       Watched in Search and Recommendations: Video đã xem trong tìm kiếm và đề xuất
+      Search Shorts: "Shorts trong kết quả tìm kiếm"
       Startup Splash: Màn hình khởi động
       Header Sync Indicator: "Trạng thái đồng bộ"
       Featured Channels: Các kênh nổi bật
@@ -3268,6 +3270,7 @@ Tooltips:
     FFmpeg Executable Path: Cần FFmpeg để ghép luồng video và âm thanh riêng biệt cũng như chuyển đổi âm thanh. Theo mặc định, OpenTubeX giả định có thể tìm thấy FFmpeg qua biến môi trường PATH. Bạn có thể đặt đường dẫn tùy chỉnh tại đây nếu cần.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem khỏi kết quả tìm kiếm, mục Tiếp theo trên trang xem và các đề xuất của YouTube trên Trang chủ. Tự động phát cũng bỏ qua chúng."
+    Hide Search Shorts: "Các tìm kiếm được lọc theo Shorts vẫn hiển thị chúng. Máy chủ Invidious và Yattee không đánh dấu Shorts nên Shorts từ đó vẫn hiển thị."
     Hide Playlist Stats: Ẩn số lượng video, số lượt xem, ngày cập nhật gần nhất và tổng thời lượng trên các trang danh sách phát.
     Count Watch Time From: "\"Tất cả thiết bị\" tính mọi thiết bị đồng bộ thống kê xem. \"Thiết bị này\" chỉ tính những gì bạn xem tại đây."
     When a Limit Is Reached: "\"Tạm dừng phát\" cho phép bạn thêm 15 phút hoặc bỏ qua giới hạn trong hôm nay. \"Chỉ phát video vừa giới hạn\" không bắt đầu những video vượt quá giới hạn và để video đang phát chạy hết, trong khi video phát trực tiếp và video lặp vẫn bị tạm dừng. Khi có mật khẩu cài đặt, bạn chỉ có thể tăng giới hạn trong Cài đặt."

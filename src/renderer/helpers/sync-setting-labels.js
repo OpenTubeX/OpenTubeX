@@ -203,6 +203,7 @@ export const SYNC_SETTING_LABELS = {
   hideRecommendedVideos: 'Settings.Distraction Free Settings.Hide Recommended Videos',
   hideRepeatStats: 'Settings.Distraction Free Settings.Hide Repeat Stats',
   hideSearchBar: 'Settings.Parental Control Settings.Hide Search Bar',
+  hideSearchShorts: 'Settings.Distraction Free Settings.Hide Search Shorts',
   hideSharingActions: 'Settings.Distraction Free Settings.Hide Sharing Actions',
   hideSideBarOnWatchPages: 'Settings.Theme Settings.Hide Side Bar on Watch Pages',
   hideStartupSplash: 'Settings.Distraction Free Settings.Hide Startup Splash',

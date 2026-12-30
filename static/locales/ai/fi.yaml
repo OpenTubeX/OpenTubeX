@@ -1717,6 +1717,7 @@ Settings:
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
+    Hide Search Shorts: "Piilota Shorts-videot hakutuloksista"
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
     Blocked Items:
       Blocked Items: Estetyt kohteet
@@ -1805,6 +1806,7 @@ Settings:
       Sharing Actions: Jakamistoiminnot
       Watched in Subscriptions: Katsotut videot tilauksissa
       Watched in Search and Recommendations: Katsotut videot haussa ja suosituksissa
+      Search Shorts: "Shorts-videot hakutuloksissa"
       Startup Splash: Käynnistysruutu
       Header Sync Indicator: "Synkronoinnin tila"
       Featured Channels: Esillä olevat kanavat
@@ -3260,6 +3262,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg tarvitaan erillisten video- ja äänivirtojen yhdistämiseen sekä äänen muuntamiseen. OpenTubeX olettaa oletusarvoisesti, että FFmpeg löytyy PATH-ympäristömuuttujan avulla. Tarvittaessa voit määrittää oman polun tässä.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilottaa katsotut videot hakutuloksista, toistosivun Seuraavaksi-osiosta ja etusivun YouTube-suosituksista. Automaattinen toisto ohittaa ne myös."
+    Hide Search Shorts: "Shorts-videoihin rajatut haut näyttävät ne edelleen. Invidious- ja Yattee-palvelimet eivät merkitse Shorts-videoita, joten niiden tulokset pysyvät näkyvissä."
     Hide Playlist Stats: Piilottaa videoiden määrän, katselukerrat, viimeisimmän päivityksen päivämäärän ja kokonaiskeston soittolistasivuilla.
     Count Watch Time From: "”Kaikki laitteet” laskee jokaisen laitteen, joka synkronoi katselutilastot. ”Tämä laite” laskee vain sen, mitä katsot täällä."
     When a Limit Is Reached: "”Keskeytä toisto” antaa lisätä 15 minuuttia tai ohittaa rajan tältä päivältä. ”Toista vain mahtuvat videot” ei aloita videoita, jotka ylittäisivät rajan, ja antaa käynnissä olevan videon toistua loppuun, mutta suorat lähetykset ja silmukalla toistuvat videot keskeytetään silti. Kun asetuksilla on salasana, voit nostaa rajaa vain asetuksissa."

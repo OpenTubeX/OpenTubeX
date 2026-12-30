@@ -1728,6 +1728,7 @@ Settings:
     Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
+    Hide Search Shorts: "Agochar os vídeos curtos nos resultados de busca"
     Hide Full Screen Video Title: Agochar o título do vídeo en xanela completa ou pantalla completa
     Blocked Items:
       Blocked Items: Elementos bloqueados
@@ -1818,6 +1819,7 @@ Settings:
       Sharing Actions: Accións de uso compartido
       Watched in Subscriptions: Vídeos vistos nas subscricións
       Watched in Search and Recommendations: Vídeos vistos na busca e nas recomendacións
+      Search Shorts: "Vídeos curtos nos resultados de busca"
       Startup Splash: Pantalla de inicio
       Header Sync Indicator: "Estado da sincronización"
       Featured Channels: Canles destacadas
@@ -3312,6 +3314,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg é necesario para combinar emisións de vídeo e son separadas e para converter son. De maneira predeterminada, OpenTubeX supón que pode atopar FFmpeg mediante a variable de contorno PATH. Se fai falta, podes indicar aquí unha ruta personalizada.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agocha os vídeos vistos dos resultados da busca, de Seguintes na páxina de reprodución e das recomendacións de YouTube no Inicio. A reprodución automática tamén os omite."
+    Hide Search Shorts: "As buscas filtradas por vídeos curtos seguen a mostralos. Os servidores de Invidious e Yattee non marcan os vídeos curtos, polo que os seus seguen visibles."
     Hide Playlist Stats: Agocha o número de vídeos, o número de visualizacións, a data da última actualización e a duración total nas páxinas das listas de reprodución.
     Count Watch Time From: "«Todos os dispositivos» conta cada dispositivo que sincroniza as estatísticas de visualización. «Este dispositivo» só conta o que ves aquí."
     When a Limit Is Reached: "«Pausar a reprodución» permíteche engadir 15 minutos ou ignorar o límite por hoxe. «Reproducir só os vídeos que caiban» non inicia vídeos que superarían o límite e deixa que remate un vídeo en reprodución, mentres que as emisións en directo e os vídeos en bucle seguen pausándose. Cun contrasinal dos axustes, só podes aumentar un límite nos Axustes."

@@ -1716,6 +1716,7 @@ Settings:
     Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
+    Hide Search Shorts: "Ezkutatu bideo laburrak bilaketa-emaitzetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
     Blocked Items:
       Blocked Items: Blokeatutako elementuak
@@ -1803,6 +1804,7 @@ Settings:
       Sharing Actions: Partekatze-ekintzak
       Watched in Subscriptions: Ikusitako bideoak harpidetzetan
       Watched in Search and Recommendations: Ikusitako bideoak bilaketan eta gomendioetan
+      Search Shorts: "Bideo laburrak bilaketa-emaitzetan"
       Startup Splash: Abio-pantaila
       Header Sync Indicator: "Sinkronizazioaren egoera"
       Featured Channels: Nabarmendutako kanalak
@@ -3260,6 +3262,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg beharrezkoa da bideo- eta audio-korronte bereiziak bateratzeko eta audioa bihurtzeko. Modu lehenetsian, OpenTubeX aplikazioak FFmpeg PATH ingurune-aldagaiaren bidez aurki daitekeela joko du. Behar izanez gero, bide-izen pertsonalizatu bat ezar daiteke hemen.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ikusitako bideoak ezkutatzen ditu bilaketa-emaitzetatik, ikusteko orriko Hurrengoa ataletik eta Hasierako YouTube gomendioetatik. Erreprodukzio automatikoak ere saltatu egiten ditu."
+    Hide Search Shorts: "Bideo laburren arabera iragazitako bilaketek erakusten jarraitzen dituzte. Invidious eta Yattee zerbitzariek ez dituzte bideo laburrak markatzen; beraz, haienak ikusgai geratzen dira."
     Hide Playlist Stats: Erreprodukzio-zerrenden orrietan bideo kopurua, ikustaldi kopurua, azken eguneratzearen data eta iraupen osoa ezkutatzen ditu.
     Count Watch Time From: "«Gailu guztiak» aukerak ikustaldi-estatistikak sinkronizatzen dituen gailu oro zenbatzen du. «Gailu hau» aukerak hemen ikusten duzuna soilik zenbatzen du."
     When a Limit Is Reached: "«Pausatu erreprodukzioa» aukerarekin 15 minutu gehi ditzakezu edo gaurko muga ez ikusi egin. «Erreproduzitu mugan sartzen diren bideoak soilik» aukerak ez ditu muga gaindituko lituzkeen bideoak hasten eta erreproduzitzen ari den bideoa amaitzen uzten du, baina zuzeneko emankizunak eta begizta moduko bideoak oraindik ere pausatu egiten dira. Ezarpenen pasahitz batekin, muga Ezarpenetan bakarrik igo dezakezu."

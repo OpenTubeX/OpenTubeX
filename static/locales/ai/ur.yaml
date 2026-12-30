@@ -1839,6 +1839,7 @@ Settings:
     Notify About Inactive Channels: بغیر اپ لوڈ والے چینلز کی اطلاع دیں
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش اور تجاویز میں دیکھی گئی ویڈیوز چھپائیں"
+    Hide Search Shorts: "تلاش کے نتائج میں شارٹس چھپائیں"
     Hide Full Screen Video Title: پوری ونڈو / فل اسکرین میں ویڈیو کا عنوان چھپائیں
     Blocked Items:
       Blocked Items: بلاک شدہ آئٹمز
@@ -1929,6 +1930,7 @@ Settings:
       Sharing Actions: شیئرنگ ایکشنز
       Watched in Subscriptions: سبسکرپشنز میں دیکھی گئی ویڈیوز
       Watched in Search and Recommendations: تلاش اور تجاویز میں دیکھی گئی ویڈیوز
+      Search Shorts: "تلاش کے نتائج میں شارٹس"
       Startup Splash: آغاز کی اسپلیش اسکرین
       Header Sync Indicator: "سنک کی حالت"
       Featured Channels: فیچرڈ چینلز
@@ -3427,6 +3429,7 @@ Tooltips:
     FFmpeg Executable Path: الگ ویڈیو اور آڈیو اسٹریمز کو ملانے اور آڈیو کنورژن کے لیے FFmpeg ضروری ہے۔ ڈیفالٹ کے طور پر OpenTubeX فرض کرتا ہے کہ FFmpeg کو PATH ماحولیاتی متغیر کے ذریعے تلاش کیا جا سکتا ہے۔ ضرورت ہو تو یہاں حسب ضرورت راستہ سیٹ کیا جا سکتا ہے۔
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش کے نتائج، واچ پیج پر اگلا، اور ہوم پر YouTube کی تجاویز سے دیکھی گئی ویڈیوز چھپاتا ہے۔ آٹو پلے بھی انہیں چھوڑ دیتا ہے۔"
+    Hide Search Shorts: "شارٹس پر فلٹر کی گئی تلاشیں انہیں پھر بھی دکھاتی ہیں۔ Invidious اور Yattee سرورز شارٹس کی نشاندہی نہیں کرتے، اس لیے وہاں وہ نظر آتے رہتے ہیں۔"
     Hide Playlist Stats: پلے لسٹ کے صفحات پر ویڈیوز کی تعداد، ویوز کی تعداد، آخری اپ ڈیٹ کی تاریخ اور کل دورانیہ چھپاتا ہے۔
     Count Watch Time From: تمام ڈیوائسز ہر اس ڈیوائس کو شمار کرتا ہے جو دیکھنے کے اعداد و شمار سنک کرتا ہے۔ یہ ڈیوائس صرف وہی شمار کرتا ہے جو آپ یہاں دیکھتے ہیں۔
     When a Limit Is Reached: پلے بیک روکیں آپ کو 15 منٹ مزید شامل کرنے یا آج کے لیے حد نظر انداز کرنے دیتا ہے۔ صرف فٹ ہونے والی ویڈیوز چلائیں ان ویڈیوز کو شروع نہیں کرتا جو حد سے آگے نکل جائیں، اور چلتی ہوئی ویڈیو کو مکمل ہونے دیتا ہے، جبکہ لائیو اسٹریمز اور لوپ میں چلنے والی ویڈیوز پھر بھی روک دی جاتی ہیں۔ سیٹنگز پاس ورڈ کے ساتھ آپ حد صرف سیٹنگز میں بڑھا سکتے ہیں۔

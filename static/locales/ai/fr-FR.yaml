@@ -1688,6 +1688,7 @@ Settings:
     Notify About Inactive Channels: Notifier les chaînes sans mise en ligne
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"
+    Hide Search Shorts: "Masquer les Shorts dans les résultats de recherche"
     Hide Full Screen Video Title: Masquer le titre de la vidéo en mode pleine fenêtre ou plein écran
     Blocked Items:
       Blocked Items: Éléments bloqués
@@ -1775,6 +1776,7 @@ Settings:
       Sharing Actions: Actions de partage
       Watched in Subscriptions: Vidéos visionnées dans les abonnements
       Watched in Search and Recommendations: Vidéos visionnées dans la recherche et les recommandations
+      Search Shorts: "Shorts dans les résultats de recherche"
       Startup Splash: Écran de démarrage
       Header Sync Indicator: "État de la synchronisation"
       Featured Channels: Chaînes en vedette
@@ -3221,6 +3223,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg est nécessaire pour fusionner des flux vidéo et audio distincts, ainsi que pour convertir le son. Par défaut, OpenTubeX suppose que FFmpeg est accessible au moyen de la variable d’environnement PATH. Vous pouvez définir ici un chemin personnalisé si nécessaire.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masque les vidéos visionnées dans les résultats de recherche, dans À suivre sur la page de lecture et dans les recommandations YouTube de l’accueil. La lecture automatique les ignore également."
+    Hide Search Shorts: "Les recherches filtrées sur les Shorts les affichent toujours. Les serveurs Invidious et Yattee ne signalent pas les Shorts, les leurs restent donc visibles."
     Hide Playlist Stats: Masque le nombre de vidéos, le nombre de vues, la date de dernière mise à jour et la durée totale sur les pages des playlists.
     Count Watch Time From: "« Tous les appareils » compte chaque appareil qui synchronise les statistiques de visionnage. « Cet appareil » ne compte que ce que vous regardez ici."
     When a Limit Is Reached: "« Mettre la lecture en pause » vous permet d’ajouter 15 minutes ou d’ignorer la limite pour aujourd’hui. « Lire uniquement les vidéos qui tiennent » ne lance pas les vidéos qui dépasseraient la limite et laisse une vidéo en cours se terminer, tandis que les directs et les vidéos en boucle sont toujours mis en pause. Avec un mot de passe des paramètres, vous ne pouvez augmenter une limite que dans les Paramètres."

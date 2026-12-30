@@ -1738,6 +1738,7 @@ Settings:
     Notify About Inactive Channels: Yükləməsiz kanallar barədə bildiriş göndər
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarışda və tövsiyələrdə gizlət"
+    Hide Search Shorts: "Axtarış nəticələrində Shorts videolarını gizlət"
     Hide Full Screen Video Title: Tam pəncərədə / tam ekranda video başlığını gizlət
     Blocked Items:
       Blocked Items: Bloklanmış elementlər
@@ -1825,6 +1826,7 @@ Settings:
       Sharing Actions: Paylaşım fəaliyyətləri
       Watched in Subscriptions: Abunəliklərdə baxılmış videolar
       Watched in Search and Recommendations: Axtarışda və tövsiyələrdə baxılmış videolar
+      Search Shorts: "Axtarış nəticələrində Shorts"
       Startup Splash: Başlanğıc ekranı
       Header Sync Indicator: "Sinxronizasiya vəziyyəti"
       Featured Channels: Seçilmiş kanallar
@@ -3282,6 +3284,7 @@ Tooltips:
     FFmpeg Executable Path: Ayrı video və səs axınlarını birləşdirmək və səs çevirməsi üçün FFmpeg tələb olunur. İlkin olaraq OpenTubeX FFmpeg-in PATH mühit dəyişəni vasitəsilə tapıla biləcəyini qəbul edir. Lazım gələrsə, burada xüsusi yol təyin etmək olar.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarış nəticələrindən, baxış səhifəsindəki Növbəti bölməsindən və Ana səhifədəki YouTube tövsiyələrindən gizlədir. Avtomatik oxutma da onları ötürür."
+    Hide Search Shorts: "Shorts üzrə süzülmüş axtarışlar onları yenə göstərir. Invidious və Yattee serverləri Shorts videolarını işarələmir, buna görə onların nəticələri görünən qalır."
     Hide Playlist Stats: Pleylist səhifələrində video sayını, baxış sayını, son yenilənmə tarixini və ümumi müddəti gizlədir.
     Count Watch Time From: "\"Bütün cihazlar\" baxış statistikasını sinxronlaşdıran hər cihazı sayır. \"Bu cihaz\" yalnız burada baxdıqlarınızı sayır."
     When a Limit Is Reached: "\"Oxutmaya Fasilə Ver\" 15 dəqiqə əlavə etməyə və ya bu gün üçün limiti nəzərə almamağa imkan verir. \"Yalnız Uyğun Gələn Videoları Oxut\" limiti aşacaq videoları başlatmır və oxunan videonun bitməsinə imkan verir, canlı yayımlara və təkrarlanan videolara isə yenə də fasilə verilir. Tənzimləmələr parolu ilə limiti yalnız Tənzimləmələrdə artıra bilərsiniz."

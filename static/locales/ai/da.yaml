@@ -1742,6 +1742,7 @@ Settings:
     Notify About Inactive Channels: Giv besked om kanaler uden uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sete videoer i søgning og anbefalinger"
+    Hide Search Shorts: "Skjul Shorts i søgeresultater"
     Hide Full Screen Video Title: Skjul videotitel i helt vindue eller fuld skærm
     Blocked Items:
       Blocked Items: Blokerede elementer
@@ -1832,6 +1833,7 @@ Settings:
       Sharing Actions: Delingshandlinger
       Watched in Subscriptions: Sete videoer i abonnementer
       Watched in Search and Recommendations: Sete videoer i søgning og anbefalinger
+      Search Shorts: "Shorts i søgeresultater"
       Startup Splash: Opstartsskærm
       Header Sync Indicator: "Synkroniseringsstatus"
       Featured Channels: Fremhævede kanaler
@@ -3336,6 +3338,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg kræves for at flette separate video- og lydstreams og konvertere lyd. OpenTubeX antager som standard, at FFmpeg kan findes via miljøvariablen PATH. Du kan om nødvendigt angive en brugerdefineret sti her.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjuler sete videoer fra søgeresultater, Næste på afspilningssiden og YouTube-anbefalinger på Start. Automatisk afspilning springer dem også over."
+    Hide Search Shorts: "Søgninger filtreret til Shorts viser dem stadig. Invidious- og Yattee-servere markerer ikke Shorts, så deres forbliver synlige."
     Hide Playlist Stats: Skjuler antallet af videoer, antallet af visninger, datoen for seneste opdatering og den samlede varighed på playlistesider.
     Count Watch Time From: "\"Alle enheder\" tæller alle enheder, der synkroniserer visningsstatistik. \"Denne enhed\" tæller kun det, du ser her."
     When a Limit Is Reached: "\"Sæt afspilning på pause\" lader dig tilføje 15 minutter eller ignorere grænsen for i dag. \"Afspil kun videoer, der passer\" starter ikke videoer, der ville overskride grænsen, og lader en igangværende video blive færdig, mens livestreams og videoer i løkke stadig sættes på pause. Med en adgangskode til indstillingerne kan du kun hæve en grænse under Indstillinger."

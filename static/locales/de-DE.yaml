@@ -2110,6 +2110,7 @@ Settings:
     Hide Sharing Actions: Aktionen zum Teilen ausblenden
     Hide Videos on Watch: Bereits angesehene Videos ausblenden
     Hide Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen ausblenden
+    Hide Search Shorts: "Shorts in Suchergebnissen ausblenden"
     Hide Subscribed in Up Next: Videos abonnierter Kanäle unter „Nächster Titel“ ausblenden
     Hide Chapters: Kapitel ausblenden
     Hide Popularity Graph: Beliebtheitsdiagramm ausblenden
@@ -2156,6 +2157,7 @@ Settings:
       Sharing Actions: Aktionen zum Teilen
       Watched in Subscriptions: Angesehene Videos in Abos
       Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen
+      Search Shorts: "Shorts in Suchergebnissen"
       Subscribed Channels: Videos abonnierter Kanäle
       Startup Splash: Startbildschirm
       Header Sync Indicator: "Synchronisierungsstatus"
@@ -4098,6 +4100,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Search Shorts: "Suchen mit dem Filter „Shorts“ zeigen sie weiterhin an. Invidious- und Yattee-Server kennzeichnen Shorts nicht, daher bleiben sie dort sichtbar."
     Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
     Hidden Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos, Empfehlungen und Abos. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.

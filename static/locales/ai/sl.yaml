@@ -1945,6 +1945,7 @@ Settings:
     Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
+    Hide Search Shorts: "Skrij kratke videoposnetke v rezultatih iskanja"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
     Blocked Items:
       Blocked Items: Blokirani elementi
@@ -2061,6 +2062,7 @@ Settings:
       Sharing Actions: Dejanja za deljenje
       Watched in Subscriptions: Gledani videoposnetki v naročninah
       Watched in Search and Recommendations: Gledani videoposnetki v iskanju in priporočilih
+      Search Shorts: "Kratki videoposnetki v rezultatih iskanja"
       Startup Splash: Začetni zaslon
       Header Sync Indicator: "Stanje sinhronizacije"
       Featured Channels: Izpostavljeni kanali
@@ -3753,6 +3755,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg je potreben za združevanje ločenih video- in zvočnih pretokov ter pretvarjanje zvoka. OpenTubeX privzeto predvideva, da je FFmpeg mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrije gledane videoposnetke iz rezultatov iskanja, razdelka Naslednje na sporedu na strani za ogled in priporočil YouTube na domači strani. Samodejno predvajanje jih prav tako preskoči."
+    Hide Search Shorts: "Iskanja, filtrirana na kratke videoposnetke, jih še vedno prikazujejo. Strežniki Invidious in Yattee kratkih videoposnetkov ne označujejo, zato tam ostanejo vidni."
     Hide Playlist Stats: Na straneh seznamov predvajanja skrije število videoposnetkov, število ogledov, datum zadnje posodobitve in skupno trajanje.
     Count Watch Time From: "Možnost »Vse naprave« šteje vse naprave, ki sinhronizirajo statistiko gledanja. »Ta naprava« šteje samo to, kar gledate tukaj."
     When a Limit Is Reached: "Možnost »Začasno ustavi predvajanje« omogoča, da dodate 15 minut ali omejitev za danes prezrete. Možnost »Predvajaj samo videoposnetke, ki se prilegajo« ne zažene videoposnetkov, ki bi presegli omejitev, in pusti, da se videoposnetek, ki se predvaja, konča, medtem ko se predvajanja v živo in videoposnetki v zanki še vedno začasno ustavijo. Z geslom za nastavitve lahko omejitev povečate samo v nastavitvah."

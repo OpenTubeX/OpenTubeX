@@ -1210,6 +1210,7 @@ Settings:
     Notify About Inactive Channels: Powiadamiaj o kanałach bez nowych filmów
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"
+    Hide Search Shorts: "Ukrywaj filmy Short w wynikach wyszukiwania"
     Hide Full Screen Video Title: Ukryj tytuł filmu w trybie pełnego okna lub pełnego ekranu
     Blocked Items:
       Blocked Items: Zablokowane elementy
@@ -1296,6 +1297,7 @@ Settings:
       Sharing Actions: Opcje udostępniania
       Watched in Subscriptions: Obejrzane filmy w subskrypcjach
       Watched in Search and Recommendations: Obejrzane filmy w wyszukiwaniu i rekomendacjach
+      Search Shorts: "Filmy Short w wynikach wyszukiwania"
       Startup Splash: Ekran startowy
       Header Sync Indicator: "Stan synchronizacji"
       Featured Channels: Polecane kanały
@@ -2441,6 +2443,7 @@ Tooltips:
     Use Cookies For: Wybierz, do czego yt-dlp używa skonfigurowanych plików cookie. Odtwarzanie używa ich za każdym razem, gdy yt-dlp pobiera informacje o strumieniach, bez zmiany metody pobierania strumienia na yt-dlp. Po wybraniu yt-dlp mogą być dostępne formaty przeznaczone tylko dla kont, w tym wyższa szybkość transmisji bitów YouTube Premium, jeśli konto ma do niej dostęp. Napisy obejmują też automatyczne tłumaczenia.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywa obejrzane filmy w wynikach wyszukiwania, w sekcji Następne na stronie odtwarzania i w rekomendacjach YouTube na stronie głównej. Autoodtwarzanie również je pomija."
+    Hide Search Shorts: "Wyszukiwania z filtrem filmów Short nadal je pokazują. Serwery Invidious i Yattee nie oznaczają filmów Short, więc te pozostają tam widoczne."
     Hide Playlist Stats: Ukrywa liczbę filmów, liczbę wyświetleń, datę ostatniej aktualizacji i łączny czas trwania na stronach playlist.
     Count Watch Time From: "„Wszystkie urządzenia” liczy każde urządzenie, które synchronizuje statystyki oglądania. „To urządzenie” liczy tylko to, co oglądasz tutaj."
     When a Limit Is Reached: "„Wstrzymaj odtwarzanie” pozwala dodać 15 minut lub zignorować limit na dzisiaj. „Odtwarzaj tylko filmy, które się mieszczą” nie uruchamia filmów, które przekroczyłyby limit, i pozwala dokończyć odtwarzany film, a transmisje na żywo i filmy zapętlone nadal są wstrzymywane. Przy ustawionym haśle do ustawień limit można zwiększyć tylko w ustawieniach."

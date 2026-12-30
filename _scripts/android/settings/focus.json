@@ -36,6 +36,7 @@
                 "hideVideoViews",
                 "hideChannelSubscriptions",
                 "hideSubscriptionsShorts",
+                "hideSearchShorts",
                 "hideStartupSplash",
                 "playNextVideo"
               ],
@@ -89,6 +90,12 @@
                   "labelKey": "Settings.Distraction Free Settings.Hide Watched in Search and Recommendations",
                   "shortLabelKey": "Settings.Distraction Free Settings.Chips.Watched in Search and Recommendations",
                   "tooltipKey": "Tooltips.Distraction Free Settings.Hide Watched in Search and Recommendations"
+                },
+                {
+                  "settingId": "hideSearchShorts",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Search Shorts",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Search Shorts",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Search Shorts"
                 }
               ]
             },

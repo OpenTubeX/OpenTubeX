@@ -1587,6 +1587,7 @@ Settings:
     Notify About Inactive Channels: Teavita kanalitest, millel pole üleslaadimisi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
+    Hide Search Shorts: "Peida lühivideod otsingutulemustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
     Blocked Items:
       Blocked Items: Blokeeritud üksused
@@ -1674,6 +1675,7 @@ Settings:
       Sharing Actions: Jagamistoimingud
       Watched in Subscriptions: Vaadatud videod tellimustes
       Watched in Search and Recommendations: Vaadatud videod otsingus ja soovitustes
+      Search Shorts: "Lühivideod otsingutulemustes"
       Startup Splash: Käivituskuva
       Header Sync Indicator: "Sünkroonimise olek"
       Featured Channels: Soovitatud kanalid
@@ -3124,6 +3126,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg on vajalik eraldi video- ja helivoogude ühendamiseks ning heli teisendamiseks. Vaikimisi eeldab OpenTubeX, et FFmpeg leitakse keskkonnamuutuja PATH kaudu. Vajaduse korral saab siin määrata kohandatud asukoha.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peidab vaadatud videod otsingutulemustest, vaatamislehe jaotisest Järgmisena ja avalehe YouTube’i soovitustest. Automaatesitus jätab need samuti vahele."
+    Hide Search Shorts: "Lühivideote järgi filtreeritud otsingud näitavad neid endiselt. Invidiouse ja Yattee serverid ei märgista lühivideoid, seega jäävad nende omad nähtavaks."
     Hide Playlist Stats: Peidab esitusloendite lehtedel videote arvu, vaatamiste arvu, viimase uuendamise kuupäeva ja kogukestuse.
     Count Watch Time From: "„Kõik seadmed“ arvestab iga seadet, mis sünkroonib vaatamisstatistikat. „See seade“ arvestab ainult seda, mida sa siin vaatad."
     When a Limit Is Reached: "„Peata esitus“ võimaldab lisada 15 minutit või jätta limiidi tänaseks tähelepanuta. „Esita ainult sobivaid videoid“ ei käivita videoid, mis ületaksid limiiti, ja laseb esitataval videol lõpuni mängida, samas kui otseülekanded ja korduvad videod peatatakse endiselt. Seadistuste salasõna korral saad limiiti tõsta ainult seadistustes."

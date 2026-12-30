@@ -4,11 +4,10 @@ import { onScopeDispose, shallowReactive, shallowRef, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { getLocalMissingVideoMetadata } from '../../renderer/helpers/api/local'
 import { applyVideoMetadata } from '../../renderer/helpers/api/missing-video-metadata'
-import { withoutWatchedDiscoveryVideos } from '../../renderer/helpers/history'
 import { getPlatformFetch } from '../../renderer/helpers/platformFetch'
-import { withoutLowViewSearchResults } from '../../renderer/helpers/search-minimum-views'
 import { getSearchSources } from '../../renderer/helpers/searchPlatforms'
 import { createSearchSources } from '../../renderer/helpers/searchSources'
+import { getVisibleSearchResults } from '../../renderer/helpers/visibleSearchResults'
 import { getPlatform } from '../../platforms/index'
 import { createMergedSearch } from '../../platforms/mergedSearch'
 import { appendPlatformResults, platformResultKey } from '../../platforms/results'
@@ -141,7 +140,7 @@ export function createEverywhereSearch({ query, type, incognito }, listId, shown
   function visible() {
     const results = /** @type {any[]} */ (state.value.results)
     const videos = /** @type {any[]} */ (applyVideoMetadata(results.flatMap(result => result.kind === 'youtube' ? [result.data] : []), metadata.value))
-    const shown = new Set(withoutLowViewSearchResults(withoutWatchedDiscoveryVideos(videos, getters), getters.getSearchMinimumViews))
+    const shown = new Set(getVisibleSearchResults(videos, getters, type))
     let index = 0
     return results.flatMap(result => {
       if (result.kind !== 'youtube') return [result]

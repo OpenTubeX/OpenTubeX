@@ -2600,6 +2600,7 @@ Settings:
       Sharing Actions: "Sharing actions"
       Watched in Subscriptions: "Watched videos in subscriptions"
       Watched in Search and Recommendations: "Watched videos in search and recommendations"
+      Search Shorts: "Shorts in search results"
       Subscribed Channels: "Videos from subscribed channels"
       Startup Splash: "Startup splash"
       Header Sync Indicator: "Sync status"
@@ -2640,6 +2641,7 @@ Settings:
     Hide Sharing Actions: "Hide sharing actions"
     Hide Videos on Watch: "Hide videos on watch"
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
+    Hide Search Shorts: "Hide Shorts in search results"
     Hide Subscribed in Up Next: "Hide videos from subscribed channels in Up Next"
     Hide Chapters: "Hide chapters"
     Hide Popularity Graph: "Hide popularity graph"
@@ -4489,6 +4491,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
+    Hide Search Shorts: "Searches filtered to Shorts still show them. Invidious and Yattee servers don't mark Shorts, so theirs stay visible."
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
     Hidden Videos: Videos you hide from their menu don't appear in search results, trending, most popular, recommendations, and subscriptions. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.

@@ -1716,6 +1716,7 @@ Settings:
     Notify About Inactive Channels: Upozorňovať na kanály bez nahrávania
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryť pozreté videá vo vyhľadávaní a odporúčaniach"
+    Hide Search Shorts: "Skryť krátke videá vo výsledkoch vyhľadávania"
     Hide Full Screen Video Title: Skryť názov videa v režime celého okna alebo celej obrazovky
     Blocked Items:
       Blocked Items: Blokované položky
@@ -1803,6 +1804,7 @@ Settings:
       Sharing Actions: Akcie zdieľania
       Watched in Subscriptions: Pozreté videá v odberoch
       Watched in Search and Recommendations: Pozreté videá vo vyhľadávaní a odporúčaniach
+      Search Shorts: "Krátke videá vo výsledkoch vyhľadávania"
       Startup Splash: Úvodná obrazovka
       Header Sync Indicator: "Stav synchronizácie"
       Featured Channels: Odporúčané kanály
@@ -3250,6 +3252,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg je potrebný na spájanie samostatných obrazových a zvukových streamov a na prevod zvuku. OpenTubeX predvolene predpokladá, že FFmpeg možno nájsť cez premennú prostredia PATH. V prípade potreby tu môžete nastaviť vlastnú cestu.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryje pozreté videá z výsledkov vyhľadávania, z časti Ďalšie na stránke prehrávania a z odporúčaní YouTube na domovskej stránke. Automatické prehrávanie ich tiež preskočí."
+    Hide Search Shorts: "Vyhľadávania filtrované na krátke videá ich naďalej zobrazujú. Servery Invidious a Yattee krátke videá neoznačujú, takže tam zostanú viditeľné."
     Hide Playlist Stats: Skryje počet videí, počet zhliadnutí, dátum poslednej aktualizácie a celkovú dĺžku na stránkach playlistov.
     Count Watch Time From: "Možnosť „Všetky zariadenia“ započítava každé zariadenie, ktoré synchronizuje štatistiky sledovania. „Toto zariadenie“ započítava iba to, čo sledujete tu."
     When a Limit Is Reached: "Možnosť „Pozastaviť prehrávanie“ umožňuje pridať 15 minút alebo limit pre dnešok ignorovať. Možnosť „Prehrávať iba videá, ktoré sa zmestia“ nespustí videá, ktoré by limit prekročili, a nechá prehrávané video dohrať, pričom živé vysielania a videá v slučke sa stále pozastavia. S heslom nastavení môžete limit zvýšiť iba v nastaveniach."
