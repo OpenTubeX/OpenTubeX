@@ -196,6 +196,7 @@ export const SETTING_TARGETS = [
   { row: 'defaultAutoplayInterruptionIntervalHours', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Autoplay Interruption Timer'], settings: ['defaultAutoplayInterruptionIntervalHours'], icon: 'stop' },
   { section: 'playback-speed', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Sections.Playback Speed'], settings: [], icon: 'gauge' },
   { row: 'defaultPlayback', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Default Playback Rate'], settings: ['defaultPlayback'], icon: 'gauge' },
+  { row: 'rememberPlaybackSpeed', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Remember Playback Speed'], settings: ['rememberPlaybackSpeed'], icon: 'clock-rotate-left' },
   { row: 'maxVideoPlaybackRate', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Max Video Playback Rate'], settings: ['maxVideoPlaybackRate'], icon: 'gauge-high' },
   { row: 'videoPlaybackRateInterval', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Video Playback Rate Interval'], options: [], settings: ['videoPlaybackRateInterval'], icon: 'list-ol' },
   { row: 'holdPlaybackRateMultiplier', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Hold to Speed Up.Hold to Speed Up'], options: ['Settings.Player Settings.Hold to Speed Up.Off'], settings: ['holdPlaybackRateMultiplier'], icon: 'forward-fast' },

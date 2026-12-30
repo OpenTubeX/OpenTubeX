@@ -1256,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Bruk Shorts i YouTube-stil
     Loop Shorts: Gjenta Shorts
     Autoplay Next Short: Spill av neste Short automatisk
+    Remember Playback Speed: "Husk avspillingshastigheten"
+    Remember Playback Speed Description: "Starter videoer med hastigheten du sist valgte i avspilleren"
     Remember Volume: Husk lydstyrken
     Skip Silence: Hopp over stillhet
     Enable Skip Silence by Default: Hopp over stillhet som standard
@@ -3193,6 +3195,7 @@ Tooltips:
     Expanded Ambient Mode: "Sprer gløden over hele vinduet og lar den skinne gjennom navigasjonen og kortene rundt spilleren."
     Navigation Keys Follow Focus: Piltaster og andre navigasjonstaster styrer avspilleren, eller ruller siden etter at du har klikket utenfor den.
     Video Volume Interval: "Hvor mye volumet går opp eller ned hver gang du trykker på pil opp eller pil ned eller ruller for å endre det."
+    Remember Playback Speed: "Når du velger en hastighet, endres også standard avspillingshastighet. Kanaler med en lagret hastighet beholder sin, og hastigheter valgt for musikk eller direktesendinger huskes ikke."
     Rewind on Resume: "Hopper så mange sekunder tilbake når du gjenopptar en video på pause, slik at du kan se de siste øyeblikkene igjen. Sett til 0 for å slå det av."
     Minimum Pause Before Rewinding: "Spoler bare tilbake når videoen har vært satt på pause minst så lenge. Sett til 0 for å spole tilbake etter hver pause."
     Normalize Loudness: 'Skrur ned videoer som er høyere enn de fleste, slik at lydstyrken ikke hopper mellom videoer. Stille videoer beholder lydstyrken sin. Fungerer bare for videoer som er lastet inn med det lokale API-et.'

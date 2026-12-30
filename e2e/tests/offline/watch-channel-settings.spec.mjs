@@ -196,3 +196,36 @@ test('a saved channel volume does not replace the remembered volume', async ({ a
   await expect.poll(() => nextVideo.evaluate(video => video.volume)).toBe(0.6)
   expect(await page.evaluate(() => localStorage.getItem('playerVolume'))).toBe('0.6')
 })
+
+test('remembers the last picked speed, except on channels with their own and for music', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await page.evaluate(() => window.$store.dispatch('updateRememberPlaybackSpeed', true))
+  const speed = video => video.evaluate(video => video.playbackRate)
+  const defaultSpeed = () => page.evaluate(() => window.$store.getters.getDefaultPlayback)
+
+  const video = await openMockedVideo(page)
+  await page.locator('body').press('p')
+  await page.locator('body').press('p')
+  await expect.poll(() => speed(video)).toBe(1.5)
+  await expect.poll(defaultSpeed).toBe(1.5)
+
+  const nextVideo = await openMockedVideo(page, 'aqz-KE-bpKQ')
+  await expect.poll(() => speed(nextVideo)).toBe(1.5)
+
+  await page.evaluate(() => window.$store.dispatch('updateChannelPlaybackSpeeds', JSON.stringify({ UC4QobU6STFB0P71PMvOGN5A: 2 })))
+  const channelVideo = await openMockedVideo(page)
+  await expect.poll(() => speed(channelVideo)).toBe(2)
+  await page.locator('body').press('p')
+  await expect.poll(() => speed(channelVideo)).toBe(2.25)
+  expect(await defaultSpeed()).toBe(1.5)
+
+  await page.evaluate(() => window.$store.dispatch('updateChannelPlaybackSpeeds', '{}'))
+  const view = await watchViewHandle(page)
+  await view.evaluate(async view => {
+    view.videoGenreIsMusic = true
+    await view.$nextTick()
+  })
+  await page.locator('body').press('o')
+  await expect.poll(() => speed(channelVideo)).toBe(2)
+  expect(await defaultSpeed()).toBe(1.5)
+})

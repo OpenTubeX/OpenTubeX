@@ -1256,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Käytä YouTube-tyylisiä Shortseja
     Loop Shorts: Toista Shorts-videot jatkuvasti
     Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
+    Remember Playback Speed: "Muista toistonopeus"
+    Remember Playback Speed Description: "Aloittaa videot nopeudella, jonka valitsit soittimessa viimeksi"
     Remember Volume: Muista äänenvoimakkuus
     Skip Silence: Ohita hiljaisuus
     Enable Skip Silence by Default: Ota hiljaisuuden ohitus oletuksena käyttöön
@@ -3197,6 +3199,7 @@ Tooltips:
     Expanded Ambient Mode: "Levittää hehkun koko ikkunaan ja antaa sen näkyä navigoinnin ja soitinta ympäröivien korttien läpi."
     Navigation Keys Follow Focus: Nuolet ja muut siirtymisnäppäimet ohjaavat soitinta tai vierittävät sivua, kun olet napsauttanut soittimen ulkopuolelle.
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
+    Remember Playback Speed: "Nopeuden valitseminen muuttaa myös toiston oletusnopeutta. Kanavat, joille on tallennettu nopeus, säilyttävät omansa, eikä musiikille tai suorille lähetyksille valittuja nopeuksia muisteta."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
     Normalize Loudness: 'Hiljentää videoita, jotka ovat useimpia kovempia, jotta äänenvoimakkuus ei hyppää videoiden välillä. Hiljaiset videot säilyttävät äänenvoimakkuutensa. Toimii vain paikallisella API:lla ladatuissa videoissa.'

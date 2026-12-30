@@ -1998,6 +1998,8 @@ Settings:
     Pause Preloading on Metered Networks: "Pause preloading on metered networks"
     Fast-Forward / Rewind Interval: "Fast-forward / rewind interval"
     Default Volume: "Default volume"
+    Remember Playback Speed: "Remember playback speed"
+    Remember Playback Speed Description: "Starts videos at the speed you last picked in the player"
     Remember Volume: "Remember volume"
     Mono Audio: "Mono audio"
     Normalize Loudness: "Normalize loudness"
@@ -4402,6 +4404,7 @@ Tooltips:
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
     Pause When Muted: Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume.
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
+    Remember Playback Speed: "Picking a speed also changes the default playback speed. Channels with a saved speed keep theirs, and speeds picked for music or live streams aren't remembered."
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.

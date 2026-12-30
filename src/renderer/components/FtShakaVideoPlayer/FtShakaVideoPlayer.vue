@@ -1725,7 +1725,7 @@ const containerClicks = useControlsContainerClicks({
   ...playerContext,
   valueChangePopup,
   getFullscreenTitleOverlay: () => fullscreenTitle.getFullscreenTitleOverlay(),
-  getDefaultPlaybackRateForVideo: (...args) => playbackSpeed.getDefaultPlaybackRateForVideo(...args),
+  getResetPlaybackRate: () => playbackSpeed.getResetPlaybackRate(),
   getMobileTapDirection: (...args) => gestures.getMobileTapDirection(...args),
   setPlaybackRate: (...args) => playbackSpeed.setPlaybackRate(...args),
 })

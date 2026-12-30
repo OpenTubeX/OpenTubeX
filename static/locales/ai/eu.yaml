@@ -1255,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: Erabili YouTube estiloko Shorts bideoak
     Loop Shorts: Erreproduzitu Shorts bideoak begiztan
     Autoplay Next Short: Erreproduzitu automatikoki hurrengo Shorts bideoa
+    Remember Playback Speed: "Gogoratu erreprodukzio-abiadura"
+    Remember Playback Speed Description: "Bideoak erreproduzigailuan aukeratu duzun azken abiaduran hasten ditu"
     Remember Volume: Gogoratu bolumena
     Skip Silence: Saltatu isiluneak
     Enable Skip Silence by Default: Gaitu isiluneak saltatzea modu lehenetsian
@@ -3197,6 +3199,7 @@ Tooltips:
     Expanded Ambient Mode: "Distira leiho osoan zehar hedatzen du eta nabigazioaren eta erreproduzigailuaren inguruko txartelen artetik ikusten uzten du."
     Navigation Keys Follow Focus: Geziek eta beste nabigazio-teklek erreproduzigailua kontrolatzen dute, edo orria korritzen dute kanpoan klik egin ondoren.
     Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
+    Remember Playback Speed: "Abiadura bat aukeratzean lehenetsitako erreprodukzio-abiadura ere aldatzen da. Gordetako abiadura duten kanalek berea mantentzen dute, eta musikarako edo zuzenekoetarako aukeratutako abiadurak ez dira gogoratzen."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
     Minimum Pause Before Rewinding: "Bideoa gutxienez denbora horretan pausatuta egon bada bakarrik egiten du atzera. Ezarri 0 pausa bakoitzaren ondoren atzera egiteko."
     Normalize Loudness: 'Gehienak baino ozenagoak diren bideoen bolumena jaisten du, bideoen artean bolumenak jauzirik egin ez dezan. Bideo isilek beren bolumena mantentzen dute. Tokiko APIarekin kargatutako bideoekin soilik dabil.'

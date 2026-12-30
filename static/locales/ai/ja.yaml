@@ -1255,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: YouTube形式のショート動画を使用
     Loop Shorts: ショート動画をループ再生
     Autoplay Next Short: 次のショート動画を自動再生
+    Remember Playback Speed: "再生速度を記憶"
+    Remember Playback Speed Description: "プレーヤーで最後に選んだ速度で動画を開始します"
     Remember Volume: 音量を記憶
     Skip Silence: 無音部分をスキップ
     Enable Skip Silence by Default: 無音スキップを既定で有効化
@@ -3187,6 +3189,7 @@ Tooltips:
     Expanded Ambient Mode: "光をウィンドウ全体に広げ、ナビゲーションやプレーヤー周りのカードから透けて見えるようにします。"
     Navigation Keys Follow Focus: 矢印キーなどのナビゲーションキーはプレーヤーを操作し、プレーヤーの外をクリックした後はページをスクロールします。
     Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
+    Remember Playback Speed: "速度を選ぶと、デフォルトの再生速度も変わります。速度が保存されているチャンネルはその速度を維持し、音楽やライブ配信で選んだ速度は記憶されません。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
     Minimum Pause Before Rewinding: "この時間以上一時停止していた場合にのみ巻き戻します。0 にすると一時停止のたびに巻き戻します。"
     Normalize Loudness: 'ほとんどの動画より音が大きい動画の音量を下げ、動画間で音量が急に変わらないようにします。音が小さい動画の音量はそのままです。内部 API で読み込んだ動画でのみ機能します。'

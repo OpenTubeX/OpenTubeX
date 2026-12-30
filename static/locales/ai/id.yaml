@@ -1256,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Gunakan Shorts Bergaya YouTube
     Loop Shorts: Putar Ulang Shorts
     Autoplay Next Short: Putar Otomatis Shorts Berikutnya
+    Remember Playback Speed: "Ingat kecepatan pemutaran"
+    Remember Playback Speed Description: "Memulai video dengan kecepatan yang terakhir Anda pilih di pemutar"
     Remember Volume: Ingat Volume
     Skip Silence: Lewati Bagian Hening
     Enable Skip Silence by Default: Aktifkan Lewati Bagian Hening Secara Bawaan
@@ -3204,6 +3206,7 @@ Tooltips:
     Expanded Ambient Mode: "Menyebarkan cahaya ke seluruh jendela dan membiarkannya terlihat melalui navigasi serta kartu di sekitar pemutar."
     Navigation Keys Follow Focus: Tombol panah dan tombol navigasi lainnya mengendalikan pemutar, atau menggulir halaman setelah Anda mengeklik di luarnya.
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
+    Remember Playback Speed: "Memilih kecepatan juga mengubah kecepatan pemutaran bawaan. Channel dengan kecepatan tersimpan tetap memakai miliknya, dan kecepatan yang dipilih untuk musik atau siaran langsung tidak diingat."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'

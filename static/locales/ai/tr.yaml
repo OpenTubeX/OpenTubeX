@@ -1255,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: YouTube Tarzı Kısa Videoları Kullan
     Loop Shorts: Kısa Videoları Döngüye Al
     Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
+    Remember Playback Speed: "Oynatma Hızını Hatırla"
+    Remember Playback Speed Description: "Videoları oynatıcıda son seçtiğiniz hızda başlatır"
     Remember Volume: Ses Düzeyini Hatırla
     Skip Silence: Sessizliği Atla
     Enable Skip Silence by Default: Sessizliği Atlamayı Varsayılan Olarak Etkinleştir
@@ -3187,6 +3189,7 @@ Tooltips:
     Expanded Ambient Mode: "Işıltıyı tüm pencereye yayar ve gezinme çubuklarının ve oynatıcının çevresindeki kartların içinden görünmesini sağlar."
     Navigation Keys Follow Focus: Ok tuşları ve diğer gezinme tuşları oynatıcıyı kontrol eder; oynatıcının dışına tıkladıktan sonra sayfayı kaydırır.
     Video Volume Interval: "Yukarı veya aşağı ok tuşuna her bastığınızda ya da değiştirmek için kaydırdığınızda ses düzeyinin ne kadar artacağı veya azalacağı."
+    Remember Playback Speed: "Bir hız seçtiğinizde öntanımlı oynatma hızı da değişir. Kayıtlı hızı olan kanallar kendi hızını korur; müzik veya canlı yayınlar için seçilen hızlar hatırlanmaz."
     Rewind on Resume: "Duraklatılmış bir videoya devam ettiğinizde son anları tekrar görebilmeniz için bu kadar saniye geri gider. Kapatmak için 0 olarak ayarlayın."
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'

@@ -320,6 +320,7 @@ export const SYNC_SETTING_LABELS = {
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
+  rememberPlaybackSpeed: 'Settings.Player Settings.Remember Playback Speed',
   rememberSearchHistory: 'Settings.Privacy Settings.Remember Search History',
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
   autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',

@@ -38,6 +38,7 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
     shortsNavigationSuspended: ref(false),
     props,
     defaultPlaybackRate: ref(defaultPlaybackRate),
+    getResetPlaybackRate: () => defaultPlaybackRate,
     maxVideoPlaybackRate: ref(4),
     videoPlaybackRateInterval: ref(0.25),
     savedChannelPlaybackRate: ref(null),

@@ -1335,6 +1335,8 @@ Settings:
     Upcoming RSS Episodes to Preload: "Venontaj RSS-epizodoj antaŭŝargotaj"
     Concurrent Preloads: Samtempaj antaŭŝargoj
     Concurrent Preloads Description: La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn kaj RSS-epizodojn.
+    Remember Playback Speed: "Memori ludrapidon"
+    Remember Playback Speed Description: "Komencas videojn je la rapido, kiun vi laste elektis en la ludilo"
     Remember Volume: Memori laŭtecon
     Mono Audio: Monofonia sono
     Normalize Loudness: 'Normigi laŭtecon'
@@ -3300,6 +3302,7 @@ Tooltips:
     Expanded Ambient Mode: "Disvastigas la brilon tra la tuta fenestro kaj lasas ĝin videbli tra la navigado kaj la kartoj ĉirkaŭ la ludilo."
     Navigation Keys Follow Focus: Sagoklavoj kaj aliaj navigaj klavoj regas la ludilon, aŭ rulumas la paĝon post kiam vi klakas ekster ĝi.
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
+    Remember Playback Speed: "Elekto de rapido ankaŭ ŝanĝas la defaŭltan ludrapidon. Kanaloj kun konservita rapido retenas sian, kaj rapidoj elektitaj por muziko aŭ rektaj elsendoj ne estas memorataj."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
     Auto-select Translated Captions: Kiam ŝaltita, ŝalto de apudskriboj preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.

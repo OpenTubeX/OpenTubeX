@@ -405,6 +405,16 @@
               "unit": "x"
             },
             {
+              "id": "rememberPlaybackSpeed",
+              "control": "switch",
+              "settingId": "rememberPlaybackSpeed",
+              "labelKey": "Settings.Player Settings.Remember Playback Speed",
+              "descriptionKey": "Settings.Player Settings.Remember Playback Speed Description",
+              "tooltipKey": "Tooltips.Player Settings.Remember Playback Speed",
+              "icon": ["fas", "clock-rotate-left"],
+              "enabledWhen": "!(getters.getEnableChannelSettings && getters.getAutoUpdateChannelPlaybackSpeeds)"
+            },
+            {
               "id": "maxVideoPlaybackRate",
               "control": "slider",
               "settingId": "maxVideoPlaybackRate",

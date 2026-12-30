@@ -1254,6 +1254,8 @@ Settings:
     Use YouTube-style Shorts: Shorts in YouTube-stijl gebruiken
     Loop Shorts: Shorts herhalen
     Autoplay Next Short: Volgende Short automatisch afspelen
+    Remember Playback Speed: "Afspeelsnelheid onthouden"
+    Remember Playback Speed Description: "Start video's op de snelheid die je het laatst in de speler hebt gekozen"
     Remember Volume: Volume onthouden
     Skip Silence: Stiltes overslaan
     Enable Skip Silence by Default: Stiltes standaard overslaan
@@ -3239,6 +3241,7 @@ Tooltips:
     Expanded Ambient Mode: "Verspreidt de gloed over het hele venster en laat die door de navigatie en de kaarten rond de speler heen schijnen."
     Navigation Keys Follow Focus: Pijltjes- en andere navigatietoetsen bedienen de speler, of scrollen de pagina nadat je erbuiten hebt geklikt.
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
+    Remember Playback Speed: "Als je een snelheid kiest, verandert ook de standaardafspeelsnelheid. Kanalen met een opgeslagen snelheid behouden die van zichzelf, en snelheden die je voor muziek of livestreams kiest, worden niet onthouden."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."
     Normalize Loudness: 'Zet video''s die luider zijn dan de meeste zachter, zodat het volume niet verspringt tussen video''s. Zachte video''s behouden hun volume. Werkt alleen voor video''s die met de lokale API zijn geladen.'

@@ -14,7 +14,7 @@ import { findPlatformMetadata, PLATFORM_ICONS, PLATFORM_METADATA } from '../../p
 import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage.js'
 import { parseAutomaticDownloadRules } from '../../renderer/helpers/automaticDownloadRules.js'
-import { parseChannelPreferences } from '../../renderer/helpers/channel-preferences.js'
+import { parseChannelPreferences, savesChannelPreferenceAutomatically } from '../../renderer/helpers/channel-preferences.js'
 import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../renderer/helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../renderer/helpers/channelIndexCrawler'
 import { colors } from '../../renderer/helpers/colors.js'
@@ -221,6 +221,9 @@ function rowTexts() {
   const focus = t('Settings.Categories.Focus')
   if (getters.getHideRecommendedVideos) {
     texts.playNextVideo = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Distraction Free Settings.Hide Recommended Videos'), location: focus }) }
+  }
+  if (savesChannelPreferenceAutomatically(store, 'playbackSpeed')) {
+    texts.rememberPlaybackSpeed = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Channel Settings.Auto Save Playback Speed'), location: t('Settings.Channel Settings.Channel Settings') }) }
   }
   if (getters.getHideFullscreenVideoTitle) {
     texts.showVideoTitleWhenPaused = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Distraction Free Settings.Hide Full Screen Video Title'), location: focus }) }

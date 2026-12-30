@@ -1267,6 +1267,8 @@ Settings:
     Use YouTube-style Shorts: Usar vídeos curtos ao estilo de YouTube
     Loop Shorts: Repetir os vídeos curtos
     Autoplay Next Short: Reproducir automaticamente o seguinte vídeo curto
+    Remember Playback Speed: "Lembrar a velocidade de reprodución"
+    Remember Playback Speed Description: "Inicia os vídeos á última velocidade que escolliches no reprodutor"
     Remember Volume: Lembrar o volume
     Skip Silence: Saltar os silencios
     Enable Skip Silence by Default: Activar de maneira predeterminada o salto de silencios
@@ -3249,6 +3251,7 @@ Tooltips:
     Expanded Ambient Mode: "Estende o brillo por toda a xanela e déixao ver a través da navegación e das tarxetas arredor do reprodutor."
     Navigation Keys Follow Focus: As frechas e outras teclas de navegación controlan o reprodutor, ou desprazan a páxina despois de premer fóra del.
     Video Volume Interval: "Canto sobe ou baixa o volume cada vez que premes a tecla de frecha arriba ou abaixo ou desprazas para cambialo."
+    Remember Playback Speed: "Ao escoller unha velocidade tamén cambia a velocidade de reprodución predeterminada. As canles cunha velocidade gardada conservan a súa, e as velocidades escollidas para música ou directos non se lembran."
     Rewind on Resume: "Retrocede este número de segundos ao retomar un vídeo en pausa, para que poidas volver ver os últimos momentos. Establéceo en 0 para desactivalo."
     Minimum Pause Before Rewinding: "Só retrocede cando o vídeo estivo en pausa polo menos este tempo. Establéceo en 0 para retroceder despois de cada pausa."
     Normalize Loudness: 'Baixa o volume dos vídeos que soan máis forte ca maioría para que o volume non salte entre vídeos. Os vídeos baixos manteñen o seu volume. Só funciona cos vídeos cargados coa API local.'

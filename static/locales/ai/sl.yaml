@@ -1461,6 +1461,8 @@ Settings:
     Loop Shorts: Ponavljaj videoposnetke Shorts
     Autoplay Next Short: Samodejno predvajaj naslednji videoposnetek Shorts
     Autoplay Interruption Timer: Časovnik prekinitve samodejnega predvajanja
+    Remember Playback Speed: "Zapomni si hitrost predvajanja"
+    Remember Playback Speed Description: "Začne videoposnetke s hitrostjo, ki ste jo nazadnje izbrali v predvajalniku"
     Remember Volume: Zapomni si glasnost
     Skip Silence: Preskoči tišino
     Enable Skip Silence by Default: Privzeto omogoči preskok tišine
@@ -3680,6 +3682,7 @@ Tooltips:
     Expanded Ambient Mode: "Razširi sij čez celotno okno in ga pusti, da sije skozi navigacijo in kartice okoli predvajalnika."
     Navigation Keys Follow Focus: Puščice in druge navigacijske tipke upravljajo predvajalnik ali pomikajo stran, potem ko kliknete zunaj njega.
     Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
+    Remember Playback Speed: "Izbira hitrosti spremeni tudi privzeto hitrost predvajanja. Kanali s shranjeno hitrostjo obdržijo svojo, hitrosti, izbrane za glasbo ali prenose v živo, pa se ne zapomnijo."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
     Normalize Loudness: 'Utiša videoposnetke, ki so glasnejši od večine, da glasnost med videoposnetki ne skače. Tihi videoposnetki ohranijo svojo glasnost. Deluje samo za videoposnetke, naložene prek lokalnega APV.'

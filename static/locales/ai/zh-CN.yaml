@@ -1254,6 +1254,8 @@ Settings:
     Use YouTube-style Shorts: 使用 YouTube 风格的短视频
     Loop Shorts: 循环播放短视频
     Autoplay Next Short: 自动播放下一个短视频
+    Remember Playback Speed: "记住播放速度"
+    Remember Playback Speed Description: "以您上次在播放器中选择的速度开始播放视频"
     Remember Volume: 记住音量
     Skip Silence: 跳过静音片段
     Enable Skip Silence by Default: 默认启用“跳过静音片段”
@@ -3186,6 +3188,7 @@ Tooltips:
     Expanded Ambient Mode: "将光晕扩展到整个窗口，并让它透过导航栏和播放器周围的卡片显示出来。"
     Navigation Keys Follow Focus: 方向键等导航键会控制播放器；在播放器外点击后，则会滚动页面。
     Video Volume Interval: "每次按向上或向下方向键或滚动以调整音量时，音量升高或降低的幅度。"
+    Remember Playback Speed: "选择速度也会更改默认播放速度。已保存速度的频道保留各自的速度，为音乐或直播选择的速度不会被记住。"
     Rewind on Resume: "恢复播放已暂停的视频时后退这么多秒，方便你重新看到最后的片段。设为 0 可关闭此功能。"
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
     Normalize Loudness: '降低比大多数视频更响的视频的音量，避免切换视频时音量忽高忽低。较安静的视频保持原有音量。仅适用于通过本地API加载的视频。'
