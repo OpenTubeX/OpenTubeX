@@ -1641,7 +1641,7 @@ Settings:
     Notify About Inactive Channels: الإشعار بالقنوات التي لم ترفع شيئًا
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "إخفاء الفيديوهات التي شاهدتها من البحث والتوصيات"
-    Hide Search Shorts: "إخفاء مقاطع Shorts من نتائج البحث"
+    Hide Search Shorts: "إخفاء المقاطع القصيرة من نتائج البحث"
     Hide Full Screen Video Title: إخفاء عنوان الفيديو في نافذة كاملة/شاشة كاملة
     Blocked Items:
       Blocked Items: العناصر المحظورة
@@ -1732,7 +1732,7 @@ Settings:
       Sharing Actions: إجراءات المشاركة
       Watched in Subscriptions: الفيديوهات التي شاهدتها في الاشتراكات
       Watched in Search and Recommendations: الفيديوهات التي شاهدتها في البحث والتوصيات
-      Search Shorts: "مقاطع Shorts في نتائج البحث"
+      Search Shorts: "المقاطع القصيرة في نتائج البحث"
       Startup Splash: شاشة بدء التشغيل
       Header Sync Indicator: "حالة المزامنة"
       Featured Channels: القنوات المميزة
@@ -3226,7 +3226,7 @@ Tooltips:
     FFmpeg Executable Path: مطلوب FFmpeg لدمج تدفقات الفيديو والصوت المنفصلة ولتحويل الصوت. افتراضيًا، سيفترض OpenTubeX أنه يمكن العثور على FFmpeg عبر متغير البيئة PATH. إذا لزم الأمر، يمكن تعيين مسار مخصص هنا.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "يخفي الفيديوهات التي شاهدتها من نتائج البحث وقسم «التالي» في صفحة المشاهدة وتوصيات YouTube في الصفحة الرئيسية. ويتخطاها التشغيل التلقائي أيضًا."
-    Hide Search Shorts: "تظل مقاطع Shorts ظاهرة عند تصفية البحث لعرضها فقط. لا تميّز خوادم Invidious وYattee مقاطع Shorts، لذا تبقى نتائجها ظاهرة."
+    Hide Search Shorts: "تظل المقاطع القصيرة ظاهرة عند تصفية البحث لعرضها فقط. لا تميّز خوادم Invidious وYattee المقاطع القصيرة، لذا تبقى نتائجها ظاهرة."
     Hide Playlist Stats: يخفي عدد الفيديوهات وعدد المشاهدات وتاريخ آخر تحديث والمدة الإجمالية في صفحات قوائم التشغيل.
     Count Watch Time From: "يحسب خيار \"جميع الأجهزة\" كل جهاز يزامن إحصائيات المشاهدة. ويحسب خيار \"هذا الجهاز\" ما تشاهده هنا فقط."
     When a Limit Is Reached: "يتيح لك خيار \"إيقاف التشغيل مؤقتًا\" إضافة 15 دقيقة أو تجاهل الحد لهذا اليوم. أما خيار \"تشغيل الفيديوهات المناسبة فقط\" فلا يبدأ تشغيل الفيديوهات التي تتجاوز الحد ويترك الفيديو الجاري يكتمل، بينما يتوقف البث المباشر والفيديوهات المتكررة مؤقتًا كالمعتاد. عند تعيين كلمة مرور للإعدادات، لا يمكنك رفع الحد إلا من الإعدادات."

@@ -10,7 +10,7 @@ const loadUtilsStore = stand => loadModule('src/renderer/store/modules/utils.js'
 const { canHideMostSearchResults, getVisibleSearchResults } = await loadModule('src/renderer/helpers/visibleSearchResults.js')
 const { default: { mutations: { addToSessionSearchHistory } } } = await loadUtilsStore({ searchFiltersMatch: () => true })
 
-async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, hideShorts = false, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
+async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, hideShorts = false, continuationPages = null, searchContinuation = null, searchError = null, isShown = true } = {}) {
   const previous = Promise.withResolvers()
   const current = Promise.withResolvers()
   const requests = []
@@ -48,7 +48,8 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
     searchParams: { value: '' },
     failedRetry: { value: null },
     retryingWith: { value: null },
-    account: { key: 'first account' }
+    account: { key: 'first account' },
+    isShown: { value: isShown }
   }
   const continuation = (...args) => {
     requests.push(args)
@@ -454,6 +455,43 @@ test('loads further pages when hidden Shorts take most of a page', async () => {
     continuationPages: [{ results: videos('more', 6, false), continuationData: 'more continuation' }]
   })
   search.select('mostly shorts')
+  await new Promise(setImmediate)
+  assert.equal(search.requests.length, 1)
+})
+
+test('late metadata that hides nothing loads no further pages after the page limit', async () => {
+  const short = videoId => ({ type: 'video', videoId, isShort: true })
+  const metadata = Promise.withResolvers()
+  const search = await createSearch('local', {
+    hideShorts: true,
+    searchResults: [short('first')],
+    searchContinuation: 'first continuation',
+    missingMetadata: () => metadata.promise,
+    continuationPages: Array.from({ length: 10 }, (_, index) => ({ results: [short(`more${index}`)], continuationData: 'more continuation' }))
+  })
+  search.select('only shorts')
+  await new Promise(setImmediate)
+  assert.equal(search.requests.length, 5)
+
+  metadata.resolve(new Map([['first', { authorId: 'UC' + 'x'.repeat(22) }]]))
+  await new Promise(setImmediate)
+  assert.equal(search.requests.length, 5)
+})
+
+test('a hidden search loads no further pages until it shows', async () => {
+  const search = await createSearch('local', {
+    hideShorts: true,
+    searchResults: [{ type: 'video', videoId: 'short', isShort: true }],
+    searchContinuation: 'first continuation',
+    continuationPages: [{ results: [], continuationData: null }],
+    isShown: false
+  })
+  search.select('mostly shorts')
+  await new Promise(setImmediate)
+  assert.equal(search.requests.length, 0)
+
+  search.state.isShown.value = true
+  search.loadMoreIfFewVisible()
   await new Promise(setImmediate)
   assert.equal(search.requests.length, 1)
 })

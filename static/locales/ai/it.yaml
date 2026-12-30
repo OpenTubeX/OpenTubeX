@@ -1716,7 +1716,7 @@ Settings:
     Notify About Inactive Channels: Notifica i canali senza caricamenti
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Nascondi i video visualizzati nella ricerca e nei consigli"
-    Hide Search Shorts: "Nascondi gli Shorts nei risultati di ricerca"
+    Hide Search Shorts: "Nascondi i video brevi nei risultati di ricerca"
     Hide Full Screen Video Title: Nascondi il titolo del video in finestra intera o a schermo intero
     Blocked Items:
       Blocked Items: Elementi bloccati
@@ -1804,7 +1804,7 @@ Settings:
       Sharing Actions: Azioni di condivisione
       Watched in Subscriptions: Video visualizzati nelle iscrizioni
       Watched in Search and Recommendations: Video visualizzati nella ricerca e nei consigli
-      Search Shorts: "Shorts nei risultati di ricerca"
+      Search Shorts: "Video brevi nei risultati di ricerca"
       Startup Splash: Schermata di avvio
       Header Sync Indicator: "Stato della sincronizzazione"
       Featured Channels: Canali in evidenza
@@ -3252,7 +3252,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg è necessario per unire flussi video e audio separati e per convertire l'audio. Per impostazione predefinita, OpenTubeX presume che FFmpeg sia disponibile tramite la variabile d'ambiente PATH. Se necessario, puoi impostare qui un percorso personalizzato.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Nasconde i video visualizzati dai risultati di ricerca, da Prossimi video nella pagina di riproduzione e dai consigli di YouTube nella Home. Anche la riproduzione automatica li salta."
-    Hide Search Shorts: "Le ricerche filtrate per Shorts li mostrano comunque. I server Invidious e Yattee non contrassegnano gli Shorts, quindi i loro restano visibili."
+    Hide Search Shorts: "Le ricerche filtrate per video brevi li mostrano comunque. I server Invidious e Yattee non contrassegnano i video brevi, quindi i loro restano visibili."
     Hide Playlist Stats: Nasconde il numero di video, il numero di visualizzazioni, la data dell’ultimo aggiornamento e la durata totale nelle pagine delle playlist.
     Count Watch Time From: "«Tutti i dispositivi» conta ogni dispositivo che sincronizza le statistiche di visione. «Questo dispositivo» conta solo ciò che guardi qui."
     When a Limit Is Reached: "«Metti in pausa la riproduzione» ti permette di aggiungere 15 minuti o di ignorare il limite per oggi. «Riproduci solo i video che ci stanno» non avvia i video che supererebbero il limite e lascia terminare un video in riproduzione, mentre le dirette e i video in loop vengono comunque messi in pausa. Con una password per le impostazioni, puoi aumentare un limite solo nelle Impostazioni."

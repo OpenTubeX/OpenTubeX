@@ -517,14 +517,19 @@ watch(showFamilyFriendlyOnly, (enabled) => {
 
 // The preferred backend when the search started, or null once it changed
 let searchBackend = null
+let checksWhenShown = false
+
+const isShown = computed(() => (isTabPresented?.value ?? true) && isOwnRoute())
 
 // A hidden page drops what it still loads, and searches again once it shows
-watch([backendPreference, () => (isTabPresented?.value ?? true) && isOwnRoute()], ([backend, shown], [previousBackend]) => {
+watch([backendPreference, isShown], ([backend, shown], [previousBackend]) => {
   if (backend !== previousBackend) {
     dropPendingRequests()
     searchBackend = null
   }
-  if (shown && searchBackend === null) restartSearch()
+  if (!shown) return
+  if (searchBackend === null) restartSearch()
+  else if (checksWhenShown) loadMoreIfFewVisible()
 })
 
 onMounted(() => {
@@ -717,9 +722,10 @@ async function fillMissingMetadata(query, results) {
   // Authenticated results replace local ones without a new request ID.
   if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
+  const visibleBefore = visibleResults.value.length
   shownResults.value = applyVideoMetadata(shownResults.value, metadata)
   // Counts that arrive late can hide results the page counted as shown.
-  loadMoreIfFewVisible()
+  if (visibleResults.value.length < visibleBefore) loadMoreIfFewVisible()
   // Account-derived results stay out of the shared cache.
   if (resultsApi !== 'local') return
   cacheSearch({
@@ -933,6 +939,8 @@ function needsMoreVisibleResults(visibleBefore) {
 function loadMoreIfFewVisible() {
   // A hidden page waits with the new backend's search until it shows
   if (searchBackend === null) return
+  checksWhenShown = !isShown.value
+  if (checksWhenShown) return
   if (!isLoadingMore.value && needsMoreVisibleResults(0)) loadMoreResults(0)
 }
 

@@ -82,6 +82,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   const controller = new AbortController()
   /** The preferred backend when the search started, or null once it changed. @type {string | null} */
   let searchBackend = null
+  let checksWhenShown = false
 
   const backend = () => ({ backend: getters.getBackendPreference, fallback: getters.getBackendFallback })
   const visible = computed(() => getVisibleSearchResults(results.value, getters, settings.type))
@@ -122,9 +123,10 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     const { api } = status
     const metadata = await getLocalMissingVideoMetadata(found)
     if (metadata.size === 0 || request !== requestId || status.api !== api) return
+    const visibleBefore = visible.value.length
     results.value = applyVideoMetadata(results.value, metadata)
     // Counts that arrive late can hide results that counted as shown.
-    loadMoreIfFewVisible()
+    if (visible.value.length < visibleBefore) loadMoreIfFewVisible()
     // The account's results stay out of the cache.
     if (api === 'local') cache({ nextPageRef: continuation ? extractLocalCacheableSearchContinuation(continuation) : null })
   }
@@ -304,6 +306,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   function loadMoreIfFewVisible() {
     // A hidden page waits with the new backend's search until it shows.
     if (searchBackend === null) return
+    checksWhenShown = !shown.value
+    if (checksWhenShown) return
     if (!status.loadingMore && needsMore(0)) loadMore(0)
   }
 
@@ -373,7 +377,9 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
       requestId++
       searchBackend = null
     }
-    if (isShown && searchBackend === null) start()
+    if (!isShown) return
+    if (searchBackend === null) start()
+    else if (checksWhenShown) loadMoreIfFewVisible()
   })
   onScopeDispose(() => {
     requestId++
