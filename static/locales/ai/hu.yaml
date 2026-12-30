@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} áthelyezve a(z) {position}. helyre, összesen {total} közül.'
   Nothing here yet: Itt még nincs semmi
   Empty description: Az elindított videók, a használt lejátszási listák, a letöltések és az emlékeztetők itt jelennek meg.
+  All sections hidden: Minden szakasz el van rejtve
+  All sections hidden description: Szabja testre a kezdőlapot egy szakasz újbóli megjelenítéséhez.
   Hide subscribed channels: Feliratkozott csatornák elrejtése
   Hide subscribed channels description: Elrejti azoknak a csatornáknak a videóit, amelyekre feliratkozott, így az új csatornák több helyet kapnak.
 Subscriptions:

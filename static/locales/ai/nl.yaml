@@ -207,6 +207,8 @@ Home Page:
   Section moved: "{section} verplaatst naar positie {position} van {total}."
   Nothing here yet: Nog niets te zien
   Empty description: Video's die je start, afspeellijsten die je gebruikt, downloads en herinneringen verschijnen hier.
+  All sections hidden: Alle secties zijn verborgen
+  All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
   Hide subscribed channels: Geabonneerde kanalen verbergen
   Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:

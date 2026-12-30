@@ -2,12 +2,11 @@
   <div
     ref="homePage"
     class="homePage"
-    :class="{ blank }"
     :aria-busy="!activityReady"
   >
     <FtCard class="homeIntro">
       <div class="homeHeading">
-        <h1 :class="blank ? 'visuallyHidden' : 'pageTitle'">
+        <h1 class="pageTitle">
           <FtIcon
             :icon="['fas', 'house']"
             class="headingIcon"
@@ -26,13 +25,12 @@
             <FtButton
               :title="customizeLabel"
               :icon="customizing ? ['fas', 'check'] : ['fas', 'sliders']"
-              :variant="blank ? 'text' : ''"
               :background-color="customizing ? 'var(--primary-color)' : 'var(--secondary-card-bg-color)'"
               :text-color="customizing ? 'var(--text-with-main-color)' : 'var(--primary-text-color)'"
               @click="customizing = !customizing"
             >
               <template #label>
-                <span :class="blank ? 'visuallyHidden' : 'buttonLabel'">{{ customizeLabel }}</span>
+                <span class="buttonLabel">{{ customizeLabel }}</span>
               </template>
             </FtButton>
           </FtButtonGroup>
@@ -123,16 +121,16 @@
     </FtCard>
 
     <FtStatusMessage
-      v-if="activeTab === 'overview' && !allSectionsHidden && activityReady && !hasVisibleActivity"
+      v-if="activeTab === 'overview' && (allSectionsHidden || (activityReady && !hasVisibleActivity))"
       card
       class="emptyState"
       tone="neutral"
       :icon="['fas', 'clapperboard']"
-      :message="t('Home Page.Nothing here yet')"
-      :description="t('Home Page.Empty description')"
+      :message="allSectionsHidden ? t('Home Page.All sections hidden') : t('Home Page.Nothing here yet')"
+      :description="allSectionsHidden ? t('Home Page.All sections hidden description') : t('Home Page.Empty description')"
     >
       <!-- A remote can't reach the header's search, nor easily the settings. -->
-      <template v-if="tvLayout">
+      <template v-if="tvLayout && !allSectionsHidden">
         <FtButton
           v-if="!store.getters.getHideSearchBar"
           :label="t('Search Bar.Search')"
@@ -836,8 +834,6 @@ const visibleSections = computed(() => {
 })
 const onlySection = computed(() => visibleSections.value.length === 1)
 const allSectionsHidden = computed(() => visibleSections.value.length === 0)
-// Hiding every section makes Home a blank start page, which keeps only the way back.
-const blank = computed(() => allSectionsHidden.value && !customizing.value)
 const {
   enabled: recommendationsEnabled,
   hasHistory: recommendationsHaveHistory,

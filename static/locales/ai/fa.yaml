@@ -241,6 +241,8 @@ Home Page:
   Section moved: '{section} به جایگاه {position} از {total} منتقل شد.'
   Nothing here yet: هنوز چیزی اینجا نیست
   Empty description: ویدیوهایی که شروع می‌کنید، فهرست‌های پخشی که استفاده می‌کنید، بارگیری‌ها و یادآوری‌ها اینجا نمایش داده می‌شوند.
+  All sections hidden: همهٔ بخش‌ها پنهان هستند
+  All sections hidden description: صفحهٔ اصلی را سفارشی کنید تا بخشی دوباره نمایش داده شود.
   Hide subscribed channels: پنهان کردن کانال‌های دنبال‌شده
   Hide subscribed channels description: ویدیوهای کانال‌هایی را که دنبال می‌کنید پنهان می‌کند تا کانال‌های جدید جای بیشتری داشته باشند.
 Subscriptions:

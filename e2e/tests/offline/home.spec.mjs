@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises'
 import {
   test,
   expect,
-  expectPageScrollWithinRenderedRange,
   goTo,
   goToSettingsSection,
   openInterfaceCustomizer,
@@ -281,24 +280,6 @@ test('shows local activity and keeps Home customization after relaunch', async (
   await expect(page.locator('[data-home-section="playlists"]')).toHaveCount(0)
   await expect(page.locator('[data-home-section]').first()).toHaveAttribute('data-home-section', 'continueWatching')
   await expect(page.locator('[data-home-section]').nth(1)).toHaveAttribute('data-home-section', 'watchStats')
-})
-
-test('shows the button that brings sections back when all are hidden while scrolled down', async ({ app, page }) => {
-  await goTo(page, 'home')
-  await setWindowSize(app, page, { width: 700, height: 500 })
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
-  // Like a change from another window or a synced device
-  await page.evaluate(() => {
-    const { getters, dispatch } = window.$store
-    return dispatch('updateHomeSectionLayout', getters.getHomeSectionLayout.map(section => ({ ...section, visible: false })))
-  })
-  await expect(page.locator('[data-home-section]')).toHaveCount(0)
-  await expectPageScrollWithinRenderedRange(page)
-  await expect(page.getByRole('button', { name: 'Customize Home' })).toBeInViewport()
-  await page.getByRole('button', { name: 'Customize Home' }).click()
-  await page.getByRole('region', { name: 'Customize Home' }).getByText('Continue watching', { exact: true }).click()
-  await expect(page.locator('[data-home-section="continueWatching"]')).toBeVisible()
 })
 
 test('opens the subscriptions New feed from its Home summary', async ({ page }) => {

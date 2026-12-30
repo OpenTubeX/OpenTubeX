@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} הועבר למיקום {position} מתוך {total}.'
   Nothing here yet: אין כאן כלום עדיין
   Empty description: סרטונים שתתחילו, רשימות השמעה שתשתמשו בהן, הורדות ותזכורות יופיעו כאן.
+  All sections hidden: כל המקטעים מוסתרים
+  All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:

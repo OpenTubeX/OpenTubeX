@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} var fært í sæti {position} af {total}.'
   Nothing here yet: Ekkert hér enn
   Empty description: Myndbönd sem þú byrjar á, spilunarlistar sem þú notar, niðurhöl og áminningar birtast hér.
+  All sections hidden: Allir hlutar eru faldir
+  All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:

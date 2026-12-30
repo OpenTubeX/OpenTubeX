@@ -220,6 +220,8 @@ Home Page:
   Section moved: "{section} a fost mutată pe poziția {position} din {total}."
   Nothing here yet: Nimic aici deocamdată
   Empty description: Videoclipurile pe care le începi, listele de redare pe care le folosești, descărcările și mementourile vor apărea aici.
+  All sections hidden: Toate secțiunile sunt ascunse
+  All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:

@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} moveuse á posición {position} de {total}.'
   Nothing here yet: Aquí aínda non hai nada
   Empty description: Os vídeos que comeces, as listas de reprodución que uses, as descargas e os recordatorios aparecerán aquí.
+  All sections hidden: Todas as seccións están ocultas
+  All sections hidden description: Personaliza o inicio para volver amosar unha sección.
   Hide subscribed channels: Agochar as canles subscritas
   Hide subscribed channels description: Agocha os vídeos das canles ás que estás subscrito, para que as canles novas teñan máis espazo.
 Subscriptions:

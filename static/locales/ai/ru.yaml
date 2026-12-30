@@ -177,6 +177,8 @@ Home Page:
   Section moved: Раздел «{section}» перемещён на позицию {position} из {total}.
   Nothing here yet: Здесь пока ничего нет
   Empty description: Здесь появятся начатые видео, использованные плейлисты, загрузки и напоминания.
+  All sections hidden: Все разделы скрыты
+  All sections hidden description: Настройте главную, чтобы снова показать раздел.
   Hide subscribed channels: Скрывать каналы из подписок
   Hide subscribed channels description: Скрывает видео с каналов, на которые вы подписаны, чтобы новым каналам доставалось больше места.
 Subscriptions:

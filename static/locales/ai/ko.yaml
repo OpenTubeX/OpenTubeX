@@ -238,6 +238,8 @@ Home Page:
   Section moved: "{section}: {total}개 중 {position}번째 위치로 이동했습니다."
   Nothing here yet: 아직 아무것도 없습니다
   Empty description: 시청을 시작한 동영상, 사용한 재생목록, 다운로드 및 알림이 여기에 표시됩니다.
+  All sections hidden: 모든 섹션이 숨겨져 있습니다
+  All sections hidden description: 홈을 맞춤 설정하여 섹션을 다시 표시하세요.
   Hide subscribed channels: 구독 채널 숨기기
   Hide subscribed channels description: 구독한 채널의 동영상을 숨겨 새 채널에 더 많은 자리를 줍니다.
 Subscriptions:

@@ -257,6 +257,8 @@ Home Page:
   Section moved: Razdelek {section} je premaknjen na mesto {position} od {total}.
   Nothing here yet: Tu za zdaj ni ničesar
   Empty description: Tukaj se bodo prikazali videoposnetki, ki jih začnete gledati, uporabljeni seznami predvajanja, prenosi in opomniki.
+  All sections hidden: Vsi razdelki so skriti
+  All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
