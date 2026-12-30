@@ -1,6 +1,10 @@
 /** How close to a scroller's edge, in CSS pixels, a dragged item starts scrolling it */
 export const AUTO_SCROLL_EDGE = 48
 
+// A longer hold at the edge speeds up from this many milliseconds on, over this many more.
+const HOLD_BOOST_DELAY = 500
+const HOLD_BOOST_RAMP = 2000
+
 /**
  * How fast a drag scrolls toward one end of a scroller: from -1 toward the
  * start to 1 toward the end, growing as the pointer nears or passes that edge,
@@ -24,25 +28,32 @@ export function edgeScrollSpeed(pointer, start, end, edge) {
  * @param {() => number} options.getSpeed from -1 to 1, see edgeScrollSpeed
  * @param {(distance: number) => void} options.scrollBy
  * @param {number} [options.pixelsPerMs] at full speed
+ * @param {number} [options.holdBoost] how much faster a long hold at full speed
+ *   gets, as a multiple of `pixelsPerMs`. Slower speeds gain less, so moving
+ *   away from the edge regains control.
  * @param {number} [options.maxFrameMs] limits the jump after a stalled frame
  * @param {boolean} [options.keepRunning] runs every frame until stopped, even
  *   at speed 0, for callers that also update the drag from it. Otherwise a
  *   frame at speed 0 stops it, and the next pointer move starts it again.
  */
-export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, maxFrameMs = 32, keepRunning = false }) {
+export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, holdBoost = 0, maxFrameMs = 32, keepRunning = false }) {
   let frame = null
   let previousTime = 0
+  let heldMs = 0
 
   /** @param {number} time */
   function step(time) {
     const speed = getSpeed()
+    if (speed === 0) heldMs = 0
     if (speed === 0 && !keepRunning) {
       frame = null
       return
     }
     const elapsed = Math.max(0, Math.min(time - previousTime, maxFrameMs))
     previousTime = time
-    scrollBy(speed * pixelsPerMs * elapsed)
+    heldMs += elapsed
+    const boost = holdBoost * Math.max(0, Math.min(1, (heldMs - HOLD_BOOST_DELAY) / HOLD_BOOST_RAMP))
+    scrollBy(speed * (1 + Math.abs(speed) * boost) * pixelsPerMs * elapsed)
     frame = requestAnimationFrame(step)
   }
 
@@ -59,6 +70,7 @@ export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, ma
     stop() {
       cancelAnimationFrame(frame)
       frame = null
+      heldMs = 0
     },
   }
 }

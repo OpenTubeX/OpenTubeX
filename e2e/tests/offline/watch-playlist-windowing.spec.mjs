@@ -173,4 +173,42 @@ test.describe('in a custom order', () => {
     await expect(rowOf(scroller, 1)).toBeInViewport()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('long').videos[0].playlistItemId)).toBe('long-item-1')
   })
+
+  test('a dragged row passes the rows that were rendered when the drag started', async ({ app, page }) => {
+    const scroller = await openLongPlaylist(app, page)
+    const firstRow = () => scroller.evaluate(element => Number(element.dataset.firstRow))
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(firstRow).toBeGreaterThan(0)
+    // Just far enough from the first rendered row that no more of them render yet
+    await scroller.evaluate(element => { element.scrollTop = element.querySelector('.playlistItem').offsetTop + 1800 })
+    // The rows in view grow as they mount, which moves the handles
+    await expect.poll(() => scroller.evaluate(element => {
+      const { top, bottom } = element.getBoundingClientRect()
+      return [...element.querySelectorAll('.playlistItem')].every(row => {
+        const bounds = row.getBoundingClientRect()
+        return bounds.bottom <= top || bounds.top >= bottom || row.querySelector('.ft-list-video') !== null
+      })
+    })).toBe(true)
+    const renderedStart = await firstRow()
+    expect(renderedStart).toBeGreaterThan(0)
+
+    const { left, top, id } = await scroller.evaluate(element => {
+      const { top, height } = element.getBoundingClientRect()
+      const row = [...element.querySelectorAll('.playlistItem')].find(row => row.getBoundingClientRect().top > top + height / 2)
+      const handle = row.querySelector('.videoIndexArea').getBoundingClientRect()
+      return { left: handle.left + handle.width / 2, top: handle.top + handle.height / 2, id: row.dataset.playlistItemId }
+    })
+    await page.mouse.move(left, top)
+    await page.mouse.down()
+    await page.mouse.move(left, (await scroller.boundingBox()).y, { steps: 8 })
+    await expect.poll(() => scroller.evaluate(element => {
+      const { top } = element.getBoundingClientRect()
+      const row = [...element.querySelectorAll('.playlistItem:not(.reorderDragged)')].find(row => row.getBoundingClientRect().bottom > top)
+      return Number(row.dataset.playlistItemId.replace('long-item-', ''))
+    }), { timeout: 45_000 }).toBeLessThan(renderedStart)
+    await page.mouse.up()
+    await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
+    await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylist('long').videos.findIndex(video => video.playlistItemId === id), id))
+      .toBeLessThanOrEqual(renderedStart)
+  })
 })

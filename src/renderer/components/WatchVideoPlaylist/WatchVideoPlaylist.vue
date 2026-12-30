@@ -1664,9 +1664,9 @@ const {
   scroller: playlistScroller,
   rowSelector: '.playlistItem',
   currentIndex: () => currentVideoIndexZeroBased.value,
-  // A drag only reaches the rendered rows, so it gets more of them.
+  // Rows that join during a drag slow it down, so it starts with more of them.
   margin: () => canMoveVideos.value ? 500 : 100,
-  isFrozen: () => isVideoDragging.value,
+  keepsRows: () => isVideoDragging.value,
 })
 
 const renderedRows = computed(() => {
