@@ -111,11 +111,7 @@ public final class YtDlpDownloadWorker extends Worker {
         long id = record.optLong("id");
         // Otherwise an update between the swipe and dismissNotification would bring the notification back
         boolean isShown = isNotificationShown(getApplicationContext());
-        if (wasShown && !isShown) {
-            downloads.dismissed.addAll(downloads.activeIds());
-            // Possibly added just now
-            if (record.optString("status").equals("queued")) downloads.dismissed.remove(id);
-        }
+        if (wasShown && !isShown && downloads.dismissed.isEmpty()) downloads.dismissed.addAll(downloads.activeIds());
         wasShown = isShown;
         if (RUNNING.contains(record.optString("status"))) running.put(id, record);
         else running.remove(id);

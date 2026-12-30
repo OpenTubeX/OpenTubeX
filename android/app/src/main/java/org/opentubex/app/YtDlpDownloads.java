@@ -308,6 +308,8 @@ final class YtDlpDownloads {
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
         records.put(id, record);
         publish(record);
+        // The worker can have noticed a dismissal only now, which was before this download
+        dismissed.remove(id);
         save();
         refreshWaiting();
         wake();
