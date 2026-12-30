@@ -12,8 +12,9 @@ import kotlinx.serialization.Serializable
  * - rows of single pages: `activity`, `subscription`, `download`, `choice`, `notes`, `notification`
  *
  * Icons are names of the icon registry, such as `eye` and `fab:youtube` for a
- * logo, `emoji:` with an emoji, or `image:` with an address. `bookmark` is the
- * outlined and `bookmark-filled` the filled one. `ItemIcon` draws all of them.
+ * logo, `emoji:` with an emoji, or `image:` with an address. The last two have
+ * `checked:` before them for a check badge. `bookmark` is the outlined and
+ * `bookmark-filled` the filled one. `ItemIcon` draws all of them.
  */
 @Immutable
 @Serializable

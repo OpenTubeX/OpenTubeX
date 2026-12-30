@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * An icon as the interface names it: a name of the icon registry, `emoji:` with
- * an emoji, or `image:` with the address of an image. Logos of services keep
+ * an emoji, or `image:` with the address of an image. The last two get
+ * `checked:` before them when they have a check badge. Logos of services keep
  * their prefix, as in `fab:youtube`, since some have a plain icon too. The
  * registry has the filled bookmark under the name of the outlined one, so it
  * gets its own.
@@ -17,5 +18,6 @@ export function iconName(icon) {
     return prefix === 'fas' && name === 'bookmark' ? 'bookmark-filled' : name
   }
   if (icon.type === 'icon') return icon.value
-  return typeof icon.value === 'string' ? `${icon.type}:${icon.value}` : undefined
+  if (typeof icon.value !== 'string') return undefined
+  return `${icon.checked ? 'checked:' : ''}${icon.type}:${icon.value}`
 }

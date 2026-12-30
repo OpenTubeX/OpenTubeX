@@ -25,6 +25,7 @@ import org.opentubex.app.core.t
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.iconSizeFor
 import org.opentubex.app.design.scrollsWithBar
+import org.opentubex.app.items.registryName
 import org.opentubex.app.player.WatchHandle
 import org.opentubex.app.player.controls.FadingControls
 import org.opentubex.app.player.controls.Glass
@@ -82,7 +83,8 @@ internal fun BoxScope.FullscreenActions(handle: WatchHandle, isShown: Boolean, i
                 val bookmark = offers.quickBookmark.takeIf { action.id == "quickBookmark" }
                 val isOpen = action.isPanel && docks.isOpen(action.id)
                 PlayerButton(
-                    if (bookmark != null) if (bookmark.saved) "bookmark" else "far:bookmark" else action.icon, bookmark?.label ?: t(action.label),
+                    // How these two look depends on the playlists the video is in.
+                    (if (action.id == "addToPlaylist") offers.action(action.id)?.icon else bookmark?.icon)?.let(::registryName) ?: action.icon, bookmark?.label ?: t(action.label),
                     {
                         model.controls.touch()
                         when (action.id) {
