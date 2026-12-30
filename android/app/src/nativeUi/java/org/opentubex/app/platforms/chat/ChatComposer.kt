@@ -191,9 +191,9 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
     // What the core wrote: a mention, an emote, a message sent before, or nothing after sending.
     LaunchedEffect(composer?.revision) {
         if (composer == null || composer.revision == revision) return@LaunchedEffect
-        val isNew = revision < 0
         revision = composer.revision
-        if (isNew && field.text.isNotEmpty()) return@LaunchedEffect
+        // The core has written nothing yet, and the user was faster than its answer.
+        if (revision == 0 && field.text.isNotEmpty()) return@LaunchedEffect
         emoteField.typingEnd = -1
         // Typing the same text again would be no change otherwise, such as after sending it.
         typed.value = null
