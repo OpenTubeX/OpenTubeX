@@ -1716,6 +1716,7 @@ Settings:
     Notify About Inactive Channels: Yükleme yapmayan kanallar hakkında bildir
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Aramada ve önerilerde izlenmiş videoları gizle"
+    Hide Search Shorts: "Arama sonuçlarında kısa videoları gizle"
     Hide Full Screen Video Title: Tam Pencere / Tam Ekranda Video Başlığını Gizle
     Blocked Items:
       Blocked Items: Engellenen Öğeler
@@ -1803,6 +1804,7 @@ Settings:
       Sharing Actions: Paylaşım eylemleri
       Watched in Subscriptions: Aboneliklerde izlenmiş videolar
       Watched in Search and Recommendations: Aramada ve önerilerde izlenmiş videolar
+      Search Shorts: "Arama sonuçlarında kısa videolar"
       Startup Splash: Başlangıç ekranı
       Header Sync Indicator: "Eşitleme durumu"
       Featured Channels: Öne çıkan kanallar
@@ -3250,6 +3252,7 @@ Tooltips:
     FFmpeg Executable Path: Ayrı video ve ses akışlarını birleştirmek ve ses dönüştürmek için FFmpeg gereklidir. OpenTubeX varsayılan olarak FFmpeg'in PATH ortam değişkeni üzerinden bulunabildiğini varsayar. Gerekirse buradan özel bir yol ayarlayabilirsiniz.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "İzlenmiş videoları arama sonuçlarından, izleme sayfasındaki Sonraki bölümünden ve Ana Sayfa’daki YouTube önerilerinden gizler. Otomatik oynatma da bunları atlar."
+    Hide Search Shorts: "Kısa videolara göre filtrelenen aramalar onları göstermeye devam eder. Invidious ve Yattee sunucuları kısa videoları işaretlemez, bu yüzden oradakiler görünür kalır."
     Hide Playlist Stats: Oynatma listesi sayfalarında video sayısını, görüntülenme sayısını, son güncelleme tarihini ve toplam süreyi gizler.
     Count Watch Time From: "\"Tüm cihazlar\" seçeneği, izleme istatistiklerini eşitleyen her cihazı sayar. \"Bu cihaz\" yalnızca burada izlediklerinizi sayar."
     When a Limit Is Reached: "\"Oynatmayı Duraklat\" seçeneği, 15 dakika eklemenize veya sınırı bugünlük yok saymanıza olanak tanır. \"Yalnızca Sığan Videoları Oynat\" seçeneği sınırı aşacak videoları başlatmaz ve oynayan bir videonun bitmesine izin verir, ancak canlı yayınlar ve döngüdeki videolar yine duraklatılır. Ayarlar parolası varsa bir sınırı yalnızca Ayarlar'dan artırabilirsiniz."

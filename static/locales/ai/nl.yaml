@@ -1719,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Melden bij kanalen zonder uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"
+    Hide Search Shorts: "Shorts verbergen in zoekresultaten"
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
     Blocked Items:
       Blocked Items: Geblokkeerde items
@@ -1809,6 +1810,7 @@ Settings:
       Sharing Actions: Deelacties
       Watched in Subscriptions: Bekeken video's in abonnementen
       Watched in Search and Recommendations: Bekeken video's in zoekresultaten en aanbevelingen
+      Search Shorts: "Shorts in zoekresultaten"
       Startup Splash: Opstartscherm
       Header Sync Indicator: "Synchronisatiestatus"
       Featured Channels: Uitgelichte kanalen
@@ -3302,6 +3304,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg is vereist om afzonderlijke video- en audiostreams samen te voegen en audio te converteren. OpenTubeX gaat er standaard van uit dat FFmpeg via de omgevingsvariabele PATH kan worden gevonden. Je kunt hier zo nodig een aangepast pad instellen.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Verbergt bekeken video’s in zoekresultaten, bij Volgende op de afspeelpagina en in YouTube-aanbevelingen op de startpagina. Automatisch afspelen slaat ze ook over."
+    Hide Search Shorts: "Zoekopdrachten die op Shorts zijn gefilterd, tonen ze nog steeds. Invidious- en Yattee-servers markeren Shorts niet, dus die blijven daar zichtbaar."
     Hide Playlist Stats: Verbergt het aantal video’s, het aantal weergaven, de datum van de laatste update en de totale duur op afspeellijstpagina’s.
     Count Watch Time From: "‘Alle apparaten’ telt elk apparaat dat kijkstatistieken synchroniseert. ‘Dit apparaat’ telt alleen wat je hier bekijkt."
     When a Limit Is Reached: "Met ‘Afspelen pauzeren’ kun je 15 minuten toevoegen of de limiet voor vandaag negeren. Met ‘Alleen video’s afspelen die passen’ start je geen video’s die over de limiet zouden gaan en laat je een video die al speelt uitspelen, terwijl livestreams en video’s in een lus toch worden gepauzeerd. Met een instellingenwachtwoord kun je een limiet alleen in de instellingen verhogen."

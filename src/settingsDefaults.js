@@ -346,6 +346,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hidePlaylists: false,
     hideRecommendedVideos: false,
     hideSearchBar: false,
+    hideSearchShorts: false,
     hideSideBarOnWatchPages: true,
     hideSharingActions: false,
     hideSubscriptionsVideos: false,

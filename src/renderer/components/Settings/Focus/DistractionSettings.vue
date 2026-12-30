@@ -256,6 +256,9 @@ const videoListChips = computed(() => [
   }),
   chip('hideWatchedInSearchAndRecommendations', t('Settings.Distraction Free Settings.Hide Watched in Search and Recommendations'), t('Settings.Distraction Free Settings.Chips.Watched in Search and Recommendations'), {
     tooltip: t('Tooltips.Distraction Free Settings.Hide Watched in Search and Recommendations')
+  }),
+  chip('hideSearchShorts', t('Settings.Distraction Free Settings.Hide Search Shorts'), t('Settings.Distraction Free Settings.Chips.Search Shorts'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Search Shorts')
   })
 ])
 

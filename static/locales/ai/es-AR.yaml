@@ -1808,6 +1808,7 @@ Settings:
     Notify About Inactive Channels: Notificar canales sin subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar videos vistos en la búsqueda y las recomendaciones"
+    Hide Search Shorts: "Ocultar los Shorts en los resultados de búsqueda"
     Hide Full Screen Video Title: Ocultar el título del video en ventana completa o pantalla completa
     Blocked Items:
       Blocked Items: Elementos bloqueados
@@ -1900,6 +1901,7 @@ Settings:
       Sharing Actions: Acciones de uso compartido
       Watched in Subscriptions: Videos vistos en suscripciones
       Watched in Search and Recommendations: Videos vistos en la búsqueda y las recomendaciones
+      Search Shorts: "Shorts en los resultados de búsqueda"
       Startup Splash: Pantalla de inicio
       Header Sync Indicator: "Estado de sincronización"
       Featured Channels: Canales recomendados
@@ -3693,6 +3695,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg es necesario para combinar emisiones de video y audio separadas y para convertir audio. De forma predeterminada, OpenTubeX presupone que FFmpeg se puede encontrar mediante la variable de entorno PATH. Si hace falta, podés definir acá una ruta personalizada.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta los videos vistos de los resultados de búsqueda, de A continuación en la página de reproducción y de las recomendaciones de YouTube en Inicio. La reproducción automática también los omite."
+    Hide Search Shorts: "Las búsquedas filtradas por Shorts los siguen mostrando. Los servidores de Invidious y Yattee no marcan los Shorts, así que los suyos siguen visibles."
     Hide Playlist Stats: Oculta la cantidad de videos, la cantidad de vistas, la fecha de la última actualización y la duración total en las páginas de listas de reproducción.
     Count Watch Time From: "«Todos los dispositivos» cuenta cada dispositivo que sincroniza las estadísticas de reproducción. «Este dispositivo» cuenta solo lo que mirás acá."
     When a Limit Is Reached: "«Pausar la reproducción» te permite sumar 15 minutos o ignorar el límite por hoy. «Reproducir solo los videos que entren» no inicia videos que superarían el límite y deja que termine un video en reproducción, mientras que las transmisiones en vivo y los videos en bucle igualmente se pausan. Con una contraseña de configuración, solo podés aumentar un límite en Configuraciones."

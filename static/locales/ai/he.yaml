@@ -1732,6 +1732,7 @@ Settings:
     Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
+    Hide Search Shorts: "הסתרת Shorts בתוצאות החיפוש"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
     Blocked Items:
       Blocked Items: פריטים חסומים
@@ -1822,6 +1823,7 @@ Settings:
       Sharing Actions: פעולות שיתוף
       Watched in Subscriptions: סרטונים שנצפו במינויים
       Watched in Search and Recommendations: סרטונים שנצפו בחיפוש ובהמלצות
+      Search Shorts: "Shorts בתוצאות החיפוש"
       Startup Splash: מסך הפתיחה
       Header Sync Indicator: "מצב הסנכרון"
       Featured Channels: ערוצים מומלצים
@@ -3309,6 +3311,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg נדרש למיזוג זרמי וידאו ושמע נפרדים ולהמרת שמע. כברירת מחדל, OpenTubeX מניחה שאפשר למצוא את FFmpeg דרך משתנה הסביבה PATH. במידת הצורך אפשר להגדיר כאן נתיב מותאם אישית.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "מסתיר סרטונים שנצפו מתוצאות החיפוש, מ„הסרטון הבא” בדף הצפייה ומהמלצות YouTube בדף הבית. גם ההפעלה האוטומטית מדלגת עליהם."
+    Hide Search Shorts: "חיפושים שמסוננים לפי Shorts ממשיכים להציג אותם. שרתי Invidious ו־Yattee אינם מסמנים Shorts, ולכן התוצאות שלהם נשארות גלויות."
     Hide Playlist Stats: מסתיר את מספר הסרטונים, מספר הצפיות, תאריך העדכון האחרון ומשך הזמן הכולל בדפי הפלייליסטים.
     Count Watch Time From: "„כל המכשירים” סופר כל מכשיר שמסנכרן סטטיסטיקות צפייה. „המכשיר הזה” סופר רק את מה שנצפה כאן."
     When a Limit Is Reached: "„השהיית הניגון” מאפשרת להוסיף 15 דקות או להתעלם מהמגבלה להיום. „ניגון סרטונים שמתאימים בלבד” לא מתחיל סרטונים שיחרגו מהמגבלה, ומאפשר לסרטון שמתנגן להסתיים, אבל שידורים חיים וסרטונים בלולאה עדיין מושהים. כשמוגדרת סיסמה להגדרות, אפשר להגדיל מגבלה רק בהגדרות."

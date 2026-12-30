@@ -93,6 +93,26 @@ test('parses a search continuation that has no header, as YouTube sends to mobil
   assert.equal(result.results[0].video_id, 'AAAAAAAAAAA')
 })
 
+test('marks the Shorts that a search lists as regular videos', () => {
+  const video = (videoId, navigationEndpoint) => ({
+    videoRenderer: {
+      videoId,
+      title: { runs: [{ text: 'Placeholder video' }] },
+      ownerText: { runs: [{ text: 'Creator', navigationEndpoint: { browseEndpoint: { browseId: 'UCAAAAAAAAAAAAAAAAAAAAAA' } } }] },
+      viewCountText: { simpleText: '10 views' },
+      navigationEndpoint
+    }
+  })
+  const { results } = handleSearchResponse(searchResponse([
+    video('DDDDDDDDDDD', { reelWatchEndpoint: { videoId: 'DDDDDDDDDDD' } }),
+    video('EEEEEEEEEEE', { watchEndpoint: { videoId: 'EEEEEEEEEEE' } })
+  ]))
+  assert.deepEqual(results.map(({ videoId, isShort }) => [videoId, isShort]), [
+    ['DDDDDDDDDDD', true],
+    ['EEEEEEEEEEE', false]
+  ])
+})
+
 test('lists the Shorts of a search result shelf', () => {
   const short = id => ({
     shortsLockupViewModel: {

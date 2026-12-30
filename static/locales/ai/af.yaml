@@ -1955,6 +1955,7 @@ Settings:
     Notify About Inactive Channels: Stel in kennis oor kanale sonder oplaaie
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"
+    Hide Search Shorts: "Versteek kortvideo’s in soekresultate"
     Hide Full Screen Video Title: Versteek videotitel in volle venster / volskerm
     Blocked Items:
       Blocked Items: Geblokkeerde items
@@ -2048,6 +2049,7 @@ Settings:
       Sharing Actions: Deel-aksies
       Watched in Subscriptions: Gekykte video’s in intekeninge
       Watched in Search and Recommendations: Gekykte video’s in soektogte en aanbevelings
+      Search Shorts: "Kortvideo’s in soekresultate"
       Startup Splash: Opstartskerm
       Header Sync Indicator: "Sinkroniseringstatus"
       Featured Channels: Uitgeligte kanale
@@ -3561,6 +3563,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg word benodig om afsonderlike video- en oudiostrome saam te voeg en vir oudio-omskakeling. By verstek sal OpenTubeX aanvaar dat FFmpeg via die PATH-omgewingsveranderlike gevind kan word. Indien nodig, kan ’n pasgemaakte pad hier gestel word.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s uit soekresultate, Volgende op die kykblad en YouTube-aanbevelings op die tuisblad. Outospeel slaan hulle ook oor."
+    Hide Search Shorts: "Soektogte wat na kortvideo’s gefiltreer is, wys hulle steeds. Invidious- en Yattee-bedieners merk nie kortvideo’s nie, so hulle s’n bly sigbaar."
     Hide Playlist Stats: Versteek die aantal video’s, die aantal kyke, die datum van die laaste opdatering en die totale duur op snitlysbladsye.
     Count Watch Time From: Alle toestelle tel elke toestel wat kykstatistieke sinkroniseer. Hierdie toestel tel slegs wat u hier kyk.
     When a Limit Is Reached: Pouseer afspeel laat u toe om 15 minute by te voeg of die limiet vir vandag te ignoreer. «Speel net video’s wat pas» begin nie video’s wat verby die limiet sou loop nie en laat ’n video wat speel klaar speel, terwyl regstreekse uitsendings en herhalende video’s steeds gepouseer word. Met ’n instellingswagwoord kan u ’n limiet slegs in Instellings verhoog.

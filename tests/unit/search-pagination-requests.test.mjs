@@ -7,9 +7,10 @@ import { loadModule } from '../helpers/load-module.mjs'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
 const loadUtilsStore = stand => loadModule('src/renderer/store/modules/utils.js', stand, { shallow: true })
+const { canHideMostSearchResults, getVisibleSearchResults } = await loadModule('src/renderer/helpers/visibleSearchResults.js')
 const { default: { mutations: { addToSessionSearchHistory } } } = await loadUtilsStore({ searchFiltersMatch: () => true })
 
-async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
+async function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, accountSearch = null, incognito = false, minimumViews = 0, hideShorts = false, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
   const previous = Promise.withResolvers()
   const current = Promise.withResolvers()
   const requests = []
@@ -17,6 +18,7 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
   const notices = []
   const updatedChannels = []
   const localSearches = []
+  const getters = { getSearchMinimumViews: minimumViews, getHideSearchShorts: hideShorts }
   const searchSettings = { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] }
   const history = ['previous search', 'cached replacement'].map(query => ({
     query,
@@ -60,9 +62,9 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
       ...refs,
       processedQuery: { get value () { return state.query.value.trim() } },
       sessionSearchHistory: { value: history },
-      minimumViews: { value: minimumViews },
+      canHideMostResults: { value: canHideMostSearchResults(getters, searchSettings.type) },
       YOUTUBE: 'youtube',
-      visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
+      visibleResults: { get value () { return getVisibleSearchResults(state.shownResults.value, getters, searchSettings.type) } },
       searchPlatform: { value: 'youtube' },
       backendPreference: { value: backend },
       backendFallback: { value: !searchError },
@@ -72,7 +74,7 @@ async function createSearch (backend, { searchResults = [], missingMetadata = as
       searchFiltersMatch: () => true,
       SEARCH_CHAR_LIMIT: 1000,
       store: {
-        getters: {},
+        getters,
         commit: (name, payload) => {
           assert.equal(name, 'addToSessionSearchHistory')
           addToSessionSearchHistory({ sessionSearchHistory: history }, payload)
@@ -441,6 +443,31 @@ test('loads further pages when the minimum views hide most results, up to a limi
   assert.equal(exhausted.requests.length, 5, 'gives up after the page limit')
   assert.equal(exhausted.state.isLoadingMore.value, false)
   assert.equal(exhausted.state.hasMoreResults.value, true, 'the user can still load more')
+})
+
+test('loads further pages when hidden Shorts take most of a page', async () => {
+  const videos = (prefix, count, isShort) => Array.from({ length: count }, (_, index) => ({ type: 'video', videoId: `${prefix}${index}`, isShort }))
+  const search = await createSearch('local', {
+    hideShorts: true,
+    searchResults: [...videos('short', 20, true), ...videos('first', 4, false)],
+    searchContinuation: 'first continuation',
+    continuationPages: [{ results: videos('more', 6, false), continuationData: 'more continuation' }]
+  })
+  search.select('mostly shorts')
+  await new Promise(setImmediate)
+  assert.equal(search.requests.length, 1)
+})
+
+test('hidden Shorts stay in a search for only Shorts', () => {
+  const results = [
+    { type: 'video', videoId: 'short', isShort: true },
+    { type: 'video', videoId: 'video', isShort: false },
+    { type: 'video', videoId: 'unmarked' },
+    { type: 'channel', id: 'channel' }
+  ]
+  const getters = { getHideSearchShorts: true, getSearchMinimumViews: 0 }
+  assert.deepEqual(getVisibleSearchResults(results, getters, 'all'), results.slice(1))
+  assert.deepEqual(getVisibleSearchResults(results, getters, 'shorts'), results)
 })
 
 test('the minimum views hide only videos with a known lower count', () => {

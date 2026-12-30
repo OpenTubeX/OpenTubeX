@@ -1720,6 +1720,7 @@ Settings:
     Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
+    Hide Search Shorts: "Cuddio Byrion mewn canlyniadau chwilio"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
     Blocked Items:
       Blocked Items: Eitemau wedi'u blocio
@@ -1808,6 +1809,7 @@ Settings:
       Sharing Actions: Gweithredoedd rhannu
       Watched in Subscriptions: Fideos a wyliwyd mewn tanysgrifiadau
       Watched in Search and Recommendations: Fideos a wyliwyd mewn chwiliadau ac argymhellion
+      Search Shorts: "Byrion mewn canlyniadau chwilio"
       Startup Splash: Sgrin gychwyn
       Header Sync Indicator: "Statws cysoni"
       Featured Channels: Sianeli nodwedd
@@ -3288,6 +3290,7 @@ Tooltips:
     FFmpeg Executable Path: Mae angen FFmpeg i uno ffrydiau fideo a sain ar wahân ac i drosi sain. Yn ddiofyn, bydd OpenTubeX yn tybio bod modd canfod FFmpeg drwy'r newidyn amgylchedd PATH. Os oes angen, gallwch osod llwybr personol yma.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Yn cuddio fideos rydych wedi’u gwylio o ganlyniadau chwilio, Nesaf ar y dudalen wylio, ac argymhellion YouTube ar y Cartref. Mae chwarae awtomatig yn eu hepgor hefyd."
+    Hide Search Shorts: "Mae chwiliadau sydd wedi'u hidlo i Byrion yn dal i'w dangos. Nid yw gweinyddion Invidious a Yattee yn marcio Byrion, felly mae eu rhai nhw yn aros yn weladwy."
     Hide Playlist Stats: Yn cuddio nifer y fideos, nifer y gwyliadau, dyddiad y diweddariad diwethaf a’r hyd cyfan ar dudalennau rhestrau chwarae.
     Count Watch Time From: "Mae \"Pob dyfais\" yn cyfrif pob dyfais sy'n cysoni ystadegau gwylio. Mae \"Y ddyfais hon\" yn cyfrif dim ond yr hyn rydych yn ei wylio yma."
     When a Limit Is Reached: "Mae \"Seibio Chwarae\" yn gadael i chi ychwanegu 15 munud neu anwybyddu'r terfyn am heddiw. Dydy \"Chwarae Fideos Sy'n Ffitio'n Unig\" ddim yn dechrau fideos a fyddai'n mynd dros y terfyn ac mae'n gadael i fideo sy'n chwarae ddod i ben, ond mae ffrydiau byw a fideos ar ddolen yn dal i seibio. Gyda chyfrinair gosodiadau, dim ond yn y Gosodiadau y gallwch godi terfyn."

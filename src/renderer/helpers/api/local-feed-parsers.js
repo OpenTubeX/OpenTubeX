@@ -894,7 +894,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         is3d: video.badges.some(badge => badge.label === '3D'),
         hasCaptions: video.has_captions,
         isMembersOnly,
-        isMusic: hasMusicOverlay(video)
+        isMusic: hasMusicOverlay(video),
+        // Search lists many Shorts as regular videos
+        ...(video.endpoint?.name === 'reelWatchEndpoint' ? { isShort: true } : {})
       }
     }
   }

@@ -29,6 +29,7 @@ const defaults = {
   hideVideoViews: false,
   hideChannelSubscriptions: false,
   hideSubscriptionsShorts: false,
+  hideSearchShorts: false,
   hideStartupSplash: false,
 }
 

@@ -1815,6 +1815,7 @@ Settings:
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
+    Hide Search Shorts: "Kaŝi videaĵetojn en serĉrezultoj"
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
     Blocked Items:
       Blocked Items: Blokitaj eroj
@@ -1902,6 +1903,7 @@ Settings:
       Sharing Actions: Kunhavigaj agoj
       Watched in Subscriptions: Spektitaj videaĵoj en abonoj
       Watched in Search and Recommendations: Spektitaj videaĵoj en serĉo kaj rekomendoj
+      Search Shorts: "Videaĵetoj en serĉrezultoj"
       Startup Splash: Starta ekrano
       Header Sync Indicator: "Stato de sinkronigo"
       Featured Channels: Rekomenditaj kanaloj
@@ -3363,6 +3365,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg necesas por kunfandi apartajn video- kaj sonfluojn kaj por sonkonvertado. Defaŭlte, OpenTubeX supozas, ke FFmpeg troveblas per la ĉirkaŭaĵa variablo PATH. Se necese, eblas difini laŭmendan vojon ĉi tie.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝas spektitajn videaĵojn el serĉrezultoj, el Sekve en la spekta paĝo kaj el YouTube-rekomendoj en la Hejmo. Aŭtomata ludado ankaŭ preterlasas ilin."
+    Hide Search Shorts: "Serĉoj filtritaj laŭ videaĵetoj plu montras ilin. Serviloj de Invidious kaj Yattee ne markas videaĵetojn, do iliaj restas videblaj."
     Hide Playlist Stats: Kaŝas la nombron de videoj, la nombron de spektoj, la daton de la lasta ĝisdatigo kaj la tutan daŭron en ludlistaj paĝoj.
     Count Watch Time From: Ĉiuj aparatoj kalkulas ĉiun aparaton, kiu sinkronigas spektajn statistikojn. Ĉi tiu aparato kalkulas nur tion, kion vi spektas ĉi tie.
     When a Limit Is Reached: Paŭzigi ludadon ebligas al vi aldoni 15 minutojn aŭ ignori la limon por hodiaŭ. «Nur ludi videaĵojn, kiuj taŭgas» ne komencas videaĵojn, kiuj superus la limon, kaj lasas ludatan videaĵon finiĝi, dum rektaj elsendoj kaj ripetataj videaĵoj ankoraŭ paŭziĝas. Kun agorda pasvorto, vi povas altigi limon nur en la agordoj.

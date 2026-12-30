@@ -1716,6 +1716,7 @@ Settings:
     Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
+    Hide Search Shorts: "Ascunde videoclipurile Shorts din rezultatele căutării"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
     Blocked Items:
       Blocked Items: Elemente blocate
@@ -1803,6 +1804,7 @@ Settings:
       Sharing Actions: Butoane de sharing
       Watched in Subscriptions: Videoclipuri vizionate în abonamente
       Watched in Search and Recommendations: Videoclipuri vizionate în căutare și recomandări
+      Search Shorts: "Videoclipuri Shorts în rezultatele căutării"
       Startup Splash: Ecran de pornire
       Header Sync Indicator: "Starea sincronizării"
       Featured Channels: Canale recomandate
@@ -3256,6 +3258,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg este necesar pentru îmbinarea fluxurilor video și audio separate și pentru conversia audio. În mod implicit, OpenTubeX presupune că FFmpeg poate fi găsit prin variabila de mediu PATH. Dacă este necesar, puteți seta aici o cale personalizată.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate din rezultatele căutării, din În continuare pe pagina de redare și din recomandările YouTube de pe pagina principală. Redarea automată le omite și ea."
+    Hide Search Shorts: "Căutările filtrate după Shorts le afișează în continuare. Serverele Invidious și Yattee nu marchează videoclipurile Shorts, așa că ale lor rămân vizibile."
     Hide Playlist Stats: Ascunde numărul de videoclipuri, numărul de vizionări, data ultimei actualizări și durata totală pe paginile listelor de redare.
     Count Watch Time From: "„Toate dispozitivele” numără fiecare dispozitiv care sincronizează statisticile de vizionare. „Acest dispozitiv” numără doar ce vizionați aici."
     When a Limit Is Reached: "„Întrerupe redarea” vă permite să adăugați 15 minute sau să ignorați limita pentru azi. „Redă doar videoclipurile care încap” nu pornește videoclipurile care ar depăși limita și lasă un videoclip aflat în redare să se termine, în timp ce transmisiunile live și videoclipurile în buclă tot se pun în pauză. Cu o parolă pentru setări, puteți mări o limită doar în setări."

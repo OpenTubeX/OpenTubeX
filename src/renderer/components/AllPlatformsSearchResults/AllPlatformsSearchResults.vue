@@ -66,12 +66,11 @@ import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getLocalMissingVideoMetadata } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
-import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { canPassBrowserCheck, platformErrorAppearance } from '../../helpers/platformFetch'
-import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getSearchSources } from '../../helpers/searchPlatforms'
 import { createSearchSources } from '../../helpers/searchSources'
 import { platformBadgesKey } from '../../helpers/subscribedBadges'
+import { getVisibleSearchResults } from '../../helpers/visibleSearchResults'
 import { useTabContext } from '../../tabs/TabContext'
 import { createMergedSearch } from '../../../platforms/mergedSearch'
 import { YOUTUBE } from '../../../searchSettings.js'
@@ -169,7 +168,7 @@ onBeforeUnmount(() => controller?.abort())
 const visibleResults = computed(() => {
   const { results } = state.value
   const videos = applyVideoMetadata(results.flatMap(result => result.kind === 'youtube' ? [result.data] : []), metadata.value)
-  const shown = new Set(withoutLowViewSearchResults(withoutWatchedDiscoveryVideos(videos, store.getters), store.getters.getSearchMinimumViews))
+  const shown = new Set(getVisibleSearchResults(videos, store.getters, props.type))
   let index = 0
   return results.flatMap(result => {
     if (result.kind !== 'youtube') return [result]

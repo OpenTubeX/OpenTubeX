@@ -89,6 +89,7 @@ const STRICT_FOCUS_KEYS = [
   'hideVideoViews',
   'hideChannelSubscriptions',
   'hideSubscriptionsShorts',
+  'hideSearchShorts',
   'hideStartupSplash'
 ]
 

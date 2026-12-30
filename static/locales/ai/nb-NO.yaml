@@ -1717,6 +1717,7 @@ Settings:
     Notify About Inactive Channels: Varsle om kanaler uten opplastinger
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
+    Hide Search Shorts: "Skjul Shorts i søkeresultater"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindu / fullskjerm
     Blocked Items:
       Blocked Items: Blokkerte elementer
@@ -1804,6 +1805,7 @@ Settings:
       Sharing Actions: Delingshandlinger
       Watched in Subscriptions: Sette videoer i abonnementer
       Watched in Search and Recommendations: Sette videoer i søk og anbefalinger
+      Search Shorts: "Shorts i søkeresultater"
       Startup Splash: Oppstartsskjerm
       Header Sync Indicator: "Synkroniseringsstatus"
       Featured Channels: Fremhevede kanaler
@@ -3256,6 +3258,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg kreves for å slå sammen separate video- og lydstrømmer og for lydkonvertering. OpenTubeX antar som standard at FFmpeg finnes via miljøvariabelen PATH. Du kan angi en egendefinert bane her ved behov.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjuler sette videoer fra søkeresultater, Neste på avspillingssiden og YouTube-anbefalinger på Hjem. Automatisk avspilling hopper også over dem."
+    Hide Search Shorts: "Søk som er filtrert på Shorts, viser dem fortsatt. Invidious- og Yattee-tjenere merker ikke Shorts, så deres forblir synlige."
     Hide Playlist Stats: Skjuler antall videoer, antall visninger, datoen for siste oppdatering og total varighet på spillelistesider.
     Count Watch Time From: "«Alle enheter» teller alle enheter som synkroniserer seerstatistikk. «Denne enheten» teller bare det du ser her."
     When a Limit Is Reached: "«Sett avspillingen på pause» lar deg legge til 15 minutter eller ignorere grensen for i dag. «Spill bare av videoer som passer» starter ikke videoer som ville gått over grensen, og lar en pågående video bli ferdig, mens direktesendinger og videoer i løkke fortsatt settes på pause. Med et innstillingspassord kan du bare øke en grense i innstillingene."

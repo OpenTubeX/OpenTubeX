@@ -10,10 +10,9 @@ import { getInvidiousSearchResults } from '../../renderer/helpers/api/invidious'
 import { extractLocalCacheableSearchContinuation, getLocalMissingVideoMetadata, getLocalSearchContinuation, getLocalSearchResults } from '../../renderer/helpers/api/local'
 import { applyVideoMetadata } from '../../renderer/helpers/api/missing-video-metadata'
 import { getCurrentYouTubeAccount, searchWithYouTubeAccount } from '../../renderer/helpers/api/youtube-account'
-import { withoutWatchedDiscoveryVideos } from '../../renderer/helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../renderer/helpers/restricted-playback'
-import { withoutLowViewSearchResults } from '../../renderer/helpers/search-minimum-views'
 import { getInvidiousApiErrorMessage, searchFiltersMatch, showApiErrorToast, showInvidiousFallbackToast } from '../../renderer/helpers/utils'
+import { canHideMostSearchResults, getVisibleSearchResults } from '../../renderer/helpers/visibleSearchResults'
 import { getYouTubeChannelKey, isSignedInToYouTube } from '../../renderer/helpers/youtube-account-state'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
@@ -21,7 +20,7 @@ import { showError, showToast } from '../actions/toasts.js'
 import { t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 
-// The minimum views can hide most of a page, so a load goes on until it shows enough new results.
+// The minimum views and hidden Shorts can take most of a page, so a load goes on until it shows enough new results.
 const MINIMUM_NEW_VISIBLE_RESULTS = 10
 const MAX_PAGES_PER_LOAD = 5
 
@@ -85,7 +84,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   let searchBackend = null
 
   const backend = () => ({ backend: getters.getBackendPreference, fallback: getters.getBackendFallback })
-  const visible = computed(() => withoutLowViewSearchResults(withoutWatchedDiscoveryVideos(results.value, getters), getters.getSearchMinimumViews))
+  const visible = computed(() => getVisibleSearchResults(results.value, getters, settings.type))
   const list = createList(listId, {
     items: () => visible.value,
     context: { page: 'search', incognito, subscribedBadges: true, canHideVideo: true },
@@ -299,7 +298,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   }
 
   /** @param {number} before the results shown before the load */
-  const needsMore = before => getters.getSearchMinimumViews > 0 && !status.failed && status.hasMore && !status.moreFailed && !status.loading &&
+  const needsMore = before => canHideMostSearchResults(getters, settings.type) && !status.failed && status.hasMore && !status.moreFailed && !status.loading &&
     visible.value.length - before < MINIMUM_NEW_VISIBLE_RESULTS
 
   function loadMoreIfFewVisible() {
@@ -356,7 +355,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
         correction: cached.searchCorrection ?? null,
         hasMore: cached.hasMoreResults ?? (cached.apiUsed === 'local' ? continuation !== null : true),
       })
-      // The minimum views can have changed since the results were cached.
+      // The settings that hide results can have changed since the results were cached.
       loadMoreIfFewVisible()
       return
     }
@@ -365,7 +364,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     if (found && request === requestId) loadMoreIfFewVisible()
   }
 
-  watch(() => getters.getSearchMinimumViews, loadMoreIfFewVisible)
+  watch([() => getters.getSearchMinimumViews, () => getters.getHideSearchShorts], loadMoreIfFewVisible)
   // These settings clear the cache first. Unrestricted results are replaced.
   watch(() => getters.getShowFamilyFriendlyOnly, enabled => { if (enabled) start() })
   // A hidden page drops what it still loads, and searches again once it shows.
