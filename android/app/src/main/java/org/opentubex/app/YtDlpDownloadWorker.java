@@ -15,6 +15,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -36,6 +37,7 @@ public final class YtDlpDownloadWorker extends Worker {
     private final Map<Long, JSONObject> running = new HashMap<>();
     private long followedId = -1;
     private int shownCount;
+    private boolean wasShown;
 
     public YtDlpDownloadWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -87,7 +89,16 @@ public final class YtDlpDownloadWorker extends Worker {
 
     /** Keeps the dismissed notification away until a download that is added later runs. */
     static void dismissNotification(Context context) {
-        dismissedPosition = YtDlpDownloads.get(context).latestQueuePosition();
+        YtDlpDownloads downloads = YtDlpDownloads.get(context);
+        synchronized (downloads) {
+            // Android tells about it with a delay, in which a later download can have brought the notification back
+            if (!isNotificationShown(context)) dismissedPosition = downloads.latestQueuePosition();
+        }
+    }
+
+    private static boolean isNotificationShown(Context context) {
+        return Arrays.stream(context.getSystemService(NotificationManager.class).getActiveNotifications())
+            .anyMatch(notification -> notification.getId() == NOTIFICATION_ID);
     }
 
     /**
@@ -95,6 +106,12 @@ public final class YtDlpDownloadWorker extends Worker {
      * Those the user started come first, since only they can become a Live Update.
      */
     private void showProgress(JSONObject record) {
+        // Otherwise an update between the swipe and dismissNotification would bring the notification back
+        boolean isShown = isNotificationShown(getApplicationContext());
+        if (wasShown && !isShown) {
+            for (JSONObject item : running.values()) dismissedPosition = Math.max(dismissedPosition, item.optLong("queuePosition"));
+        }
+        wasShown = isShown;
         long id = record.optLong("id");
         if (RUNNING.contains(record.optString("status"))) running.put(id, record);
         else running.remove(id);
