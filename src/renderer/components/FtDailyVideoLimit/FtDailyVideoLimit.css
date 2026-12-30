@@ -19,13 +19,9 @@
   padding-inline: 8px;
 }
 
-.dailyVideoLimitOption,
+.dailyVideoLimitOption + .dailyVideoLimitOption,
 .dailyVideoLimitStepper {
   border-inline-start: 1px solid var(--border-color);
-}
-
-.dailyVideoLimitOption:first-child {
-  border-inline-start: 0;
 }
 
 .dailyVideoLimitStepper {

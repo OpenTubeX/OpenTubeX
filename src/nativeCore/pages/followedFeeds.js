@@ -10,7 +10,7 @@ import {
   activePlatformFeedFilter,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  limitedPlatformFeed,
+  platformFeed,
   platformFeedCategories,
   platformFeedFailedChannels,
   platformFeedLastRefresh,
@@ -67,7 +67,7 @@ export function createPlatformsFeed(_input, page) {
     // Channels that are no longer followed disappear right away.
     const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
     /** @type {any} */
-    const items = limitedPlatformFeed.value
+    const items = platformFeed.value
     return ['live', 'videos', 'clips'].map(id => ({
       id,
       items: filterFollowedFeedItems(items[id].filter((/** @type {any} */ item) => keys.has(itemChannelKey(item)) &&

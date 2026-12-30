@@ -34,16 +34,16 @@ import {
 import { sortNewestFirst } from '../../platforms/normalize.js'
 import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
-import { applyPlatformDailyLimits } from './platformFeedLimit.js'
 import { filterByGroup } from './subscription-groups.js'
 
 /**
  * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
  * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
- * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[], dailyVideoLimit?: number }} FollowedChannel
+ * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[], dailyVideoLimit?: number | null }} FollowedChannel
  * `notifications` are what the channel notifies about, when missing its live
  * streams, where the app checks for them. `dailyVideoLimit` is how many videos,
- * and how many clips, the feed shows of it per day, all when missing.
+ * and how many clips, the feed shows of it per day, `null` for all of them, and
+ * the global limit when missing, like that of subscriptions.
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
  * @typedef {object} PlatformFeedHooks the renderer's own work of a platform
@@ -89,8 +89,6 @@ export const setPlatformFeedNextAutoRefresh = nextAutoRefresh.set
 
 /** The cached items of the followed channels, so they show right away after a restart */
 export const platformFeed = shallowRef(/** @type {PlatformFeedCache} */ ({ live: [], videos: [], clips: [], channelKeys: [] }))
-/** The items that the feeds show, without those over the daily limit of their channel */
-export const limitedPlatformFeed = computed(() => applyPlatformDailyLimits(platformFeed.value, getFollowedChannels()))
 export const platformFeedLastRefresh = lastRefresh.ref
 /** Whether this or another window refreshes the feed */
 export const platformFeedRefreshing = crossWindowRefresh.refreshing
@@ -409,11 +407,11 @@ export async function updatePlatformChannelNotifications(channels, update) {
 /**
  * Sets how many videos, and how many clips, the feed shows of followed channels per day.
  * @param {{ platform: string, id: string }[]} channels
- * @param {number | null} limit `null` for all
+ * @param {number | null | undefined} limit `null` for all, `undefined` for the global limit
  */
 export function updatePlatformChannelDailyLimit(channels, limit) {
   return editFollowedChannels(channels, ({ dailyVideoLimit: _, ...rest }) => (
-    limit === null ? rest : { ...rest, dailyVideoLimit: limit }
+    limit === undefined ? rest : { ...rest, dailyVideoLimit: limit }
   ))
 }
 

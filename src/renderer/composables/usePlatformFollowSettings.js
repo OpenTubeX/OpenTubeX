@@ -67,10 +67,10 @@ export function usePlatformFollowSettings(selected) {
     })
   })
 
-  /** `null` for all, or `mixed` */
+  /** `null` for all, `undefined` for the global limit, or `mixed` */
   const dailyLimit = computed(() => {
-    const limits = new Set(toValue(selected).map(({ dailyVideoLimit }) => dailyVideoLimit ?? null))
-    return limits.size > 1 ? 'mixed' : [...limits][0] ?? null
+    const [first, ...others] = toValue(selected).map(channel => channel.dailyVideoLimit)
+    return others.every(limit => limit === first) ? first : 'mixed'
   })
 
   const autoplayChannelIds = computed(() => toValue(selected).filter(({ platform }) => offersLiveAutoplay(platform)).map(({ id }) => id))
@@ -95,9 +95,9 @@ export function usePlatformFollowSettings(selected) {
     )))
   }
 
-  /** @param {string} value a count, or `unlimited` */
+  /** @param {string} value a count, `global` or `unlimited` */
   async function updateDailyLimit(value) {
-    reportSaved(await updatePlatformChannelDailyLimit(toValue(selected), parseSubscriptionDailyVideoLimit(value) ?? null))
+    reportSaved(await updatePlatformChannelDailyLimit(toValue(selected), parseSubscriptionDailyVideoLimit(value)))
   }
 
   /** @param {boolean} enabled */

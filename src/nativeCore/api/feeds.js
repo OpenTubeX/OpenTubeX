@@ -8,7 +8,6 @@ import { cancelFeedRefreshes, feedRefreshesTogether, refreshFeedTogether, refres
 import { isNewSubscriptionFeedContentType } from '../../renderer/helpers/newSubscriptionFeed'
 import {
   activePlatformFeedFilter,
-  limitedPlatformFeed,
   platformFeed,
   platformFeedCategories,
   platformFeedRefreshing,
@@ -85,7 +84,7 @@ function hasNewRssItems() {
 
 function hasNewPlatformItems() {
   const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-  return [limitedPlatformFeed.value.live, limitedPlatformFeed.value.videos].some(items =>
+  return [platformFeed.value.live, platformFeed.value.videos].some(items =>
     filterFollowedFeedItems(items.filter(item => keys.has(itemChannelKey(item))), store.getters, itemChannelKey).some((/** @type {any} */ item) => item.isNew === true))
 }
 
@@ -273,7 +272,6 @@ async function markAllSeen({ tab, section = null, shownOnly = false }) {
     : shownOnly && tab === 'platforms'
       ? platformFeeds.get({ page: 'feed/platforms' }).newItems(section)
       // The cache keeps items of platforms that the user stopped using, which stay new until they show again.
-      // Those over a daily limit are marked too, so that they aren't new once the limit changes.
       : ['live', 'videos'].filter(id => tab !== 'platforms' || section === null || id === section).flatMap(id => /** @type {any} */ (platformFeed.value)[id])
           .filter(item => item.isNew === true && followed.has(itemChannelKey(item)))
   const save = async () => {

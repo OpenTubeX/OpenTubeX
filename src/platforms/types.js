@@ -63,7 +63,7 @@
  * `collaborators` are the other channels a live stream streams together with,
  * in the platform's order, and `collaborationViewerCount` counts the viewers
  * of all of them together. `subscriptionHiddenVideoCount` is how many others
- * of its day the channel's daily limit hides from the feed.
+ * the limit of the channel hides from the feed.
  *
  * @typedef {{ id: string, name: string, url: string, avatar?: string, viewerCount?: number }} PlatformCollaborator
  * A channel that streams together with another one. `viewerCount` is left out

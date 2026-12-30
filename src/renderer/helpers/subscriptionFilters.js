@@ -1,9 +1,11 @@
 import store from '../store/index'
 import { toRaw } from 'vue'
 
+import { getPlatformChannelKey } from '../../platforms/routes'
 import { isOnAiSlopList } from './aiSlopList'
 import { isExternalMediaHidden, isExternalMediaWatched } from './externalMediaHistory'
 import { isRssUpcomingPremiereCandidate } from './premiere'
+import { getLocalPublicationDay, limitVideosByGroup } from './subscription-channels'
 import {
   getSubscriptionVideoSortTimestamp,
   getUpcomingPremiereTimestamp,
@@ -166,8 +168,10 @@ export function isBlockedFromNotifications(video) {
  * Applies the filters of YouTube's subscription feeds to the items of followed
  * channels of other platforms and of RSS feeds: hiding live and upcoming
  * streams, forbidden text, hidden videos, watched items, and all but the newest items of each
- * channel. Like YouTube's, these feeds ignore the hidden channels.
- * @template {{ title?: string, author?: string, url: string, isLive?: boolean, isUpcoming?: boolean }} T
+ * channel. Like YouTube's, these feeds ignore the hidden channels. A followed
+ * channel can have no limit, or one per day, which leaves out its live streams
+ * and items without a date.
+ * @template {{ title?: string, author?: string, url: string, isLive?: boolean, isUpcoming?: boolean, published?: number | null }} T
  * @param {T[]} items newest first, so the newest items of each channel stay
  * @param {Record<string, any>} getters the store getters
  * @param {(item: T) => string} channelKey identifies the channel of an item
@@ -179,26 +183,29 @@ export function filterFollowedFeedItems(items, getters, channelKey) {
   const hiddenVideoIds = getters.getVideosHiddenIdsToRemove
   const hideWatched = getters.getHideWatchedSubs === true
   const limit = getters.getOnlyShowLatestFromChannel ? getters.getOnlyShowLatestFromChannelNumber : null
-  if (!hideLiveStreams && forbiddenTitles.length === 0 && hiddenVideoIds.size === 0 && !hideWatched && limit === null) return items
+  /** @type {Map<string, number | null>} */
+  const dailyLimits = new Map(getters.getFollowedChannels.flatMap(channel => (
+    channel.dailyVideoLimit === undefined ? [] : [[getPlatformChannelKey(channel), channel.dailyVideoLimit]]
+  )))
+  if (!hideLiveStreams && forbiddenTitles.length === 0 && hiddenVideoIds.size === 0 && !hideWatched && limit === null && dailyLimits.size === 0) return items
 
   if (hideWatched) getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = hideWatched ? toRaw(getters.getHistoryCacheById) : null
   const preferences = { forbiddenTitles }
-  /** @type {Map<string, number>} */
-  const counts = new Map()
-  return items.filter(item => {
+  const shown = items.filter(item => {
     if (hideLiveStreams && (item.isLive || item.isUpcoming)) return false
     if (forbiddenTitles.length > 0 && isVideoHiddenByPreferences(item, preferences)) return false
     if (isExternalMediaHidden(item, hiddenVideoIds)) return false
     // Every broadcast of a channel shares its address, so live streams are never watched
-    if (hideWatched && !item.isLive && isExternalMediaWatched(item.url, historyCache)) return false
-    if (limit !== null) {
-      const key = channelKey(item)
-      const count = counts.get(key) ?? 0
-      if (count >= limit) return false
-      counts.set(key, count + 1)
-    }
-    return true
+    return !(hideWatched && !item.isLive && isExternalMediaWatched(item.url, historyCache))
+  })
+  return limitVideosByGroup(shown, item => {
+    const key = channelKey(item)
+    const dailyLimit = dailyLimits.get(key)
+    if (dailyLimit === undefined) return limit === null ? [] : [{ group: key, limit }]
+    return dailyLimit === null || item.isLive || item.published === null
+      ? []
+      : [{ group: `${key}\0${getLocalPublicationDay(item)}`, limit: dailyLimit }]
   })
 }
 

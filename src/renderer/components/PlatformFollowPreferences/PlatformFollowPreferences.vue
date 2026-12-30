@@ -36,7 +36,6 @@
     </div>
     <FtDailyVideoLimit
       :limit="dailyLimit"
-      :choices="['unlimited']"
       @update="updateDailyLimit"
     />
     <div

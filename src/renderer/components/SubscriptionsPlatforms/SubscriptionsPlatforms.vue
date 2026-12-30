@@ -70,7 +70,7 @@ import {
   activePlatformFeedFilter,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  limitedPlatformFeed,
+  platformFeed,
   platformFeedNextAutoRefresh,
   platformFeedFailedChannels,
   platformFeedLastRefresh,
@@ -108,7 +108,7 @@ const itemChannelKey = item => getPlatformChannelKey({ platform: item.platform, 
 const allSections = computed(() => {
   // Unfollowed channels disappear right away
   const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-  const { live, videos, clips } = limitedPlatformFeed.value
+  const { live, videos, clips } = platformFeed.value
   return [
     { id: 'live', title: t('Global.Live'), items: live },
     { id: 'videos', title: t('Global.Videos'), items: videos },

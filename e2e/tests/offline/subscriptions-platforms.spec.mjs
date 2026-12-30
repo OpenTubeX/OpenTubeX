@@ -1586,8 +1586,9 @@ test.describe('Channels on other platforms', () => {
       // The limit only shortens the feed
       await expect.poll(() => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
         .map(({ title, body }) => `${title}: ${body}`).sort())).toEqual(['Makers: Makers second video', 'Makers: Makers third video'])
-      await page.evaluate(channels => window.$store.dispatch('updateFollowedChannels', channels), [MAKERS])
-      await expect(items.locator('.h3Title')).toHaveText(['Makers third video', 'Makers second video', 'Makers older video'])
+      // A hidden video leaves its place in the limit to the next one
+      await page.evaluate(() => window.$store.dispatch('updateVideosHidden', JSON.stringify([{ videoId: 'https://peertube.example.test/w/3' }])))
+      await expect(items.locator('.h3Title')).toHaveText(['Makers second video', 'Makers older video'])
     })
   })
 

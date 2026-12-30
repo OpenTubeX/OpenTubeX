@@ -201,7 +201,7 @@ internal fun PreferencesForm(
             ChipButton(type.label, state, { onToggle(type.id, true) }, icon = type.icon, isEnabled = type.shown != "off")
         }
     }
-    DailyLimitSection(preferences.dailyLimit, listOf("global" to t("Channel.Use global setting"), "unlimited" to t("Channel.Unlimited")), isCentered, onLimit)
+    DailyLimitSection(preferences.dailyLimit, isCentered, onLimit)
     preferences.membersOnly?.let { state ->
         HorizontalDivider(Modifier.padding(top = 4.dp, bottom = 4.dp), thickness = lineWidth(), color = Otx.colors.divider)
         FtSwitch(t("Channel.Show members-only videos"), state == "on", onMembersOnly, Modifier.fillMaxWidth(), icon = "users", trailing = true)
@@ -303,14 +303,14 @@ internal fun GroupChips(groups: List<GroupState>, ids: List<String>, close: () -
 }
 
 @Composable
-private fun DailyLimitSection(limit: DailyLimit, choices: List<Pair<String, String>>, isCentered: Boolean, onChange: (JsonPrimitive) -> Unit) = Column(Modifier.padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 8.dp)) {
+private fun DailyLimitSection(limit: DailyLimit, isCentered: Boolean, onChange: (JsonPrimitive) -> Unit) = Column(Modifier.padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 8.dp)) {
     SectionLabel("calendar-day", t("Channel.Videos per day"), isCentered)
-    DailyLimitControl(limit, choices, onChange)
+    DailyLimitControl(limit, onChange)
 }
 
-/** One of the [choices], which have a label each, or a number of its own. */
+/** The global limit, none, or a number of its own. */
 @Composable
-private fun DailyLimitControl(limit: DailyLimit, choices: List<Pair<String, String>>, onChange: (JsonPrimitive) -> Unit) {
+private fun DailyLimitControl(limit: DailyLimit, onChange: (JsonPrimitive) -> Unit) {
     var draft by remember(limit.count) { mutableIntStateOf(limit.count ?: 1) }
     val line = Otx.colors.border
     val on = Otx.colors.primary.copy(alpha = 0.2f)
@@ -323,12 +323,12 @@ private fun DailyLimitControl(limit: DailyLimit, choices: List<Pair<String, Stri
     }
     Column(Modifier.fillMaxWidth().clip(Otx.shapes.medium).border(lineWidth(1.dp), line, Otx.shapes.medium)) {
         SharedRow {
-            for ((index, choice) in choices.withIndex()) {
+            for ((index, choice) in listOf("global" to t("Channel.Use global setting"), "unlimited" to t("Channel.Unlimited")).withIndex()) {
                 val divider = if (index == 0) Modifier else Modifier.drawBehind {
                     val width = 1.dp.toPx()
                     drawRect(line, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f), Size(width, size.height))
                 }
-                LimitPart(choice.second, divider, isOn = limit.choice == choice.first, ring = RoundedCornerShape(topStart = if (index == 0) corner else 0.dp, topEnd = if (index == choices.lastIndex) corner else 0.dp), onClick = { onChange(JsonPrimitive(choice.first)) }) {
+                LimitPart(choice.second, divider, isOn = limit.choice == choice.first, ring = if (index == 0) RoundedCornerShape(topStart = corner) else RoundedCornerShape(topEnd = corner), onClick = { onChange(JsonPrimitive(choice.first)) }) {
                     LimitText(choice.second, limit.choice == choice.first)
                 }
             }
@@ -389,8 +389,7 @@ internal fun FollowForm(ids: List<String>, notifications: List<FollowNotificatio
     if (notifications.isNotEmpty()) Section("bell", t("Channel.Notify about new uploads"), isCentered = isCentered) {
         for (type in notifications) ChipButton(type.label, type.state, { act("follow.toggleNotification", ToggleNotification(ids, type.id)) }, icon = type.icon)
     }
-    // The global limit is only about channels on YouTube.
-    DailyLimitSection(limit, listOf("unlimited" to t("Channel.Unlimited")), isCentered) { act("follow.setDailyLimit", SetLimit(ids, it)) }
+    DailyLimitSection(limit, isCentered) { act("follow.setDailyLimit", SetLimit(ids, it)) }
 }
 
 internal val YouTube = ChannelPlatform("YouTube", "fab:youtube")

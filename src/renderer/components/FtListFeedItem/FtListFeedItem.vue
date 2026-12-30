@@ -288,7 +288,7 @@
             />
           </component>
           <FtInlineMetadata
-            v-if="publishedText || viewCountText || streamCategory || hiddenByDailyLimit > 0"
+            v-if="publishedText || viewCountText || streamCategory || hiddenByLimit > 0"
             class="videoInfo"
             icon-labels
           >
@@ -321,10 +321,10 @@
               :icon="['fas', 'clock']"
               class="statIcon"
             />{{ publishedText }}</span>
-            <span v-if="hiddenByDailyLimit > 0"><FtIcon
+            <span v-if="hiddenByLimit > 0"><FtIcon
               :icon="['fas', 'eye-slash']"
               class="statIcon"
-            />{{ t('Channel.More videos hidden', { count: formatNumber(hiddenByDailyLimit) }, hiddenByDailyLimit) }}</span>
+            />{{ t('Channel.More videos hidden', { count: formatNumber(hiddenByLimit) }, hiddenByLimit) }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
             v-if="watchDateText"
@@ -714,8 +714,8 @@ const publishedText = computed(() => {
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
-/** How many others of its day the channel's daily limit hides */
-const hiddenByDailyLimit = computed(() => props.data.subscriptionHiddenVideoCount ?? 0)
+/** How many others the limit of the channel hides */
+const hiddenByLimit = computed(() => props.data.subscriptionHiddenVideoCount ?? 0)
 // Like YouTube's, scheduled streams say so until they start
 const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
   (props.data.published === null || props.data.published > now.value))

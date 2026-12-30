@@ -15,7 +15,7 @@
     </p>
     <div class="dailyVideoLimit">
       <button
-        v-for="option in choices"
+        v-for="option in ['global', 'unlimited']"
         :key="option"
         type="button"
         class="dailyVideoLimitOption"
@@ -78,12 +78,6 @@ const props = defineProps({
   limit: {
     type: [Number, String],
     default: undefined
-  },
-  /** What it offers besides a count */
-  choices: {
-    /** @type {import('vue').PropType<('global' | 'unlimited')[]>} */
-    type: Array,
-    required: true
   }
 })
 

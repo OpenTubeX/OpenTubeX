@@ -459,7 +459,6 @@ import {
   activePlatformFeedFilter,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  limitedPlatformFeed,
   platformFeed,
   platformFeedCategories,
   platformFeedNextAutoRefresh,
@@ -1043,7 +1042,7 @@ const newFeedRefreshesRssFeeds = computed(() => {
 const platformsHaveNewContent = computed(() => {
   const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   const channelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
-  return [limitedPlatformFeed.value.live, limitedPlatformFeed.value.videos].some(items => filterFollowedFeedItems(
+  return [platformFeed.value.live, platformFeed.value.videos].some(items => filterFollowedFeedItems(
     items.filter(item => keys.has(channelKey(item))),
     store.getters,
     channelKey
@@ -1376,8 +1375,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
         ? feedsPanel.value.shownNewItems
         : rssFeedItems.value.filter(item => item.isNew === true && shownFeedUrls.has(item.feedUrl))
     // The Platforms tab's button marks what it shows, with its filter and tab
-    // The cache keeps the items of platforms the user stopped using, which stay new until they show again.
-    // Those over a daily limit are marked too, so that they aren't new once the limit changes.
+    // The cache keeps the items of platforms the user stopped using, which stay new until they show again
     const shownKeys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
     const platformItems = !marksPlatforms
       ? []

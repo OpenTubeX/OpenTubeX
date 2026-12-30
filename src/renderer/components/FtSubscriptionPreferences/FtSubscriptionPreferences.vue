@@ -38,7 +38,6 @@
     <FtDailyVideoLimit
       v-model:draft="dailyVideoLimitDraft"
       :limit="dailyVideoLimit"
-      :choices="['global', 'unlimited']"
       @update="value => emit('update-daily-video-limit', value)"
     />
     <div

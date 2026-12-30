@@ -282,7 +282,7 @@ private data class SubscriptionChannel(
     val thumbnail: String? = null,
     val feedTypes: List<String> = emptyList(),
     val notificationFeedTypes: List<String> = emptyList(),
-    /** `global`, `unlimited`, or a number of videos. Channels of other sites have no `global`. */
+    /** `global`, `unlimited`, or a number of videos. */
     val limit: JsonPrimitive? = null,
     val showMembersOnly: Boolean = false,
     val hidesRefreshErrors: Boolean = false,

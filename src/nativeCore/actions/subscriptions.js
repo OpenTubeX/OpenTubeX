@@ -270,7 +270,7 @@ export const subscriptionApi = {
     bellToast?.abort()
     await usePlatformFollowSettings(followedChannelsOf(ids)).toggleNotification(type)
   },
-  /** @param {{ ids: string[], limit: 'unlimited' | number }} input */
+  /** @param {{ ids: string[], limit: 'global' | 'unlimited' | number }} input */
   'follow.setDailyLimit': ({ ids, limit }) => usePlatformFollowSettings(followedChannelsOf(ids)).updateDailyLimit(String(limit)),
 }
 

@@ -386,7 +386,7 @@ function subscriptionPreferences(channel) {
       id: channel.id,
       platform: platformOf(channel.id),
       notifications: followNotifications([channel.followed]),
-      limit: limitOf(channel.followed.dailyVideoLimit ?? null),
+      limit: limitOf(channel.followed.dailyVideoLimit),
     }
   }
   const settings = subscriptionSettings(channel)

@@ -68,9 +68,9 @@ test('the subscription settings also list followed channels of other sites, and 
     .filter(({ platform }) => platform)
     .map(({ id, limit, notifications }) => [id, limit, ...notifications.map(({ id, state }) => `${id} ${state}`)])
   assert.deepEqual(states(), [
-    ['kick:kicker', 'unlimited', 'live on', 'videos off'],
-    ['odysee:@other:1', 'unlimited', 'videos off'],
-    ['twitch:1001', 'unlimited', 'live off', 'videos off', 'clips off'],
+    ['kick:kicker', 'global', 'live on', 'videos off'],
+    ['odysee:@other:1', 'global', 'videos off'],
+    ['twitch:1001', 'global', 'live off', 'videos off', 'clips off'],
   ])
 
   const ids = ['twitch:1001', 'kick:kicker']
@@ -84,12 +84,14 @@ test('the subscription settings also list followed channels of other sites, and 
   assert.equal(subscriptionSlices['subscription.options']({ ids }).follow.dailyLimit.choice, 'mixed')
   await core.call('follow.setBell', { platform: 'odysee', id: '@other:1', enabled: true })
   assert.deepEqual(states(), [
-    ['kick:kicker', 'unlimited', 'live on', 'videos off'],
-    ['odysee:@other:1', 'unlimited', 'videos on'],
+    ['kick:kicker', 'global', 'live on', 'videos off'],
+    ['odysee:@other:1', 'global', 'videos on'],
     ['twitch:1001', 2, 'live on', 'videos off', 'clips on'],
   ])
   assert.deepEqual(store.getters.getFollowedChannels.map(({ notifications, dailyVideoLimit }) => [notifications, dailyVideoLimit]), [[['live', 'clips'], 2], [undefined, undefined], [['videos'], undefined]])
   await core.call('follow.setDailyLimit', { ids: ['twitch:1001'], limit: 'unlimited' })
+  assert.equal(store.getters.getFollowedChannels[0].dailyVideoLimit, null)
+  await core.call('follow.setDailyLimit', { ids: ['twitch:1001'], limit: 'global' })
   assert.equal('dailyVideoLimit' in store.getters.getFollowedChannels[0], false)
   await store.dispatch('updateFollowedChannels', [])
 })
