@@ -65,7 +65,7 @@ test('upgrades the Nix profile entry that contains OpenTubeX', async () => {
       },
     }),
   }))
-  assert.deepEqual(update, { packageManager: 'Nix', command: 'nix profile upgrade default' })
+  assert.deepEqual(update, { packageManager: 'Nix', command: 'nix --extra-experimental-features "nix-command flakes" profile upgrade default' })
 })
 
 test('reads the Nix profile from the XDG state directory', async () => {
@@ -76,7 +76,7 @@ test('reads the Nix profile from the XDG state directory', async () => {
       elements: { opentubex: { storePaths: [storePath] } },
     }),
   }))
-  assert.deepEqual(update, { packageManager: 'Nix', command: 'nix profile upgrade opentubex' })
+  assert.deepEqual(update, { packageManager: 'Nix', command: 'nix --extra-experimental-features "nix-command flakes" profile upgrade opentubex' })
 })
 
 test('keeps the website download for Nix installs outside the profile', async () => {
@@ -88,7 +88,7 @@ test('upgrades the Homebrew cask on macOS', async () => {
   const appPath = '/Applications/OpenTubeX.app/Contents/Resources/app.asar'
   assert.deepEqual(
     await getPackageManagerUpdate(appPath, system({}, { '/opt/homebrew/Caskroom/opentubex': '' }, { platform: 'darwin' })),
-    { packageManager: 'Homebrew', command: 'brew upgrade --cask opentubex' }
+    { packageManager: 'Homebrew', command: 'brew update && brew upgrade --cask opentubex' }
   )
   assert.equal(await getPackageManagerUpdate(appPath, system({}, {}, { platform: 'darwin' })), null)
   assert.equal(await getPackageManagerUpdate(
@@ -101,7 +101,7 @@ test('upgrades the nightly Homebrew cask on macOS', async () => {
   const appPath = '/Applications/OpenTubeX.app/Contents/Resources/app.asar'
   assert.deepEqual(
     await getPackageManagerUpdate(appPath, system({}, { '/usr/local/Caskroom/opentubex@nightly': '' }, { platform: 'darwin' })),
-    { packageManager: 'Homebrew', command: 'brew upgrade --cask opentubex@nightly' }
+    { packageManager: 'Homebrew', command: 'brew update && brew upgrade --cask opentubex@nightly' }
   )
 })
 
@@ -150,7 +150,7 @@ test('upgrades RPM installs with the tool whose repository provides OpenTubeX', 
       '/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:d3sox:opentubex.repo':
         '[copr]\nbaseurl=https://download.copr.fedorainfracloud.org/results/d3sox/opentubex/fedora-$releasever-$basearch/\n',
     })),
-    { packageManager: 'DNF', command: 'sudo dnf upgrade opentubex' }
+    { packageManager: 'DNF', command: 'sudo dnf upgrade --refresh opentubex' }
   )
   assert.deepEqual(
     await getPackageManagerUpdate(APP_PATH, system(commands, {
@@ -185,6 +185,10 @@ test('upgrades pacman installs from a repository and AUR installs with the AUR h
   assert.deepEqual(
     await getPackageManagerUpdate(APP_PATH, system(aur, { '/usr/bin/shelly': '' })),
     { packageManager: 'AUR', command: 'shelly upgrade all' }
+  )
+  assert.deepEqual(
+    await getPackageManagerUpdate('/usr/lib/opentubex-git/app.asar', system({ pacman: 'opentubex-git\n' }, { '/usr/bin/paru': '' })),
+    { packageManager: 'AUR', command: 'paru -Syu --devel' }
   )
   assert.equal(await getPackageManagerUpdate(APP_PATH, system(aur)), null)
 })
