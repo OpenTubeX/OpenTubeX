@@ -72,7 +72,7 @@ const resultsPage = definePage({
     const results = /** @type {any} */ (platform === YOUTUBE
       ? createYouTubeSearch({ query, settings, spellCorrection, incognito }, listId, page.shown)
       : platform === ALL_PLATFORMS
-        ? createEverywhereSearch({ query, type: settings.type, incognito }, listId)
+        ? createEverywhereSearch({ query, type: settings.type, incognito }, listId, page.shown)
         : createPlatformSearch({ platform, query, type: settings.type, filters: settings, incognito }, listId))
     /** @param {string} text @param {boolean} corrected @param {any} [filters] */
     const routeTo = (text, corrected, filters = settings) => routeText({

@@ -94,3 +94,32 @@ test('an open search moves to a new backend, but a hidden one drops its requests
   await setImmediate()
   assert.deepEqual([metadataRequests.length, caches], [1, ['local']])
 })
+
+test('a search of all platforms moves to a new backend, but only with YouTube and once it shows', async () => {
+  for (const sourceId of ['youtube', 'peertube']) {
+    const signals = []
+    const isTabPresented = ref(false)
+    const getters = reactive({ getBackendPreference: 'local', getSearchExcludedSources: [], getSubscribedChannelIdSet: new Set() })
+    await mountComponent('src/renderer/components/AllPlatformsSearchResults/AllPlatformsSearchResults.vue', {
+      props: { query: 'query', type: 'videos' },
+      stand: {
+        store: { getters },
+        useOwnRoute: () => () => true,
+        useTabContext: () => ({ tabId: 'tab', isTabPresented }),
+        getSearchSources: () => [{ id: sourceId, name: sourceId }],
+        createSearchSources: ids => ids.map(id => ({ id, search() {} })),
+        createMergedSearch({ signal }) {
+          signals.push(signal)
+          return { loadMore() {} }
+        },
+      },
+    })
+    const usesYouTube = sourceId === 'youtube'
+    getters.getBackendPreference = 'invidious'
+    await nextTick()
+    assert.deepEqual(signals.map(({ aborted }) => aborted), [usesYouTube], sourceId)
+    isTabPresented.value = true
+    await nextTick()
+    assert.deepEqual(signals.map(({ aborted }) => aborted), usesYouTube ? [true, false] : [false], sourceId)
+  }
+})

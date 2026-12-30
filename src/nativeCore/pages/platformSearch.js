@@ -12,6 +12,7 @@ import { createSearchSources } from '../../renderer/helpers/searchSources'
 import { getPlatform } from '../../platforms/index'
 import { createMergedSearch } from '../../platforms/mergedSearch'
 import { appendPlatformResults, platformResultKey } from '../../platforms/results'
+import { YOUTUBE } from '../../searchSettings.js'
 import { iconName } from '../format/icons.js'
 import { locale, t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
@@ -82,8 +83,12 @@ export function createPlatformSearch({ platform: platformId, query, type, filter
   }
 }
 
-/** @param {{ query: string, type: string, incognito: boolean }} input @param {string} listId */
-export function createEverywhereSearch({ query, type, incognito }, listId) {
+/**
+ * @param {{ query: string, type: string, incognito: boolean }} input
+ * @param {string} listId
+ * @param {import('vue').Ref<boolean>} shown
+ */
+export function createEverywhereSearch({ query, type, incognito }, listId, shown) {
   const { getters } = store
   const state = shallowRef(/** @type {any} */ ({ results: [], loading: true, pending: [], errors: new Map(), hasMore: false, progress: 0 }))
   /** What YouTube's results lack, by video. */
@@ -96,8 +101,11 @@ export function createEverywhereSearch({ query, type, incognito }, listId) {
   let search = null
   /** @type {AbortController | null} */
   let controller = null
+  /** Whether YouTube's results come from the backend used before. */
+  let isOutdated = false
 
   function start() {
+    isOutdated = false
     controller?.abort()
     controller = new AbortController()
     const { signal } = controller
@@ -149,6 +157,14 @@ export function createEverywhereSearch({ query, type, incognito }, listId) {
     more: async () => { await search?.loadMore() },
   })
   watch(() => JSON.stringify([included(), getters.getPeerTubeSearchServer, getters.getShowFamilyFriendlyOnly]), start, { immediate: true })
+  // A hidden page drops what it still loads, and searches again once it shows.
+  watch([() => getters.getBackendPreference, shown], ([backend, isShown], [previousBackend]) => {
+    if (backend !== previousBackend && searchedIds.value.includes(YOUTUBE)) {
+      controller?.abort()
+      isOutdated = true
+    }
+    if (isShown && isOutdated) start()
+  })
   onScopeDispose(() => controller?.abort())
 
   return {
