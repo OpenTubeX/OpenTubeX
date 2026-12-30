@@ -116,7 +116,7 @@ class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         scope.cancel()
         // Another video can play already when the app itself ended the service.
-        if (isStopping) isStopping = false else controller.onServiceEnded()
+        if (isStopping) isStopping = false else controller.onServiceDestroyed()
         session?.release()
         session = null
         super.onDestroy()

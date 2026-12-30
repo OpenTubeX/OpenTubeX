@@ -818,6 +818,14 @@ class PlayerController private constructor(private val application: Application)
         if (player.playWhenReady) player.pause()
     }
 
+    /** The service ended without the app asking for it. */
+    internal fun onServiceDestroyed() {
+        // While the app shows, only Media3 ends the service, never the system. It does so when a request that it sent for the
+        // previous service arrives late and starts a new one, even if a video needs that one.
+        if (!background.isVisible) onServiceEnded()
+        else if (expected.value != null || player.playWhenReady) PlaybackService.start(application)
+    }
+
     /** Android did not allow the playback service in the background. */
     internal fun onServiceRefused() {
         if (background.isVisible) return
