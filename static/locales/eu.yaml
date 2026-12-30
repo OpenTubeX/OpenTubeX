@@ -31,7 +31,7 @@ Global:
   Counts:
     Subscriber Count: Harpidedun 1 | {count} harpidedun
     Watching Count: Ikusle 1 | {count} ikusle
-    Channel Count: Kanal 1 ! {count} kanal
+    Channel Count: Kanal 1 | {count} kanal
     Video Count: Bideo 1 | {count} bideo
     View Count: Ikustaldi 1 | {count} ikustaldi
     Like Count: Atsegite 1 | {count} atsegite
