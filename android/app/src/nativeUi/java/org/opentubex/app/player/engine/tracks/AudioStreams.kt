@@ -25,6 +25,13 @@ data class AudioStream(
 ) {
     /** Whether the viewer cannot tell the tracks apart. */
     fun isSameTrack(other: AudioStream) = label == other.label && language == other.language && channels == other.channels && isSpatial == other.isSpatial
+
+    /** Whether it is the Stable Volume version of [track]. Videos with a single track leave out its name. */
+    fun isStableVolumeOf(track: AudioStream) = isDrc && (label == STABLE_VOLUME || label == "${track.label} ($STABLE_VOLUME)")
+
+    companion object {
+        const val STABLE_VOLUME = "Stable Volume"
+    }
 }
 
 /** An audio track the viewer picked, to find it again in another source of the video. */
@@ -44,6 +51,8 @@ data class AudioChoice(
     val channelLanguage: String? = null,
     /** The languages the viewer reads, when dubs replace original audio in other languages. */
     val dubLanguages: List<String>? = null,
+    /** Whether Stable Volume replaces a track that the viewer did not pick. */
+    val stableVolume: Boolean = false,
 )
 
 internal object AudioSelectionRules {
@@ -89,10 +98,17 @@ internal object AudioSelectionRules {
     /**
      * The streams of the track to play: the one the viewer picked for the video,
      * else the one in the channel's language, else a dub in a readable language
-     * when the original audio is in none, else the original audio.
+     * when the original audio is in none, else the original audio. Unless the
+     * viewer picked it, its Stable Volume version can replace it.
      */
     fun streamsToPlay(streams: List<AudioStream>, choice: AudioChoice): List<AudioStream> {
         val playable = streams.filterNot(AudioStream::isDisabled).ifEmpty { streams }
+        val track = trackToPlay(playable, choice)
+        if (!choice.stableVolume || choice.picked != null) return track
+        return playable.filter { stream -> track.any(stream::isStableVolumeOf) }.ifEmpty { track }
+    }
+
+    private fun trackToPlay(playable: List<AudioStream>, choice: AudioChoice): List<AudioStream> {
         choice.picked?.label?.let { label ->
             playable.filter { it.label == label }.ifEmpty { null }?.let { return it }
         }
@@ -122,7 +138,7 @@ internal object AudioSelectionRules {
         val track = streamsToPlay(streams, choice)
         val picked = choice.picked?.let { picked -> track.filter { it.channels == picked.channels && it.isSpatial == picked.isSpatial } }.orEmpty()
         return picked.ifEmpty { track }.minWithOrNull(
-            // Processed variants of a track only play when they were picked.
+            // Processed variants of a track only play when they were picked or preferred.
             compareBy<AudioStream>({ it.isDrc || it.isVoiceBoost }, { codecPriority(it.codecs) }).thenByDescending(AudioStream::bitrate)
         )
     }

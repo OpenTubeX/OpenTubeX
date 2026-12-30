@@ -1347,6 +1347,7 @@ Settings:
       Cast To: Yayınlama hedefi
       Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
       Rotate Screen Description: Döndürme kilitliyken bile tam ekranı dikey ve yatay arasında değiştirir
+    Prefer Stable Volume: "Stable Volume'u tercih et"
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
     Data Saver:
       Data Saver: "Veri tasarrufu"
@@ -3218,6 +3219,7 @@ Tooltips:
     Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ekler; böylece notu sonra ekleyebilirsiniz. Her ikisinin de klavye kısayolları vardır. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap the Sides to Skip: "Hızlı ileri sarmak için videonun sağ tarafına, geri sarmak için sol tarafına çift dokunun; atlama hızlı ileri / geri sarma aralığı kadardır. Aynı tarafa yapılan her ek dokunuş yeniden atlar."
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
+    Prefer Stable Volume: "Videoda varsa YouTube'un yüksek ve alçak sesli bölümleri dengeleyen Stable Volume ses parçasını oynatır. Dublajlı videolar başladıktan kısa süre sonra bu parçaya geçer ve otomatik kalite bu durumda en fazla 1080p olur. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz."
     Auto Select Dubs: Bir videonun orijinal sesi okuyamadığınız bir dildeyse, varsa okuyabildiğiniz bir dildeki dublajını oynatır. Uygulama dilini, içerik dilini ve "Çeviri" altında eklenen dilleri okuyabildiğiniz kabul edilir. Oynatıcıda yine de başka bir ses parçası seçebilirsiniz.
     Rotate Wide Videos to Landscape in Fullscreen: '"Yalnızca tam ekran düğmesiyle" seçiliyken yukarı kaydırmak tam ekranı dikey olarak açar. Yataya döndürmek için orada tam ekran düğmesine dokunun.'
   Download Settings:

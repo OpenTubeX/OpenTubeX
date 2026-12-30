@@ -996,6 +996,8 @@ export default defineComponent({
         if (videoId !== null && !this.isIncognitoTab) markVideoNotificationsRead(videoId)
       }
     },
+    // The tracks that the streams lack can arrive before or after the player reports its own.
+    webStableVolumeTrack: 'playPreferredStableVolume',
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {

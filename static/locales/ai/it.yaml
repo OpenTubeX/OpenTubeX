@@ -1347,6 +1347,7 @@ Settings:
       Cast To: Trasmetti a
       Hide Video Description: Rende nero il video mentre continua la riproduzione
       Rotate Screen Description: Passa lo schermo intero da verticale a orizzontale e viceversa, anche con la rotazione bloccata
+    Prefer Stable Volume: "Preferisci Stable Volume"
     Auto Select Dubs: Riproduci doppiati i video in lingue che non sai leggere
     Data Saver:
       Data Saver: "Risparmio dati"
@@ -3218,6 +3219,7 @@ Tooltips:
     Enable Timestamp Notes: "Aggiunge al lettore un pulsante che mette in pausa il video e apre una nota con un collegamento al momento attuale, e un pulsante Aggiungi indicatore che salva il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. Entrambi hanno anche una scorciatoia da tastiera. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
     Double-Tap the Sides to Skip: "Tocca due volte il lato destro del video per avanzare velocemente o il lato sinistro per riavvolgere, dell'intervallo di avanzamento veloce o riavvolgimento. Ogni ulteriore tocco sullo stesso lato salta di nuovo."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
+    Prefer Stable Volume: "Riproduce la traccia audio Stable Volume di YouTube, che uniforma le parti forti e deboli, quando un video la offre. I video doppiati passano a questa traccia poco dopo l'inizio e la qualità automatica arriva quindi al massimo a 1080p. Puoi sempre scegliere un'altra traccia audio nel lettore."
     Auto Select Dubs: Quando l'audio originale di un video è in una lingua che non sai leggere, riproduce il suo doppiaggio in una lingua che sai leggere, se disponibile. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in "Traduzione". Puoi comunque scegliere un'altra traccia audio nel lettore.
     Rotate Wide Videos to Landscape in Fullscreen: 'Con «Solo con il pulsante schermo intero», scorrere verso l’alto apre lo schermo intero in verticale. Tocca lì il pulsante schermo intero per ruotare in orizzontale.'
   Download Settings:

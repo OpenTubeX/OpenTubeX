@@ -133,6 +133,15 @@ test('selectPrefetchFormats skips DRC audio in URL xtags and prefers Opus + targ
     networkQualityLimit: 'none',
   })
   assert.equal(picked.audio?.url, 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1')
+
+  const stable = await selectPrefetchFormats(formats, {
+    defaultQuality: '1080',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    networkQualityLimit: 'none',
+    stableVolume: true,
+  })
+  assert.equal(stable.audio, formats[0])
   assert.equal(picked.video?.itag, 248)
 })
 

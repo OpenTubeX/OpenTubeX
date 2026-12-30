@@ -176,6 +176,7 @@ export const SETTING_TARGETS = [
   { row: 'pauseWhenHeadphonesDisconnect', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Pause When Headphones Disconnect'], settings: ['pauseWhenHeadphonesDisconnect'], icon: 'headphones-off' },
   { section: 'volume', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Sections.Volume'], settings: [], icon: 'volume-high' },
   { row: 'normalizeLoudness', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Normalize Loudness'], settings: ['normalizeLoudness'], icon: 'bars-progress' },
+  { row: 'preferStableVolume', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Prefer Stable Volume'], settings: ['preferStableVolume'], icon: 'sliders' },
   { row: 'pauseWhenMuted', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Pause When Muted'], settings: ['pauseWhenMuted'], icon: 'volume-xmark' },
   { section: 'seeking', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Sections.Seeking'], settings: [], icon: 'forward-10' },
   { row: 'defaultSkipInterval', category: 'playback', tab: 'playback', labels: ['Settings.Player Settings.Fast-Forward / Rewind Interval'], settings: ['defaultSkipInterval'], icon: 'forward-10' },

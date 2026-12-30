@@ -1292,6 +1292,7 @@ Settings:
       Cast To: Transmitir a
       Hide Video Description: Pone el vídeo en negro mientras sigue reproduciéndose
       Rotate Screen Description: Cambia la pantalla completa entre vertical y horizontal, incluso con la rotación bloqueada
+    Prefer Stable Volume: "Preferir Stable Volume"
     Auto Select Dubs: Reproducir doblados los vídeos en idiomas que no lees
     Data Saver:
       Data Saver: "Ahorro de datos"
@@ -3178,6 +3179,7 @@ Tooltips:
     Enable Timestamp Notes: "Añade un botón al reproductor, que pausa el vídeo y abre una nota que enlaza al momento actual, y un botón Añadir marcador, que guarda el momento sin pausar, para que puedas añadir una nota más tarde. Ambos tienen también atajos de teclado. La página Notas reúne tus notas por vídeo, donde puedes editarlas, copiarlas como Markdown, guardarlas en un archivo o, en el ordenador, añadirlas a Obsidian."
     Double-Tap the Sides to Skip: "Toca dos veces el lado derecho del vídeo para avanzar o el izquierdo para rebobinar según el intervalo de avance/rebobinado rápido. Cada toque adicional en el mismo lado vuelve a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Toca dos veces con dos dedos el lado derecho del vídeo para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repites vas retrocediendo por los capítulos."
+    Prefer Stable Volume: "Reproduce la pista de audio Stable Volume de YouTube, que equilibra las partes altas y bajas, cuando un vídeo la tiene. Los vídeos doblados cambian a ella poco después de empezar, y la calidad automática llega entonces a 1080p como máximo. Aún puedes elegir otra pista de audio en el reproductor."
     Auto Select Dubs: Cuando el audio original de un vídeo está en un idioma que no lees, se reproduce su doblaje en uno que sí lees, si lo tiene. Lees el idioma de la aplicación, el idioma del contenido y los idiomas añadidos en «Traducción». Puedes seguir eligiendo otra pista de audio en el reproductor.
     Rotate Wide Videos to Landscape in Fullscreen: 'Con «Solo con el botón de pantalla completa», deslizar hacia arriba abre la pantalla completa en vertical. Toca allí el botón de pantalla completa para girar a horizontal.'
   Download Settings:

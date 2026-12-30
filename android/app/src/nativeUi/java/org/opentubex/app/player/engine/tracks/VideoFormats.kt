@@ -63,10 +63,9 @@ internal object VideoFormats {
         isPrimary = format.selectionFlags and C.SELECTION_FLAG_DEFAULT != 0,
         isSpatial = format.sampleMimeType == MimeTypes.AUDIO_E_AC3_JOC || format.channelCount > 2 && format.sampleMimeType == MimeTypes.AUDIO_IAMF,
         isDrc = format.roleFlags and C.ROLE_FLAG_ENHANCED_DIALOG_INTELLIGIBILITY != 0 && !format.label.orEmpty().endsWith(VOICE_BOOST) ||
-            format.label.orEmpty().let { it == STABLE_VOLUME || it.endsWith("($STABLE_VOLUME)") },
+            format.label.orEmpty().let { it == AudioStream.STABLE_VOLUME || it.endsWith("(${AudioStream.STABLE_VOLUME})") },
         isVoiceBoost = format.label.orEmpty().let { it == VOICE_BOOST || it.endsWith("($VOICE_BOOST)") },
     )
 
-    private const val STABLE_VOLUME = "Stable Volume"
     private const val VOICE_BOOST = "Voice Boost"
 }

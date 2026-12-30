@@ -1282,6 +1282,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       fallbackVideoCodec: store.getters.getFallbackVideoCodec,
       networkQualityLimit,
       audioLanguage: typeof audioLanguage === 'string' ? audioLanguage : null,
+      stableVolume: store.getters.getPreferStableVolume,
     }).catch(() => {})
     return
   }

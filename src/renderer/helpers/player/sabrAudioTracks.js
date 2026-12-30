@@ -1,5 +1,7 @@
 // @ts-check
 
+const STABLE_VOLUME = 'Stable Volume'
+
 /**
  * The label of an audio track in the SABR manifest, which youtubei.js also uses in its DASH manifests.
  * @param {{ label?: string, isDrc?: boolean, isVoiceBoost?: boolean }} format
@@ -7,9 +9,19 @@
  * @returns {string | null}
  */
 export function getSabrAudioTrackLabel({ label, isDrc, isVoiceBoost }, hasEnhancedAudio) {
-  const enhancement = isDrc ? 'Stable Volume' : isVoiceBoost ? 'Voice Boost' : null
+  const enhancement = isDrc ? STABLE_VOLUME : isVoiceBoost ? 'Voice Boost' : null
   if (label) return enhancement ? `${label} (${enhancement})` : label
   return hasEnhancedAudio ? enhancement ?? 'Original' : null
+}
+
+/**
+ * Whether a label, which is the same in all manifests, names the Stable Volume version of a track.
+ * @param {string | null | undefined} label
+ * @param {string | null | undefined} trackLabel
+ */
+export function isStableVolumeOf(label, trackLabel) {
+  // Videos with a single track leave out its name
+  return label === STABLE_VOLUME || (!!trackLabel && label === `${trackLabel} (${STABLE_VOLUME})`)
 }
 
 /**
@@ -18,7 +30,7 @@ export function getSabrAudioTrackLabel({ label, isDrc, isVoiceBoost }, hasEnhanc
  * videos with dubs.
  * @param {import('youtubei.js').Misc.Format[]} webFormats
  * @param {import('youtubei.js').Misc.Format[]} visionOsFormats
- * @returns {{ label: string, language: string | null }[]}
+ * @returns {{ label: string, language: string | null, isStableVolume: boolean, isOriginal: boolean }[]}
  */
 export function getWebOnlyAudioTracks(webFormats, visionOsFormats) {
   /** @param {import('youtubei.js').Misc.Format} format */
@@ -39,6 +51,9 @@ export function getWebOnlyAudioTracks(webFormats, visionOsFormats) {
         isVoiceBoost: format.is_vb,
       }, true)),
       language: format.language ?? null,
+      isStableVolume: !!format.is_drc,
+      // YouTube only describes the audio of videos with several tracks
+      isOriginal: !format.audio_track || !!format.is_original,
     })
   }
   return tracks

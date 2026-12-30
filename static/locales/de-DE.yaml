@@ -1662,6 +1662,7 @@ Settings:
     Remember Volume: Lautstärke beibehalten
     Mono Audio: Mono-Audio
     Normalize Loudness: Lautstärke normalisieren
+    Prefer Stable Volume: "Stable Volume bevorzugen"
     Auto Select Dubs: Videos in Sprachen, die du nicht verstehst, synchronisiert abspielen
     Customize Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste anpassen
     Quick Playback Speed Bar Manager: Schnelle Wiedergabegeschwindigkeitsleiste
@@ -3995,6 +3996,7 @@ Tooltips:
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Expanded Ambient Mode: Verteilt das Leuchten über das ganze Fenster und lässt es durch die Navigation und die Karten um den Player scheinen.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
+    Prefer Stable Volume: "Spielt YouTubes Tonspur „Stable Volume“ ab, die laute und leise Stellen angleicht, wenn ein Video eine hat. Synchronisierte Videos wechseln kurz nach dem Start zu ihr, und die automatische Qualität spielt dann höchstens 1080p ab. Du kannst im Player weiterhin eine andere Tonspur auswählen."
     Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
     Use YouTube-style Shorts: Zeigt Shorts auf Abo- und Kanalseiten in einem Hochformatraster an und verwendet den Shorts-Player im YouTube-Stil.
     Loop Shorts: >-

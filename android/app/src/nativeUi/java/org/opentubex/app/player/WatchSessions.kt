@@ -642,7 +642,7 @@ object WatchSessions {
         val picked = audio.picked?.let { PickedAudio(it.label, it.language) }
         // The core only knows the track, and not in which channels the viewer picked it.
         val before = if (sameVideo && picked != null) controller.save()?.audio?.picked?.takeIf { it.label == picked.label && it.language == picked.language } else null
-        val choice = AudioChoice(before ?: picked, audio.channelLanguage, audio.dubLanguages)
+        val choice = AudioChoice(before ?: picked, audio.channelLanguage, audio.dubLanguages, audio.stableVolume)
         val mints = (command["sabrData"] as? JsonObject)?.get("canMintPoToken")?.jsonPrimitive?.booleanOrNull == true
         val mintPoToken: PoTokenMinter? = if (mints) ({ Core.call<Session, Token>("${handle.area}.sabrToken", Session(sessionId)).poToken }) else null
         val format = when (command.text("format")) {
@@ -742,7 +742,7 @@ object WatchSessions {
     @Serializable private class Session(val sessionId: String)
     @Serializable private class Token(val poToken: String? = null)
     @Serializable
-    private class AudioInput(val picked: Picked? = null, val channelLanguage: String? = null, val dubLanguages: List<String>? = null) {
+    private class AudioInput(val picked: Picked? = null, val channelLanguage: String? = null, val dubLanguages: List<String>? = null, val stableVolume: Boolean = false) {
         @Serializable class Picked(val label: String? = null, val language: String? = null)
     }
 }

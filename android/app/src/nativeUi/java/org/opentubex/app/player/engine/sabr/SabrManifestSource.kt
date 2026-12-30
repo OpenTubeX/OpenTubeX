@@ -25,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.opentubex.app.player.engine.source.SabrManifest
+import org.opentubex.app.player.engine.tracks.AudioStream
 import org.opentubex.app.player.engine.tracks.VideoFormats
 
 /**
@@ -186,7 +187,7 @@ internal class SabrManifestSource(
         if (format.isDubbed || format.isAutoDubbed) roles = roles or C.ROLE_FLAG_DUB
         if (format.isDescriptive) roles = roles or C.ROLE_FLAG_DESCRIBES_VIDEO
         if (format.isSecondary) roles = roles or C.ROLE_FLAG_ALTERNATE
-        val processing = if (format.isDrc) "Stable Volume" else if (format.isVoiceBoost) "Voice Boost" else null
+        val processing = if (format.isDrc) AudioStream.STABLE_VOLUME else if (format.isVoiceBoost) "Voice Boost" else null
         val label = when {
             format.label != null -> if (processing == null) format.label else "${format.label} ($processing)"
             hasProcessedAudio -> processing ?: "Original"

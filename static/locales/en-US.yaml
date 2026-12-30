@@ -1999,6 +1999,7 @@ Settings:
     Remember Volume: "Remember volume"
     Mono Audio: "Mono audio"
     Normalize Loudness: "Normalize loudness"
+    Prefer Stable Volume: "Prefer Stable Volume"
     Auto Select Dubs: "Dub videos in languages you don't read"
     Skip Silence: "Skip silence"
     Enable DLNA Casting: "Enable DLNA casting"
@@ -4408,6 +4409,7 @@ Tooltips:
     Ambient Mode: Blends the video's colors into the area around the player.
     Expanded Ambient Mode: Spreads the glow across the whole window and lets it show through the navigation and the cards around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
+    Prefer Stable Volume: "Plays YouTube's Stable Volume audio track, which evens out loud and quiet parts, when a video has one. Dubbed videos switch to it shortly after they start, and automatic quality then plays at most 1080p. You can still pick another audio track in the player."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
     Parallel Segment Loading: |
       How many video and audio segments to load at once ahead of playback.

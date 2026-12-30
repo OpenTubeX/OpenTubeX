@@ -5,6 +5,9 @@ import { getReadableLanguagesFromSettings } from '../../../helpers/original-text
 import { DUB_ROLES, getAudioTrackLanguage, getDefaultAudioVariants, ORIGINAL_AUDIO } from '../../../helpers/player/defaultAudioTrack'
 import { deduplicateAudioTracks } from '../../../helpers/player/utils'
 
+// In SABR and DASH manifests, whose Voice Boost tracks have the second one too
+const STABLE_VOLUME_ROLES = ['drc', 'enhanced-audio-intelligibility']
+
 /**
  * Chooses the audio track to play, and reports the one that plays and the one the user picks.
  * @param {import('./playerContext').PlayerContext & {
@@ -27,7 +30,8 @@ export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shor
       picked: props.pickedAudioTrack,
       channelLanguage: getChannelAudioLanguage(),
       // The languages the user reads, when dubs replace original audio in other languages
-      dubLanguages: store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null
+      dubLanguages: store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null,
+      stableVolume: store.getters.getPreferStableVolume
     })
   }
 
@@ -40,14 +44,15 @@ export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shor
   function getPreferredAudio() {
     const { label = null, language: pickedLanguage = null } = props.pickedAudioTrack ?? {}
     const preferences = label ? [{ label }] : []
+    const stableVolumeRoles = store.getters.getPreferStableVolume && !props.pickedAudioTrack ? STABLE_VOLUME_ROLES : []
     for (const language of [pickedLanguage, getChannelAudioLanguage()]) {
       if (language === ORIGINAL_AUDIO) break
       if (language === null) continue
-      preferences.push(...['main', ...DUB_ROLES].map(role => ({ language, role })))
+      preferences.push(...[...stableVolumeRoles, 'main', ...DUB_ROLES].map(role => ({ language, role })))
       // Dubs in HLS have no roles. Elsewhere this would also match audio descriptions.
       if (props.manifestMimeType === 'application/x-mpegurl') preferences.push({ language })
     }
-    return [...preferences, { role: 'main' }]
+    return [...preferences, ...[...stableVolumeRoles, 'main'].map(role => ({ role }))]
   }
 
   /**

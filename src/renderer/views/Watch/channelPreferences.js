@@ -89,6 +89,14 @@ export const channelPreferencesMethods = {
   },
 
   /**
+   * @param {string | null} language the language to save for the playing track
+   */
+  handleAudioTrackUpdated(language) {
+    this.currentAudioTrack = language
+    this.audioTrackReported = true
+  },
+
+  /**
    * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
    */
   handleAudioTrackUserSet(track) {

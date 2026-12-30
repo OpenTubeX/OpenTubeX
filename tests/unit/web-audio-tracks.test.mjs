@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ORIGINAL_AUDIO } from '../../src/renderer/helpers/player/defaultAudioTrack.js'
 import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 import { getWebOnlyAudioTracks } from '../../src/renderer/helpers/player/sabrAudioTracks.js'
 import { loadWatch } from '../helpers/watch.mjs'
@@ -8,12 +9,13 @@ const toasts = []
 const { methods, computed } = await loadWatch({
   MANIFEST_TYPE_DASH: 'dash',
   MANIFEST_TYPE_SABR: 'sabr',
+  ORIGINAL_AUDIO,
   applySource,
   autoSaveChannelPreference () {},
   getAudioFormatLoudness: () => ({}),
   getWebOnlyAudioTracks,
   showToast: toast => toasts.push(toast),
-  console: { error () {} },
+  console: { error () {}, warn () {} },
 })
 
 const VOICE_BOOST = { label: 'Voice Boost', language: null }
@@ -24,6 +26,10 @@ function createView (load) {
   return {
     ...methods,
     get webAudioTracks () { return computed.webAudioTracks.call(this) },
+    get webStableVolumeTrack () { return computed.webStableVolumeTrack.call(this) },
+    $store: { getters: { getPreferStableVolume: true } },
+    currentAudioTrack: null,
+    audioTrackReported: false,
     videoId: 'video',
     videoLoadGeneration: 1,
     playbackEngineSwitchGeneration: 0,
@@ -112,4 +118,66 @@ test('the visionOS streams stay when the pick is superseded or its streams fail'
     assert.deepEqual(getState(view), { source: 'visionos', sourceKey: 0, picked: undefined, reloadsWeb: false, pending: null })
     assert.equal(toasts.length, 1)
   }
+})
+
+test('Stable Volume that visionOS lacks replaces the track that plays when the user prefers it', async t => {
+  const english = { audio_track: { display_name: 'English original' }, language: 'en-US', is_original: true }
+  const formats = [
+    { has_audio: true, is_vb: true, ...english },
+    { has_audio: true, is_drc: true, ...english },
+  ]
+  const streams = createWebStreams(false)
+  streams.info.streaming_data.adaptive_formats = formats
+  const STABLE_VOLUME = 'English original (Stable Volume)'
+  /** @param {(view: any) => void} [change] what differs from a video that plays its original audio */
+  const play = async (change, load = Promise.resolve(streams)) => {
+    const view = createView(load)
+    view.webAudio.tracks = getWebOnlyAudioTracks(formats, [])
+    view.handleAudioTrackUpdated('original')
+    change?.(view)
+    view.playPreferredStableVolume()
+    await new Promise(setImmediate)
+    return view
+  }
+  toasts.length = 0
+
+  const switched = await play()
+  assert.deepEqual(getState(switched), { source: 'web', sourceKey: 1, picked: STABLE_VOLUME, reloadsWeb: true, pending: null })
+
+  // As when the WEB streams failed and the page returns to visionOS
+  switched.manifestMimeType = 'dash'
+  assert.equal(switched.webAudioTracks.length, 2)
+  switched.playPreferredStableVolume()
+  assert.equal(switched.pendingWebAudioTrack, null, 'It must not switch again')
+
+  for (const [name, change] of [
+    ['the setting is off', view => { view.$store.getters.getPreferStableVolume = false }],
+    ['the user picked a track', view => view.handleAudioTrackUserSet({ label: 'English original', language: 'original' })],
+    ['a dub plays', view => view.handleAudioTrackUpdated('de-DE')],
+    ['the player has not reported its track', view => { view.audioTrackReported = false }],
+  ]) {
+    await t.test(`not when ${name}`, async () => {
+      assert.equal((await play(change)).manifestSrc, 'visionos')
+    })
+  }
+
+  const { promise, resolve } = Promise.withResolvers()
+  const dubbed = await play(undefined, promise)
+  dubbed.handleAudioTrackUpdated('de-DE')
+  resolve(streams)
+  await new Promise(setImmediate)
+  assert.equal(dubbed.manifestSrc, 'visionos', 'The player changed to a dub while the streams loaded')
+
+  const failed = await play(undefined, Promise.reject(new Error('no token')))
+  assert.deepEqual(getState(failed), { source: 'visionos', sourceKey: 0, picked: undefined, reloadsWeb: false, pending: null })
+  assert.equal(toasts.length, 0, 'The user did not ask for this track')
+
+  const rejected = await play()
+  rejected.performSabrReload = async () => true
+  await rejected.onSabrAttestationFailed({})
+  const next = await play()
+  assert.equal(next.manifestSrc, 'visionos', 'YouTube would interrupt the next videos too')
+  next.handleAudioTrackUserSet(next.webAudioTracks[1])
+  await new Promise(setImmediate)
+  assert.equal(next.manifestSrc, 'web', 'The user can still pick it')
 })

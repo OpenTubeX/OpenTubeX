@@ -1350,6 +1350,7 @@ Settings:
       Cast To: Streyma í
       Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
       Rotate Screen Description: Skiptir öllum skjánum milli lóðréttrar og láréttrar stöðu, jafnvel þegar snúningur er læstur
+    Prefer Stable Volume: "Kjósa Stable Volume"
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
     Data Saver:
       Data Saver: "Gagnasparnaður"
@@ -3235,6 +3236,7 @@ Tooltips:
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
+    Prefer Stable Volume: "Spilar hljóðrásina Stable Volume frá YouTube, sem jafnar háværa og lágværa kafla, þegar myndband hefur hana. Talsett myndbönd skipta yfir á hana stuttu eftir að þau byrja og sjálfvirk gæði eru þá í mesta lagi 1080p. Þú getur áfram valið aðra hljóðrás í spilaranum."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
     Rotate Wide Videos to Landscape in Fullscreen: 'Með „Aðeins með skjáfyllihnappnum“ opnar strok upp skjáfylli í lóðréttri stöðu. Ýttu þar á skjáfyllihnappinn til að snúa í lárétta stöðu.'
   Download Settings:

@@ -1350,6 +1350,7 @@ Settings:
       Cast To: Emitiraj na
       Hide Video Description: Zacrnjuje videozapis dok se nastavlja reproducirati
       Rotate Screen Description: Prebacuje cijeli zaslon između okomitog i vodoravnog prikaza, čak i kad je zakretanje zaključano
+    Prefer Stable Volume: "Daj prednost Stable Volumeu"
     Auto Select Dubs: Reproduciraj sinkronizirano videozapise na jezicima koje ne razumijete
     Data Saver:
       Data Saver: "Ušteda podataka"
@@ -3252,6 +3253,7 @@ Tooltips:
     Enable Timestamp Notes: "Dodaje gumb u reproduktor koji pauzira videozapis i otvara bilješku s poveznicom na trenutačni trenutak te gumb Dodaj oznaku koji sprema trenutak bez pauziranja, pa bilješku možete dodati poslije. Oba imaju i tipkovne prečace. Stranica Bilješke skuplja vaše bilješke po videozapisu, a ondje ih možete uređivati, kopirati kao Markdown, spremiti u datoteku ili ih na računalu dodati u Obsidian."
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
+    Prefer Stable Volume: "Reproducira YouTubeov zvučni zapis Stable Volume, koji ujednačuje glasne i tihe dijelove, kada ga videozapis ima. Sinkronizirani videozapisi prebacuju se na njega ubrzo nakon početka, a automatska kvaliteta tada je najviše 1080p. I dalje možete odabrati drugi zvučni zapis u playeru."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
     Rotate Wide Videos to Landscape in Fullscreen: 'Uz „Samo gumbom za cijeli zaslon” povlačenje prema gore otvara cijeli zaslon u portretnom prikazu. Ondje dodirnite gumb za cijeli zaslon za zakretanje u pejzažni prikaz.'
   Download Settings:

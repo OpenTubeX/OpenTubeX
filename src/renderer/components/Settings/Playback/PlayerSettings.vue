@@ -177,6 +177,12 @@
           :icon="['fas', 'bars-progress']"
         />
         <FtSettingSwitchRow
+          setting="preferStableVolume"
+          :title="t('Settings.Player Settings.Prefer Stable Volume')"
+          :tooltip="t('Tooltips.Player Settings.Prefer Stable Volume')"
+          :icon="['fas', 'sliders']"
+        />
+        <FtSettingSwitchRow
           setting="pauseWhenMuted"
           :title="t('Settings.Player Settings.Pause When Muted')"
           :tooltip="t('Tooltips.Player Settings.Pause When Muted')"

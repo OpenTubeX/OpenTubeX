@@ -1348,6 +1348,7 @@ Settings:
       Cast To: Transmitir para
       Hide Video Description: Deixa o vídeo preto enquanto continua a ser reproduzido
       Rotate Screen Description: Alterna o ecrã inteiro entre vertical e horizontal, mesmo com a rotação bloqueada
+    Prefer Stable Volume: "Preferir Stable Volume"
     Auto Select Dubs: Reproduzir dobrados os vídeos em idiomas que não consegue ler
     Data Saver:
       Data Saver: "Poupança de dados"
@@ -3220,6 +3221,7 @@ Tooltips:
     Enable Timestamp Notes: 'Adiciona ao reprodutor um botão que coloca o vídeo em pausa e abre uma nota com ligação para o momento atual, e um botão Adicionar marcador que guarda o momento sem pausar, para poder adicionar uma nota mais tarde. Ambos têm também atalhos de teclado. A página Notas reúne as suas notas por vídeo, onde pode editá-las, copiá-las como Markdown, guardá-las num ficheiro ou, no computador, adicioná-las ao Obsidian.'
     Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado salta novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para saltar para o capítulo seguinte, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, pelo que repetir o gesto recua pelos capítulos um a um."
+    Prefer Stable Volume: "Reproduz a faixa de áudio Stable Volume do YouTube, que equilibra as partes altas e baixas, quando um vídeo a tem. Os vídeos dobrados mudam para ela pouco depois do início, e a qualidade automática passa então a ser, no máximo, 1080p. Pode continuar a escolher outra faixa de áudio no leitor."
     Auto Select Dubs: Quando o áudio original de um vídeo está num idioma que não consegue ler, reproduz a dobragem num idioma que consegue ler, se existir. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". Pode continuar a escolher outra faixa de áudio no leitor.
     Rotate Wide Videos to Landscape in Fullscreen: 'Com "Apenas com o botão de tela cheia", deslizar para cima abre a tela cheia no modo retrato. Toque no botão de tela cheia ali para girar para paisagem.'
   Download Settings:

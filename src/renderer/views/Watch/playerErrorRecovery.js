@@ -8,6 +8,7 @@ import { isVisionOsStreamUrl, recordVisionOsStreamsRefusal } from '../../helpers
 import { MANIFEST_TYPE_DASH } from '../../helpers/player/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { checkYtDlpPlaybackUrl, invalidateYtDlpPlaybackSource } from '../../helpers/player/ytDlpPlayback'
+import { pausePreferredStableVolume } from './playbackEngine'
 import { MAX_RELOADS_PER_VIDEO, MAX_SABR_RELOADS } from './playbackRecovery'
 
 const ANDROID_HTTP_ERROR_RETRY_DELAY_MS = 750
@@ -802,6 +803,7 @@ export const playerErrorRecoveryMethods = {
   async returnToVisionOsStreams(payload, errorLabel) {
     if (this.manifestMimeType !== MANIFEST_TYPE_SABR || !this.webStreamsAudioLabels.delete(this.videoId)) return false
 
+    pausePreferredStableVolume()
     console.warn(`Returning ${this.videoId} to the visionOS streams, without the picked audio track: ${errorLabel}`)
     this.shortsPlaybackCache.delete(this.getShortsExtractionKey(this.videoId, 'local'))
     return this.performSabrReload(

@@ -259,7 +259,7 @@
               @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
               @video-quality-updated="updateVideoQuality"
               @video-quality-user-set="handleVideoQualityUserSet"
-              @audio-track-updated="value => currentAudioTrack = value"
+              @audio-track-updated="handleAudioTrackUpdated"
               @audio-track-user-set="handleAudioTrackUserSet"
               @subtitles-state-updated="updateSubtitlesState"
               @subtitles-state-user-set="handleSubtitlesStateUserSet"

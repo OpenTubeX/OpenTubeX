@@ -229,6 +229,14 @@
               "icon": ["fas", "bars-progress"]
             },
             {
+              "id": "preferStableVolume",
+              "control": "switch",
+              "settingId": "preferStableVolume",
+              "labelKey": "Settings.Player Settings.Prefer Stable Volume",
+              "tooltipKey": "Tooltips.Player Settings.Prefer Stable Volume",
+              "icon": ["fas", "sliders"]
+            },
+            {
               "id": "pauseWhenMuted",
               "control": "switch",
               "settingId": "pauseWhenMuted",

@@ -4,8 +4,20 @@ import { mapLocalLegacyFormat } from '../../helpers/api/local'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { getWebOnlyAudioTracks } from '../../helpers/player/sabrAudioTracks'
 import { MANIFEST_TYPE_DASH, MANIFEST_TYPE_HLS } from '../../helpers/player/utils'
+import { ORIGINAL_AUDIO } from '../../helpers/player/defaultAudioTrack'
 import { showToast } from '../../helpers/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
+
+const STABLE_VOLUME_RETRY_DELAY_MS = 10 * 60_000
+let stableVolumePausedUntil = 0
+
+/**
+ * YouTube rejects the WEB streams of some sessions after a while, which interrupts the
+ * video, so the next videos don't change to them unless the user picks their tracks.
+ */
+export function pausePreferredStableVolume() {
+  stableVolumePausedUntil = Date.now() + STABLE_VOLUME_RETRY_DELAY_MS
+}
 
 /** Which playback engine and stream formats a video can use, and switching between them. */
 export const playbackEngineComputed = {
@@ -87,6 +99,14 @@ export const playbackEngineComputed = {
       this.manifestMimeType === MANIFEST_TYPE_DASH && this.activeFormat !== 'legacy'
       ? this.webAudio.tracks
       : []
+  },
+  /** The Stable Volume version of the playing track, unless the streams have it or the user picked a track */
+  webStableVolumeTrack: function () {
+    if (!this.audioTrackReported || this.pickedAudioTracks.has(this.videoId)) return null
+
+    const language = this.currentAudioTrack
+    return this.webAudioTracks.find(track => track.isStableVolume &&
+      (language === null || language === ORIGINAL_AUDIO ? track.isOriginal : track.language === language)) ?? null
   },
   audioFormatAvailable: function () {
     if (this.manifestSrc === null) {
@@ -204,18 +224,28 @@ export const playbackEngineMethods = {
     return this.webStreamsAudioLabels.get(videoId)?.has(this.pickedAudioTracks.get(videoId)?.label) === true
   },
 
+  /** Changes to the Stable Volume track that the playing streams lack, when the user prefers it. */
+  playPreferredStableVolume: function () {
+    const track = this.webStableVolumeTrack
+    if (track === null || !this.$store.getters.getPreferStableVolume || Date.now() < stableVolumePausedUntil) return
+    this.playWebAudioTrack({ label: track.label, language: this.currentAudioTrack }, false)
+  },
+
   /**
    * Replaces the visionOS streams with the WEB client's, which have the picked
    * audio track. The current streams keep playing until those have loaded.
    * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
+   * @param {boolean} [pickedByUser] whether to tell the user when the track can't play
    */
-  playWebAudioTrack: async function (track) {
+  playWebAudioTrack: async function (track, pickedByUser = true) {
     this.pendingWebAudioTrack = track
     // Vue wraps the track, so compare with what the page keeps
     const pending = this.pendingWebAudioTrack
     const { webAudio, videoId } = this
     const load = this.captureLoad({ engine: true, format: true })
-    const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0
+    const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0 &&
+      // The player can change to a dub right after it loaded
+      (pickedByUser || this.webStableVolumeTrack?.label === track.label)
     try {
       const { info, poToken, mintPoToken, clientInfo } = await webAudio.load()
       if (!isPending()) return
@@ -239,7 +269,7 @@ export const playbackEngineMethods = {
       this.playbackSourceKey++
     } catch (error) {
       console.error('Could not load the WEB streams of %s for another audio track', videoId, error)
-      if (isPending()) {
+      if (isPending() && pickedByUser) {
         showToast({
           message: this.t('Change Format.Audio formats are not available for this video'),
           icon: ['fas', 'circle-exclamation'],

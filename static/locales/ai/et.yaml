@@ -1217,6 +1217,7 @@ Settings:
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
       Rotate Screen Description: Vahetab täisekraani püst- ja rõhtpaigutuse vahel, isegi kui pööramine on lukus
+    Prefer Stable Volume: "Eelista heliriba Stable Volume"
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
     Data Saver:
       Data Saver: "Andmesääst"
@@ -3092,6 +3093,7 @@ Tooltips:
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
+    Prefer Stable Volume: "Esitab YouTube'i heliriba Stable Volume, mis ühtlustab valjud ja vaiksed kohad, kui videol see on. Dubleeritud videod lülituvad sellele varsti pärast algust ja automaatne kvaliteet on siis kuni 1080p. Mängijas saab endiselt valida teise heliriba."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
     Rotate Wide Videos to Landscape in Fullscreen: 'Valikuga „Ainult täisekraaninupuga“ avab üles pühkimine täisekraani püstpaigutuses. Rõhtpaigutusse pööramiseks puuduta seal täisekraaninuppu.'
   Download Settings:
