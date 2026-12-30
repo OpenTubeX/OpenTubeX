@@ -16,7 +16,7 @@
     :data-video-id="videoData.videoId"
     :data-playlist-item-id="videoData.playlistItemId"
     @keydown="isDraggable && moveRowWithKeyboard(emit, $event, videoData)"
-    @focusin="revealNeighbors"
+    @focusin="revealWindowedNeighbors(shell)"
   >
     <template
       v-if="visible"
@@ -114,7 +114,8 @@ import {
   rememberListItemHeight,
   WINDOWED_LIST_OVERSCAN_PX
 } from '../../helpers/windowedList.js'
-import { revealFirstVisible, vFirstVisible } from '../../helpers/firstVisible'
+import { vFirstVisible } from '../../helpers/firstVisible'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 
 import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
@@ -435,7 +436,7 @@ if (windowed) {
             bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX
         }
         return nearViewport || props.isVideoDragging ||
-          element.contains(document.activeElement) ||
+          element.contains(document.activeElement) || isNextToFocus(element) ||
           hasOpenPopup(element) || !!element.querySelector('[contenteditable="true"]')
       },
       suspended: isSuspended(),
@@ -462,22 +463,13 @@ function onFirstVisible() {
   visible.value = true
 }
 
-// Tab and Shift+Tab skip rows that have not mounted, which leaves the list
-// early. Rows below or above the viewport mount next to the focused one.
-// Enough for the row above and below in a grid, where a remote moves up and down.
-const REVEALED_REMOTE_NEIGHBORS = 8
-
-function revealNeighbors() {
-  let previous = shell.value?.previousElementSibling
-  let next = shell.value?.nextElementSibling
-  const count = store.getters.getTelevision ? REVEALED_REMOTE_NEIGHBORS : 1
-  for (let revealed = 0; revealed < count && (previous || next); revealed++) {
-    revealFirstVisible(previous)
-    revealFirstVisible(next)
-    previous = previous?.previousElementSibling
-    next = next?.nextElementSibling
-  }
-}
+// Community posts never unmount, but mount late like the other rows.
+let stopNeighborFocus = null
+watch(shell, element => {
+  stopNeighborFocus?.()
+  stopNeighborFocus = element ? onWindowedNeighborFocus(element, onFirstVisible) : null
+}, { flush: 'post' })
+onBeforeUnmount(() => stopNeighborFocus?.())
 
 /**
  * @param {string} videoId

@@ -10,6 +10,7 @@
     :data-video-id="data.videoId"
     :data-playlist-item-id="playlistItemId"
     @keydown="canBecomeDraggable && moveRowWithKeyboard(emit, $event, videoData)"
+    @focusin="revealWindowedNeighbors(row)"
   >
     <template
       v-if="visible"
@@ -120,6 +121,7 @@ import { useI18n } from 'vue-i18n'
 import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
 import { hasOpenPopup, observeNestedWindowedListItem, observeWindowedListItem } from '../../helpers/windowedList'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -300,6 +302,7 @@ const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
 // Playlist page rows show 60% of the list thumbnail width. Watch page rows set their own.
 provide(thumbnailSizesKey, computed(() => getThumbnailListSizes(store.state.settings[thumbnailSizeSetting], 0.6)))
 let windowItem = null
+let stopNeighborFocus = null
 const isSuspended = useBrowsingSuspension({
   suspend: () => windowItem?.suspend(),
   resume: () => windowItem?.resume()
@@ -307,6 +310,8 @@ const isSuspended = useBrowsingSuspension({
 watch(row, element => {
   windowItem?.dispose()
   windowItem = null
+  stopNeighborFocus?.()
+  stopNeighborFocus = element ? onWindowedNeighborFocus(element, onFirstVisible) : null
   if (!element) return
   const observe = props.nestedScroller ? observeNestedWindowedListItem : observeWindowedListItem
   windowItem = observe(element, {
@@ -314,7 +319,7 @@ watch(row, element => {
     unmount: height => { shellHeight.value = height; visible.value = false },
     isMounted: () => visible.value,
     isProtected: () => props.isVideoDragging ||
-      element.contains(document.activeElement) ||
+      element.contains(document.activeElement) || isNextToFocus(element) ||
       hasOpenPopup(element),
     suspended: isSuspended(),
     height: shellHeight.value,
@@ -332,7 +337,10 @@ watch(
   () => windowItem?.remeasure(),
   { flush: 'post' }
 )
-onBeforeUnmount(() => windowItem?.dispose())
+onBeforeUnmount(() => {
+  windowItem?.dispose()
+  stopNeighborFocus?.()
+})
 
 async function onFirstVisible() {
   if (visible.value) return
