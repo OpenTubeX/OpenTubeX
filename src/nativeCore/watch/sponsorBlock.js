@@ -53,6 +53,7 @@ export function useNativeSponsorBlock({ props, emit, playerState, command }) {
     container: ref(null),
     video,
     isLive: computed(() => props.isLive),
+    playbackEnded: computed(() => report.ended),
     getPlayer: () => ({ seekRange }),
     getUi: () => ({ getControls: () => ({ hideSettingsMenus: () => {} }) }),
     playbackState: { accumulatedSeekSeconds: 0 },

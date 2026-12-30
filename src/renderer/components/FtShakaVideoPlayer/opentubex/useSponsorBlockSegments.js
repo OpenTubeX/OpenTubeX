@@ -33,6 +33,7 @@ export function useSponsorBlockSegments({
   container,
   video,
   isLive,
+  playbackEnded,
   getPlayer,
   getUi,
   playbackState,
@@ -193,6 +194,7 @@ export function useSponsorBlockSegments({
     hardwareKeyboardAttached,
     isLive,
     locale,
+    playbackEnded,
     props,
     refreshSponsorBlockMarkers,
     resetAccumulatedSeek: () => {
@@ -222,6 +224,7 @@ export function useSponsorBlockSegments({
     closeSponsorBlockInfo,
     emitSponsorBlockInfoState,
     formatSponsorBlockToastCategories,
+    getSponsorBlockPlaybackPosition,
     getSponsorBlockToastColors,
     promptSponsorBlockSegments,
     refreshSponsorBlockContributionStats,
@@ -328,6 +331,13 @@ export function useSponsorBlockSegments({
         removeSponsorBlockToast(uuid)
       }
     }
+  }
+
+  /** Playback has left every segment once the video ends, also those whose times run past it. */
+  function leaveSponsorBlockSegments() {
+    syncPromptSponsorBlockSegments(Infinity)
+    syncSponsorBlockMuteSegments(Infinity)
+    releaseLeftUnskippedSponsorBlockSegments(Infinity)
   }
 
   /**
@@ -453,7 +463,7 @@ export function useSponsorBlockSegments({
   })
 
   watch(() => props.sponsorBlockAutoSkipDisabled, disabled => {
-    syncSponsorBlockMuteSegments(video.value?.currentTime ?? 0, !disabled)
+    syncSponsorBlockMuteSegments(getSponsorBlockPlaybackPosition(), !disabled)
     scheduleSponsorBlockSkip()
   })
 
@@ -462,7 +472,7 @@ export function useSponsorBlockSegments({
     if (whitelisted) {
       promptSponsorBlockSegments.value = []
     } else if (useSponsorBlock.value && seeking.canSeek()) {
-      syncPromptSponsorBlockSegments(video.value?.currentTime ?? 0)
+      syncPromptSponsorBlockSegments(getSponsorBlockPlaybackPosition())
     }
   })
 
@@ -521,6 +531,7 @@ export function useSponsorBlockSegments({
     skippedSponsorBlockSegments,
     setupSponsorBlock,
     releaseLeftUnskippedSponsorBlockSegments,
+    leaveSponsorBlockSegments,
     skipSponsorBlockSegments,
     clampRewindToSponsorBlockSkips,
     toggleFullscreenSponsorBlock,

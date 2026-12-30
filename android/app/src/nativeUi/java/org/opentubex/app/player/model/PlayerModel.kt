@@ -103,7 +103,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     }
     /** The time that the [captions] count in. */
     val captionPosition: Double get() = if (captions.usesMediaTime) controller.mediaPosition else controller.position
-    val sponsorBlock = SponsorBlockPlayer(::controller)
+    val sponsorBlock = SponsorBlockPlayer(::controller, onViewerSeek = { endsHere = false })
     val controls = ControlsState()
     val seeking = Seeking(this)
     val popup = ValuePopup()

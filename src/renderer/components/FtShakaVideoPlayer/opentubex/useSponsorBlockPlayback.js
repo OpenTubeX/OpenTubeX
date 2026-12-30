@@ -66,6 +66,7 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   hardwareKeyboardAttached: import('vue').Ref<boolean>,
  *   isLive: import('vue').Ref<boolean>,
  *   locale: import('vue').Ref<string>,
+ *   playbackEnded: import('vue').Ref<boolean>,
  *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockChannelWhitelisted: boolean, sponsorBlockInfoOpen: boolean },
  *   refreshSponsorBlockMarkers: () => void,
  *   resetAccumulatedSeek: () => void,
@@ -95,6 +96,7 @@ export function useSponsorBlockPlayback({
   hardwareKeyboardAttached,
   isLive,
   locale,
+  playbackEnded,
   props,
   refreshSponsorBlockMarkers,
   resetAccumulatedSeek,
@@ -305,9 +307,17 @@ export function useSponsorBlockPlayback({
     updateSponsorBlockHighlightState(0)
   }
 
+  /**
+   * The end of the video is behind every segment, as the times of some run past it.
+   * @returns {number}
+   */
+  function getSponsorBlockPlaybackPosition() {
+    return playbackEnded.value ? Infinity : video.value?.currentTime ?? 0
+  }
+
   function syncSponsorBlockPlaybackState() {
     if (useSponsorBlock.value && canSeek()) {
-      const currentTime = video.value?.currentTime ?? 0
+      const currentTime = getSponsorBlockPlaybackPosition()
       syncPromptSponsorBlockSegments(currentTime)
       updateSponsorBlockHighlightState(currentTime)
       syncSponsorBlockMuteSegments(currentTime, !props.sponsorBlockAutoSkipDisabled)
@@ -1477,6 +1487,7 @@ export function useSponsorBlockPlayback({
     getSponsorBlockPromptActionLabel,
     getSponsorBlockPromptLabel,
     getSponsorBlockPromptTimeLabel,
+    getSponsorBlockPlaybackPosition,
     getSponsorBlockSeekBarTooltipLabel,
     getSponsorBlockToastActionLabel,
     getSponsorBlockActionIcon,

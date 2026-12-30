@@ -10,6 +10,7 @@ import java.util.Locale
 import kotlin.math.ceil
 import org.opentubex.app.core.Translations
 import org.opentubex.app.player.engine.PlayerController
+import org.opentubex.app.player.engine.PlayerState
 
 /** A card about a segment that was skipped or muted, or that can be. */
 @Stable
@@ -37,7 +38,7 @@ class SegmentNotice(val uuid: String, val kind: Kind) {
  * a marker of the player stops exactly at the next segment.
  */
 @Stable
-class SponsorBlockPlayer internal constructor(private val controller: () -> PlayerController) {
+class SponsorBlockPlayer internal constructor(private val controller: () -> PlayerController, private val onViewerSeek: () -> Unit) {
     val notices = mutableStateListOf<SegmentNotice>()
     var highlight: Segment? by mutableStateOf(null)
         private set
@@ -98,8 +99,12 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
         playback = SegmentPlayback()
     }
 
-    /** Playback is at [position], or the time of a notice went on. */
-    fun update(position: Double, isPlaying: Boolean) {
+    /** The end of the video is behind every segment, as the times of some run past it. */
+    private fun placeOf(position: Double) = if (controller().state.value.phase == PlayerState.Phase.ENDED) Double.POSITIVE_INFINITY else position
+
+    /** Playback is at [seconds], or the time of a notice went on. */
+    fun update(seconds: Double, isPlaying: Boolean) {
+        val position = placeOf(seconds)
         val now = SystemClock.elapsedRealtime()
         if (isPlaying && showsHighlightLabel && highlight != null) {
             highlightLabelMs -= (now - lastTickMs).coerceIn(0, 1000)
@@ -128,6 +133,12 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
         if (!isActive || !playback.automatic) return target
         val skipped = playback.segments.filter { !it.isPoint && !it.isMute && it.behavior == Segment.Behavior.AutoSkip && it.uuid !in kept && it.endTime > target && !SegmentRules.isBeforeEnd(now, it.endTime) }
         return maxOf(target, minOf(skipped.maxOfOrNull(Segment::endTime) ?: target, now))
+    }
+
+    /** The viewer goes somewhere with a notice or a segment, which leaves no trace in the seek history. */
+    private fun goTo(seconds: Double) {
+        onViewerSeek()
+        controller().seekTo(seconds, byViewer = false)
     }
 
     private fun skip(position: Double) {
@@ -211,8 +222,8 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
     fun muteNow(uuid: String, start: Double, end: Double) {
         mutedByViewer += uuid
         unmutedByViewer -= uuid
-        val position = controller().position
-        if (position < start || position >= end) controller().seekTo(start, byViewer = false)
+        val position = placeOf(controller().position)
+        if (position < start || position >= end) goTo(start)
         update(if (position < start || position >= end) start else position, isPlaying = false)
     }
 
@@ -274,11 +285,10 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
 
     /** The button of a notice. */
     fun act(notice: SegmentNotice) {
-        val controller = controller()
         when (notice.kind) {
             SegmentNotice.Kind.Prompt -> acceptPrompt(notice)
             SegmentNotice.Kind.Highlight -> {
-                notice.returnTo?.let { controller.seekTo(it, byViewer = false) }
+                notice.returnTo?.let(::goTo)
                 close(notice)
             }
             SegmentNotice.Kind.Muted -> {
@@ -290,7 +300,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
                     mutedByViewer -= notice.uuid
                 }
                 notice.isUndone = !notice.isUndone
-                syncMutes(controller.position)
+                syncMutes(controller().position)
             }
             SegmentNotice.Kind.Skipped -> if (notice.isUndone) skipAgain(notice) else undoSkip(notice)
         }
@@ -304,7 +314,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
             syncMutes(controller().position)
             return
         }
-        controller().seekTo(minOf(segment.endTime, controller().state.value.durationSeconds ?: segment.endTime), byViewer = false)
+        goTo(minOf(segment.endTime, controller().state.value.durationSeconds ?: segment.endTime))
         if (playback.notices) showSkipped(listOf(segment))
     }
 
@@ -315,7 +325,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
             kept[segment.uuid] = range
             dismiss(segment.uuid)
         }
-        controller().seekTo(range.start, byViewer = false)
+        goTo(range.start)
         notice.isUndone = true
         notice.hidesAtMs = null
         notice.isPaused = false
@@ -328,7 +338,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
             kept -= segment.uuid
             dismiss(segment.uuid)
         }
-        controller().seekTo(minOf(segments.maxOf(Segment::endTime), controller().state.value.durationSeconds ?: Double.MAX_VALUE), byViewer = false)
+        goTo(minOf(segments.maxOf(Segment::endTime), controller().state.value.durationSeconds ?: Double.MAX_VALUE))
         notice.isUndone = false
         startCountdown(notice)
     }
@@ -336,7 +346,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
     fun skipToHighlight() {
         val segment = highlight ?: return
         val from = controller().position
-        controller().seekTo(segment.startTime, byViewer = false)
+        goTo(segment.startTime)
         highlight = null
         if (!playback.notices) return
         notices += SegmentNotice(segment.uuid, SegmentNotice.Kind.Highlight).apply {

@@ -122,7 +122,6 @@ test('the ended event keeps an eligible detached mini player and reveals replay'
     shortsPaused: ref(false),
     playbackEnded: ref(false),
     isMobilePlayer: () => false,
-    promptSponsorBlockSegments: ref([]),
   })
   handleEnded()
   assert.equal(player.scrollMiniPlayerActive.value, true)
