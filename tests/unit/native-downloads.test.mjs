@@ -181,7 +181,7 @@ test('swipes save and link what a download is of, also without its files', async
   const downloads = {
     video: { ...record, id: 101, videoId: 'swipevideo1', availability: 'missing', files: [{ ...file('swipevideo1'), title: 'Video', available: false }] },
     playlist: { ...record, id: 102, playlistId: 'PLswipe', files: ['swipevideo2', 'swipevideo3', 'swipevideo3'].map(file) },
-    own: { ...record, id: 103, playlistKey: 'mine', files: ['swipevideo4', 'swipevideo5'].map(file) },
+    own: { ...record, id: 103, playlistKey: 'mine', files: [file('swipevideo4')] },
     media: { ...record, id: 104, title: 'Episode', retryPayload: { externalUrl: 'https://media.example/episode.mp3?utm_source=feed' }, files: [{ ...file('episode'), path: '/episode.mp3' }] },
     running: { ...record, id: 105, status: 'downloading', playlistId: 'PLswipe', files: [file('swipevideo2')] },
   }
@@ -225,7 +225,7 @@ test('swipes save and link what a download is of, also without its files', async
     'https://www.youtube.com/playlist?list=PLswipe',
   ])
   assert.notEqual(await swipe('share', downloads.video), null)
-  // A user playlist has no address, and a running one lacks some of its videos.
+  // A user playlist has no address, also when only one of its videos was downloaded, and a running one lacks some of its videos.
   assert.equal(await swipe('share', downloads.own), null)
   assert.equal(await swipe('addToPlaylist', downloads.running), null)
 })

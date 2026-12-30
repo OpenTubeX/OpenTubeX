@@ -56,9 +56,14 @@ function downloadPlaylistEntries(download) {
     })
     return entry ? [{ ...entry, authorId: saved?.authorId || entry.authorId }] : []
   }
+  /** @type {Map<string, any>} */
+  const files = new Map()
+  for (const file of download.files ?? []) {
+    if (!files.has(file.videoId)) files.set(file.videoId, file)
+  }
   return downloadVideoIds(download).map(videoId => {
     const saved = savedDetails(videoId)
-    const file = download.files?.find(file => file.videoId === videoId)
+    const file = files.get(videoId)
     return {
       videoId,
       title: saved?.title || (file ? downloadFileTitle(download, file) : download.title) || videoId,
@@ -128,8 +133,8 @@ async function toggleBookmarkedVideos(entries, playlist, saved, t) {
  */
 function downloadShareUrl(download) {
   if (isExternalMediaDownload(download)) return removeTrackingParameters(download.retryPayload.externalUrl)
-  if (isPlaylistDownload(download) && download.playlistId) {
-    return `https://www.youtube.com/playlist?list=${encodeURIComponent(download.playlistId)}`
+  if (isPlaylistDownload(download)) {
+    return download.playlistId ? `https://www.youtube.com/playlist?list=${encodeURIComponent(download.playlistId)}` : null
   }
   const videoIds = downloadVideoIds(download)
   return videoIds.length === 1 ? getYoutubeVideoShareUrl(videoIds[0]) : null
