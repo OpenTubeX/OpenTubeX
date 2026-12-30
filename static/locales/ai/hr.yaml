@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} je premješten na položaj {position} od {total}.'
   Nothing here yet: Ovdje još nema ničega
   Empty description: Videozapisi koje pokrenete, popisi za reprodukciju koje koristite, preuzimanja i podsjetnici pojavit će se ovdje.
+  All sections hidden: Svi su odjeljci skriveni
+  All sections hidden description: Prilagodite početnu stranicu kako biste ponovno prikazali odjeljak.
   Hide subscribed channels: Sakrij pretplaćene kanale
   Hide subscribed channels description: Skriva videozapise s kanala na koje ste pretplaćeni kako bi novi kanali dobili više prostora.
 Subscriptions:

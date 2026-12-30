@@ -74,6 +74,8 @@ Home Page:
   Section moved: Sekcja {section} została przeniesiona na pozycję {position} z {total}.
   Nothing here yet: Jeszcze nic tu nie ma
   Empty description: Tutaj pojawią się rozpoczęte filmy, używane playlisty, pobrane pliki i przypomnienia.
+  All sections hidden: Wszystkie sekcje są ukryte
+  All sections hidden description: Dostosuj stronę główną, aby ponownie wyświetlić sekcję.
   Hide subscribed channels: Ukryj subskrybowane kanały
   Hide subscribed channels description: Ukrywa filmy z kanałów, które subskrybujesz, aby nowe kanały miały więcej miejsca.
 Subscriptions:

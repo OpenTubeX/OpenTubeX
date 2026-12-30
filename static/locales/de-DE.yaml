@@ -185,6 +185,8 @@ Home Page:
   Section moved: '{section} wurde an Position {position} von {total} verschoben.'
   Nothing here yet: Hier ist noch nichts
   Empty description: Begonnene Videos, verwendete Playlists, Downloads und Erinnerungen erscheinen hier.
+  All sections hidden: Alle Bereiche sind ausgeblendet
+  All sections hidden description: Passe die Startseite an, um wieder einen Bereich anzuzeigen.
 
 Subscriptions:
   Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.

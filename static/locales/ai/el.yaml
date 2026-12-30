@@ -220,6 +220,8 @@ Home Page:
   Section moved: 'Το {section} μετακινήθηκε στη θέση {position} από {total}.'
   Nothing here yet: Δεν υπάρχει τίποτα εδώ ακόμη
   Empty description: Τα βίντεο που αρχίζετε, οι λίστες αναπαραγωγής που χρησιμοποιείτε, οι λήψεις και οι υπενθυμίσεις θα εμφανίζονται εδώ.
+  All sections hidden: Όλες οι ενότητες είναι κρυφές
+  All sections hidden description: Προσαρμόστε την αρχική για να εμφανίσετε ξανά μια ενότητα.
   Hide subscribed channels: Απόκρυψη καναλιών συνδρομών
   Hide subscribed channels description: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι, ώστε τα νέα κανάλια να έχουν περισσότερο χώρο.
 Subscriptions:

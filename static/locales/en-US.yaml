@@ -405,6 +405,8 @@ Home Page:
   Section moved: '{section} moved to position {position} of {total}.'
   Nothing here yet: Nothing here yet
   Empty description: Videos you start, playlists you use, downloads, and reminders will appear here.
+  All sections hidden: All sections are hidden
+  All sections hidden description: Customize Home to show a section again.
 
 Subscriptions:
   '{channel} is live': '{channel} is live'

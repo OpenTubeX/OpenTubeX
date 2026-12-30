@@ -273,6 +273,8 @@ Home Page:
   Section moved: 'S''ha mogut {section} a la posició {position} de {total}.'
   Nothing here yet: Encara no hi ha res
   Empty description: Aquí apareixeran els vídeos que comenceu, les llistes de reproducció que utilitzeu, les baixades i els recordatoris.
+  All sections hidden: Totes les seccions estan ocultes
+  All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
