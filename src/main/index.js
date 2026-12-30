@@ -1479,7 +1479,7 @@ function runApp() {
       }
     }
     startupWindowsCreated = true
-    startupWindows.resolve()
+    startupWindows.resolve(firstWindow)
 
     if (startupUrl) {
       if (directStartupUrl === null || savedSessions.length > 0) {
@@ -1540,6 +1540,7 @@ function runApp() {
 
   const htmlFullscreenWindowIds = new Set()
   // Windows opened while the app runs show right away; see createWindow.
+  /** @type {PromiseWithResolvers<BrowserWindow>} the first of them, once all are open */
   const startupWindows = Promise.withResolvers()
   let startupWindowsCreated = false
 
@@ -2579,9 +2580,10 @@ function runApp() {
    * Opens what another app passes while this one runs.
    * @param {import('./openUrl').OpenTarget} target
    * @param {boolean} inNewWindow
+   * @param {BrowserWindow | null} [window]
    */
-  async function openInRunningApp(target, inNewWindow) {
-    const hasWindow = mainWindow && mainWindow.webContents
+  async function openInRunningApp(target, inNewWindow, window = mainWindow) {
+    const hasWindow = window && window.webContents
     if (inNewWindow || !hasWindow) {
       await createWindowForOpenUrl(target, {
         ...(hasWindow && { replaceMainWindow: false }),
@@ -2589,22 +2591,23 @@ function runApp() {
       })
       return
     }
-    showWindowForUrl(mainWindow)
-    openUrlInWindow(mainWindow, target, { reuseEmptyRootTab: typeof target !== 'string' })
+    showWindowForUrl(window)
+    openUrlInWindow(window, target, { reuseEmptyRootTab: typeof target !== 'string' })
   }
 
   // Of the files that are being collected, as a window can open meanwhile
   let filesStartApp = false
   let filesNeedNewWindow = false
   const collectSystemFiles = createFileCollector(async paths => {
-    // The files that the app starts with open in its first window
-    const asksForWindow = !filesStartApp
+    const startsApp = filesStartApp
     const needsNewWindow = filesNeedNewWindow
     filesStartApp = false
     filesNeedNewWindow = false
-    const inNewWindow = asksForWindow && (needsNewWindow || await readSetting('openDeepLinksInNewWindow'))
-    await startupWindows.promise
-    await openInRunningApp(await getLocalFiles().add(paths), inNewWindow)
+    const inNewWindow = !startsApp && (needsNewWindow || await readSetting('openDeepLinksInNewWindow'))
+    const firstWindow = await startupWindows.promise
+    const files = await getLocalFiles().add(paths)
+    // The files that the app starts with open in its first window, even if another one has the focus
+    await openInRunningApp(files, inNewWindow, startsApp && !firstWindow.isDestroyed() ? firstWindow : mainWindow)
   })
   /** @param {string[]} paths @param {boolean} [inNewWindow] */
   function openSystemFiles(paths, inNewWindow = false) {

@@ -2,6 +2,7 @@
 import { getLocalFileId } from '../../localFiles.js'
 import { localFiles } from '../platform/localFiles.js'
 import { readStoredJson, writeStored } from './deviceStorage.js'
+import { withLock } from './locks.js'
 
 /**
  * The local files that were played, with where each one was left. They stay on
@@ -19,6 +20,8 @@ import { readStoredJson, writeStored } from './deviceStorage.js'
 
 const STORAGE_KEY = 'opentubex-local-files'
 const MAX_RECORDS = 200
+// Clearing must not drop a file that another window starts to play meanwhile
+const SAVED_FILES_LOCK = 'opentubex-saved-local-files'
 
 /** @param {string | null} scope */
 const storageKey = scope => scope === null ? STORAGE_KEY : `${STORAGE_KEY}:${scope}`
@@ -103,7 +106,7 @@ async function readUsedLocalFileIds(queue) {
 export async function rememberLocalFiles(ids, queue) {
   if (!localFiles?.remembers) return
   try {
-    await localFiles.remember(ids, await readUsedLocalFileIds(queue))
+    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(ids, await readUsedLocalFileIds(queue)))
   } catch (error) {
     // Error messages can name paths, which logs must not
     console.error('Could not remember the opened files', error?.name)
@@ -118,7 +121,7 @@ export async function rememberLocalFiles(ids, queue) {
 export async function clearLocalFileRecords(scope, queue) {
   writeStored(storageKey(scope), null)
   try {
-    await localFiles?.keepOnly(await readUsedLocalFileIds(queue))
+    await withLock(SAVED_FILES_LOCK, async () => localFiles?.keepOnly(await readUsedLocalFileIds(queue)))
   } catch (error) {
     console.error('Could not forget the local files', error?.name)
   }

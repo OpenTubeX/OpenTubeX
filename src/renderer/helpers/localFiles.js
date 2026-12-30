@@ -77,7 +77,9 @@ export async function openLocalFiles(files, tabId = null) {
  * @param {() => Promise<LocalFile[] | null>} request resolves to null when the user cancels
  */
 export async function requestLocalFiles(request) {
-  const tabId = store.getters.getPresentedTabId ?? store.getters.getActiveTabId
+  const { getters } = store
+  const tabId = getters.getPresentedTabId ?? getters.getActiveTabId
+  const scope = getters.getActiveDataScope
   /** @type {LocalFile[] | null} */
   let files = []
   try {
@@ -86,8 +88,8 @@ export async function requestLocalFiles(request) {
     // Error messages can name paths, which logs must not
     console.error('Could not read the opened files', /** @type {Error} */ (error)?.name)
   }
-  // The user can also close the tab meanwhile
-  if (files !== null && store.getters.getTabById(tabId) !== null) await openLocalFiles(files, tabId)
+  // The user can also close the tab or switch to a profile with other data meanwhile
+  if (files !== null && getters.getTabById(tabId) !== null && getters.getActiveDataScope === scope) await openLocalFiles(files, tabId)
 }
 
 /** The recent files of the shown profile, the last played first. */
