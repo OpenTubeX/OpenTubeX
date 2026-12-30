@@ -10,6 +10,7 @@ import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { useWatchPageLayout } from '../../composables/useWatchPageLayout'
 import { vPanelSlots } from '../../directives/vPanelSlots'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
@@ -756,8 +757,8 @@ export default defineComponent({
       if (this.tvLayout) return 'fullwindow_always_on'
       const mode = this.$store.getters.getDefaultViewingMode
       // Android offers its rotation fullscreen, which needs no user gesture.
-      const capacitorModes = process.env.IS_IOS ? ['theatre'] : ['theatre', 'fullscreen', 'fullscreen_always_on']
-      return process.env.IS_CAPACITOR && !capacitorModes.includes(mode)
+      const mobileModes = process.env.IS_ANDROID ? ['theatre', 'fullscreen', 'fullscreen_always_on'] : ['theatre']
+      return usesMobilePlayer && !mobileModes.includes(mode)
         ? 'default'
         : mode
     },
