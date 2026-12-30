@@ -4302,6 +4302,8 @@ Restart Confirmation:
 Video Hidden From Lists: Vídeo agochado da busca, das recomendacións e das subscricións
 Video Shown In Lists Again: O vídeo volve amosarse na busca, nas recomendacións e nas subscricións
 Local Files:
+  No Sound: 'Este ficheiro reprodúcese sen son. O seu formato de audio non é compatible.'
+  No Picture: 'Este ficheiro reprodúcese sen imaxe. O seu formato de vídeo non é compatible.'
   Open File: 'Abrir ficheiro'
   Description: 'Os ficheiros quedan neste dispositivo e nunca aparecen no teu historial.'
   Choose Files: 'Escoller ficheiros'

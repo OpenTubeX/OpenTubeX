@@ -4237,6 +4237,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video aramadan, önerilerden ve aboneliklerden gizlendi
 Video Shown In Lists Again: Video aramada, önerilerde ve aboneliklerde yeniden gösteriliyor
 Local Files:
+  No Sound: 'Bu dosya ses olmadan oynatılıyor. Ses biçimi desteklenmiyor.'
+  No Picture: 'Bu dosya görüntü olmadan oynatılıyor. Video biçimi desteklenmiyor.'
   Open File: 'Dosya aç'
   Description: 'Dosyalar bu cihazda kalır ve geçmişinizde hiçbir zaman görünmez.'
   Choose Files: 'Dosyaları seç'

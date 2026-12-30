@@ -4246,6 +4246,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
 Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù
 Local Files:
+  No Sound: 'Lennet e vez ar restr-mañ hep son. N’eo ket skoret he furmad klevet.'
+  No Picture: 'Lennet e vez ar restr-mañ hep skeudenn. N’eo ket skoret he furmad video.'
   Open File: 'Digeriñ ur restr'
   Description: 'Chom a ra ar restroù war an trevnad-mañ ha biken ne zeuont war wel en ho roll istor.'
   Choose Files: 'Dibab restroù'

@@ -4203,6 +4203,8 @@ Restart Confirmation:
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das inscrições
 Video Shown In Lists Again: Vídeo exibido novamente na pesquisa, nas recomendações e nas inscrições
 Local Files:
+  No Sound: 'Este arquivo é reproduzido sem som. O formato de áudio não é compatível.'
+  No Picture: 'Este arquivo é reproduzido sem imagem. O formato de vídeo não é compatível.'
   Open File: 'Abrir arquivo'
   Description: 'Os arquivos ficam neste dispositivo e nunca aparecem no seu histórico.'
   Choose Files: 'Escolher arquivos'

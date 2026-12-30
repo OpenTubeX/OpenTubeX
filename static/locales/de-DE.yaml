@@ -4729,6 +4729,8 @@ CommandPalette:
     Active Profile: Dies ist das aktive Profil
     Video: Öffne zuerst ein Video
 Local Files:
+  No Sound: 'Diese Datei wird ohne Ton abgespielt. Ihr Audioformat wird nicht unterstützt.'
+  No Picture: 'Diese Datei wird ohne Bild abgespielt. Ihr Videoformat wird nicht unterstützt.'
   Open File: 'Datei öffnen'
   Description: 'Dateien bleiben auf diesem Gerät und erscheinen nie in deinem Verlauf.'
   Choose Files: 'Dateien auswählen'

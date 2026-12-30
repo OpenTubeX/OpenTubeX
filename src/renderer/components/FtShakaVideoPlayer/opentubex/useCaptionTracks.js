@@ -9,6 +9,7 @@ import { getPreferredCaption } from '../../../../captionLanguages'
 import {
   createLocalCaption,
   decodeLocalCaption,
+  isLocalCaptionUrl,
   LOCAL_CAPTION_FILE_TYPES,
   normalizeLocalCaptionText,
 } from '../../../helpers/player/localCaptions'
@@ -342,9 +343,9 @@ export function useCaptionTracks({
     const translated = isTranslatedCaptionUrl(caption.url)
     // Shaka parses YouTube's styled format itself, while track elements only read WebVTT
     const styledUrl = toStyledYouTubeCaptionUrl(caption.url)
-    // Shaka would load other formats of native tracks right away, so a translation or styled captions
-    // start as an empty WebVTT track, which they replace once they are shown.
-    const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url)
+    // Shaka would load other formats of native tracks right away, so a translation, styled captions and
+    // those in a local file start as an empty WebVTT track, which they replace once they are shown.
+    const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url || isLocalCaptionUrl(caption.url))
     const url = nativeTrack
       ? createTrackUrl('WEBVTT\n\n')
       : translated

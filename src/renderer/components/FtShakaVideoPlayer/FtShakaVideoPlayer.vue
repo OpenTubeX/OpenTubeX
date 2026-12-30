@@ -353,6 +353,7 @@
         :chapters-kind="chaptersKind"
         :current-chapter-index="currentChapterIndex"
         :thumbnail="thumbnail"
+        :hide-links="getLocalFileId(externalUrl) !== null"
       />
       <PlayerStatsOverlay
         :player-stats="playerStats"
@@ -471,6 +472,7 @@ import LightsOffOverlay from './LightsOffOverlay.vue'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { showToast } from '../../helpers/utils'
+import { getLocalFileId } from '../../../localFiles.js'
 import { lockCurrentOrientation, setLandscapeOrientation } from '../../helpers/capacitorUi'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
 import { GAMEPAD_ACTION_EVENT } from '../../helpers/gamepadNavigation'

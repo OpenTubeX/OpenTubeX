@@ -33,6 +33,7 @@
       :current-chapter-index="currentChapterIndex"
       :fallback-thumbnail="fallbackThumbnail"
       :looped-chapter-index="loopedChapterIndex"
+      :hide-links="hideLinks"
       themed-sync-button
       :list-size="listSize"
       @copy-timestamp="emit('copy-timestamp', $event)"
@@ -62,7 +63,8 @@ defineProps({
   currentChapterIndex: { type: Number, required: true },
   chapterThumbnails: { type: Array, default: () => [] },
   fallbackThumbnail: { type: String, default: '' },
-  loopedChapterIndex: { type: Number, default: null }
+  loopedChapterIndex: { type: Number, default: null },
+  hideLinks: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close', 'copy-timestamp', 'loop-chapter', 'timestamp-event'])
 const { t } = useI18n()

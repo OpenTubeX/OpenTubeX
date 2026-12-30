@@ -1,6 +1,7 @@
 import { isYouTubeSubtitleUrl, srtToWebVtt, toTimedAutomaticCaptionUrl } from '../../../youtubeSubtitle.js'
 import { isLiteBuild } from '../ytDlpCapabilities.js'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses.js'
+import { getLocalCaptionRequestUrl, isLocalCaptionUrl } from './localCaptions.js'
 import { getCaptionTranslationLanguage, getTranslatedCaptionUrl } from './captionTranslation.js'
 
 export function shouldUseSubtitleCookies(url, getters) {
@@ -71,6 +72,7 @@ const skippedDownloads = new WeakSet()
  * @returns {Promise<string>}
  */
 export async function getSubtitleRequestUrl(url, getters, bridge, translate = translateWithService, { automatic = false } = {}) {
+  if (isLocalCaptionUrl(url)) return getLocalCaptionRequestUrl(url)
   const translationLanguage = getCaptionTranslationLanguage(url)
   // A track is translated by one service, even if the setting changes while it loads.
   const service = getters.getTranslationService

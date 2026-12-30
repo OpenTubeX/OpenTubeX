@@ -4301,6 +4301,8 @@ Restart Confirmation:
 Video Hidden From Lists: הסרטון הוסתר מהחיפוש, מההמלצות ומהמינויים
 Video Shown In Lists Again: הסרטון מוצג שוב בחיפוש, בהמלצות ובמינויים
 Local Files:
+  No Sound: 'הקובץ הזה מתנגן ללא קול. פורמט השמע שלו לא נתמך.'
+  No Picture: 'הקובץ הזה מתנגן ללא תמונה. פורמט הווידאו שלו לא נתמך.'
   Open File: 'פתיחת קובץ'
   Description: 'הקבצים נשארים במכשיר הזה ואף פעם לא מופיעים בהיסטוריה שלך.'
   Choose Files: 'בחירת קבצים'

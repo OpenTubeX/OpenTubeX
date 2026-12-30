@@ -4254,6 +4254,8 @@ Restart Confirmation:
 Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
 Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum
 Local Files:
+  No Sound: 'Þessi skrá spilast án hljóðs. Hljóðsnið hennar er ekki stutt.'
+  No Picture: 'Þessi skrá spilast án myndar. Myndbandssnið hennar er ekki stutt.'
   Open File: 'Opna skrá'
   Description: 'Skrár haldast á þessu tæki og birtast aldrei í ferlinum þínum.'
   Choose Files: 'Velja skrár'

@@ -2,13 +2,20 @@
 export const LOCAL_CAPTION_FILE_TYPES = Object.freeze({
   'text/vtt': '.vtt',
   'application/x-subrip': '.srt',
+  'text/x-ssa': ['.ass', '.ssa'],
 })
 
 /** The MIME types Shaka's text parsers are registered for */
 const MIME_TYPES_BY_EXTENSION = Object.freeze({
   vtt: 'text/vtt',
   srt: 'text/srt',
+  // Converted by `normalizeLocalCaptionText`
+  ass: 'text/vtt',
+  ssa: 'text/vtt',
 })
+
+/** @param {string} fileName */
+const getExtension = fileName => fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : ''
 
 /**
  * Many subtitle files are older than UTF-8. Without a byte order mark, text that
@@ -27,14 +34,15 @@ export function decodeLocalCaption(bytes) {
 
 /**
  * Shaka's SRT parser only reads comma milliseconds and splits cues on empty lines,
- * other players also accept dot milliseconds and blank lines with spaces.
+ * other players also accept dot milliseconds and blank lines with spaces. It has no
+ * parser for SubStation Alpha, which becomes WebVTT.
  * @param {string} fileName
  * @param {string} text
  */
 export function normalizeLocalCaptionText(fileName, text) {
-  if (!fileName.toLowerCase().endsWith('.srt')) {
-    return text
-  }
+  const extension = getExtension(fileName)
+  if (extension === 'ass' || extension === 'ssa') return ssaToWebVtt(text)
+  if (extension !== 'srt') return text
 
   return text
     .replaceAll(/\r\n?/g, '\n')
@@ -56,8 +64,7 @@ export function normalizeLocalCaptionText(fileName, text) {
  * @returns {{ url: string, label: string, language: string, mimeType: string } | null} null for unsupported file types
  */
 export function createLocalCaption(fileName, text, usedLabels) {
-  const extension = fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : ''
-  const mimeType = MIME_TYPES_BY_EXTENSION[extension]
+  const mimeType = MIME_TYPES_BY_EXTENSION[getExtension(fileName)]
 
   if (!mimeType) {
     return null
@@ -74,4 +81,102 @@ export function createLocalCaption(fileName, text, usedLabels) {
     language: 'und',
     mimeType,
   }
+}
+
+/** @param {string} text */
+const escapeVttText = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+/**
+ * @param {string} text times as SRT (`1:02:03,4`) and SubStation Alpha (`1:02:03.45`) write them
+ */
+const toVttTimes = text => text.replaceAll(/(\d+):(\d{2}):(\d{2})(?:[,.](\d{1,3}))?/g, (_, hours, minutes, seconds, fraction = '') =>
+  `${hours.padStart(2, '0')}:${minutes}:${seconds}.${fraction.padEnd(3, '0')}`)
+
+/**
+ * The text of SubStation Alpha subtitles, without their styles and drawings.
+ * @param {string} text
+ */
+function ssaToWebVtt(text) {
+  /** @type {string[]} */
+  let fields = []
+  const cues = []
+  for (const line of text.split(/\r\n?|\n/)) {
+    const [, kind, content] = /^(Format|Dialogue):\s*(.*)$/i.exec(line) ?? []
+    if (kind === undefined) continue
+    const values = content.split(',')
+    // The styles have a format of their own, before the one of the events
+    if (kind.toLowerCase() === 'format') {
+      fields = values.map(value => value.trim().toLowerCase())
+      continue
+    }
+    const [start, end] = ['start', 'end'].map(name => toVttTimes(values[fields.indexOf(name)]?.trim() ?? ''))
+    // The text comes last, as it can hold commas
+    const spoken = fields.includes('text') ? values.slice(fields.indexOf('text')).join(',') : ''
+    const cue = /\{[^}]*\\p[1-9]/.test(spoken)
+      ? ''
+      : spoken.replaceAll(/\{[^}]*\}/g, '').replaceAll(/\\[Nn]/g, '\n').replaceAll('\\h', '\u00A0')
+          .split('\n').filter(part => part.trim() !== '').join('\n')
+    if (start && end && cue) cues.push({ start, block: `${start} --> ${end}\n${escapeVttText(cue)}` })
+  }
+  cues.sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0)
+  return `WEBVTT\n\n${cues.map(({ block }) => `${block}\n\n`).join('')}`
+}
+
+/**
+ * The text of a subtitle file as WebVTT, which every player reads.
+ * @param {string} fileName
+ * @param {string} text
+ */
+export function toWebVtt(fileName, text) {
+  const normalized = normalizeLocalCaptionText(fileName, text)
+  if (getExtension(fileName) !== 'srt') return normalized
+  return `WEBVTT\n\n${normalized.replace(/^\uFEFF/, '').split('\n').map(line => line.includes('-->')
+    // Coordinates can follow, which WebVTT words differently
+    ? toVttTimes(line.replace(/(-->\s*\S+).*/, '$1'))
+    // SRT files use some HTML, of which WebVTT knows the same three tags
+    : escapeVttText(line.replaceAll(/\{\\[^}]*\}|<\/?font[^>]*>/gi, '')).replaceAll(/&lt;(\/?[biu])&gt;/gi, (_, tag) => `<${tag.toLowerCase()}>`)
+  ).join('\n')}`
+}
+
+const CAPTION_URL_PREFIX = 'local-caption:'
+
+/**
+ * The subtitles of local files, by the addresses that stand in for them.
+ * @type {Map<string, () => Promise<string>>}
+ */
+const localCaptionReaders = new Map()
+
+/**
+ * @param {() => Promise<string>} read reads the subtitles as WebVTT, once they are shown
+ * @returns {string} the address, for `getLocalCaptionRequestUrl`
+ */
+export function addLocalCaption(read) {
+  const url = CAPTION_URL_PREFIX + crypto.randomUUID()
+  /** @type {Promise<string> | null} */
+  let text = null
+  localCaptionReaders.set(url, () => {
+    text ??= read().catch(error => {
+      text = null
+      throw error
+    })
+    return text
+  })
+  return url
+}
+
+/** @param {string} url */
+export function removeLocalCaption(url) {
+  localCaptionReaders.delete(url)
+}
+
+/** @param {string} url */
+export function isLocalCaptionUrl(url) {
+  return url.startsWith(CAPTION_URL_PREFIX)
+}
+
+/** @param {string} url */
+export async function getLocalCaptionRequestUrl(url) {
+  const read = localCaptionReaders.get(url)
+  if (!read) throw new Error('The file of these subtitles is closed')
+  return `data:text/vtt;charset=utf-8,${encodeURIComponent(await read())}`
 }

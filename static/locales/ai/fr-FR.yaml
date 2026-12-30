@@ -4206,6 +4206,8 @@ Restart Confirmation:
 Video Hidden From Lists: Vidéo masquée dans la recherche, les recommandations et les abonnements
 Video Shown In Lists Again: Vidéo de nouveau affichée dans la recherche, les recommandations et les abonnements
 Local Files:
+  No Sound: 'Ce fichier est lu sans le son. Son format audio n’est pas pris en charge.'
+  No Picture: 'Ce fichier est lu sans l’image. Son format vidéo n’est pas pris en charge.'
   Open File: 'Ouvrir un fichier'
   Description: 'Les fichiers restent sur cet appareil et n’apparaissent jamais dans votre historique.'
   Choose Files: 'Choisir des fichiers'

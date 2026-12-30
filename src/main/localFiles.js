@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 
 import { IpcChannels } from '../constants'
-import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS } from '../localFiles'
+import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../localFiles'
 import { handleTrusted } from './ipc'
 import { createLocalFileRegistry } from './localFileRegistry'
 import { getMainTranslator } from './mainTranslator'
@@ -30,7 +30,7 @@ async function handleChooseLocalFiles(event, { folder = false, multiple = true }
     : {
         properties: multiple === true ? ['openFile', 'multiSelections'] : ['openFile'],
         filters: [
-          { name: t('Local Files.Media Files'), extensions: LOCAL_MEDIA_EXTENSIONS },
+          { name: t('Local Files.Media Files'), extensions: [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS] },
           { name: t('Local Files.All Files'), extensions: ['*'] },
         ],
       }

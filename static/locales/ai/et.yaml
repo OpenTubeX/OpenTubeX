@@ -4084,6 +4084,8 @@ Search Bar:
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress
 Local Files:
+  No Sound: 'See fail esitatakse ilma helita. Selle helivorming ei ole toetatud.'
+  No Picture: 'See fail esitatakse ilma pildita. Selle videovorming ei ole toetatud.'
   Open File: 'Ava fail'
   Description: 'Failid jäävad sellesse seadmesse ega ilmu kunagi sinu ajalukku.'
   Choose Files: 'Vali failid'

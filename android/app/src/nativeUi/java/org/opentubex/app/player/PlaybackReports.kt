@@ -140,6 +140,7 @@ internal class PlaybackReports(private val scope: CoroutineScope, private val co
             put("duration", event.durationSeconds)
             put("width", controller.state.value.video?.width)
             put("height", controller.state.value.video?.height)
+            put("undecodedTrack", event.undecodedTrack)
         })
         is PlayerEvent.Ended -> report(handle, playerId, "ended", buildJsonObject { put("sleepTimer", event.bySleepTimer) })
         is PlayerEvent.Repeated -> report(handle, playerId, "seeking")

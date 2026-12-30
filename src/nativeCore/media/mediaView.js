@@ -323,6 +323,7 @@ export function mediaTimeline(page) {
     captions: (source?.captions ?? []).map(toCaption),
     captionTranslations: (source?.captionTranslations ?? []).map(toCaption),
     captionIndex: defaultCaptionIndex(page),
+    preferredCaptionIndex: page.preferredTranscriptCaptionIndex,
     storyboard: source?.storyboardSrc ?? null,
     popularity: [],
     annotations: [],

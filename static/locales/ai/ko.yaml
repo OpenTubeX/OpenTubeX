@@ -4675,6 +4675,8 @@ Restart Confirmation:
 Video Hidden From Lists: 검색, 추천 및 구독에서 동영상을 숨겼습니다
 Video Shown In Lists Again: 검색, 추천 및 구독에 동영상을 다시 표시합니다
 Local Files:
+  No Sound: '이 파일은 소리 없이 재생됩니다. 지원되지 않는 오디오 형식입니다.'
+  No Picture: '이 파일은 화면 없이 재생됩니다. 지원되지 않는 동영상 형식입니다.'
   Open File: '파일 열기'
   Description: '파일은 이 기기에만 남으며 기록에 절대 표시되지 않습니다.'
   Choose Files: '파일 선택'

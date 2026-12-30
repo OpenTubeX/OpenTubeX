@@ -965,7 +965,14 @@ class PlayerController private constructor(private val application: Application)
         video?.decoderRetries = 0
         if (hasLoaded) return
         hasLoaded = true
-        emit { key -> PlayerEvent.Loaded(key, player.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0)) }
+        emit { key -> PlayerEvent.Loaded(key, player.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0), undecodedTrack()) }
+    }
+
+    /** ExoPlayer plays the rest of the file without telling. */
+    private fun undecodedTrack(): String? {
+        val tracks = player.currentTracks
+        fun isUndecoded(type: Int) = tracks.containsType(type) && !tracks.isTypeSupported(type, true)
+        return if (isUndecoded(C.TRACK_TYPE_VIDEO)) "picture" else if (isUndecoded(C.TRACK_TYPE_AUDIO)) "sound" else null
     }
 
     private fun onEnded() {

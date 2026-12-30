@@ -67,6 +67,7 @@
             <FtIcon :icon="['fas', 'retweet']" />
           </button>
           <button
+            v-if="!hideLinks"
             class="chapterAction copyTimestamp"
             type="button"
             :aria-label="$t('Chapters.Copy Timestamp Link', { timestamp: formatDurationAsTimestamp(chapter.startSeconds) })"
@@ -124,6 +125,11 @@ const props = defineProps({
   },
   /** Gives the sync button the theme's colors outside the player. */
   themedSyncButton: {
+    type: Boolean,
+    default: false
+  },
+  /** Files of this device have no address to share. */
+  hideLinks: {
     type: Boolean,
     default: false
   },

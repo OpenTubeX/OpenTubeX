@@ -255,7 +255,7 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
           case 'loaded':
             state.update({ loaded: true, duration: data?.duration ?? report.duration })
             releasePlaybackStartup()
-            emit('loaded', { duration: data?.duration ?? NaN, width: data?.width ?? 0, height: data?.height ?? 0 })
+            emit('loaded', { duration: data?.duration ?? NaN, width: data?.width ?? 0, height: data?.height ?? 0, undecodedTrack: data?.undecodedTrack ?? null })
             if (props.resumePlayback || suppressInitialAutoplay) emit('resume-playback-after-sabr-reload-done')
             voiceOver.handleLoaded()
             if (report.position > 0) tellPositionWhilePaused()

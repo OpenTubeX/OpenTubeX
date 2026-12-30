@@ -4276,6 +4276,8 @@ Restart Confirmation:
 Video Hidden From Lists: Fideo wedi’i guddio o chwiliadau, argymhellion a thanysgrifiadau
 Video Shown In Lists Again: Fideo i’w weld eto mewn chwiliadau, argymhellion a thanysgrifiadau
 Local Files:
+  No Sound: 'Mae’r ffeil hon yn chwarae heb sain. Nid yw ei fformat sain yn cael ei gefnogi.'
+  No Picture: 'Mae’r ffeil hon yn chwarae heb lun. Nid yw ei fformat fideo yn cael ei gefnogi.'
   Open File: 'Agor ffeil'
   Description: 'Mae ffeiliau’n aros ar y ddyfais hon ac nid ydynt byth yn ymddangos yn eich hanes.'
   Choose Files: 'Dewis ffeiliau'

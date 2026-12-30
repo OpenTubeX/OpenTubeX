@@ -2,6 +2,7 @@ package org.opentubex.app;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,6 +22,7 @@ final class AndroidMediaArtwork {
     static final int MAX_ARTWORK_BYTES = 5 * 1024 * 1024;
     static final int MAX_ARTWORK_DIMENSION = 2048;
     private static final int MAX_REDIRECTS = 5;
+    private static final String EMBEDDED_PREFIX = "data:image/jpeg;base64,";
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
         .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
         .followRedirects(false).followSslRedirects(false)
@@ -59,6 +61,8 @@ final class AndroidMediaArtwork {
 
     /** Downloads an encoded image on the calling thread, or returns null. */
     static byte[] download(String source, HomeWidgets.Authorization authorization) {
+        byte[] embedded = readEmbedded(source);
+        if (embedded != null) return embedded;
         HttpUrl url = HttpUrl.parse(source);
         if (url == null) return null;
         Request request = new Request.Builder().url(url).tag(HomeWidgets.Authorization.class, authorization).build();
@@ -73,6 +77,12 @@ final class AndroidMediaArtwork {
     /** Replaces the artwork that is still loading, if any. */
     void load(String source, Consumer<Bitmap> listener) {
         cancel();
+        byte[] embedded = readEmbedded(source);
+        if (embedded != null) {
+            Bitmap bitmap = decodeArtwork(embedded);
+            if (bitmap != null) listener.accept(bitmap);
+            return;
+        }
         HttpUrl url = HttpUrl.parse(source);
         if (url == null) return;
         call = client.newCall(new Request.Builder().url(url).build());
@@ -92,6 +102,16 @@ final class AndroidMediaArtwork {
                 }
             }
         });
+    }
+
+    /** The cover of a local file, which comes in its address, or null for other addresses. */
+    private static byte[] readEmbedded(String source) {
+        if (!source.startsWith(EMBEDDED_PREFIX)) return null;
+        try {
+            return Base64.decode(source.substring(EMBEDDED_PREFIX.length()), Base64.DEFAULT);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     void cancel() { if (call != null) call.cancel(); }

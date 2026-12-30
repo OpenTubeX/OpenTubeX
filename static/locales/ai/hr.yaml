@@ -4272,6 +4272,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video je skriven iz pretraživanja, preporuka i pretplata
 Video Shown In Lists Again: Video se ponovno prikazuje u pretraživanju, preporukama i pretplatama
 Local Files:
+  No Sound: 'Ova se datoteka reproducira bez zvuka. Njezin audioformat nije podržan.'
+  No Picture: 'Ova se datoteka reproducira bez slike. Njezin videoformat nije podržan.'
   Open File: 'Otvori datoteku'
   Description: 'Datoteke ostaju na ovom uređaju i nikada se ne pojavljuju u tvojoj povijesti.'
   Choose Files: 'Odaberi datoteke'

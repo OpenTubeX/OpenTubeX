@@ -4237,6 +4237,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video skryto z vyhledávání, doporučení a odběrů
 Video Shown In Lists Again: Video se znovu zobrazuje ve vyhledávání, doporučeních a odběrech
 Local Files:
+  No Sound: 'Tento soubor se přehrává bez zvuku. Jeho formát zvuku není podporován.'
+  No Picture: 'Tento soubor se přehrává bez obrazu. Jeho formát videa není podporován.'
   Open File: 'Otevřít soubor'
   Description: 'Soubory zůstávají v tomto zařízení a nikdy se neobjeví v historii.'
   Choose Files: 'Vybrat soubory'

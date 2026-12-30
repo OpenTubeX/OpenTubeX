@@ -1,10 +1,10 @@
 // @ts-check
 import { randomUUID } from 'node:crypto'
-import { stat } from 'node:fs/promises'
-import { basename, resolve, sep } from 'node:path'
+import { readdir, stat } from 'node:fs/promises'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 
 import { createSerialQueue } from '../serialQueue.js'
-import { isLocalMediaFileName } from '../localFiles.js'
+import { getSubtitleSuffix, isLocalMediaFileName, isLocalSubtitleFileName } from '../localFiles.js'
 import { walkFolder } from './folderFiles.js'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
@@ -13,6 +13,7 @@ import { writeFileAtomic } from './writeFileAtomic.js'
 const MAX_SAVED_FILES = 1000
 /** A folder such as a whole disk opens the first of its files only */
 const MAX_FOLDER_FILES = 1000
+const MAX_SUBTITLES = 50
 
 /**
  * @typedef {object} LocalFile
@@ -66,7 +67,7 @@ export function createLocalFileRegistry(file) {
   return {
     /**
      * @param {string[]} openedPaths files, and folders to open the media files of
-     * @returns {Promise<LocalFile[]>} in no order, without the files that are no media
+     * @returns {Promise<LocalFile[]>} in no order, only media and the subtitles that were opened with it
      */
     async add(openedPaths) {
       await loaded
@@ -86,7 +87,7 @@ export function createLocalFileRegistry(file) {
             // The other files still open
             console.error('Could not read an opened folder', error.code)
           }
-        } else if (isLocalMediaFileName(path)) {
+        } else if (isLocalMediaFileName(path) || isLocalSubtitleFileName(path)) {
           files.push(await register(path))
         }
       }
@@ -101,10 +102,16 @@ export function createLocalFileRegistry(file) {
       const path = typeof id === 'string' ? paths.get(id) : undefined
       return path !== undefined && (await stat(path).catch(() => null))?.isFile() ? path : null
     },
-    /** @param {unknown} id @returns {Promise<LocalFile | null>} */
+    /** @param {unknown} id @returns {Promise<LocalFile & { subtitles: LocalFile[] } | null>} with the subtitle files beside it */
     async get(id) {
       const path = await this.getPath(id)
-      return path === null ? null : register(path)
+      const file = path === null ? null : await register(path)
+      if (path === null || file === null) return null
+      const folder = dirname(path)
+      const names = await readdir(folder).catch(() => [])
+      const subtitles = await Promise.all(names.filter(name => getSubtitleSuffix(file.name, name) !== null)
+        .slice(0, MAX_SUBTITLES).map(name => register(join(folder, name))))
+      return { ...file, subtitles: subtitles.filter(subtitle => subtitle !== null) }
     },
     /**
      * @param {unknown} remembered the IDs of files to find again after a restart

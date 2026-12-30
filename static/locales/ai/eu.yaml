@@ -4247,6 +4247,8 @@ Restart Confirmation:
 Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
 Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan
 Local Files:
+  No Sound: 'Fitxategi hau soinurik gabe erreproduzitzen da. Audio-formatua ez da bateragarria.'
+  No Picture: 'Fitxategi hau irudirik gabe erreproduzitzen da. Bideo-formatua ez da bateragarria.'
   Open File: 'Ireki fitxategia'
   Description: 'Fitxategiak gailu honetan geratzen dira eta ez dira inoiz zure historian agertzen.'
   Choose Files: 'Aukeratu fitxategiak'

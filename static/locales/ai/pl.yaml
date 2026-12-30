@@ -3499,6 +3499,8 @@ Feed:
   Not Updated Yet: Jeszcze nie zaktualizowano
   Refreshing: Odświeżanie…
 Local Files:
+  No Sound: 'Ten plik jest odtwarzany bez dźwięku. Jego format audio nie jest obsługiwany.'
+  No Picture: 'Ten plik jest odtwarzany bez obrazu. Jego format wideo nie jest obsługiwany.'
   Open File: 'Otwórz plik'
   Description: 'Pliki pozostają na tym urządzeniu i nigdy nie pojawiają się w historii.'
   Choose Files: 'Wybierz pliki'

@@ -3,7 +3,7 @@ import { createBrowserWatchQueue } from '../../helpers/browserWatchQueue.js'
 
 export { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS }
 
-const STORAGE_KEY = 'opentubex-watch-queue'
+export const STORAGE_KEY = 'opentubex-watch-queue'
 
 /** @param {string | null} scope */
 function storageKey(scope) {

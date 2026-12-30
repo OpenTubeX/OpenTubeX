@@ -1,8 +1,12 @@
+import { copyFile, writeFile } from 'node:fs/promises'
 import { test, expect, INTERNET_CHECK_URL, goTo, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
 import { seekAsViewer } from '../../helpers/player.mjs'
 
-test('a local file plays, resumes from the recent files and stays out of the history', async ({ app, page }) => {
+test('a local file plays with the subtitles beside it, resumes from the recent files and stays out of the history', async ({ app, page }, testInfo) => {
+  const file = testInfo.outputPath('demo.webm')
+  await copyFile(DEMO_MEDIA_PATH, file)
+  await writeFile(testInfo.outputPath('demo.en.srt'), '1\n00:00:00,000 --> 00:01:00,000\nBeside the file\n')
   /** @type {string[]} */
   const requests = []
   page.context().on('request', request => {
@@ -10,7 +14,7 @@ test('a local file plays, resumes from the recent files and stays out of the his
   })
   await app.electronApp.evaluate(({ dialog }, file) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] })
-  }, DEMO_MEDIA_PATH)
+  }, file)
   await goTo(page, 'history')
   requests.length = 0
 
@@ -22,6 +26,8 @@ test('a local file plays, resumes from the recent files and stays out of the his
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0)
   await video.evaluate(seekAsViewer, 12)
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(12)
+  await page.keyboard.press('c')
+  await expect(page.locator('.shaka-text-container')).toContainText('Beside the file')
   // The address names neither the file nor its folder
   expect(page.url()).toMatch(/#\/external-media\?url=local(?::|%3A)[\da-f-]{36}$/)
 

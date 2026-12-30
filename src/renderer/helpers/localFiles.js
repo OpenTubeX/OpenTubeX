@@ -2,12 +2,12 @@
 import { shallowRef } from 'vue'
 
 import { getDataScope } from '../../datastores/handlers/index'
-import { getLocalFileAddress } from '../../localFiles.js'
+import { getLocalFileAddress, getSubtitleSuffix, isLocalSubtitleFileName } from '../../localFiles.js'
 import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import {
-  clearLocalFileRecords, findLocalFileRecord, findPreviousFileId, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
+  addOpenedSubtitles, clearLocalFileRecords, findLocalFileRecord, findPreviousFileId, getOpenedSubtitles, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
 } from './localFileRecords.js'
 import { openInternalPath, showToast } from './utils'
 import { getTabNavigationService } from '../tabs/TabNavigationService'
@@ -42,17 +42,77 @@ export function getLocalFileRoute(id) {
 const savesLocalFiles = incognito => store.getters.getRememberHistory && !incognito
 
 /**
+ * The media file that each subtitle file belongs to: the one it is named after, or else the only one.
+ * @param {LocalFile[]} media
+ * @param {LocalFile[]} subtitles
+ */
+function matchSubtitles(media, subtitles) {
+  /** @type {Map<string, { id: string, name: string }[]>} */
+  const matches = new Map()
+  for (const { id, name, folder } of subtitles) {
+    // `Part 1.5.srt` belongs to `Part 1.5.mp4` rather than to `Part 1.mp4`
+    const [match = media.length === 1 ? media[0] : undefined] = media
+      .filter(file => file.folder === folder && getSubtitleSuffix(file.name, name) !== null)
+      .sort((a, b) => b.name.length - a.name.length)
+    if (match) matches.set(match.id, [...matches.get(match.id) ?? [], { id, name }])
+  }
+  return matches
+}
+
+/**
+ * Opens a media file, with the subtitle files beside it and those that were opened with it.
+ * @param {string} id
+ */
+export async function openLocalFile(id) {
+  const scope = getDataScope()
+  const file = await localFiles?.open(id) ?? null
+  if (file === null) return null
+  const subtitles = [...file.subtitles ?? [], ...getOpenedSubtitles(id)]
+  return { ...file, scope, previousId: await findPreviousFileId(scope, file), subtitles: [...new Map(subtitles.map(subtitle => [subtitle.id, subtitle])).values()] }
+}
+
+/** How long a file waits for its details, such as on a slow network drive */
+const DETAILS_TIMEOUT_MS = 4000
+
+/**
+ * What a file says about itself, or null when that takes too long.
+ * @param {import('../platform/localFiles.js').OpenLocalFile} file
+ * @param {string} locale
+ * @returns {Promise<import('./localFileDetails.js').LocalFileDetails | null>}
+ */
+export async function describeLocalFile(file, locale) {
+  try {
+    const { readLocalFileDetails } = await import('./localFileDetails.js')
+    const reading = readLocalFileDetails(file, id => /** @type {NonNullable<typeof localFiles>} */ (localFiles).open(id), locale)
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timer
+    const details = await Promise.race([
+      reading,
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), DETAILS_TIMEOUT_MS) })
+    ])
+    clearTimeout(timer)
+    if (details === null) reading.then(late => late.release())
+    return details
+  } catch (error) {
+    console.warn('Could not read the details of a file', /** @type {Error} */ (error).name)
+    return null
+  }
+}
+
+/**
  * Queues all files but the first one, which the caller opens.
  * @param {LocalFile[]} files
  * @param {string | null} tabId the tab they open in
  * @returns {ReturnType<typeof getLocalFileRoute> & { title: string } | null} null without files
  */
 function queueLocalFiles(files, tabId) {
-  const [first, ...rest] = sortLocalFiles(files)
+  const media = files.filter(({ name }) => !isLocalSubtitleFileName(name))
+  const [first, ...rest] = sortLocalFiles(media)
   if (first === undefined) return null
   lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id), tabId }
   const saves = savesLocalFiles(store.getters.getTabIncognito(tabId))
   if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
+  addOpenedSubtitles(matchSubtitles(media, files.filter(({ name }) => isLocalSubtitleFileName(name))), saves)
   if (rest.length > 0) {
     store.commit('addVideosToWatchQueue', {
       playNext: true,
@@ -119,13 +179,6 @@ export function getRecentLocalFiles() {
 
 export function clearRecentLocalFiles() {
   return clearLocalFileRecords(getDataScope(), store.getters.getWatchQueue)
-}
-
-/** @param {string} id */
-export async function openLocalFile(id) {
-  const scope = getDataScope()
-  const file = await localFiles?.open(id) ?? null
-  return file && { ...file, scope, previousId: await findPreviousFileId(scope, file) }
 }
 
 /** @param {PlayedLocalFile} file @param {boolean} incognito */

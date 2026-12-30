@@ -4247,6 +4247,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video piilotettu hausta, suosituksista ja tilauksista
 Video Shown In Lists Again: Video näkyy taas haussa, suosituksissa ja tilauksissa
 Local Files:
+  No Sound: 'Tämä tiedosto toistetaan ilman ääntä. Sen äänimuotoa ei tueta.'
+  No Picture: 'Tämä tiedosto toistetaan ilman kuvaa. Sen videomuotoa ei tueta.'
   Open File: 'Avaa tiedosto'
   Description: 'Tiedostot pysyvät tällä laitteella eivätkä koskaan näy historiassasi.'
   Choose Files: 'Valitse tiedostot'

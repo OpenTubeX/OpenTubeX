@@ -4438,6 +4438,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
 Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge
 Local Files:
+  No Sound: 'Hierdie lêer speel sonder klank. Die oudioformaat word nie ondersteun nie.'
+  No Picture: 'Hierdie lêer speel sonder beeld. Die videoformaat word nie ondersteun nie.'
   Open File: 'Maak lêer oop'
   Description: 'Lêers bly op hierdie toestel en verskyn nooit in jou geskiedenis nie.'
   Choose Files: 'Kies lêers'

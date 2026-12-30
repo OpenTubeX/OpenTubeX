@@ -2,7 +2,7 @@
 import { Capacitor } from '@capacitor/core'
 import { shallowRef } from 'vue'
 
-import { compareFileNames, isLocalMediaFileName, LOCAL_MEDIA_EXTENSIONS } from '../../localFiles.js'
+import { compareFileNames, isLocalMediaFileName, isLocalSubtitleFileName, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../../localFiles.js'
 import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
 
 /**
@@ -13,7 +13,13 @@ import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
  * @property {string} [folder] where in the opened folder it is
  * @property {string | null} [type] the MIME type, for files whose name doesn't tell it
  *
- * @typedef {LocalFile & { url: string, release: () => void }} OpenLocalFile `release` ends the access to it
+ * @typedef {object} FileAccess
+ * @property {string} url
+ * @property {Blob} [blob] the file itself, where the page has it
+ * @property {{ id: string, name: string }[]} [subtitles] the subtitle files that belong to it
+ * @property {() => void} release ends the access to it
+ *
+ * @typedef {LocalFile & FileAccess} OpenLocalFile
  *
  * @typedef {object} LocalFilesPlatform
  * @property {boolean} opensFolders
@@ -27,6 +33,8 @@ import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
  * @property {(ids: string[]) => Promise<void>} keepOnly forgets all other saved files
  * @property {() => Promise<string[]>} [readQueued] the files in the queues of all profiles, where this device's storage doesn't have them
  */
+
+const EXTENSIONS = [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS]
 
 /** @returns {LocalFilesPlatform} */
 function createDesktopFiles() {
@@ -93,7 +101,7 @@ function createBrowserFiles() {
   const held = new Map()
 
   /** @param {{ file: File, folder: string }[]} files */
-  const add = files => files.filter(({ file }) => isLocalMediaFileName(file.name)).map(({ file, folder }) => {
+  const add = files => files.filter(({ file }) => isLocalMediaFileName(file.name) || isLocalSubtitleFileName(file.name)).map(({ file, folder }) => {
     const id = crypto.randomUUID()
     held.set(id, file)
     return { id, name: file.name, size: file.size, folder }
@@ -108,7 +116,7 @@ function createBrowserFiles() {
       input.type = 'file'
       input.multiple = multiple
       input.webkitdirectory = folder
-      input.accept = LOCAL_MEDIA_EXTENSIONS.map(extension => `.${extension}`).join(',')
+      input.accept = EXTENSIONS.map(extension => `.${extension}`).join(',')
       input.onchange = () => resolve(add(Array.from(input.files ?? [], file => ({
         file, folder: file.webkitRelativePath.slice(0, -file.name.length)
       }))))
@@ -121,7 +129,7 @@ function createBrowserFiles() {
       const file = held.get(id)
       if (!file) return null
       const url = URL.createObjectURL(file)
-      return { id, name: file.name, size: file.size, url, release: () => URL.revokeObjectURL(url) }
+      return { id, name: file.name, size: file.size, url, blob: file, release: () => URL.revokeObjectURL(url) }
     },
     remember: async () => {},
     keepOnly: async () => {},
@@ -138,7 +146,8 @@ function createMobileFiles() {
   return {
     opensFolders: true,
     remembers: true,
-    choose: async options => (await plugin.choose({ ...options, extensions: LOCAL_MEDIA_EXTENSIONS })).files ?? null,
+    identifies: false,
+    choose: async options => (await plugin.choose({ ...options, extensions: EXTENSIONS })).files ?? null,
     onOpened: open => plugin.addListener('opened', (/** @type {{ files: LocalFile[] }} */ { files }) => open(files)),
     async open(id) {
       const { file } = await plugin.open({ id })

@@ -86,6 +86,8 @@ updates:
       - dependency-name: "mdast-util-to-hast"
       - dependency-name: "mdast-util-to-markdown"
       - dependency-name: "micromark-extension-gfm"
+      - dependency-name: "mkvpeek"
+      - dependency-name: "music-metadata"
       - dependency-name: "node-gyp"
       - dependency-name: "postcss-html"
       - dependency-name: "postcss-loader"
