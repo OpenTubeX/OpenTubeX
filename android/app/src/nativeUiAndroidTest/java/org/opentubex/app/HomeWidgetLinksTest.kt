@@ -22,6 +22,9 @@ class HomeWidgetLinksTest {
     @After fun removeWidget() = host.deleteHost()
 
     @Test fun quickAccessOpensItsPagesInTheClosedAndTheOpenApp() {
+        // On a first start, the keyboard of the search would move the introduction away below the tap that closes it.
+        app.launch()
+        app.close()
         app.launch(page("search"))
         waitUntil("The search opens") { SearchState.isOpen }
         app.screen.back()
