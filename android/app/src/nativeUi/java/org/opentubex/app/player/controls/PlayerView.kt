@@ -100,6 +100,7 @@ import org.opentubex.app.player.overlays.Annotations
 import org.opentubex.app.player.overlays.AutoplayCountdown
 import org.opentubex.app.player.overlays.BufferSpinner
 import org.opentubex.app.player.overlays.rememberShowsSpinner
+import org.opentubex.app.player.overlays.END_SCREEN_BOTTOM
 import org.opentubex.app.player.overlays.EndScreen
 import org.opentubex.app.player.overlays.FillGlow
 import org.opentubex.app.player.overlays.MusicSurface
@@ -162,6 +163,9 @@ internal fun rememberPlayerState(model: PlayerModel): PlayerState {
     return if (!model.isCurrent) NOTHING else if (model.isBehind(state)) LOADING else state
 }
 
+/** Whether the end of the video shows, for a [state] of [rememberPlayerState]. */
+internal fun hasEnded(model: PlayerModel, state: PlayerState): Boolean = state.phase == Phase.ENDED || model.endsHere && state !== LOADING
+
 private val NOTHING = PlayerState()
 private val LOADING = PlayerState(phase = Phase.LOADING, isPlaybackIntended = true)
 
@@ -194,7 +198,7 @@ internal fun PlayerView(
     val controls = model.controls
     val actions = remember(model) { PlayerActions(model) }
     val isGlass by rememberSetting("useFrostedGlassPlayerUi", !isTv)
-    val hasEnded = state.phase == Phase.ENDED || model.endsHere && state !== LOADING
+    val hasEnded = hasEnded(model, state)
     val countdown = model.page.countdown
     val showsArtwork = model.showsArtwork(state)
     val isHidden = model.options.hideVideo && !showsArtwork && !model.isVr(state)
@@ -237,6 +241,13 @@ internal fun PlayerView(
         val showsTitle = areControlsShown && !(controls.isIdle && !state.isPlaybackIntended && !Settings.get("showVideoTitleWhenPaused", true))
         // What the glass of the controls blurs. The interface cannot see into a panorama.
         val backdrop = if (hasGlass) rememberBackdrop(Glass.Pill.blur, Color.Black) else null
+        // The picture and what takes its place at the end of the video.
+        val followsSwipe = Modifier.graphicsLayer {
+            translationY = gestures.swipe.value * this.density
+            val scale = 1 - gestures.swipe.value / 124f * 0.05f
+            scaleX = scale
+            scaleY = scale
+        }
         CompositionLocalProvider(LocalWindowBackdrop provides (backdrop ?: LocalWindowBackdrop.current)) {
             // The controls are above this, so they keep the normal pointer.
             val pointer = when {
@@ -250,14 +261,7 @@ internal fun PlayerView(
                     Box(Modifier.fillMaxSize().background(Color.Black))
                     if (ambient != null) AmbientGlow(ambient, 0.42f, 48.dp, model, Modifier.fillMaxSize())
                 }
-                Box(
-                    Modifier.fillMaxSize().graphicsLayer {
-                        translationY = gestures.swipe.value * this.density
-                        val scale = 1 - gestures.swipe.value / 124f * 0.05f
-                        scaleX = scale
-                        scaleY = scale
-                    },
-                ) {
+                Box(Modifier.fillMaxSize().then(followsSwipe)) {
                     if (model.isVr(state)) VrPicture(model, state.source?.vrProjection, hasPicture, Modifier.fillMaxSize())
                     else if (!showsArtwork) VideoPicture(
                         // Until the first frame, a surface has nothing to show. A texture only exists in its view, which that frame needs.
@@ -289,7 +293,7 @@ internal fun PlayerView(
                 SkipFeedback(model.seeking.tapped)
 
                 if (hasEnded && countdown == null && !model.isShorts) EndScreen(
-                    model, top = insets.calculateTopPadding() + if (isFullscreen && !Settings.get("hideFullscreenVideoTitle", false)) 56.dp else 0.dp, bottom = insets.above(bottomRow).calculateBottomPadding() + 76.dp, onOpen = { TabStore.open(it.route, PagePreview(it.title, it.thumbnail), tabId = model.handle.tabId) }, onReplay = actions::replay, row = bottomRow,
+                    model, top = insets.calculateTopPadding() + if (isFullscreen && !Settings.get("hideFullscreenVideoTitle", false)) 56.dp else 0.dp, bottom = insets.above(bottomRow).calculateBottomPadding() + END_SCREEN_BOTTOM, onOpen = { TabStore.open(it.route, PagePreview(it.title, it.thumbnail), tabId = model.handle.tabId) }, onReplay = actions::replay, modifier = followsSwipe, row = bottomRow,
                 )
             }
         }
@@ -310,7 +314,7 @@ internal fun PlayerView(
                 model, rememberUpNext(model, state).takeIf { countdown == null && !hasEnded }, onPlayNext = { model.handle.action("playUpNext") }, onDismissNext = { controls.dismissedNext = nextKey(model) }, width,
                 Modifier.align(Alignment.BottomEnd).padding(insets.above(bottomRow)).padding(end = width * 0.02f, bottom = maxOf(height * 0.15f, 46.dp + height * 0.055f, if (showsBar) 92.dp else 0.dp)),
             )
-            if (countdown != null) AutoplayCountdown(countdown, onCancel = { model.handle.action("cancelCountdown") }, onPlay = { model.handle.action("playNextNow") })
+            if (countdown != null) AutoplayCountdown(countdown, onCancel = { model.handle.action("cancelCountdown") }, onPlay = { model.handle.action("playNextNow") }, followsSwipe)
             StreamNotices(model, state, Modifier.align(Alignment.TopEnd).padding(insets))
             ValuePopupView(model.popup, Modifier.align(Alignment.TopCenter).padding(insets).padding(top = if (isFullscreen) 56.dp else (height * 0.05f).coerceIn(16.dp, 32.dp)))
             if (model.showsStats) StatsOverlay(model, state, size, Modifier.align(Alignment.TopStart).padding(insets))

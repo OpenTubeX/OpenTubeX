@@ -66,6 +66,7 @@ class PlayerGestures internal constructor(
     private val actions = PlayerActions(model)
     private val controls get() = model.controls
     private val state: PlayerState get() = model.controller.state.value
+    private val hasEnded get() = state.phase == PlayerState.Phase.ENDED || model.endsHere
 
     /** How far the picture follows a swipe into or out of fullscreen, in dp. */
     internal val swipe = Animatable(0f)
@@ -98,7 +99,8 @@ class PlayerGestures internal constructor(
             val down = awaitFirstDown(requireUnconsumed = false)
             if (controls.isLocked || down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
             if (down.type == PointerType.Mouse && currentEvent.keyboardModifiers.isShiftPressed && !down.isConsumed && canPan) return@awaitEachGesture pan(down)
-            if (model.isVr(state) && !model.isShorts) {
+            // The end screen covers a panorama, and moves like that of any other video.
+            if (model.isVr(state) && !model.isShorts && !hasEnded) {
                 // The controls keep the touches on them, which move nothing else.
                 if (!down.isConsumed) look(down)
                 return@awaitEachGesture
@@ -406,7 +408,6 @@ class PlayerGestures internal constructor(
             controls.closeMenu()
             return
         }
-        val hasEnded = state.phase == PlayerState.Phase.ENDED || model.endsHere
         if (side == 0 && !model.isShorts && !hasEnded) {
             val previous = lastTap
             if (previous?.side == 0 && timeMs - previous.timeMs <= DOUBLE_TAP_MS) {
