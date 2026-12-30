@@ -22,6 +22,13 @@ import {
 // the same time leaves the page stuck in Picture-in-Picture, so let Chrome go first.
 const BROWSER_EXIT_DELAY_MS = 300
 
+// Android browsers open Picture-in-Picture as an app window of its own. The page
+// loses focus as soon as a swipe to the home screen starts, and Android often
+// closes a window that opens that early again. It blocks one that opens after the
+// home screen has taken over.
+const ANDROID_BROWSER_BLUR_DELAY_MS = 300
+const isAndroidBrowser = !process.env.IS_NATIVE && /android/i.test(navigator.userAgent)
+
 /**
  * OpenTubeX tab-awareness and automatic Picture-in-Picture behavior.
  *
@@ -70,6 +77,7 @@ export function useAutoPictureInPicture({
   let removeFocusedListener = null
   let blurTriggerRecheckTimeout = null
   let browserExitTimeout = null
+  let browserBlurTimeout = null
   let stalePictureInPictureRecovery = null
   let autoPictureInPictureTornDown = false
   let lastPictureInPictureRequest = 0
@@ -204,8 +212,18 @@ export function useAutoPictureInPicture({
   }
 
   function refreshFocusState() {
+    clearTimeout(browserBlurTimeout)
     applyFocusState(state, document.hasFocus())
     updateAutoPip()
+  }
+
+  function handleBrowserBlur() {
+    if (!isAndroidBrowser) {
+      refreshFocusState()
+      return
+    }
+    clearTimeout(browserBlurTimeout)
+    browserBlurTimeout = setTimeout(refreshFocusState, ANDROID_BROWSER_BLUR_DELAY_MS)
   }
 
   function handleMinimizedState(minimized) {
@@ -300,7 +318,7 @@ export function useAutoPictureInPicture({
     } else {
       document.addEventListener('visibilitychange', initializeActiveTab)
       window.addEventListener('focus', refreshFocusState)
-      window.addEventListener('blur', refreshFocusState)
+      window.addEventListener('blur', handleBrowserBlur)
     }
     recoverStalePictureInPicture()
   }
@@ -346,10 +364,11 @@ export function useAutoPictureInPicture({
     } else {
       document.removeEventListener('visibilitychange', initializeActiveTab)
       window.removeEventListener('focus', refreshFocusState)
-      window.removeEventListener('blur', refreshFocusState)
+      window.removeEventListener('blur', handleBrowserBlur)
     }
     clearTimeout(blurTriggerRecheckTimeout)
     clearTimeout(browserExitTimeout)
+    clearTimeout(browserBlurTimeout)
   }
 
   watch([
