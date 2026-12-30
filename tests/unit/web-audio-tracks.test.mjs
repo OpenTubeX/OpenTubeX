@@ -172,7 +172,7 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
   await t.test('turning the setting off keeps later loads on visionOS, but not for picked tracks', async () => {
     const slow = Promise.withResolvers()
     const waiting = await play(undefined, slow.promise)
-    waiting.$store.getters.getPreferStableVolume = false
+    waiting.forgetPreferredStableVolume(false)
     slow.resolve(streams)
     await new Promise(setImmediate)
     assert.equal(waiting.manifestSrc, 'visionos', 'The streams arrived after the change')
@@ -191,9 +191,18 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
   assert.deepEqual(getState(failed), { source: 'visionos', sourceKey: 0, picked: undefined, reloadsWeb: false, pending: null })
   assert.equal(toasts.length, 0, 'The user did not ask for this track')
 
+  const slow = Promise.withResolvers()
+  const waiting = await play(undefined, slow.promise)
+  const reopened = await play()
+  const picked = await play(view => view.handleAudioTrackUserSet({ label: STABLE_VOLUME, language: 'original' }))
   const rejected = await play()
   rejected.performSabrReload = async () => true
   await rejected.onSabrAttestationFailed({})
+  slow.resolve(streams)
+  await new Promise(setImmediate)
+  assert.equal(waiting.manifestSrc, 'visionos', 'Its streams arrived after the rejection')
+  assert.equal(reopened.needsWebStreams('video'), false)
+  assert.equal(picked.needsWebStreams('video'), true)
   const next = await play()
   assert.equal(next.manifestSrc, 'visionos', 'YouTube would interrupt the next videos too')
   next.handleAudioTrackUserSet(next.webAudioTracks[1])

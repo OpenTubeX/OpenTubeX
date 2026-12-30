@@ -1,6 +1,6 @@
 import { findCaptionByLocale } from '../../../captionLanguages.js'
 import { selectReadableDub } from '../readable-languages.js'
-import { isStableVolumeOf } from './sabrAudioTracks.js'
+import { isEnhancedAudioLabel, isStableVolumeOf } from './sabrAudioTracks.js'
 
 /** Saved instead of a language for the audio that each video was made with */
 export const ORIGINAL_AUDIO = 'original'
@@ -22,6 +22,9 @@ export const DUB_ROLES = ['dub', 'dubbed', 'dubbed-auto']
  */
 function getOriginalAudioVariants(variants) {
   const main = variants.filter(variant => variant.audioRoles?.includes('main'))
+  // DASH manifests give its Stable Volume and Voice Boost versions the role too
+  const unprocessed = main.filter(({ label }) => !isEnhancedAudioLabel(label))
+  if (unprocessed.length > 0) return unprocessed
   if (main.length > 0) return main
 
   const primary = variants.filter(variant => variant.primary)

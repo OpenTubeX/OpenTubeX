@@ -3,10 +3,8 @@ import store from '../../../store/index'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
 import { getReadableLanguagesFromSettings } from '../../../helpers/original-text'
 import { DUB_ROLES, getAudioTrackLanguage, getDefaultAudioVariants, ORIGINAL_AUDIO } from '../../../helpers/player/defaultAudioTrack'
+import { STABLE_VOLUME } from '../../../helpers/player/sabrAudioTracks'
 import { deduplicateAudioTracks } from '../../../helpers/player/utils'
-
-// In SABR and DASH manifests, whose Voice Boost tracks have the second one too
-const STABLE_VOLUME_ROLES = ['drc', 'enhanced-audio-intelligibility']
 
 /**
  * Chooses the audio track to play, and reports the one that plays and the one the user picks.
@@ -44,7 +42,10 @@ export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shor
   function getPreferredAudio() {
     const { label = null, language: pickedLanguage = null } = props.pickedAudioTrack ?? {}
     const preferences = label ? [{ label }] : []
-    const stableVolumeRoles = store.getters.getPreferStableVolume && !props.pickedAudioTrack ? STABLE_VOLUME_ROLES : []
+    // DASH manifests only tell it from Voice Boost by its label, which has the name of the track
+    // too when a video has several. Those videos start with the regular audio.
+    const prefersStableVolume = store.getters.getPreferStableVolume && !props.pickedAudioTrack
+    const stableVolumeRoles = prefersStableVolume ? ['drc'] : []
     for (const language of [pickedLanguage, getChannelAudioLanguage()]) {
       if (language === ORIGINAL_AUDIO) break
       if (language === null) continue
@@ -52,7 +53,8 @@ export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shor
       // Dubs in HLS have no roles. Elsewhere this would also match audio descriptions.
       if (props.manifestMimeType === 'application/x-mpegurl') preferences.push({ language })
     }
-    return [...preferences, ...[...stableVolumeRoles, 'main'].map(role => ({ role }))]
+    if (prefersStableVolume) preferences.push({ role: 'drc' }, { label: STABLE_VOLUME })
+    return [...preferences, { role: 'main' }]
   }
 
   /**

@@ -3218,7 +3218,7 @@ Tooltips:
     Enable Timestamp Notes: '添加一个播放器按钮，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。两者也都有键盘快捷键。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap the Sides to Skip: "双击视频右侧快进，双击左侧快退，跳转距离为快进/快退间隔。在同一侧继续轻点会再次跳转。"
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
-    Prefer Stable Volume: "当视频提供 YouTube 的 Stable Volume 音轨时播放该音轨，它会平衡响亮和安静的部分。有配音的视频会在开始后不久切换到该音轨，此时自动画质最高为 1080p。你仍可在播放器中选择其他音轨。"
+    Prefer Stable Volume: "当视频提供 YouTube 的 Stable Volume 音轨时播放该音轨，它会平衡响亮和安静的部分。有配音的视频会在开始后不久切换到该音轨，此时自动画质会变为最高 1080p 的固定画质。你仍可在播放器中选择其他音轨。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
     Rotate Wide Videos to Landscape in Fullscreen: '选择“仅限全屏按钮”时，向上滑动会以竖屏进入全屏。在那里点按全屏按钮即可旋转为横屏。'
   Download Settings:

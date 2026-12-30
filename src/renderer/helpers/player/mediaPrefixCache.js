@@ -735,7 +735,8 @@ function preparePrefetchCandidates(adaptiveFormats, defaultVideoFormat, audioLan
     : []
 
   const isOpus = f => Number(extractCodecs(f.mimeType).toLowerCase() === 'opus')
-  const orderedAudio = [...(drcAudio.length > 0 ? drcAudio : mainAudio)].sort((a, b) => isOpus(b) - isOpus(a) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0))
+  const orderedAudio = [drcAudio, mainAudio].flatMap(formats => [...formats]
+    .sort((a, b) => isOpus(b) - isOpus(a) || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0)))
 
   return { orderedAudio, videoFormats }
 }

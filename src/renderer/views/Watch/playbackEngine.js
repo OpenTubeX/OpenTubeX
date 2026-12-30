@@ -19,6 +19,8 @@ export function pausePreferredStableVolume() {
   stableVolumePausedUntil = Date.now() + STABLE_VOLUME_RETRY_DELAY_MS
 }
 
+const isStableVolumePaused = () => Date.now() < stableVolumePausedUntil
+
 /** Which playback engine and stream formats a video can use, and switching between them. */
 export const playbackEngineComputed = {
   videoPlaybackEngine: function () {
@@ -221,13 +223,14 @@ export const playbackEngineMethods = {
    * @param {string} videoId
    */
   needsWebStreams: function (videoId) {
+    if (this.automaticAudioTracks.has(videoId) && isStableVolumePaused()) return false
     return this.webStreamsAudioLabels.get(videoId)?.has(this.pickedAudioTracks.get(videoId)?.label) === true
   },
 
   /** Changes to the Stable Volume track that the playing streams lack, when the user prefers it. */
   playPreferredStableVolume: function () {
     const track = this.webStableVolumeTrack
-    if (track === null || !this.$store.getters.getPreferStableVolume || Date.now() < stableVolumePausedUntil) return
+    if (track === null || !this.$store.getters.getPreferStableVolume || isStableVolumePaused()) return
     // The user picked a track that still loads
     if (this.pendingWebAudioTrack !== null && !this.automaticAudioTracks.has(this.videoId)) return
     this.playWebAudioTrack({ label: track.label, language: this.currentAudioTrack }, false)
@@ -240,6 +243,7 @@ export const playbackEngineMethods = {
    */
   forgetPreferredStableVolume: function (preferred) {
     if (preferred) return
+    if (this.automaticAudioTracks.has(this.videoId)) this.pendingWebAudioTrack = null
     for (const videoId of this.automaticAudioTracks) this.pickedAudioTracks.delete(videoId)
     this.automaticAudioTracks.clear()
   },
@@ -260,7 +264,7 @@ export const playbackEngineMethods = {
     const load = this.captureLoad({ engine: true, format: true })
     const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0 &&
       // The player can change to a dub right after it loaded
-      (pickedByUser || (this.$store.getters.getPreferStableVolume && this.webStableVolumeTrack?.label === track.label))
+      (pickedByUser || (!isStableVolumePaused() && this.webStableVolumeTrack?.label === track.label))
     try {
       const { info, poToken, mintPoToken, clientInfo } = await webAudio.load()
       if (!isPending()) return

@@ -106,6 +106,11 @@ test('plays the Stable Volume version of the track that would play, unless the u
   assert.deepEqual(choose({ dubLanguages: ['de'] }), [germanDub])
   assert.deepEqual(choose({ picked: { label: 'English original', language: 'original' } }), [original])
 
+  // DASH gives the original's Voice Boost version its role too
+  const boosted = { ...voiceBoost, audioRoles: ['main', 'enhanced-audio-intelligibility'] }
+  assert.deepEqual(getDefaultAudioVariants([boosted, original], { stableVolume: true }), [original])
+  assert.deepEqual(getDefaultAudioVariants([boosted, stableVolume, original]), [original])
+
   const single = [{ language: 'und', label: 'Original', audioRoles: ['main'] }, { language: 'und', label: 'Stable Volume', audioRoles: ['drc'] }]
   assert.deepEqual(getDefaultAudioVariants(single, { stableVolume: true }), [single[1]])
   const unlabeled = [{ language: 'und', label: null, audioRoles: [] }]

@@ -1,6 +1,7 @@
 // @ts-check
 
-const STABLE_VOLUME = 'Stable Volume'
+export const STABLE_VOLUME = 'Stable Volume'
+const VOICE_BOOST = 'Voice Boost'
 
 /**
  * The label of an audio track in the SABR manifest, which youtubei.js also uses in its DASH manifests.
@@ -9,7 +10,7 @@ const STABLE_VOLUME = 'Stable Volume'
  * @returns {string | null}
  */
 export function getSabrAudioTrackLabel({ label, isDrc, isVoiceBoost }, hasEnhancedAudio) {
-  const enhancement = isDrc ? STABLE_VOLUME : isVoiceBoost ? 'Voice Boost' : null
+  const enhancement = isDrc ? STABLE_VOLUME : isVoiceBoost ? VOICE_BOOST : null
   if (label) return enhancement ? `${label} (${enhancement})` : label
   return hasEnhancedAudio ? enhancement ?? 'Original' : null
 }
@@ -22,6 +23,14 @@ export function getSabrAudioTrackLabel({ label, isDrc, isVoiceBoost }, hasEnhanc
 export function isStableVolumeOf(label, trackLabel) {
   // Videos with a single track leave out its name
   return label === STABLE_VOLUME || (!!trackLabel && label === `${trackLabel} (${STABLE_VOLUME})`)
+}
+
+/**
+ * Whether a label names the Stable Volume or Voice Boost version of a track.
+ * @param {string | null | undefined} label
+ */
+export function isEnhancedAudioLabel(label) {
+  return [STABLE_VOLUME, VOICE_BOOST].some(name => label === name || label?.endsWith(` (${name})`))
 }
 
 /**
