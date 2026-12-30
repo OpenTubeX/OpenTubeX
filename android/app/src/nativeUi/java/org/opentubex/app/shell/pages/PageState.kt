@@ -50,6 +50,9 @@ class PageState internal constructor(tabId: String, val key: String, route: Rout
     /** What the page does when it is pulled down. Without this, the tab reloads. The indicator shows until it returns. */
     var onRefresh: (suspend () -> Unit)? by mutableStateOf(null)
 
+    /** Whether the page has text that the user has not sent yet, such as a comment. Its tab then stays loaded when memory runs short. */
+    var hasDraft: () -> Boolean = { false }
+
     /**
      * Focuses the page's own search, which finds more than the text in view, for
      * Ctrl+F and the command palette. Pages without one get the find bar.

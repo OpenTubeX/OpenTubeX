@@ -55,6 +55,12 @@ object PlayerSlot {
     /** The position in seconds of the video that a tab plays, for reloads. */
     var position: (tabId: String) -> Double? = { null }
 
+    /** Whether the video of a tab goes on outside of its page, such as in the mini player or on another device. Unloading the tab would end it. */
+    var needsTab: (tabId: String) -> Boolean = { false }
+
+    /** Frees what the buffer of the player has no use for, and returns how many bytes of the app's memory the rest of it takes. */
+    var trimBuffer: () -> Int = { 0 }
+
     /** Runs a player action by its keyboard shortcut, such as from the command palette. */
     var runShortcut: (shortcut: String) -> Unit = {}
 

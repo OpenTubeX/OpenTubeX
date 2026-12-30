@@ -29,6 +29,10 @@ test('unloads tabs only above half the heap limit and waits for memory to be rec
   assert.equal(unloadCount, 1, 'waits for the unloaded pages to be garbage collected')
 
   await tick(2 * 60_000)
+  assert.equal(unloadCount, 1, 'a WebView repeats an old heap size for minutes')
+
+  usedHeapSize = 2400
+  await tick()
   assert.deepEqual(notifications, [1, 2])
 })
 
@@ -37,11 +41,12 @@ test('uses live enablement, memory threshold and unload percentage settings', as
   const settings = { enabled: false, memoryThreshold: 70, tabPercentage: 25 }
   const percentages = []
   let samples = 0
+  let usedHeapSize = 600
   const stop = startMemoryPressureMonitor({
     getSettings: () => settings,
     getHeapStatistics: () => {
       samples++
-      return { usedHeapSize: 600, heapSizeLimit: 1000 }
+      return { usedHeapSize, heapSizeLimit: 1000 }
     },
     unloadTabs: async percentage => { percentages.push(percentage); return 1 },
     notify: () => {}
@@ -64,6 +69,7 @@ test('uses live enablement, memory threshold and unload percentage settings', as
   assert.deepEqual(percentages, [25])
   settings.enabled = true
   settings.tabPercentage = 100
+  usedHeapSize = 610
   await tick()
   assert.deepEqual(percentages, [25, 100])
 })

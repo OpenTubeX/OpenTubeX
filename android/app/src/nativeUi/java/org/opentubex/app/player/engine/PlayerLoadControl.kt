@@ -51,6 +51,13 @@ internal class PlayerLoadControl(private val memoryBudgetBytes: Int) : LoadContr
         return backBufferUs
     }
 
+    /** Frees the memory that the allocator keeps for later. Returns how many bytes the media takes. */
+    fun trim(): Int {
+        allocator.setTargetBufferSize(0)
+        allocator.setTargetBufferSize(memoryBudgetBytes)
+        return allocator.totalBytesAllocated
+    }
+
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
         val buffered = parameters.bufferedDurationUs
         val goalSeconds = settings.aheadSeconds.coerceIn(BUFFER_SECONDS).let { if (isIdle) min(it, BUFFER_SECONDS.first) else it }

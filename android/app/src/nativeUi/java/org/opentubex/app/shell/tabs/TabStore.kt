@@ -41,6 +41,7 @@ import org.opentubex.app.shell.PathInput
 import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.Route
 import org.opentubex.app.shell.TabRouteInput
+import org.opentubex.app.shell.pages.PageStates
 
 private const val TAG = "Tabs"
 private const val SAVE_DELAY_MS = 250L
@@ -78,9 +79,6 @@ object TabStore {
     /** Null until the saved tabs are known. */
     var session: TabSession? by mutableStateOf(null)
         private set
-
-    /** Tabs that must not unload to free memory, such as those with a form the user edits. */
-    val keptLoaded = HashSet<String>()
 
     /**
      * The keys of pages that came into a hidden tab, and that did not show yet. The WebView interface loads them there,
@@ -469,7 +467,7 @@ object TabStore {
     fun unloadLeastRecentlyShown(percentage: Int): Int {
         val current = session ?: return 0
         val candidates = current.tabs
-            .filter { it.id != current.activeTabId && it.load == TabLoad.Loaded && !it.isPlaying && !it.isLoading && it.id !in keptLoaded }
+            .filter { it.id != current.activeTabId && it.load == TabLoad.Loaded && !it.isPlaying && !it.isLoading && !PlayerSlot.needsTab(it.id) && !PageStates.hasDraft(it.id) }
             .sortedBy { presentedAt[it.id] ?: 0 }
         val share = if (percentage in 10..100) percentage else 50
         val unloaded = candidates.take((candidates.size * share + 99) / 100)

@@ -23,6 +23,9 @@ export function getWebViewHeapStatistics() {
  */
 export function startMemoryPressureMonitor({ getHeapStatistics, unloadTabs, notify, getSettings = () => ({ enabled: true, memoryThreshold: 50, tabPercentage: 50 }) }) {
   let cooldownUntil = 0
+  // Chromium refreshes the heap size that it reports to a WebView only every 20
+  // minutes. Until then, it says nothing about what the last unload has freed.
+  let answeredHeapSize = null
   let checking = false
 
   const check = async () => {
@@ -31,6 +34,8 @@ export function startMemoryPressureMonitor({ getHeapStatistics, unloadTabs, noti
     if (!enabled) return
     const threshold = Number.isFinite(memoryThreshold) && memoryThreshold >= 10 && memoryThreshold <= 90 ? memoryThreshold : 50
     const { usedHeapSize, heapSizeLimit } = getHeapStatistics()
+    if (usedHeapSize === answeredHeapSize) return
+    answeredHeapSize = null
     if (usedHeapSize < heapSizeLimit * threshold / 100) return
 
     checking = true
@@ -38,6 +43,7 @@ export function startMemoryPressureMonitor({ getHeapStatistics, unloadTabs, noti
       const count = await unloadTabs(tabPercentage)
       if (count > 0) {
         cooldownUntil = Date.now() + UNLOAD_COOLDOWN_MS
+        answeredHeapSize = usedHeapSize
         notify(count)
       }
     } catch (error) {

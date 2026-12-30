@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +83,7 @@ import org.opentubex.app.platforms.media.Divider
 import org.opentubex.app.platforms.media.MediaUi
 import org.opentubex.app.platforms.media.rememberMediaSlice
 import org.opentubex.app.design.press
+import org.opentubex.app.shell.pages.LocalPage
 
 /** Twitch's longest message. */
 private const val MAX_LENGTH = 500
@@ -173,6 +175,7 @@ private fun MediaUi.suggest(suggestion: ChatSuggestion) = call("twitchChat.sugge
 @Composable
 private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, suggests: Boolean, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
     var field by remember { mutableStateOf(TextFieldValue("")) }
+    LocalPage.current?.let { page -> SideEffect { page.hasDraft = { field.text.isNotBlank() } } }
     var revision by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
