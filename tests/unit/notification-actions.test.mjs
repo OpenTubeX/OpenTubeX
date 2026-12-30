@@ -45,10 +45,10 @@ test('a window runs one notification action at a time, so a profile switch leave
   }
   const queued = [{ action: 'queue', text: 'first' }, { action: 'queue', text: 'second' }, { action: 'watched', text: 'third' }]
   const taken = []
-  const reportedBeforeSaving = {}
+  const reportedWhileSaving = {}
   const configured = []
   const ran = []
-  let finishFirst
+  let finish
   let actionsQueued
   const { window, document } = globalThis
   globalThis.document = { hasFocus: () => true }
@@ -76,8 +76,9 @@ test('a window runs one notification action at a time, so a profile switch leave
       systemNotificationButtons: () => ({ labels: {}, playlistId: null }),
       async runShareAction(action, text, _signal, canWrite) {
         ran.push(text)
-        if (text === 'first') await new Promise(resolve => { finishFirst = resolve })
-        else if (canWrite()) reportedBeforeSaving[action] = taken.at(-1) === undefined
+        if (text !== 'first') assert.equal(canWrite(), true)
+        await new Promise(resolve => { finish = resolve })
+        reportedWhileSaving[action] = taken.at(-1) === undefined
         return { ok: true, message: '' }
       },
     })
@@ -90,7 +91,7 @@ test('a window runs one notification action at a time, so a profile switch leave
 
     // The store still has the first profile's playlists until the switch loads the other's.
     store.getters.getActiveDataScope = 'two'
-    finishFirst()
+    finish()
     await settle()
     assert.deepEqual(queued.map(({ text }) => text), ['second', 'third'])
     // Also without a profile to run more for, the main process learns that the first one ran.
@@ -103,9 +104,14 @@ test('a window runs one notification action at a time, so a profile switch leave
     store.getters.getActiveDataScope = 'one'
     const stopAgain = startSystemNotificationActions()
     await settle()
+    finish()
+    await settle()
     assert.deepEqual(ran, ['first', 'second', 'third'])
-    // If this window closes meanwhile, another one must not add to the queue twice, but finish what can repeat.
-    assert.deepEqual(reportedBeforeSaving, { queue: true, watched: false })
+    finish()
+    await settle()
+    // If this window closes during the save, another one must not add to the queue twice, but finish what can repeat.
+    assert.deepEqual(reportedWhileSaving, { queue: true, watched: false })
+    assert.equal(taken.at(-1), 'one')
     stopAgain()
   } finally {
     Object.assign(globalThis, { window, document })
