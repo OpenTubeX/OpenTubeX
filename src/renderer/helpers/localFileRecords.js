@@ -164,11 +164,12 @@ async function readUsedLocalFileIds(queue) {
  * Lets files open again after a restart.
  * @param {string[]} ids
  * @param {{ videoId: string }[]} queue
+ * @param {string[]} open those that tabs have open, also ones that left the recent files
  */
-export async function rememberLocalFiles(ids, queue) {
+export async function rememberLocalFiles(ids, queue, open) {
   if (!localFiles?.remembers) return
   try {
-    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(withSubtitles(ids), withSubtitles(await readUsedLocalFileIds(queue))))
+    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(withSubtitles(ids), withSubtitles([...open, ...await readUsedLocalFileIds(queue)])))
   } catch (error) {
     // Error messages can name paths, which logs must not
     console.error('Could not remember the opened files', error?.name)

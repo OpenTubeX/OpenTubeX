@@ -2,7 +2,7 @@
 import { shallowRef } from 'vue'
 
 import { getDataScope } from '../../datastores/handlers/index'
-import { getLocalFileAddress, getSubtitleSuffix, isLocalSubtitleFileName } from '../../localFiles.js'
+import { getLocalFileAddress, getLocalFileId, getSubtitleSuffix, isLocalSubtitleFileName } from '../../localFiles.js'
 import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
 import i18n from '../i18n/index'
 import store from '../store/index'
@@ -40,6 +40,12 @@ export function getLocalFileRoute(id) {
  * @param {boolean} incognito
  */
 const savesLocalFiles = incognito => store.getters.getRememberHistory && !incognito
+
+/** @param {string[]} ids */
+function remember(ids) {
+  const open = store.getters.getTabs.flatMap((/** @type {any} */ tab) => getLocalFileId(tab.route?.query?.url) ?? [])
+  rememberLocalFiles(ids, store.getters.getWatchQueue, open)
+}
 
 /**
  * The media file that each subtitle file belongs to: the one it is named after, or else the only one.
@@ -111,7 +117,7 @@ function queueLocalFiles(files, tabId) {
   if (first === undefined) return null
   lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id), tabId }
   const saves = savesLocalFiles(store.getters.getTabIncognito(tabId))
-  if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
+  if (saves) remember(files.map(({ id }) => id))
   addOpenedSubtitles(matchSubtitles(media, files.filter(({ name }) => isLocalSubtitleFileName(name))), saves)
   if (rest.length > 0) {
     store.commit('addVideosToWatchQueue', {
@@ -187,7 +193,7 @@ export function markLocalFilePlayed(file, incognito) {
   recordPlayedLocalFile(file.scope, file)
   file.previousId = null
   // Clearing the recent files forgets one that still plays
-  rememberLocalFiles([file.id], store.getters.getWatchQueue)
+  remember([file.id])
 }
 
 /** @param {PlayedLocalFile} file @returns {number | null} where the file was left, in seconds */
