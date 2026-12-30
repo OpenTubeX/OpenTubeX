@@ -36,7 +36,7 @@ public class AndroidClipboardTest {
     @Test
     public void repeatedCopiesBoundTheCacheAndKeepTheActiveImage() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
+        ClipboardManager clipboard = clipboardManager(context);
         File unrelated = File.createTempFile("other-cache-", ".png", context.getCacheDir());
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             awaitValue(scenario, "typeof window.Capacitor === 'object' && document.readyState === 'complete'", "true");
@@ -94,7 +94,7 @@ public class AndroidClipboardTest {
     @Test
     public void canvasScreenshotsBecomeReadablePngClipboardImages() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        ClipboardManager clipboard = context.getSystemService(ClipboardManager.class);
+        ClipboardManager clipboard = clipboardManager(context);
         List<Uri> images = new ArrayList<>();
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             awaitValue(scenario, "typeof window.Capacitor === 'object' && document.readyState === 'complete'", "true");
@@ -133,6 +133,12 @@ public class AndroidClipboardTest {
                 for (Uri uri : images) context.getContentResolver().delete(uri, null, null);
             }
         }
+    }
+
+    /** Before Android 9, a context creates its clipboard manager only on a thread with a looper. */
+    private static ClipboardManager clipboardManager(Context context) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> context.getSystemService(ClipboardManager.class));
+        return context.getSystemService(ClipboardManager.class);
     }
 
     private static void copyCanvas(ActivityScenario<MainActivity> scenario, String color) throws Exception {
