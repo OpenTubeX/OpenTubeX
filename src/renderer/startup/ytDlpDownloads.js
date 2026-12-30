@@ -51,6 +51,10 @@ export function startYtDlpDownloads(store, i18n) {
       store.commit('upsertYtDlpDownload', download)
     }
     releaseAutomaticDownloadSchedule(download)
+    // Android keeps the news of a failure that a feed refresh retries on its own, which isn't announced again.
+    if (previous?.status === 'failed' && ['queued', 'paused'].includes(download.status) && download.failureNotified !== true) {
+      removeDownloadNotifications([download.id])
+    }
 
     if ((download.status === 'completed' || download.status === 'failed') && download.automatic !== true && download.imported !== true) {
       const completed = download.status === 'completed'
@@ -60,8 +64,8 @@ export function startYtDlpDownloads(store, i18n) {
           ? i18n.global.t('Downloads.yt-dlp Not Found')
           : i18n.global.t('Downloads.Download Failed Template', { title: download.title })
       showToast({ message, icon: completed ? ['fas', 'download'] : ['fas', 'circle-exclamation'] })
-      // The desktop app's main process keeps these in the bell, once for every tab.
-      if (process.env.IS_CAPACITOR) {
+      // The desktop app's main process and Android keep these in the bell, also without this page.
+      if (process.env.IS_IOS) {
         recordNotification({
           ...getDownloadTarget(completed ? 'completed' : 'failed', download.videoId, download.id, download.mode),
           title: completed ? i18n.global.t('Downloads.Download Complete') : i18n.global.t('Downloads.Download Failed'),

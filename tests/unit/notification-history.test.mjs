@@ -87,6 +87,11 @@ test('entries lead to the uploaded item or the download', () => {
 
   assert.deepEqual(getDownloadTarget('completed', 'abc', 4), { kind: 'download-completed', path: '/watch/abc', query: { downloadId: '4' } })
   assert.deepEqual(getDownloadTarget('completed', 'abc', 4, 'audio'), { kind: 'download-completed', path: '/watch/abc', query: { downloadId: '4' } })
+  // Android names a finished download by its ID, and its video if the player can play it.
+  assert.deepEqual(getUploadTarget('download-completed', '4/abc'), getDownloadTarget('completed', 'abc', 4))
+  assert.deepEqual(getUploadTarget('download-completed', '4'), { kind: 'download-completed', path: '/downloads', query: { downloadId: '4' } })
+  assert.deepEqual(getUploadTarget('download-failed', '4'), { kind: 'download-failed', path: '/downloads', query: { downloadId: '4' } })
+  assert.equal(getUploadTarget('download-completed', '4/../settings'), null)
   // The player plays only downloaded videos and audio.
   assert.deepEqual(getDownloadTarget('completed', 'abc', 4, 'subtitles'), { kind: 'download-completed', path: '/downloads', query: { downloadId: '4' } })
   assert.deepEqual(getDownloadTarget('completed', undefined, 4), { kind: 'download-completed', path: '/downloads', query: { downloadId: '4' } })
@@ -295,6 +300,41 @@ test('the mode decides between the system, the app, and the bell', async () => {
   assert.equal(systemShown, 2)
   assert.equal(added.length, 5)
   assert.equal(inApp.length, 3)
+})
+
+test('news that the windows show a toast for reaches the system only while no window is in use', async () => {
+  let mode = 'both'
+  let foreground = 'window'
+  let systemShown = 0
+  const added = []
+  const notify = createNotifier({
+    history: { add: async entry => { added.push(entry); return { ...entry, id: String(added.length), createdAt: 0, read: false } } },
+    getMode: () => mode,
+    getForegroundWindow: () => foreground,
+    getVisibleWindow: () => 'visible',
+    showInApp: () => assert.fail('The toast already shows it')
+  })
+  const finish = () => notify({
+    title: 'Download complete',
+    body: 'Body',
+    target: { kind: 'download-completed', path: '/downloads' },
+    hasToast: true,
+    showSystemNotification: () => { systemShown++ }
+  })
+
+  await finish()
+  assert.deepEqual([systemShown, added.length], [0, 1])
+  foreground = null
+  await finish()
+  assert.deepEqual([systemShown, added.length], [1, 2])
+  mode = 'inApp'
+  await finish()
+  assert.deepEqual([systemShown, added.length], [1, 3])
+  mode = 'system'
+  await finish()
+  foreground = 'window'
+  await finish()
+  assert.deepEqual([systemShown, added.length], [2, 3])
 })
 
 test('a window that loses focus while the bell saves gets a system notification instead', async () => {

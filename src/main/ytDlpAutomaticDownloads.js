@@ -30,7 +30,7 @@ const AUTOMATIC_TITLE_TERM_LIMIT = 20
 const AUTOMATIC_TITLE_TERM_LENGTH_LIMIT = 100
 
 const automaticDiscoveryCache = new Map()
-const activeAutomaticDownloadNotifications = new Set()
+const activeDownloadNotifications = new Set()
 
 /** @type {ReturnType<typeof import('./notificationHistory').createNotifier> | null} */
 let notify = null
@@ -59,38 +59,42 @@ export function showAutomaticDownloadNotification(payload, phase, downloadId = n
   }
 
   const thumbnail = isThumbnailUrl(payload.notification?.thumbnail) ? payload.notification.thumbnail : undefined
-  const showSystemNotification = isWanted => showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted)
-  notify({ title, body, thumbnail, target: getDownloadTarget(phase, payload.videoId, downloadId), showSystemNotification })
+  const target = getDownloadTarget(phase, payload.videoId, downloadId)
+  const showSystemNotification = isWanted => showDownloadSystemNotification({ title, body, thumbnail, target }, isWanted)
+  notify({ title, body, thumbnail, target, showSystemNotification })
     .catch(error => console.error('Failed to show an automatic download notification', error))
 }
 
-async function showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted) {
+/**
+ * @param {{ title: string, body: string, thumbnail?: string, target: import('../notificationHistory').NotificationHistoryTarget }} download
+ * @param {() => boolean} isWanted whether notifications still show once the thumbnail loaded
+ */
+export async function showDownloadSystemNotification({ title, body, thumbnail, target }, isWanted) {
   if (!supportsNativeNotifications(Notification)) return
 
   const icon = await loadNotificationImage(thumbnail)
   // The notification mode may have changed while the thumbnail loaded.
   if (!isWanted()) return
   const notification = new Notification({ title, body, ...(icon ? { icon } : {}) })
-  activeAutomaticDownloadNotifications.add(notification)
-  notification.once('close', () => activeAutomaticDownloadNotifications.delete(notification))
+  activeDownloadNotifications.add(notification)
+  notification.once('close', () => activeDownloadNotifications.delete(notification))
   notification.once('click', () => {
-    activeAutomaticDownloadNotifications.delete(notification)
+    activeDownloadNotifications.delete(notification)
     const browserWindow = BrowserWindow.getAllWindows().find(window => (
       !window.isDestroyed() && TabManager.getForWindow(window.id)
     )) ?? BrowserWindow.getAllWindows().find(window => !window.isDestroyed())
     if (browserWindow) {
       showWindow(browserWindow)
 
-      const tabManager = TabManager.getForWindow(browserWindow.id)
-      if (phase === 'started') {
+      if (target.path === '/downloads') {
         browserWindow.webContents.send(IpcChannels.SHOW_SETTINGS_WINDOW, { view: 'downloads' })
-      } else if (phase === 'completed' && tabManager && isVideoId(payload.videoId) && Number.isInteger(downloadId)) {
-        tabManager.createTabWithPreference({
-          route: `/watch/${payload.videoId}`,
-          query: { downloadId },
+      } else {
+        TabManager.getForWindow(browserWindow.id)?.createTabWithPreference({
+          route: target.path,
+          query: target.query,
           makeActive: true
         }).catch(error => {
-          console.error('Failed to open automatically downloaded video', error)
+          console.error('Failed to open a downloaded video', error)
         })
       }
     }

@@ -2,6 +2,7 @@ import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../../hist
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCacheSettings'
+import i18n from '../i18n/index'
 import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
@@ -12,7 +13,7 @@ import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
 import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
-import { removeDownloadNotifications } from './notificationHistory'
+import { getNotificationThumbnailUrl, removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
@@ -63,6 +64,20 @@ function configuration() {
     requireUnmetered: store.getters.getYtDlpDownloadOnlyOnUnmeteredNetworks,
     automaticRequireUnmetered: automaticDownloadConditions.includes('unmetered'),
     automaticRequireCharging: automaticDownloadConditions.includes('charging'),
+    ...(process.env.IS_ANDROID ? { notifications: downloadNotifications() } : {}),
+  }
+}
+
+/** What Android needs to announce finished downloads without the app, see UploadNotifications.java */
+function downloadNotifications() {
+  const { t } = i18n.global
+  return {
+    mode: store.getters.getNotificationMode,
+    thumbnailUrl: getNotificationThumbnailUrl('{id}') ?? '',
+    completedTitle: t('Downloads.Download Complete'),
+    completedAutomaticTitle: t('Downloads.Automatic Download Complete'),
+    failedTitle: t('Downloads.Download Failed'),
+    failedAutomaticTitle: t('Downloads.Automatic Download Failed'),
   }
 }
 

@@ -222,6 +222,11 @@ export function getUploadTarget(feedType, id, live = false) {
     if (feedType === 'comment-like') return rest.length === 1 ? getCommentNotificationTarget(feedType, videoId, commentId, rest[0]) : null
     return rest.length === 0 ? getCommentNotificationTarget(feedType, videoId, commentId) : null
   }
+  // and finished downloads, whose ID is the download's, followed by `/videoId` when the player can play it
+  if (feedType === 'download-completed' || feedType === 'download-failed') {
+    const match = /^(\d+)(?:\/([\w-]+))?$/.exec(typeof id === 'string' ? id : '')
+    return match && getDownloadTarget(feedType === 'download-completed' ? 'completed' : 'failed', match[2], Number(match[1]))
+  }
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null
   if (feedType === 'posts') return { kind: 'post', path: `/post/${id}` }
   if (feedType === 'shorts') return { kind: 'short', path: `/watch/${id}`, query: { short: 'true' } }

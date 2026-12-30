@@ -261,6 +261,7 @@ final class YtDlpDownloads {
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
+        boolean retriedByUser = retryId >= 0;
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
             if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
@@ -291,6 +292,7 @@ final class YtDlpDownloads {
             .put("cookies", useCookies ? config.optString("cookies") : "");
         record.put("queuePosition", position).put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
         record.put("errorMessage", JSONObject.NULL).put("started", false);
+        if (retriedByUser) record.remove("failureNotified");
         clearCurrentVideo(record);
         record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
@@ -1227,7 +1229,20 @@ final class YtDlpDownloads {
 
     private synchronized void updateStatus(long id, String status, String error) {
         setStatus(id, status, error);
+        JSONObject record = records.get(id);
+        boolean notify = false;
+        if (status.equals("completed")) {
+            notify = true;
+            record.remove("failureNotified");
+        } else if (status.equals("failed")) {
+            // Feed refreshes keep retrying a failed automatic download, which is no news each time.
+            notify = !record.optBoolean("failureNotified");
+            try { record.put("failureNotified", true); }
+            catch (org.json.JSONException exception) { throw new IllegalStateException(exception); }
+        }
         save();
+        JSONObject notifications = configuration.optJSONObject("notifications");
+        if (notify && notifications != null) UploadNotifications.deliverDownload(context, record, notifications);
     }
 
     /** The caller saves, so that one write can cover several downloads. */
@@ -1346,6 +1361,7 @@ final class YtDlpDownloads {
             for (JSONObject record : records.values()) {
                 if (!record.optString("status").equals("failed")) continue;
                 clearCurrentVideo(record);
+                record.remove("failureNotified");
                 setStatus(record.getLong("id"), paused ? "paused" : "queued", null);
             }
         } else if (!action.equals("refresh")) return false;

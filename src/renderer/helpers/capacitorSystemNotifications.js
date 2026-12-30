@@ -80,7 +80,7 @@ async function closeReminders(dueTimes) {
 
 /**
  * The notification Android shows for a target, which announces uploads,
- * live streams of other platforms, replies, hearts, likes, and RSS feed items alike, or null
+ * live streams of other platforms, replies, hearts, likes, RSS feed items, and finished downloads alike, or null
  * for other news.
  * @param {{ kind: string, path: string, query?: Record<string, string> }} target
  * @returns {{ feedType: string, id: string } | null}
@@ -92,6 +92,7 @@ function getAndroidNotification({ kind, path, query }) {
   const liveChannel = path === '/external-media' ? parseLiveChannel(query?.url) : null
   if (liveChannel && query?.stream) return getAndroidLiveNotification(liveChannel.platform, liveChannel.login, query.stream)
   if (kind === 'feed-item' && query?.url) return { feedType: 'rss', id: query.url }
+  if ((kind === 'download-completed' || kind === 'download-failed') && query?.downloadId) return { feedType: kind, id: query.downloadId }
   return kind in UPLOAD_FEED_TYPES ? { feedType: UPLOAD_FEED_TYPES[kind], id } : null
 }
 

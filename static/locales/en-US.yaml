@@ -4369,7 +4369,7 @@ Tooltips:
     Switch to New Tabs: Middle-clicking a link still opens it in the background.
     Remember Tab Navigation History: Each tab's back and forward navigation history
       is saved and restored when OpenTubeX restarts.
-    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. With In-app only, they appear only inside OpenTubeX, and the bell keeps the ones you missed. Off also hides the notification options.
+    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. With In-app only, they appear only inside OpenTubeX, and the bell keeps the ones you missed. Off also hides the notification options.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:

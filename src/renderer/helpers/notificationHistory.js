@@ -2,7 +2,7 @@ import { getFeedItemNotificationTarget, getUploadTarget, isLiveNotificationAbout
 import { parseLiveChannel } from '../../liveNotificationTargets'
 import { showsInAppNotifications } from '../../notificationModes'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
-import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
+import { cancelAndroidUploadNotifications, takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getExternalMediaHistoryId } from './externalMediaHistory'
 import { isHistoryEntryWatched } from './history'
@@ -216,10 +216,15 @@ export function markBackgroundTabNotificationsRead(path, query) {
 }
 
 /**
- * Removes the entries about downloads that were played or removed.
+ * Removes the news about downloads that were played, removed, or retried.
  * @param {number[]} downloadIds
  */
 export function removeDownloadNotifications(downloadIds) {
+  // With system notifications only, no entry leads to the one Android shows.
+  if (process.env.IS_ANDROID) {
+    cancelAndroidUploadNotifications(downloadIds.map(id => ({ feedType: 'download-completed', id: String(id) })))
+      .catch(error => console.error('Failed to remove the notifications of downloads', error))
+  }
   const ids = new Set(downloadIds.map(String))
   return removeOverNotifications(entry => entry.kind.startsWith('download-') && ids.has(entry.query?.downloadId ?? ''))
 }
