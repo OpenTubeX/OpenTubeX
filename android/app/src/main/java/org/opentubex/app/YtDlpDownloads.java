@@ -786,15 +786,13 @@ final class YtDlpDownloads {
         }
         Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
         JSONArray removedIds = new JSONArray();
-        List<String> releasedFiles = new ArrayList<>();
         for (int i = 0; i < replacedIds.length(); i++) {
             long id = replacedIds.getLong(i);
             JSONObject record = records.get(id);
-            // One that was retried meanwhile stays
-            if (record == null || !record.optBoolean("imported")) continue;
+            // One that was retried meanwhile, or got a chat and is now a saved Twitch VOD, stays
+            if (record == null || !record.optBoolean("imported") || record.has("chatFile")) continue;
             records.remove(id);
             removedIds.put(id);
-            releasedFiles.addAll(importedFiles(record));
         }
         for (JSONObject record : added) records.put(record.getLong("id"), record);
         try {
@@ -806,7 +804,6 @@ final class YtDlpDownloads {
             releaseImportedFolders();
             throw error;
         }
-        releaseImportedFiles(releasedFiles);
         releaseImportedFolders();
         JSONArray ids = new JSONArray();
         for (JSONObject record : added) {

@@ -218,39 +218,55 @@ test('downloads only save to other folders that the user picked', async () => {
   await downloads.flushYtDlpDownloadRecords()
 })
 
-test('a failed import neither brings back what another one replaces nor removes a VOD that took over its entry', async () => {
-  const writes = []
-  const tick = () => new Promise(resolve => setTimeout(resolve, 20))
+test('an import that waits or fails keeps what else changed the list meanwhile', async () => {
+  let failNextWrite = false
+  let onWrite = () => {}
   const { downloads } = await loadDownloads(userData, {
     stand: {
       readJsonState: async () => [],
-      writeFileAtomic: () => new Promise((resolve, reject) => writes.push({ resolve, reject })),
+      writeFileAtomic: async () => {
+        const fails = failNextWrite
+        failNextWrite = false
+        onWrite()
+        await new Promise(resolve => setTimeout(resolve, 20))
+        if (fails) throw new Error('The disk is full')
+      },
     }
   })
-  /** Ends the writes in turn, once each has started */
-  const endWrites = async (...results) => {
-    for (const result of results) {
-      await tick()
-      writes.shift()[result](new Error('The disk is full'))
-    }
+  /** Runs an operation while the list of a failing import is written */
+  const duringFailingImport = async (items, replacedIds, operation) => {
+    const writing = new Promise(resolve => { onWrite = resolve })
+    failNextWrite = true
+    const failing = assert.rejects(downloads.addImportedDownloads(items, replacedIds), /The disk is full/)
+    await writing
+    const [result] = await Promise.all([operation(), failing])
+    return result
   }
   const listedIds = async () => (await downloads.handleYtDlpListDownloads(appEvent)).map(record => record.id)
-  const path = join(userData, 'stream.mp4')
-  const clip = { videoId: '', externalUrl: 'https://media.example/clip', title: 'Clip', mode: 'video', paths: [path] }
+  const imported = name => ({ videoId: '', externalUrl: `https://media.example/${name}`, title: name, mode: 'video', paths: [join(userData, `${name}.mp4`)] })
+  const addVod = name => downloads.addLocalTwitchVod(
+    { path: join(userData, `${name}.mp4`), chatFile: join(userData, `${name}.json`) }, { videoId: '123', title: name }
+  )
+  const clip = [imported('clip')]
 
-  const [first] = await Promise.all([downloads.addImportedDownloads([clip], []), endWrites('resolve')])
-  const [failed, replacing] = await Promise.allSettled([
-    downloads.addImportedDownloads([clip], first.ids), downloads.addImportedDownloads([clip], first.ids), endWrites('reject', 'resolve')
-  ])
-  assert.equal(failed.status, 'rejected')
-  assert.deepEqual(await listedIds(), replacing.value.ids)
+  // Another import replaces the same entry
+  const first = await downloads.addImportedDownloads(clip, [])
+  const second = await duringFailingImport(clip, first.ids, () => downloads.addImportedDownloads(clip, first.ids))
+  assert.deepEqual(await listedIds(), second.ids)
 
-  await Promise.all([downloads.handleYtDlpClearDownloads(appEvent, replacing.value.ids), endWrites('resolve')])
-  const [failedAgain, vod] = await Promise.allSettled([
-    downloads.addImportedDownloads([clip], []),
-    tick().then(() => downloads.addLocalTwitchVod({ path, chatFile: join(userData, 'stream.json') }, { videoId: '123', title: 'A stream' })),
-    tick().then(() => endWrites('reject', 'resolve')),
+  // The user clears the entry that the import replaces
+  assert.equal(await duringFailingImport(clip, second.ids, () => downloads.handleYtDlpClearDownloads(appEvent, second.ids)), true)
+  assert.deepEqual(await listedIds(), [])
+
+  // The user adds the same file with a chat
+  const vod = await duringFailingImport(clip, [], () => addVod('clip'))
+  assert.deepEqual(await listedIds(), [vod.id])
+
+  // The entry to replace gets a chat while the import waits
+  const other = [imported('other')]
+  const plain = await downloads.addImportedDownloads(other, [])
+  const [, withChat, waiting] = await Promise.all([
+    downloads.addImportedDownloads([], []), addVod('other'), downloads.addImportedDownloads(other, plain.ids),
   ])
-  assert.equal(failedAgain.status, 'rejected')
-  assert.deepEqual(await listedIds(), [vod.value.id])
+  assert.deepEqual(await listedIds(), [vod.id, withChat.id, ...waiting.ids])
 })

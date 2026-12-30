@@ -402,11 +402,12 @@ public class YtDlpDownloadsTest {
         assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
         assertEquals(0, persisted.list().length());
         assertEquals(Set.of(), persistedUris(context, folder));
-        // So does an import that replaces it
+        // An import can't replace it
         long added = persisted.addLocalTwitchVod(media, "mp4", 5, chat, vod);
+        assertEquals(0, persisted.importDownloads(new JSONArray(), Map.of(), new JSONArray().put(added)).getJSONArray("removedIds").length());
+        assertEquals(1, persisted.list().length());
         assertEquals(Set.of(media, chat), persistedUris(context, folder));
-        persisted.importDownloads(new JSONArray(), Map.of(), new JSONArray().put(added));
-        assertEquals(Set.of(), persistedUris(context, folder));
+        persisted.clear(new JSONArray().put(added));
         assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
     }
 

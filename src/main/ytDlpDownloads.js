@@ -376,7 +376,9 @@ function isPathInsideFolders(path, folders) {
 let downloadCounter = 0
 let downloadQueuePositionCounter = 0
 const enqueueDownloadRecordsSave = createSerialQueue()
-const enqueueImport = createSerialQueue()
+// Imports, and what else changes finished entries, run one at a time, as an
+// import whose list can't be saved brings back the entries it replaced
+const enqueueRecordsChange = createSerialQueue()
 const retryingDownloadIds = new Set()
 let downloadQueueDrainRunning = false
 let downloadQueueDrainRequested = false
@@ -2009,10 +2011,11 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
     const retryPayload = retryRecord.automatic === true ? retryRecord.retryPayload : payload
     const result = await queueYtDlpDownload(event, retryPayload, true, retryRecord.automatic === true)
     if (result && 'id' in result) {
-      downloadRecords.delete(retryDownloadId)
-      sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
-      await saveDownloadRecords()
-        .catch(error => console.warn('Could not save download history', error))
+      await enqueueRecordsChange(() => {
+        downloadRecords.delete(retryDownloadId)
+        sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
+        return saveDownloadRecords()
+      }).catch(error => console.warn('Could not save download history', error))
     }
     return result
   } finally {
@@ -2447,37 +2450,39 @@ export async function getYtDlpDownloadChatFile(id) {
  */
 export async function addLocalTwitchVod({ path, chatFile }, details) {
   if (typeof details?.videoId !== 'string' || !TWITCH_ID_PATTERN.test(details.videoId)) return { error: 'invalid-media-url' }
-  await loadDownloadRecords()
-  const time = value => parseDownloadTimestamp(value) === null ? '' : value
-  // Adding the same file again updates it, such as with another chat
-  const previous = [...downloadRecords.values()].find(record => record.imported === true && record.destination === path)
-  const record = importedRecord({
-    title: details.title,
-    author: details.author,
-    mode: details.audioOnly === true ? 'audio' : 'video',
-    paths: [path],
-    fileVideoId: details.videoId,
-    metadata: details,
-    source: {
-      externalUrl: `https://www.twitch.tv/videos/${details.videoId}`,
-      // A part of the video, such as a clip, whose chat starts later
-      startTime: time(details.startTime),
-      endTime: time(details.endTime),
-    },
-  }, previous)
-  record.chatFile = chatFile
-  downloadRecords.set(record.id, record)
-  await saveDownloadRecords()
-  const { size } = await stat(path).catch(() => ({ size: 0 }))
-  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, {
-    ...record,
-    availability: 'available',
-    availableDestinationCount: 1,
-    destinationCount: 1,
-    sizeBytes: size,
-    files: record.files.map(file => ({ ...file, available: true })),
+  return enqueueRecordsChange(async () => {
+    await loadDownloadRecords()
+    const time = value => parseDownloadTimestamp(value) === null ? '' : value
+    // Adding the same file again updates it, such as with another chat
+    const previous = [...downloadRecords.values()].find(record => record.imported === true && record.destination === path)
+    const record = importedRecord({
+      title: details.title,
+      author: details.author,
+      mode: details.audioOnly === true ? 'audio' : 'video',
+      paths: [path],
+      fileVideoId: details.videoId,
+      metadata: details,
+      source: {
+        externalUrl: `https://www.twitch.tv/videos/${details.videoId}`,
+        // A part of the video, such as a clip, whose chat starts later
+        startTime: time(details.startTime),
+        endTime: time(details.endTime),
+      },
+    }, previous)
+    record.chatFile = chatFile
+    downloadRecords.set(record.id, record)
+    await saveDownloadRecords()
+    const { size } = await stat(path).catch(() => ({ size: 0 }))
+    sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, {
+      ...record,
+      availability: 'available',
+      availableDestinationCount: 1,
+      destinationCount: 1,
+      sizeBytes: size,
+      files: record.files.map(file => ({ ...file, available: true })),
+    })
+    return { id: record.id }
   })
-  return { id: record.id }
 }
 
 /**
@@ -2488,8 +2493,7 @@ export async function addLocalTwitchVod({ path, chatFile }, details) {
  * @returns {Promise<{ ids: number[] }>}
  */
 export function addImportedDownloads(downloads, replacedIds) {
-  // One at a time, as a failed import restores the entries that the next one may replace
-  return enqueueImport(async () => {
+  return enqueueRecordsChange(async () => {
     await loadDownloadRecords()
     const records = downloads.flatMap(({ videoId, externalUrl, title, author, mode, thumbnail, completedAt, duration, paths }) => {
       if (!isVideoId(videoId) && !isYtDlpMediaUrl(externalUrl)) return []
@@ -2506,17 +2510,14 @@ export function addImportedDownloads(downloads, replacedIds) {
         source: youTubeId === '' ? { externalUrl } : { videoId: youTubeId },
       })
     })
-    // One that was retried meanwhile is gone
-    const replaced = replacedIds.map(id => downloadRecords.get(id)).filter(record => record?.imported === true)
+    // One that was retried meanwhile is gone, and one that got a chat is now a saved Twitch VOD
+    const replaced = replacedIds.map(id => downloadRecords.get(id)).filter(record => record?.imported === true && !record.chatFile)
     for (const { id } of replaced) downloadRecords.delete(id)
     for (const record of records) downloadRecords.set(record.id, record)
     try {
       await saveDownloadRecords()
     } catch (error) {
-      for (const record of records) {
-        // A saved Twitch VOD can have taken over the entry of its file
-        if (downloadRecords.get(record.id) === record) downloadRecords.delete(record.id)
-      }
+      for (const { id } of records) downloadRecords.delete(id)
       for (const record of replaced) downloadRecords.set(record.id, record)
       throw error
     }
@@ -2587,18 +2588,20 @@ export async function handleYtDlpClearDownloads(event, ids) {
   if (!Array.isArray(ids) || ids.some(id => !Number.isInteger(id))) {
     return false
   }
-  await loadDownloadRecords()
-  const removedIds = []
-  for (const id of ids) {
-    const record = downloadRecords.get(id)
-    if (!activeDownloads.has(id) && !queuedDownloadWaiters.has(id) &&
-      ['completed', 'failed', 'cancelled', 'skipped'].includes(record?.status) &&
-      downloadRecords.delete(id)) {
-      removedIds.push(id)
-      downloadLogs.delete(id)
+  return enqueueRecordsChange(async () => {
+    await loadDownloadRecords()
+    const removedIds = []
+    for (const id of ids) {
+      const record = downloadRecords.get(id)
+      if (!activeDownloads.has(id) && !queuedDownloadWaiters.has(id) &&
+        ['completed', 'failed', 'cancelled', 'skipped'].includes(record?.status) &&
+        downloadRecords.delete(id)) {
+        removedIds.push(id)
+        downloadLogs.delete(id)
+      }
     }
-  }
-  await saveDownloadRecords()
-  if (removedIds.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
-  return true
+    await saveDownloadRecords()
+    if (removedIds.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
+    return true
+  })
 }
