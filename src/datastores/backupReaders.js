@@ -25,7 +25,7 @@ export const WATCH_STATS_MIGRATION_ID = 'history-watch-time-v1'
  * @typedef {{
  *   openDatastore: (scope: string | null, collection: BackupCollection) => BackupDatastore,
  *   findProfiles: () => Promise<any[]>,
- *   findSyncDeviceId: () => Promise<string | undefined>,
+ *   findSetting: (id: string) => Promise<any>,
  *   readSettings: () => Promise<object> | object,
  * }} BackupLibrary
  */
@@ -97,8 +97,13 @@ async function readScope(library, scope, sections) {
   const data = Object.fromEntries(await Promise.all(sections.filter(section => Object.hasOwn(readers, section))
     .map(async section => [section, await readers[/** @type {BackupCollection} */ (section)]()])))
   // Tells a device that syncs too whose watch time it imports, see watchStatsImports.js.
-  const deviceId = data.watchStats && await library.findSyncDeviceId()
-  if (deviceId) data.watchStats.deviceId = deviceId
+  const id = data.watchStats && await library.findSetting('syncServerDeviceId')
+  if (id) {
+    const reset = scope === null
+      ? await library.findSetting('syncServerWatchStatsReset')
+      : (await library.findSetting('syncServerScopedWatchStatsResets'))?.[scope]
+    data.watchStats.device = { id, resetId: reset?.id ?? null }
+  }
   return data
 }
 

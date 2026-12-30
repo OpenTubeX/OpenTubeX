@@ -22,16 +22,24 @@ export function containsWatchStatsDevice(device, deviceId) {
  */
 export function syncedWatchStatsImports(records, devices, currentDeviceId) {
   const sources = []
-  const collect = (device, counted) => {
+  const countedDays = (device, groupReset) => ({ days: watchStatsDeviceDays(device, undefined, undefined, null, groupReset), used: {} })
+  const collect = (device, counted, groupReset = null) => {
     if (device.deviceId !== currentDeviceId) {
-      sources.push({ deviceId: device.deviceId, days: device.days ?? {}, counted: counted ?? watchStatsDeviceDays(device) })
+      sources.push({
+        deviceId: device.deviceId,
+        resetId: device.reset?.id ?? null,
+        days: device.days ?? {},
+        used: {},
+        counted: counted ?? countedDays(device, groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null),
+      })
     }
     for (const replaced of device.replacedDevices ?? []) {
-      if (counted || replaced.overlap === 'sum') collect(replaced, counted)
+      if (counted || replaced.overlap === 'sum') collect(replaced, counted, groupReset)
     }
   }
   for (const device of devices) {
-    collect(device, containsWatchStatsDevice(device, currentDeviceId) ? null : watchStatsDeviceDays(device))
+    if (containsWatchStatsDevice(device, currentDeviceId)) collect(device, null, watchStatsGroupReset(device))
+    else collect(device, countedDays(device, null))
   }
   return findSyncedImports(records, sources)
 }
@@ -44,7 +52,7 @@ export function ownWatchStatsDays(records, devices, currentDeviceId) {
   )
 }
 
-export function combineWatchStatsDays(current, previous, overlap) {
+function combineWatchStatsDays(current, previous, overlap) {
   if (!['max', 'sum'].includes(overlap)) throw new Error('Invalid watch stats overlap rule')
   const days = { ...current }
   for (const [date, seconds] of Object.entries(previous)) {
@@ -256,6 +264,22 @@ export function replaceWatchStatsDevice(devices, currentDeviceId, sourceDeviceId
   return devices.filter(device => device !== source).map(device => device === target
     ? { ...target, replacedDevices: [...(target.replacedDevices ?? []), { ...source, overlap, replacedAt }] }
     : device)
+}
+
+/**
+ * What this device's days would be after replacing another one.
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ * @param {string} sourceDeviceId
+ * @param {'max' | 'sum'} overlap
+ * @param {{ days: Record<string, number>, imports: object[], reset: object | null }} local
+ */
+export function replacedWatchStatsDays(devices, currentDeviceId, sourceDeviceId, overlap, { days, imports, reset }) {
+  const contains = device => containsWatchStatsDevice(device, currentDeviceId)
+  const synced = devices.some(contains) ? devices : [...devices, { deviceId: currentDeviceId, days: {} }]
+  const replaced = replaceWatchStatsDevice(synced, currentDeviceId, sourceDeviceId, overlap, 0)
+  const own = daysWithoutSyncedImports(days, syncedWatchStatsImports(imports, replaced, currentDeviceId))
+  return watchStatsDeviceDays(replaced.find(contains), currentDeviceId, own, reset)
 }
 
 /**

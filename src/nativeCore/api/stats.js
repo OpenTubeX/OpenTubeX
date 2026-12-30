@@ -11,7 +11,6 @@ import { getPlatformChannelPreferenceKey } from '../../renderer/helpers/platform
 import { findFollowedChannel } from '../../renderer/helpers/platformFeed'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../renderer/helpers/sync-server-sessions'
 import {
-  combineWatchStatsDays,
   containsWatchStatsDevice,
   syncedWatchStatsAvailable,
   watchChannelsForDevice,
@@ -394,7 +393,7 @@ export const statsApi = {
     const token = crypto.randomUUID()
     replacements.clear()
     replacements.set(token, { source, localDays, currentDays, replacedDevices: target?.replacedDevices ?? [], localReset, previewScope: getDataScope() })
-    const combined = (/** @type {'max' | 'sum'} */ overlap) => duration(sum(combineWatchStatsDays(currentDays, sourceDays, overlap)))
+    const combined = (/** @type {'max' | 'sum'} */ overlap) => duration(sum(getters.getWatchSecondsAfterReplacing(deviceId, overlap)))
     return {
       token,
       sourceName: source.deviceName || source.deviceId,

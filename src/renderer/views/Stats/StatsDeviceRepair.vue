@@ -88,7 +88,7 @@ import { useI18n } from 'vue-i18n'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import store from '../../store'
-import { combineWatchStatsDays, containsWatchStatsDevice, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
+import { containsWatchStatsDevice, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { showToast } from '../../helpers/utils'
 import { getDataScope } from '../../../datastores/handlers/index'
 
@@ -120,7 +120,11 @@ const currentDays = target
   : localDays
 const sourceDays = watchStatsDeviceDays(source)
 const overlapDays = Object.keys(sourceDays).filter(date => sourceDays[date] > 0 && currentDays[date] > 0).length
-const resultDays = computed(() => overlap.value ? combineWatchStatsDays(currentDays, sourceDays, overlap.value) : {})
+const results = {
+  max: store.getters.getWatchSecondsAfterReplacing(source.deviceId, 'max'),
+  sum: store.getters.getWatchSecondsAfterReplacing(source.deviceId, 'sum'),
+}
+const resultDays = computed(() => results[overlap.value] ?? {})
 const total = days => Object.values(days).reduce((sum, seconds) => sum + seconds, 0)
 
 async function apply() {

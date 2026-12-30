@@ -1,6 +1,6 @@
 import { DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers/index'
 
-import { createWatchStatsReset, savedWatchStatsReset, syncedWatchStatsAvailable, syncedWatchStatsImports } from '../../helpers/sync-watch-stats'
+import { createWatchStatsReset, replacedWatchStatsDays, savedWatchStatsReset, syncedWatchStatsAvailable, syncedWatchStatsImports } from '../../helpers/sync-watch-stats'
 import { addChannelWatchTime, channelWatchDaysFromRecords, normalizeWatchTimeSource } from '../../helpers/watchStatsChannels'
 import { channelsWithoutSyncedImports, daysWithoutSyncedImports } from '../../helpers/watchStatsImports'
 
@@ -37,6 +37,15 @@ const getters = {
 
   getWatchChannelsByDate(state, getters) {
     return channelsWithoutSyncedImports(state.watchChannelsByDate, getters.getSyncedWatchStatsImports)
+  },
+
+  /** This device's days after replacing a synced one. Only then do its larger totals include imported time. */
+  getWatchSecondsAfterReplacing(state, getters, rootState) {
+    return (deviceId, overlap) => replacedWatchStatsDays(state.syncedWatchStats, rootState.settings.syncServerDeviceId, deviceId, overlap, {
+      days: state.watchSecondsByDate,
+      imports: state.importedWatchStats,
+      reset: getters.getActiveWatchStatsReset,
+    })
   },
 
   getSyncedWatchStats(state) {

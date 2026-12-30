@@ -23,7 +23,7 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
-import { recordWatchStatsImport } from '../../renderer/helpers/watchStatsImports'
+import { recordWatchStatsImport, rescaleWatchStatsImports } from '../../renderer/helpers/watchStatsImports'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
@@ -989,7 +989,7 @@ class WatchStats {
         const { date } = imported
         const current = currentByDate.get(date)
         const merged = byDate.get(date)
-        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, { id: importId, deviceId: backup.deviceId }))
+        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, importId, backup.device))
         else if (merged === imported) byDate.set(date, { ...imported, imports: current?.imports })
       }
       const records = [...byDate.values()]
@@ -1147,7 +1147,7 @@ class WatchStats {
       const seconds = Math.max(0, Number(record.seconds) - previousAdjustedSeconds + adjustedSeconds)
 
       adjusted.push({
-        ...record,
+        ...rescaleWatchStatsImports(record, adjustedSeconds - previousAdjustedSeconds),
         seconds,
         historyEstimateSeconds: baselineSeconds,
         historyAdjustedSeconds: adjustedSeconds,
@@ -2742,7 +2742,7 @@ function compactAllDatastores() {
 const backupLibrary = {
   openDatastore: (scope, collection) => scopedHandlers(scope)[collection].db[collection],
   findProfiles: () => Profiles.find(),
-  findSyncDeviceId: async () => (await db.settings.findOneAsync({ _id: 'syncServerDeviceId' }))?.value,
+  findSetting: async id => (await db.settings.findOneAsync({ _id: id }))?.value,
 }
 
 export {
