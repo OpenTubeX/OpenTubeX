@@ -174,8 +174,8 @@ private fun MediaUi.suggest(suggestion: ChatSuggestion) = call("twitchChat.sugge
 @Composable
 private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, suggests: Boolean, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
     var field by remember { mutableStateOf(TextFieldValue("")) }
-    // The core has the text of every box of this chat, such as the one beside the video in fullscreen.
-    KeepDraft("chat") { (composer?.text ?: field.text).isNotBlank() }
+    // The core has the text of every box of this chat, such as the one beside the video in fullscreen, but the last letters only after a moment.
+    KeepDraft("chat") { field.text.isNotBlank() || !composer?.text.isNullOrBlank() }
     /** Of the text that the core wrote last. A new box starts with what the last one left. */
     var revision by remember { mutableIntStateOf(-1) }
     val focus = remember { FocusRequester() }
