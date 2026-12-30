@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -58,7 +60,10 @@ private const val APPEAR_MS = 300
 private const val SKELETONS = 12
 private const val LEAVE_MS = 200
 
-/** Whether cards that are gone fade while the others close up, in lists that the user empties. Elsewhere they leave at once. */
+/**
+ * Whether cards that are gone fade while the others close up, in lists that the user empties. What shows instead of the
+ * last ones then follows them. Elsewhere they leave at once.
+ */
 internal val LocalFadesOut = staticCompositionLocalOf { false }
 
 object ItemGridDefaults {
@@ -227,6 +232,18 @@ fun ItemGrid(
                 is ItemGridScope.Single -> cells
             }
         }
+        val lastCards = entries.indexOfLast { it is ItemGridScope.Cards }
+        val hadCards = remember(scroll) { Ref<Boolean>() }
+        val isEmptied = LocalFadesOut.current && lastCards < 0 && hadCards.value == true && entries.none { it is ItemGridScope.Skeletons }
+        SideEffect { hadCards.value = lastCards >= 0 || isEmptied }
+        if (isEmptied && cardEnd != null && !Otx.reducedMotion) {
+            // Before the emptied list is laid out, which moves the end.
+            DisposableEffect(cardEnd) {
+                cardEnd.hold()
+                onDispose { cardEnd.release() }
+            }
+            LaunchedEffect(cardEnd) { cardEnd.glide(APPEAR_MS) }
+        }
         scroll.restore(entries.sumOf { it.size })
         ShowsBarsAtTop(scroll.grid)
         val shown by rememberUpdatedState(entries)
@@ -262,13 +279,17 @@ fun ItemGrid(
         val inner = LocalBringIntoViewSpec.current
         val inside = @Composable { content: @Composable () -> Unit -> CompositionLocalProvider(LocalBringIntoViewSpec provides inner, content) }
         ScrollsClearOfBars(LocalPagePadding.current.calculateBottomPadding()) { LazyVerticalGrid(GridCells.Fixed(cells), Modifier.fillMaxSize().onPlaced { cardEnd?.follow(scroll.grid, it, (entries.lastOrNull() as? ItemGridScope.Cards)?.layout?.gap ?: 0.dp) }.onFocusChanged { handover.gridHasFocus = it.hasFocus }.pageScrollbar(scroll.grid), scroll.grid, contentPadding) {
-            val lastCards = entries.indexOfLast { it is ItemGridScope.Cards }
             for ((position, entry) in entries.withIndex()) when (entry) {
                 is ItemGridScope.Single ->
                     if (entry.isSticky) stickyHeader(entry.key, entry.contentType) { inside(entry.content) }
                     else item(entry.key, { GridItemSpan(maxLineSpan) }, entry.contentType) {
-                        // What is above the cards moves along with them, as they would slide over it.
-                        Box(if (position < lastCards) entranceModifier(fadesIn = false, moves = true) else Modifier, propagateMinConstraints = true) { inside(entry.content) }
+                        val entrance = when {
+                            // What is above the cards moves along with them, as they would slide over it.
+                            position < lastCards -> entranceModifier(fadesIn = false, moves = true)
+                            isEmptied && !Otx.reducedMotion -> Modifier.animateItem(tween(LEAVE_MS, delayMillis = LEAVE_MS), null, null)
+                            else -> Modifier
+                        }
+                        Box(entrance, propagateMinConstraints = true) { inside(entry.content) }
                     }
                 is ItemGridScope.Skeletons -> items(
                     entry.count, { "${entry.key}:$it" }, { GridItemSpan(cells / entry.layout.columns) }, { "skeleton" },
