@@ -114,6 +114,15 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         return start...min(end, size - 1)
     }
 
+    /// WebKit plays some files only when their type is right, and iOS has none for these.
+    private static func mimeType(of file: URL) -> String {
+        switch file.pathExtension.lowercased() {
+        case "m4b": return "audio/mp4"
+        case "ogg", "oga", "opus": return "audio/ogg"
+        default: return UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+        }
+    }
+
     private func startFile(_ target: WKURLSchemeTask, file: URL, url: URL) {
         let requested = target.request.value(forHTTPHeaderField: "Range")
         guard let handle = try? FileHandle(forReadingFrom: file), let size = try? handle.seekToEnd() else {
@@ -122,7 +131,7 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         }
         let range = Self.fileRange(requested, size: Int64(size))
         var headers = ["Accept-Ranges": "bytes", "Cache-Control": "no-store",
-                       "Content-Type": UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream",
+                       "Content-Type": Self.mimeType(of: file),
                        "Content-Length": String(range.map { $0.upperBound - $0.lowerBound + 1 } ?? 0)]
         if requested != nil {
             headers["Content-Range"] = range.map { "bytes \($0.lowerBound)-\($0.upperBound)/\(size)" } ?? "bytes */\(size)"

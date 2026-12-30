@@ -142,7 +142,10 @@ function createMobileFiles() {
     onOpened: open => plugin.addListener('opened', (/** @type {{ files: LocalFile[] }} */ { files }) => open(files)),
     async open(id) {
       const { file } = await plugin.open({ id })
-      return file ? { ...file, url: Capacitor.convertFileSrc(file.uri), release: () => {} } : null
+      if (!file) return null
+      const { uri, token, ...details } = file
+      // Only iOS ends the access to a file, which it gives a token for
+      return { ...details, url: Capacitor.convertFileSrc(uri), release: () => { if (token) plugin.release({ token }).catch(() => {}) } }
     },
     remember: ids => plugin.remember({ ids }),
     keepOnly: ids => plugin.keepOnly({ ids }),
