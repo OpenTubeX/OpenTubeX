@@ -10,6 +10,12 @@
         :title="t('Settings.AiSList Settings.Hide AI Slop Channels')"
         :icon="['fac', 'robot-slash']"
       />
+      <FtSettingSwitchRow
+        v-if="useAiSlopList"
+        setting="labelAiSlopInsteadOfHiding"
+        :title="t('Settings.AiSList Settings.Label AI Slop Channels')"
+        :icon="['fas', 'robot']"
+      />
     </div>
     <p
       v-if="useAiSlopList && status"

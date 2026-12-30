@@ -528,6 +528,7 @@ export const SYNC_SETTING_LABELS = {
   unsubscriptionPopupStatus: 'Settings.Subscription Settings.Confirm Before Unsubscribing',
   useAITranslationCompletions: 'Settings.General Settings.Use AI Translation Completions',
   useAiSlopList: 'Settings.AiSList Settings.Hide AI Slop Channels',
+  labelAiSlopInsteadOfHiding: 'Settings.AiSList Settings.Label AI Slop Channels',
   useCustomShortsPlayer: 'Settings.Player Settings.Use YouTube-style Shorts',
   useDeArrowThumbnails: 'Settings.SponsorBlock Settings.UseDeArrowThumbnails',
   showDeArrowBadge: 'Settings.SponsorBlock Settings.Always Show DeArrow Badge',

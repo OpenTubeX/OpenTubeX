@@ -162,6 +162,13 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await expect(channels.filter({ hasText: 'Maybe Narrated' }).locator('.aiSlopTag')).toHaveText('Possibly AI-generated')
   await expect(channels.filter({ hasText: 'Slop Factory' })).toHaveCount(0)
 
+  await page.evaluate(() => window.$store.dispatch('updateLabelAiSlopInsteadOfHiding', true))
+  for (const text of ['Cat saves the world', 'Pottery meets slop', 'Ancient history explained']) {
+    await expect(results.filter({ hasText: text }).locator('.aiSlopTag')).toHaveText('Possibly AI-generated')
+  }
+  await expect(channels.filter({ hasText: 'Slop Factory' }).locator('.aiSlopTag')).toHaveText('Possibly AI-generated')
+  await expect(results.filter({ hasText: 'Handmade pottery tutorial' }).locator('.aiSlopTag')).toHaveCount(0)
+
   await page.evaluate(() => window.$store.dispatch('updateUseAiSlopList', false))
   await expect(results.filter({ hasText: 'Cat saves the world' })).toBeVisible()
   await expect(results.filter({ hasText: 'Pottery meets slop' })).toBeVisible()

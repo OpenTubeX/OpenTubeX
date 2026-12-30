@@ -123,7 +123,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 
 * Hide recommendations, comments, Shorts, live chat, or view and like counts with distraction presets
 * Set daily watch-time and Shorts limits, break and bedtime reminders, grayscale mode, and parental controls
-* Filter channels and phrases with block lists, and optionally hide low-effort AI channels using [AiSList](https://github.com/Override92/AiSList)
+* Filter channels and phrases with block lists, and optionally hide or label low-effort AI channels using [AiSList](https://github.com/Override92/AiSList)
 
 ### Interface and controls
 

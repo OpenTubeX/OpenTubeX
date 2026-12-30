@@ -1607,6 +1607,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ukryj kanały publikujące byle jakie filmy AI"
     Hide AI Slop Channels Tooltip: Ukrywa kanały z prowadzonej przez społeczność listy blokowania AiSList (aisloplist.com) w wynikach wyszukiwania, sekcji Na czasie i rekomendacjach oraz oznacza filmy z kanałów z jej listy ostrzeżeń. Nie wpływa na subskrypcje. Listy są pobierane z GitHuba raz dziennie.
+    Label AI Slop Channels: "Oznaczaj kanały z byle jakimi filmami AI zamiast je ukrywać"
     Downloading: Pobieranie list…
     Failed to Download: Nie udało się pobrać list
     Loaded Status: "Zablokowane kanały: {blocked} · Oznaczone kanały: {warned} · Zaktualizowano: {date}"

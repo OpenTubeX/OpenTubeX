@@ -323,6 +323,7 @@ export const SETTING_TARGETS = [
   { row: 'returnYouTubeDislikesUrl', category: 'add-ons', tab: 'all', labels: ['Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url'], settings: ['returnYouTubeDislikesUrl'], icon: 'link' },
   { section: 'ai-slop-list', category: 'add-ons', tab: 'all', labels: ['Settings.AiSList Settings.AiSList Settings'], settings: [], icon: 'robot-slash' },
   { row: 'useAiSlopList', category: 'add-ons', tab: 'all', labels: ['Settings.AiSList Settings.Hide AI Slop Channels'], settings: ['useAiSlopList'], icon: 'robot-slash' },
+  { row: 'labelAiSlopInsteadOfHiding', category: 'add-ons', tab: 'all', labels: ['Settings.AiSList Settings.Label AI Slop Channels'], settings: ['labelAiSlopInsteadOfHiding'], icon: 'robot' },
   { section: 'voice-over-translation', category: 'add-ons', tab: 'all', labels: ['Settings.Player Settings.Voice-over Translation.Title'], settings: [], icon: 'headphones' },
   { row: 'useVoiceOverTranslation', category: 'add-ons', tab: 'all', labels: ['Settings.Player Settings.Voice-over Translation.Enable'], settings: ['useVoiceOverTranslation'], icon: 'headphones' },
   { row: 'voiceOverTranslationPrepareInBackground', category: 'add-ons', tab: 'all', labels: ['Settings.Player Settings.Voice-over Translation.Prepare in Background'], settings: ['voiceOverTranslationPrepareInBackground'], icon: 'downloading' },

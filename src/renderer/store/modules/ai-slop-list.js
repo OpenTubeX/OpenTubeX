@@ -26,12 +26,20 @@ const state = {
 }
 
 const getters = {
+  /** The channels to hide */
   getAiSlopBlockedChannels(state, _getters, _rootState, rootGetters) {
-    return rootGetters.getUseAiSlopList ? state.aiSlopBlockedChannels : EMPTY_SET
+    return rootGetters.getUseAiSlopList && !rootGetters.getLabelAiSlopInsteadOfHiding
+      ? state.aiSlopBlockedChannels
+      : EMPTY_SET
   },
 
+  /** The channels to label */
   getAiSlopWarnedChannels(state, _getters, _rootState, rootGetters) {
-    return rootGetters.getUseAiSlopList ? state.aiSlopWarnedChannels : EMPTY_SET
+    if (!rootGetters.getUseAiSlopList) return EMPTY_SET
+
+    return rootGetters.getLabelAiSlopInsteadOfHiding
+      ? markRaw(new Set([...state.aiSlopBlockedChannels, ...state.aiSlopWarnedChannels]))
+      : state.aiSlopWarnedChannels
   },
 
   getAiSlopListFetchedAt(state) {

@@ -70,6 +70,7 @@ export const ROW_RULES = {
   sponsorBlockUserId: { visibleWhen: getters => getters.getUseSponsorBlock && getters.getSponsorBlockEnableSubmission },
   sponsorBlockGeneratedUserId: { visibleWhen: getters => getters.getUseSponsorBlock && getters.getSponsorBlockEnableSubmission && getters.getSponsorBlockGeneratedUserId !== '' },
   returnYouTubeDislikesUrl: { visibleWhen: getters => getters.getUseReturnYouTubeDislikes },
+  labelAiSlopInsteadOfHiding: { visibleWhen: getters => getters.getUseAiSlopList },
   voiceOverTranslationPrepareInBackground: { visibleWhen: getters => getters.getUseVoiceOverTranslation },
   voiceOverTranslationLanguage: { visibleWhen: getters => getters.getUseVoiceOverTranslation },
   voiceOverTranslationVolume: { visibleWhen: getters => getters.getUseVoiceOverTranslation },

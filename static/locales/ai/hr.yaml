@@ -2190,6 +2190,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Sakrij kanale koji objavljuju nekvalitetne AI videe"
     Hide AI Slop Channels Tooltip: Skriva kanale s popisa blokiranja AiSList koji održava zajednica (aisloplist.com) iz rezultata pretrage, trendova i preporuka te označava videozapise kanala s njegova popisa upozorenja. Pretplate nisu obuhvaćene. Popisi se preuzimaju s GitHuba jednom dnevno.
+    Label AI Slop Channels: "Označi kanale s nekvalitetnim AI videima umjesto skrivanja"
     Downloading: Preuzimanje popisa…
     Failed to Download: Nije moguće preuzeti popise
     Loaded Status: "Blokirani kanali: {blocked} · Označeni kanali: {warned} · Ažurirano: {date}"

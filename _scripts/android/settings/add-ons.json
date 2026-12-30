@@ -545,6 +545,14 @@
               "labelKey": "Settings.AiSList Settings.Hide AI Slop Channels",
               "tooltipKey": "Settings.AiSList Settings.Hide AI Slop Channels Tooltip",
               "icon": ["fac", "robot-slash"]
+            },
+            {
+              "id": "labelAiSlopInsteadOfHiding",
+              "control": "switch",
+              "settingId": "labelAiSlopInsteadOfHiding",
+              "labelKey": "Settings.AiSList Settings.Label AI Slop Channels",
+              "icon": ["fas", "robot"],
+              "visibleWhen": "getters.getUseAiSlopList"
             }
           ]
         },
