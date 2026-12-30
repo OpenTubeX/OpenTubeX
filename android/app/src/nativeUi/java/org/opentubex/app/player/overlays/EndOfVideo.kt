@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +52,7 @@ import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.ShownEffect
 import org.opentubex.app.design.iconSizeFor
+import org.opentubex.app.design.scrollsOverflow
 import org.opentubex.app.design.TooltipArea
 import org.opentubex.app.design.tabular
 import org.opentubex.app.design.userText
@@ -86,6 +85,9 @@ private fun Modifier.between(top: Dp, bottom: Dp) = layout { measurable, constra
     val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = (end - start).coerceAtLeast(0)))
     layout(constraints.maxWidth, height) { placeable.place((constraints.maxWidth - placeable.width) / 2, ((height - placeable.height) / 2).coerceAtMost(end - placeable.height).coerceAtLeast(start)) }
 }
+
+/** What the controls cover at the bottom of the end screen. */
+internal val END_SCREEN_BOTTOM = 76.dp
 
 /**
  * What to watch next, once the video is over, see EndedScreen.css. Small players show one video, larger ones a row of them.
@@ -192,9 +194,13 @@ internal fun Thumbnail(video: ListVideo, modifier: Modifier, radius: Int, intera
     )
 }
 
-/** Counts down to the next video, which can also start at once or not at all. See AutoplayCountdownOverlay.css. */
+/**
+ * Counts down to the next video, which can also start at once or not at all. See AutoplayCountdownOverlay.css.
+ *
+ * @param content for all but the background, which always covers the controls
+ */
 @Composable
-internal fun AutoplayCountdown(countdown: PlayerPage.Countdown, onCancel: () -> Unit, onPlay: () -> Unit, modifier: Modifier = Modifier) = BoxWithConstraints(modifier.fillMaxSize().background(Color.Black).clickable(enabled = false) {}) {
+internal fun AutoplayCountdown(countdown: PlayerPage.Countdown, onCancel: () -> Unit, onPlay: () -> Unit, content: Modifier = Modifier) = BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).clickable(enabled = false) {}) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     ShownEffect(countdown.endsAt) {
         while (true) {
@@ -240,7 +246,7 @@ internal fun AutoplayCountdown(countdown: PlayerPage.Countdown, onCancel: () -> 
             CountdownButton("play", t("Video.Player.Play now"), Color(0xFF5A5A5A), height, Modifier.weight(1f), onPlay)
         }
     }
-    Column(Modifier.align(Alignment.Center).padding(margin).width(width).verticalScroll(rememberScrollState())) {
+    Column(content.align(Alignment.Center).padding(margin).width(width).scrollsOverflow()) {
         heading()
         if (isLow) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(if (isTiny) 8.dp else 14.dp)) {
             // The narrower column still has room for both buttons.

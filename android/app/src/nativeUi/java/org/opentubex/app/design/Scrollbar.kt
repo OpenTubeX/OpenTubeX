@@ -175,3 +175,9 @@ private fun Modifier.scrollbar(state: ScrollableState, stays: Boolean = false, o
         drawRoundRect(color, Offset(left, bar.start), Size(thumb, bar.endInclusive - bar.start), CornerRadius(thumb / 2), alpha = alpha.value)
     }
 }
+
+/** Scrolls only what does not fit, as the content would otherwise take the swipes of the player around it. */
+@Composable
+internal fun Modifier.scrollsOverflow(state: ScrollState = rememberScrollState()): Modifier {
+    return verticalScroll(state, enabled = state.canScrollForward || state.canScrollBackward)
+}

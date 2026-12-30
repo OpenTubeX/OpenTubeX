@@ -3,7 +3,6 @@ package org.opentubex.app.watch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +68,7 @@ import org.opentubex.app.design.SelectionContainer
 import org.opentubex.app.design.ShimmerHost
 import org.opentubex.app.design.Tone
 import org.opentubex.app.design.ftScrollbar
+import org.opentubex.app.design.scrollsOverflow
 import org.opentubex.app.design.shimmer
 import org.opentubex.app.items.ItemIcon
 import org.opentubex.app.items.cards.ItemImage
@@ -185,12 +184,6 @@ private fun ConnectionNotice(ui: WatchUi, connection: ConnectionWait, modifier: 
             Text(t("Video.Retry Now"))
         }
     }
-}
-
-/** Scrolls only what does not fit, as the content would otherwise take the swipes that lead to another Short. */
-@Composable
-internal fun Modifier.scrollsOverflow(state: ScrollState = rememberScrollState()): Modifier {
-    return verticalScroll(state, enabled = state.canScrollForward || state.canScrollBackward)
 }
 
 @Composable

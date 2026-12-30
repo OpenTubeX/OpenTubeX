@@ -55,6 +55,7 @@ import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.IconButtonVariant
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.RoundRipple
+import org.opentubex.app.design.scrollsOverflow
 import org.opentubex.app.design.userText
 import org.opentubex.app.items.SubscribeButton
 import org.opentubex.app.items.cards.ItemImage
