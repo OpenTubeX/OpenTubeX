@@ -273,6 +273,8 @@ export const upNextMethods = {
       return
     }
     this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
+    // Playing it again from here can mark it again
+    this.watchedMarkScope = undefined
 
     if (sleepTimerEnded) {
       this.showWellbeingPromptAtEnd()

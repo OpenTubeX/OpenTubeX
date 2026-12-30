@@ -11,6 +11,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import { isListedInPlaylist, removeVideoFromPlaylist } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
@@ -130,9 +131,9 @@ export const watchHistoryMethods = {
 
   /**
    * @param {number | (() => number)} watchProgress a function reads it once the entry is read
-   * @param {boolean} [isWatched]
+   * @param {boolean} [isWatched] by default what the entry says, or the watched mark still on its way to it
    */
-  writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+  writeHistory: function (watchProgress, isWatched = this.watchedMarkPendingVideoIds.has(this.videoId) || isHistoryEntryWatched(this.historyEntry)) {
     if (typeof watchProgress === 'function') watchProgress = watchProgress()
     const now = Date.now()
     // Local playback can start before channel metadata is available.
@@ -227,9 +228,7 @@ export const watchHistoryMethods = {
       // At a 0% threshold, joining the history already counts as watched, even
       // when the viewer pauses or leaves before the next time update could mark it.
       const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
-        !isHistoryEntryWatched(this.historyEntry)
-      const videoId = this.videoId
-      if (marksWatched) this.watchedMarkPendingVideoIds.add(videoId)
+        !isHistoryEntryWatched(this.historyEntry) && !this.isWatchedMarkApplied()
       // With progress saving off, a seek or timestamp link only sets where playback continues.
       // Otherwise, the chosen position also keeps this write from overtaking the progress
       // saved right after it, such as when leaving.
@@ -240,8 +239,9 @@ export const watchHistoryMethods = {
       const writeWaits = this.$store.state.history.historyDeferred
       // This playback's playlist replaces one an earlier playback kept.
       this.pendingLastViewedPlaylist = writeWaits ? this.lastViewedPlaylistUpdate() : null
-      const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
-      if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
+      const watchProgress = () => chosen ?? this.historyEntry?.watchProgress ?? 0
+      if (marksWatched) this.saveWatchedMark(watchProgress)
+      else this.addToHistory(watchProgress)
 
       // Must be called AFTER history entry inserted
       // Otherwise the value is not saved for first time watched videos
@@ -300,6 +300,22 @@ export const watchHistoryMethods = {
     this._saveWatchProgress(true)
   },
 
+  /** Whether this playback had its watched mark, which the viewer can have removed since. */
+  isWatchedMarkApplied() {
+    return this.watchedMarkScope === getDataScope()
+  },
+
+  /** @param {number | (() => number)} watchProgress see `writeHistory` */
+  saveWatchedMark(watchProgress) {
+    const videoId = this.videoId
+    this.watchedMarkScope = getDataScope()
+    this.watchedMarkPendingVideoIds.add(videoId)
+    this.addToHistory(watchProgress, true).then(saved => {
+      // The next time update tries again
+      if (saved === false && this.videoId === videoId) this.watchedMarkScope = undefined
+    }).finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
+  },
+
   markAsWatchedIfFinished(currentSeconds, isFinished = false) {
     this.removeFromPlaylistIfWatched(currentSeconds, isFinished)
     this.markWatchTimeCompleted(currentSeconds, isFinished)
@@ -314,7 +330,7 @@ export const watchHistoryMethods = {
       // Switching from a saved download to the trailer keeps the started history
       this.isPaidTrailer ||
       this.isLive ||
-      isHistoryEntryWatched(this.historyEntry) ||
+      this.isWatchedMarkApplied() ||
       // The cache only reflects the watched state once the datastore write
       // completes; this runs on every time update, so do not queue the same
       // write again while the first one is still in flight.
@@ -323,17 +339,14 @@ export const watchHistoryMethods = {
       return
     }
 
-    if (this.hasWatchedEnough(currentSeconds, isFinished)) {
-      const watchProgress = this.watchedProgressSavingEnabled
-        ? currentSeconds
-        : () => this.historyEntry?.watchProgress ?? 0
-
-      const videoId = this.videoId
-      this.watchedMarkPendingVideoIds.add(videoId)
-      this.addToHistory(watchProgress, true).finally(() => {
-        this.watchedMarkPendingVideoIds.delete(videoId)
-      })
+    if (!this.hasWatchedEnough(currentSeconds, isFinished)) return
+    if (isHistoryEntryWatched(this.historyEntry)) {
+      this.watchedMarkScope = getDataScope()
+      return
     }
+    this.saveWatchedMark(this.watchedProgressSavingEnabled
+      ? currentSeconds
+      : () => this.historyEntry?.watchProgress ?? 0)
   },
 
   /** Whether the video ended or played past the threshold, which seeking while paused doesn't count for */

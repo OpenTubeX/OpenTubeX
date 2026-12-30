@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reactive } from 'vue'
-import { isHistoryEntryWatched } from '../../src/history.js'
+import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../src/history.js'
 import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
@@ -9,6 +9,8 @@ import { loadWatch } from '../helpers/watch.mjs'
 
 let removedItemId = null
 const { methods } = await loadWatch({
+  getDataScope: () => null,
+  hasReachedWatchedThreshold,
   isHistoryEntryWatched,
   trackAppExitWrite: write => write,
   isListedInPlaylist: (_playlistId, { playlistItemId }) => playlistItemId !== removedItemId,
@@ -249,6 +251,7 @@ test('late /next metadata replaces the /player metadata once the pending history
     videoId: 'aaaaaaaaaaa',
     videoTitle: '/next title',
     videoLengthSeconds: 60,
+    watchedMarkPendingVideoIds: new Set(),
     channelId: 'channel',
     // A history or progress write still in flight, which stores progress 42 when it lands
     latestHistoryWrite: new Promise(resolve => { finishFirstWrite = resolve }),
@@ -335,6 +338,7 @@ test('a save while the startup history read failed keeps the stored record once 
     get historyEntry() { return history.get(this.videoId) },
     updateHistory: async record => { writes.push(record) },
     videoId: 'aaaaaaaaaaa',
+    watchedMarkPendingVideoIds: new Set(),
     rememberHistory: true,
     savesHistory: true,
     videoTitle: 'Title',
@@ -560,4 +564,59 @@ test('refreshing the metadata of a video that just joined the history keeps the 
   await view.latestHistoryWrite
   await queue
   assert.equal(stored.lastViewedPlaylistId, 'playlist')
+})
+
+test('unmarking the playing video as watched stays until it plays again', async () => {
+  const history = new Map()
+  let paused = false
+  const view = {
+    ...Object.fromEntries(Object.entries(methods).filter(([name]) => [
+      'addToHistory', 'writeHistory', 'markAsWatchedIfFinished', 'hasWatchedEnough', 'saveWatchedMark', 'isWatchedMarkApplied', 'handlePlayerEnded',
+    ].includes(name))),
+    $store: { state: { history: { historyDeferred: false } } },
+    savesHistory: true,
+    playbackHistoryStarted: true,
+    watchedProgressSavingEnabled: true,
+    watchedPercentageThreshold: 90,
+    watchedMarkPendingVideoIds: new Set(),
+    videoId: 'aaaaaaaaaaa',
+    videoLengthSeconds: 100,
+    isPlaybackPaused: () => paused,
+    isPlaybackPresented: () => true,
+    get historyEntry() { return history.get(this.videoId) },
+    updateHistory: async record => { history.set(record.videoId, record) },
+    removeFromPlaylistIfWatched() {},
+    markWatchTimeCompleted() {},
+    engageHistory() {},
+    handleVideoEnded() {},
+  }
+  const isWatched = () => history.get(view.videoId)?.isWatched === true
+  const unmark = () => history.set(view.videoId, { ...history.get(view.videoId), isWatched: false })
+  const playTo = async seconds => {
+    view.markAsWatchedIfFinished(seconds)
+    await new Promise(setImmediate)
+  }
+
+  // A video watched earlier, unmarked before this playback reaches the threshold
+  history.set(view.videoId, { videoId: view.videoId, isWatched: true })
+  await playTo(10)
+  unmark()
+  await playTo(89)
+  assert.equal(isWatched(), false)
+  await playTo(91)
+  assert.equal(isWatched(), true, 'Watching it to the threshold still marks it')
+
+  unmark()
+  await playTo(92)
+  assert.equal(isWatched(), false, 'The next time update keeps it unmarked')
+  view.handlePlayerEnded()
+  paused = true
+  await playTo(100)
+  assert.equal(isWatched(), false, 'So does its end')
+
+  paused = false
+  await playTo(1)
+  assert.equal(isWatched(), false)
+  await playTo(91)
+  assert.equal(isWatched(), true, 'Playing it again marks it')
 })
