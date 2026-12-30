@@ -3210,7 +3210,7 @@ Tooltips:
     Pause When Muted: "Tạm dừng video khi bạn tắt tiếng hoặc giảm âm lượng xuống 0, và tiếp tục phát khi bạn tăng âm lượng trở lại. Trên Android và iOS, điều này cũng áp dụng cho âm lượng nội dung nghe nhìn của thiết bị."
     Continue Playback When Screen Is Locked: 'Tiếp tục phát âm thanh trong nền và cung cấp các nút điều khiển phương tiện của Android. Tắt tùy chọn này để tạm dừng khi ứng dụng không còn hiển thị.'
     Picture in Picture Buttons: "Các nút bên cạnh Phát và Tạm dừng. Nếu video không hỗ trợ, các nút còn lại sẽ xuất hiện thay thế."
-    Unrestricted Battery Use: "Ngăn Android dừng phát trong nền. Một số điện thoại cần tùy chọn này."
+    Unrestricted Battery Use: "Có thể hữu ích nếu điện thoại của bạn dừng phát trong nền."
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
     Seek With Headphone Controls: "Nút tiếp theo và trước đó trên thiết bị Bluetooth, tai nghe có dây và bàn phím sẽ tua tới và tua lùi trong video thay vì chuyển video. Nếu không thể tua video, chẳng hạn như một số buổi phát trực tiếp, các nút này vẫn chuyển video. Các điều khiển trong thông báo đa phương tiện vẫn giữ nguyên."

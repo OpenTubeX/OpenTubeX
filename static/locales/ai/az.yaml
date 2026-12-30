@@ -3233,7 +3233,7 @@ Tooltips:
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Picture in Picture Buttons: "Oynat və Fasilə yanındakı düymələr. Video üçün əlçatan deyillərsə, onların yerinə digərləri görünür."
-    Unrestricted Battery Use: "Android-in arxa fonda oxutmanı dayandırmasının qarşısını alır. Bəzi telefonlarda bu lazımdır."
+    Unrestricted Battery Use: "Telefonunuz arxa fonda oxutmanı dayandırırsa, kömək edə bilər."
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
     Seek With Headphone Controls: "Bluetooth cihazlarında, simli qulaqlıqlarda və klaviaturalarda növbəti və əvvəlki düymələri videonu dəyişmək əvəzinə video daxilində irəli və geri keçir. Video çəkilə bilmirsə, məsələn, bəzi canlı yayımlarda, onlar yenə də videonu dəyişir. Media bildirişindəki idarəetmə vasitələri dəyişmir."

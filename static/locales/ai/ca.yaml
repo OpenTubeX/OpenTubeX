@@ -3758,7 +3758,7 @@ Tooltips:
     Pause When Muted: "Posa en pausa el vídeo quan el silencieu o abaixeu el volum a 0, i el reprèn quan torneu a apujar el volum. A Android i iOS, també s'aplica al volum multimèdia del dispositiu."
     Continue Playback When Screen Is Locked: 'Manté l’àudio reproduint-se en segon pla i proporciona controls multimèdia d’Android. Desactiveu-ho per posar en pausa quan l’aplicació deixi de ser visible.'
     Picture in Picture Buttons: "Els botons al costat de Reprodueix i Pausa. Si no estan disponibles per a un vídeo, es mostren els altres."
-    Unrestricted Battery Use: "Evita que Android aturi la reproducció en segon pla. Alguns telèfons ho necessiten."
+    Unrestricted Battery Use: "Pot ajudar si el telèfon atura la reproducció en segon pla."
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'
     Seek With Headphone Controls: "Els botons següent i anterior dels dispositius Bluetooth, els auriculars amb cable i els teclats avancen i retrocedeixen dins del vídeo en lloc de canviar de vídeo. Si no es pot avançar ni retrocedir en un vídeo, com en algunes emissions en directe, continuen canviant de vídeo. Els controls de la notificació multimèdia no canvien."

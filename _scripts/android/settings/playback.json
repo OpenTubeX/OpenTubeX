@@ -185,7 +185,7 @@
               "labelKey": "Settings.Player Settings.Unrestricted Battery Use",
               "descriptionKey": "Tooltips.Player Settings.Unrestricted Battery Use",
               "icon": ["fas", "battery-charging"],
-              "visibleWhen": "getters.getContinuePlaybackWhenScreenIsLocked && !getters.getTelevision"
+              "visibleWhen": "!getters.getTelevision"
             },
             {
               "id": "switchToAudioInBackground",

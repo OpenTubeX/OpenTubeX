@@ -3192,7 +3192,7 @@ Tooltips:
     Pause When Muted: "Pozastaví video, keď ho stlmíte alebo znížite hlasitosť na 0, a obnoví ho, keď hlasitosť znova zvýšite. V systémoch Android a iOS to platí aj pre hlasitosť médií zariadenia."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
     Picture in Picture Buttons: "Tlačidlá vedľa prehrávania a pozastavenia. Ak pre video nie sú dostupné, namiesto nich sa zobrazia tie druhé."
-    Unrestricted Battery Use: "Zabráni Androidu zastaviť prehrávanie na pozadí. Niektoré telefóny to vyžadujú."
+    Unrestricted Battery Use: "Môže pomôcť, ak telefón zastavuje prehrávanie na pozadí."
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
     Seek With Headphone Controls: "Tlačidlá ďalej a späť na Bluetooth zariadeniach, káblových slúchadlách a klávesniciach preskakujú vo videu dopredu a dozadu namiesto prepínania videí. Ak sa video nedá pretáčať, ako niektoré živé prenosy, naďalej prepínajú videá. Ovládanie v mediálnom upozornení zostáva rovnaké."

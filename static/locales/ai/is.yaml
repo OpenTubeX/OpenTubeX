@@ -3209,7 +3209,7 @@ Tooltips:
     Pause When Muted: "Gerir hlé á myndskeiðinu þegar þú tekur hljóðið af eða lækkar hljóðstyrkinn í 0 og heldur áfram þegar þú hækkar hljóðstyrkinn aftur. Í Android og iOS gildir þetta líka um margmiðlunarhljóðstyrk tækisins."
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
     Picture in Picture Buttons: "Hnapparnir við hliðina á Spila og Gera hlé. Ef þeir eru ekki í boði fyrir myndskeið birtast hinir í staðinn."
-    Unrestricted Battery Use: "Kemur í veg fyrir að Android stöðvi spilun í bakgrunni. Sumir símar þurfa þetta."
+    Unrestricted Battery Use: "Getur hjálpað ef síminn stöðvar spilun í bakgrunni."
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
     Seek With Headphone Controls: "Næsta og fyrra á Bluetooth-tækjum, heyrnartólum með snúru og lyklaborðum hoppa áfram og til baka í myndbandinu í stað þess að skipta um myndband. Ef ekki er hægt að spóla í myndbandi, eins og í sumum beinum útsendingum, skipta þeir áfram um myndband. Stýringar í margmiðlunartilkynningunni haldast óbreyttar."

@@ -3278,7 +3278,7 @@ Tooltips:
     Pause When Muted: "Sætter videoen på pause, når du slår lyden fra eller skruer lydstyrken ned til 0, og genoptager den, når du skruer op igen. På Android og iOS gælder det også enhedens medielydstyrke."
     Continue Playback When Screen Is Locked: 'Fortsætter lydafspilning i baggrunden og viser Android-mediekontroller. Slå dette fra for at sætte på pause, når appen ikke længere er synlig.'
     Picture in Picture Buttons: "Knapperne ved siden af Afspil og Pause. Hvis de ikke er tilgængelige for en video, vises de andre i stedet."
-    Unrestricted Battery Use: "Forhindrer Android i at stoppe afspilningen i baggrunden. Nogle telefoner kræver dette."
+    Unrestricted Battery Use: "Kan hjælpe, hvis din telefon stopper afspilningen i baggrunden."
     Switch to Audio in Background: 'Afspiller lydformater, mens appen kører i baggrunden, eller skærmen er slukket, hvilket sparer data og batteri. Billede-i-billede beholder videoen. Videoen vender tilbage, når du åbner appen igen. Kræver, at afspilningen fortsætter, når skærmen er låst.'
     Ignore Headphone Controls: 'Ignorerer afspilnings-, pause- og spring over-kommandoer fra Bluetooth-enheder, kablede hovedtelefoner og medietaster på tastaturer, så utilsigtede tryk på earbuds ikke afbryder afspilningen. Betjeningen i appen og i medienotifikationen virker stadig.'
     Seek With Headphone Controls: "Næste og forrige på Bluetooth-enheder, kablede hovedtelefoner og tastaturer springer frem og tilbage i videoen i stedet for at skifte video. Hvis der ikke kan spoles i en video, som i nogle livestreams, skifter de stadig video. Betjeningen i medienotifikationen forbliver den samme."

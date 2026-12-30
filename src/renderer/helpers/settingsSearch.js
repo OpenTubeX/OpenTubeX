@@ -89,7 +89,6 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
   'Settings.Download Settings.Remove Listened Episodes': getters => getters.getEnableRssFeeds,
   'Settings.Player Settings.Upcoming RSS Episodes to Preload': getters => getters.getEnableRssFeeds,
-  'Settings.Player Settings.Unrestricted Battery Use': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
   'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,

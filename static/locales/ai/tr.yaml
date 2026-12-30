@@ -3192,7 +3192,7 @@ Tooltips:
     Pause When Muted: "Videonun sesini kapattığınızda veya ses düzeyini 0'a indirdiğinizde videoyu duraklatır, sesi yeniden açtığınızda devam ettirir. Android ve iOS'ta bu, cihazın medya ses düzeyi için de geçerlidir."
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Picture in Picture Buttons: "Oynat ve Duraklat'ın yanındaki düğmeler. Bir videoda kullanılamıyorlarsa yerlerine diğerleri görünür."
-    Unrestricted Battery Use: "Android’in arka planda oynatmayı durdurmasını önler. Bazı telefonlarda bu gereklidir."
+    Unrestricted Battery Use: "Telefonunuz arka planda oynatmayı durduruyorsa yardımcı olabilir."
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
     Seek With Headphone Controls: "Bluetooth cihazlarındaki, kablolu kulaklıklardaki ve klavyelerdeki sonraki ve önceki düğmeleri, videoyu değiştirmek yerine video içinde ileri ve geri atlar. Bazı canlı yayınlar gibi sarılamayan videolarda videoyu değiştirmeye devam ederler. Medya bildirimindeki kontroller aynı kalır."

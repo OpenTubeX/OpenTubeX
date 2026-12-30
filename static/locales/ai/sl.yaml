@@ -3685,7 +3685,7 @@ Tooltips:
     Pause When Muted: "Začasno ustavi videoposnetek, ko ga utišate ali znižate glasnost na 0, in ga nadaljuje, ko glasnost znova povišate. V Androidu in iOS-u to velja tudi za glasnost predstavnosti naprave."
     Continue Playback When Screen Is Locked: 'Nadaljuje predvajanje zvoka v ozadju in omogoča predstavnostne kontrolnike Android. Izklopite, da se predvajanje začasno ustavi, ko aplikacija ni več vidna.'
     Picture in Picture Buttons: "Gumbi ob predvajanju in premoru. Če za videoposnetek niso na voljo, se namesto njih prikažejo drugi."
-    Unrestricted Battery Use: "Androidu prepreči zaustavitev predvajanja v ozadju. Nekateri telefoni to potrebujejo."
+    Unrestricted Battery Use: "Lahko pomaga, če telefon zaustavi predvajanje v ozadju."
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
     Seek With Headphone Controls: "Gumba za naslednji in prejšnji videoposnetek na napravah Bluetooth, žičnih slušalkah in tipkovnicah se premikata naprej in nazaj po videoposnetku, namesto da bi ga zamenjala. Če videoposnetka ni mogoče previjati, na primer pri nekaterih prenosih v živo, še vedno zamenjata videoposnetek. Kontrolniki v obvestilu o predstavnosti ostanejo enaki."

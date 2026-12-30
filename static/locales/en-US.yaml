@@ -4404,7 +4404,7 @@ Tooltips:
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
     Picture in Picture Buttons: "The buttons beside Play and Pause. If a video doesn't offer them, the others appear instead."
-    Unrestricted Battery Use: "Keeps Android from stopping playback while the app is in the background. Some phones need this."
+    Unrestricted Battery Use: "Can help if your phone stops playback while the app is in the background."
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
     Seek With Headphone Controls: "Next and previous on Bluetooth devices, wired headphones, and keyboards skip forward and back in the video instead of changing videos. If a video can't seek, such as some live streams, they still change videos. Controls in the media notification stay the same."
