@@ -820,8 +820,8 @@ class PlayerController private constructor(private val application: Application)
 
     /** The service ended without the app asking for it. */
     internal fun onServiceDestroyed() {
-        // The system leaves it alone while the app shows. Media3 ends one that a late request of the service before it started,
-        // also if the app needs it by then.
+        // While the app shows, only Media3 ends the service, never the system. It does so when a request that it sent for the
+        // previous service arrives late and starts a new one, even if a video needs that one.
         if (!background.isVisible) onServiceEnded()
         else if (expected.value != null || player.playWhenReady) PlaybackService.start(application)
     }
