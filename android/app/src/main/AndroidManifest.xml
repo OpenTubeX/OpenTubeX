@@ -81,6 +81,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".UploadNotificationActionReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".ContinueWatchingWidgetProvider"
             android:exported="false"
             android:label="@string/widget_continue_watching_name">

@@ -24,6 +24,8 @@
         @pointerup="finishSwipe"
         @pointercancel="cancelSwipe"
         @dragstart="handleDragStart"
+        @pointerenter="reachedIds.add(entry.id)"
+        @focusin="reachedIds.add(entry.id)"
       >
         <component
           :is="opensTab(entry) ? RouterLink : 'button'"
@@ -31,6 +33,7 @@
           :to="opensTab(entry) ? { path: entry.path, query: entry.query } : null"
           :data-tab-title="opensTab(entry) ? getNotificationTabTitle(entry) : null"
           :data-menu-title="opensTab(entry) ? entry.title : null"
+          :data-has-playlist-button="hasVideoActions(entry) || null"
           class="notificationEntry"
           @click.capture="handleClick(entry, $event)"
           @auxclick="handleAuxClick(entry, $event)"
@@ -81,6 +84,12 @@
             >{{ getRelativeTimeFromDate(entry.createdAt, true, true, now) }}</time>
           </span>
         </component>
+        <FtNotificationVideoActions
+          v-if="hasVideoActions(entry) && mountsVideoActions(entry)"
+          :entry="entry"
+          :on-thumbnail="Boolean(entry.thumbnail && showThumbnails)"
+          @opened-in-tab="emit('opened-in-tab', entry, true)"
+        />
         <button
           v-if="!entry.read"
           type="button"
@@ -121,14 +130,16 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount } from 'vue'
+import { computed, onBeforeUnmount, shallowReactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
+import FtNotificationVideoActions from './FtNotificationVideoActions.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import { useEarlyHistoryEntries } from '../../composables/useEarlyHistoryEntries'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import store from '../../store/index'
 
@@ -136,9 +147,8 @@ import { finishTransition } from '../../helpers/animationSpeed'
 import { formatDateTime } from '../../helpers/dateFormat'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { getRelativeTimeFromDate, openInternalPath } from '../../helpers/utils'
-import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress } from '../../helpers/history'
-import { getNotificationTabTitle, NOTIFICATION_KIND_ICONS } from '../../helpers/notificationHistory'
+import { getNotificationHistoryId, getNotificationTabTitle, NOTIFICATION_KIND_ICONS } from '../../helpers/notificationHistory'
 import { VIEW_NOTIFICATION_PATHS } from '../../../notificationHistory'
 
 const props = defineProps({
@@ -165,13 +175,26 @@ function formatFullDate(timestamp) {
   )
 }
 
+const phoneLayout = usePhoneLayout()
+const coarsePointer = usePhoneLayout('(pointer: coarse)')
+// Phones, TVs and touch screens, whose fingers need larger buttons, show these in the menu instead.
+const showVideoActions = computed(() => !process.env.IS_CAPACITOR && !phoneLayout.value && !coarsePointer.value && !store.getters.getTvLayout)
+
+/** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
+function hasVideoActions(entry) {
+  return showVideoActions.value && getNotificationHistoryId(entry) !== null
+}
+
+/** The entries that the pointer or focus has reached. */
+const reachedIds = shallowReactive(new Set())
+const canHover = window.matchMedia('(hover: hover)').matches
+
 /**
- * The history record of the video or feed item that a notification opens.
+ * Buttons on every row would slow down opening a long list, so only those that can be seen mount.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  */
-function getHistoryId(entry) {
-  if (entry.kind === 'feed-item') return getExternalMediaHistoryId(entry.query?.url)
-  return entry.kind === 'video' || entry.kind === 'short' ? getWatchedVideoId(entry) : null
+function mountsVideoActions(entry) {
+  return !canHover || reachedIds.has(entry.id) || store.getters.getQuickBookmarkVideoIds.has(getNotificationHistoryId(entry))
 }
 
 /**
@@ -179,20 +202,15 @@ function getHistoryId(entry) {
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  */
 function getProgress(entry) {
-  const id = getHistoryId(entry)
+  const id = getNotificationHistoryId(entry)
   return id ? getHistoryEntryProgress(store.getters.getHistoryCacheById[id]) : 0
 }
 
-useEarlyHistoryEntries(() => props.entries.map(getHistoryId))
-
-/** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
-function getWatchedVideoId(entry) {
-  return entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1] ?? null
-}
+useEarlyHistoryEntries(() => props.entries.map(getNotificationHistoryId))
 
 function previewUpload(event, entry) {
   if (entry.kind !== 'video' && entry.kind !== 'short') return
-  const videoId = getWatchedVideoId(entry)
+  const videoId = getNotificationHistoryId(entry)
   if (videoId) hoverPlayback.start(event, { videoId, isShort: entry.kind === 'short' })
 }
 
@@ -206,10 +224,12 @@ function opensTab(entry) {
 }
 
 /**
- * Keeps dismissed notifications out of reach while they animate away.
+ * Keeps dismissed notifications out of reach while they animate away. Keeping
+ * their focus inside keeps the dropdown open.
  * @param {HTMLElement} element
  */
 function makeInert(element) {
+  if (element.contains(document.activeElement)) element.closest('.iconDropdown, .mobileSheet')?.focus()
   element.inert = true
 }
 

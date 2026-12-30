@@ -30,7 +30,7 @@ export function queueSwipeAction(actionId, videos, queue, { t, commit, add }) {
           targetQueueItemId = item.queueItemId
         }
       } else {
-        add(actionId === 'playNext')
+        return add(actionId === 'playNext')
       }
     }
   }

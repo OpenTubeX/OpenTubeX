@@ -287,6 +287,17 @@ public class UploadNotificationsTest {
         assertTrue(UploadNotifications.notificationId("twitch", "streamer/1") != UploadNotifications.notificationId("kick", "streamer/1"));
     }
 
+    @Test
+    public void onlyVideosAndFeedItemsHaveButtons() {
+        List<String> all = List.of(ShareActions.PLAYLIST, ShareActions.QUEUE, ShareActions.WATCHED);
+        for (String feedType : List.of("videos", "shorts", "live", "rss")) assertEquals(all, UploadNotifications.actions(feedType, false));
+        // A stream counts as watched only once it ended.
+        assertEquals(List.of(ShareActions.PLAYLIST, ShareActions.QUEUE), UploadNotifications.actions("live", true));
+        for (String feedType : List.of("posts", "twitch", "kick", "comment-reply", "comment-heart", "comment-like")) {
+            assertEquals(feedType, List.of(), UploadNotifications.actions(feedType, false));
+        }
+    }
+
     @Test(timeout = 2000)
     public void stripsTagsInLinearTimeAndKeepsUnclosedText() {
         assertEquals("a b<c", UploadNotifications.htmlToText("<p>a</p> <<i>b</i><c"));

@@ -50,6 +50,9 @@ final class UploadNotifications {
     static final String EXTRA_FEED_TYPE = "org.opentubex.app.extra.UPLOAD_FEED_TYPE";
     static final String EXTRA_ID = "org.opentubex.app.extra.UPLOAD_ID";
     static final String EXTRA_LIVE = "org.opentubex.app.extra.UPLOAD_LIVE";
+    private static final String EXTRA_SCOPE = "org.opentubex.app.extra.UPLOAD_SCOPE";
+    private static final String EXTRA_PLAYLIST_ID = "org.opentubex.app.extra.UPLOAD_PLAYLIST_ID";
+    private static final String EXTRA_HISTORY = "org.opentubex.app.extra.UPLOAD_HISTORY";
     static final String ACTION_QUEUED = "org.opentubex.app.action.UPLOAD_NOTIFICATIONS_QUEUED";
     // Replies to watched comments, and hearts and like milestones on the account's, which the renderer finds
     static final String REPLY_FEED_TYPE = "comment-reply";
@@ -784,6 +787,7 @@ final class UploadNotifications {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             ));
         }
+        addActions(context, builder, feedType, id, live, history);
         if (silent) builder.setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.notify(TAG, notificationId, builder.build());
@@ -815,6 +819,56 @@ final class UploadNotifications {
                 }
             }
         });
+    }
+
+    /** Adds the buttons for a video, labeled as the app last told, in the order they show. */
+    private static void addActions(Context context, Notification.Builder builder, String feedType, String id, boolean live, boolean history) {
+        JSONObject buttons = ShareActions.notificationButtons(context);
+        JSONObject labels = buttons.optJSONObject("labels");
+        if (labels == null) return;
+        for (String action : actions(feedType, live)) {
+            String label = labels.optString(action);
+            if (label.isEmpty()) continue;
+            Intent intent = putUpload(new Intent(action, null, context, UploadNotificationActionReceiver.class), feedType, id, live)
+                .putExtra(Intent.EXTRA_TEXT, actionText(feedType, id))
+                .putExtra(EXTRA_HISTORY, history)
+                .putExtra(EXTRA_SCOPE, buttons.isNull("scope") ? null : buttons.optString("scope"))
+                .putExtra(EXTRA_PLAYLIST_ID, buttons.isNull("playlistId") ? null : buttons.optString("playlistId"));
+            // The intent's action keeps the buttons of a notification apart.
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId(feedType, id),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            builder.addAction(new Notification.Action.Builder((Icon) null, label, pendingIntent).build());
+        }
+    }
+
+    /** What the buttons of a notification do, for videos and RSS feed items. Mirrors getNotificationActions. */
+    static List<String> actions(String feedType, boolean live) {
+        if (!VIDEO_FEED_TYPES.contains(feedType) && !FEED_ITEM_FEED_TYPE.equals(feedType)) return List.of();
+        return live
+            ? List.of(ShareActions.PLAYLIST, ShareActions.QUEUE)
+            : List.of(ShareActions.PLAYLIST, ShareActions.QUEUE, ShareActions.WATCHED);
+    }
+
+    /** The link the actions get, which for RSS feed items tells that it is one, as it can lead anywhere. */
+    static String actionText(String feedType, String id) {
+        String url = url(feedType, id);
+        return FEED_ITEM_FEED_TYPE.equals(feedType) ? openUri(feedType, url).toString() : url;
+    }
+
+    /**
+     * Queues what the pressed button of a notification does, removes the notification, and marks its entry read.
+     * @return whether it was saved
+     */
+    static boolean queueAction(Context context, Intent intent) {
+        if (!ShareActions.addFromNotification(context, intent.getAction(), intent.getStringExtra(Intent.EXTRA_TEXT),
+            intent.getStringExtra(EXTRA_SCOPE), intent.getStringExtra(EXTRA_PLAYLIST_ID))) return false;
+        cancel(context, intent.getStringExtra(EXTRA_FEED_TYPE), intent.getStringExtra(EXTRA_ID));
+        if (intent.getBooleanExtra(EXTRA_HISTORY, false)) recordDismissed(context, intent);
+        return true;
     }
 
     /**

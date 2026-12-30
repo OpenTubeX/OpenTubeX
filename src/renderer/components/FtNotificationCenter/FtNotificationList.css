@@ -18,6 +18,8 @@
 }
 
 .notificationRow {
+  position: relative;
+
   /* Horizontal touch movement swipes the row away. */
   touch-action: pan-y pinch-zoom;
 }

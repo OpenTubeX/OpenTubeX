@@ -457,6 +457,7 @@ import { useWatchDate } from '../../composables/useWatchDate'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -1010,7 +1011,10 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, setSeen)
+    if (saved !== false) {
+      markAsSeen(data, setSeen)
+      removeWatchedVideoNotifications([id])
+    }
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null

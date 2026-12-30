@@ -1,6 +1,6 @@
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
 
+import i18n from '../i18n/index'
 import store from '../store/index'
 import { playlistTakesVideo } from '../helpers/externalMediaHistory'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../helpers/playlistVideos'
@@ -11,9 +11,11 @@ import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../helpers/playlis
  * any playlist has it.
  * @param {() => object | null} getEntry the playlist entry, or null for media playlists can't save
  * @param {() => string | null} getThumbnail the image the toasts show
+ * @param {() => Promise<object | null>} [loadEntry] the entry with its details, or null when they didn't load, for
+ *   links, whose entry only has the ID
  */
-export function useMediaPlaylistSaving(getEntry, getThumbnail) {
-  const { t } = useI18n()
+export function useMediaPlaylistSaving(getEntry, getThumbnail, loadEntry) {
+  const { t } = i18n.global
 
   const entry = computed(getEntry)
   const canSave = computed(() => entry.value !== null && !store.getters.getHidePlaylists)
@@ -45,7 +47,9 @@ export function useMediaPlaylistSaving(getEntry, getThumbnail) {
       // Removes every entry of the media, like the button of YouTube videos
       await removeVideoFromPlaylist(quickBookmarkPlaylist.value, { videoId: entry.value.videoId }, image)
     } else {
-      await saveVideoInPlaylist(quickBookmarkPlaylist.value, entry.value, image)
+      const playlist = quickBookmarkPlaylist.value
+      const video = loadEntry ? await loadEntry() : entry.value
+      if (video) await saveVideoInPlaylist(playlist, video, image)
     }
   }
 

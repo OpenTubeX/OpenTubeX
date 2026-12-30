@@ -7,6 +7,7 @@ import { downloadStartFailedMessage } from '../../renderer/helpers/downloadError
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history'
+import { removeWatchedVideoNotifications } from '../../renderer/helpers/notificationHistory'
 import { downloadSwipeAction, queueSwipeAction } from '../../renderer/helpers/videoSwipeActions'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { ERROR_TOAST_ICON } from '../../renderer/helpers/utils'
@@ -191,6 +192,7 @@ function watchedSwipe(download, fully) {
               explicitFields: !watched && fully ? ['watchProgress'] : [],
             })
         if (done === false) saved = false
+        else if (!watched) removeWatchedVideoNotifications([entry.videoId])
       }
       if (!saved) failed()
     },

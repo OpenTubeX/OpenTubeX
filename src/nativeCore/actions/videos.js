@@ -4,6 +4,7 @@ import { toRaw } from 'vue'
 import store from '../../renderer/store/index'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId, playlistTakesVideo } from '../../renderer/helpers/externalMediaHistory'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history.js'
+import { removeWatchedVideoNotifications } from '../../renderer/helpers/notificationHistory'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../renderer/helpers/playlistVideos.js'
 import { getUpcomingPremiereTimestamp } from '../../renderer/helpers/subscription-entries.js'
 import { deepCopy } from '../../renderer/helpers/utils'
@@ -108,6 +109,7 @@ export async function markVideoWatched(video, context, fully = false) {
     historyFailed()
     return
   }
+  removeWatchedVideoNotifications([videoId])
   showToast({ message: t('Video.Video has been marked as watched'), image: toastImage(video), icon: ['fas', 'eye'] })
 }
 
@@ -184,6 +186,7 @@ export async function markMediaWatched(item, fully, avatar) {
     historyFailed()
     return false
   }
+  removeWatchedVideoNotifications([videoId])
   showToast({ message: t('Video.Video has been marked as watched'), image: item.thumbnail || null, icon: ['fas', 'eye'] })
   return true
 }

@@ -4,24 +4,20 @@ import { getDataScope } from '../../datastores/handlers/index'
 import { dataScopeLoading } from './sync-data-scope'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { configureShareActions, drainShareActions, onShareActionsQueued } from './shareActionQueue'
+import { ACTION_ICONS } from './shareActionIcons'
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
 import { getSharePlaylistId } from './sharePlaylist'
-
-const ACTION_ICONS = {
-  favorites: ['fas', 'heart'],
-  playlist: ['fas', 'bookmark'],
-  queue: ['fas', 'queue'],
-  download: ['fas', 'download'],
-}
+import { systemNotificationButtons } from './systemNotificationButtons'
 
 // The actions that change a profile's data; downloads and opening a link run
 // in any profile.
-const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
+const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue', 'watched'])
 
 /**
- * Runs the actions that the system share menu queued, now and whenever it
- * queues more, and keeps the menu's entries in line with the settings. Actions
- * for another profile's data wait until the app shows that profile.
+ * Runs the actions that the system share menu and the buttons of Android's
+ * upload notifications queued, now and whenever they queue more, and keeps the
+ * entries and buttons in line with the settings. Actions for another profile's
+ * data wait until the app shows that profile.
  * @param {(text: string) => Promise<void>} openSharedText Opens the shared
  *   link like the "OpenTubeX" entry, for the iOS share extension's Open action.
  * @returns {Promise<() => void>} stops it
@@ -49,7 +45,7 @@ export async function initializeAppShareActions(openSharedText) {
       return null
     }
     if (!SHARE_ACTIONS.has(entry.action)) return null
-    const { ok, message } = await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry))
+    const { ok, message } = await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry), entry.playlistId)
     // Android shows the message as a system toast, also over other apps.
     if (!process.env.IS_IOS) return message
     showToast({ message, icon: ok ? ACTION_ICONS[entry.action] : ['fas', 'circle-exclamation'] })
@@ -63,20 +59,27 @@ export async function initializeAppShareActions(openSharedText) {
   // The iOS share extension shows the playlist's name.
   const playlistEntry = () => {
     const playlistId = getSharePlaylistId()
-    return { watchLater: playlistId === 'watchLater', playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '' }
+    return {
+      watchLater: playlistId === 'watchLater',
+      playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '',
+      notificationButtons: systemNotificationButtons(),
+    }
   }
   const stopWatching = store.watch(() => {
-    const ready = store.getters.getPlaylistsReady
+    const scope = store.getters.getActiveDataScope
+    // A switch changes the scope before it clears the previous profile's playlists.
+    const ready = store.getters.getPlaylistsReady && scope === getDataScope()
     return JSON.stringify({
       ready,
-      scope: store.getters.getActiveDataScope,
+      scope,
       downloads: supportsYtDlp && store.getters.getEnableDownloads,
       ...(ready ? playlistEntry() : {}),
     })
   }, (value, previous) => {
-    const { ready, ...changes } = JSON.parse(value)
+    const { ready, notificationButtons, ...changes } = JSON.parse(value)
     configuration = { ...configuration, ...changes }
-    configureShareActions(configuration)
+    // Without buttons, Android keeps the last ones with the profile they are for.
+    configureShareActions({ ...configuration, ...(ready ? { notificationButtons } : {}) })
     const last = previous ? JSON.parse(previous) : null
     // Runs the actions that waited for the playlists or for this profile.
     if (!last || (ready && !last.ready) || last.scope !== changes.scope) run()
