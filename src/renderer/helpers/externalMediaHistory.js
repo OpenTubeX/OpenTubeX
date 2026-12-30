@@ -23,8 +23,9 @@ export function getExternalMediaHistoryId(url) {
  * @returns {videoId is string}
  */
 export function isExternalMediaHistoryId(videoId) {
-  // Schemes are case-insensitive, and imports can have any case.
-  return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
+  // Schemes are case-insensitive, and imports can have any case. Queued files of
+  // this device are media from elsewhere too, but never join the history.
+  return typeof videoId === 'string' && /^(?:https?:\/\/|local:)/i.test(videoId)
 }
 
 /**

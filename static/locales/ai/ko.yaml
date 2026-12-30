@@ -4670,3 +4670,17 @@ Restart Confirmation:
   Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'
 Video Hidden From Lists: 검색, 추천 및 구독에서 동영상을 숨겼습니다
 Video Shown In Lists Again: 검색, 추천 및 구독에 동영상을 다시 표시합니다
+Local Files:
+  Open File: '파일 열기'
+  Description: '파일은 이 기기에만 남으며 기록에 절대 표시되지 않습니다.'
+  Choose Files: '파일 선택'
+  Choose File: '파일 선택'
+  Open Folder: '폴더 열기'
+  Recent Files: '최근 파일'
+  Clear Recent Files: '최근 파일 지우기'
+  No Media Files: '동영상 또는 오디오 파일을 찾을 수 없습니다'
+  File Gone: '이 파일을 더 이상 사용할 수 없습니다. 계속 재생하려면 다시 선택하세요.'
+  Cannot Play: '이 파일을 재생할 수 없습니다. 지원되지 않는 형식일 수 있습니다.'
+  Media Files: '동영상 및 오디오 파일'
+  All Files: '모든 파일'
+  Drop Files: '파일을 놓아 재생하기'

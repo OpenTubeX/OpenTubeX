@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
 import { buildFullPath, normalizeQuery, parseAppUrl } from '../../tabRouteParts.js'
+import { getShareableRoute } from '../../localFiles.js'
 import { TWITCH_LIVE_AUTOPLAY_QUERY } from '../../twitchUrls.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
@@ -105,6 +106,56 @@ export function stripOneTimeTimestampFromUrl(url) {
 
   delete route.query.oneTimeTimestamp
   return url.slice(0, hashIndex + 1) + normalizeRoute(route).fullPath
+}
+
+/**
+ * A tab's address as other devices get it, without what names a file of this device.
+ * @param {string} url
+ * @returns {string | null} null for a tab that plays a local file
+ */
+export function getSyncedTabUrl(url) {
+  const strippedUrl = stripOneTimeTimestampFromUrl(url)
+  const hashIndex = strippedUrl.indexOf('#')
+  if (hashIndex === -1) return strippedUrl
+  const route = getShareableRoute(strippedUrl.slice(hashIndex + 1))
+  return route === null ? null : strippedUrl.slice(0, hashIndex + 1) + route
+}
+
+/**
+ * The saved session as other devices get it. Tabs that play a local file stay
+ * here, as do the pages of local files that a tab can go back to.
+ * @template {{ tabs: { id: string, url: string, history?: NavigationHistoryEntry[], historyIndex?: number }[], activeTabId: string | null }} T
+ * @param {T} session
+ * @returns {T}
+ */
+export function toSyncedSession(session) {
+  const tabs = session.tabs.flatMap(tab => {
+    const url = getSyncedTabUrl(tab.url)
+    if (url === null) return []
+    if (tab.history === undefined) return [{ ...tab, url }]
+    const history = []
+    let historyIndex = tab.historyIndex ?? 0
+    for (const [index, entry] of tab.history.entries()) {
+      const fullPath = getShareableRoute(entry.route.fullPath)
+      if (fullPath === entry.route.fullPath) history.push(entry)
+      else if (fullPath !== null) history.push({ ...entry, route: normalizeRoute(parseAppUrl(`app://bundle/#${fullPath}`)) })
+      else if (index < (tab.historyIndex ?? 0)) historyIndex--
+    }
+    return [{ ...tab, url, history, historyIndex }]
+  })
+  return {
+    ...session,
+    tabs,
+    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
+  }
+}
+
+/**
+ * Whether a tab only exists on this device, so sync neither sends nor closes it.
+ * @param {{ url: string, isIncognito: boolean, route?: { query?: Record<string, unknown> } }} tab
+ */
+export function isDeviceTab(tab) {
+  return tab.isIncognito || isLiveAutoplayTab(tab) || getSyncedTabUrl(tab.url) === null
 }
 
 /**

@@ -4251,3 +4251,17 @@ Restart Confirmation:
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
 Video Hidden From Lists: Đã ẩn video khỏi tìm kiếm, đề xuất và mục đăng ký
 Video Shown In Lists Again: Video đã hiển thị lại trong tìm kiếm, đề xuất và mục đăng ký
+Local Files:
+  Open File: 'Mở tệp'
+  Description: 'Tệp ở lại trên thiết bị này và không bao giờ xuất hiện trong lịch sử của bạn.'
+  Choose Files: 'Chọn các tệp'
+  Choose File: 'Chọn tệp'
+  Open Folder: 'Mở thư mục'
+  Recent Files: 'Tệp gần đây'
+  Clear Recent Files: 'Xóa các tệp gần đây'
+  No Media Files: 'Không tìm thấy tệp video hoặc âm thanh nào'
+  File Gone: 'Tệp này không còn khả dụng. Hãy chọn lại để tiếp tục phát.'
+  Cannot Play: 'Không thể phát tệp này. Định dạng của tệp có thể không được hỗ trợ.'
+  Media Files: 'Tệp video và âm thanh'
+  All Files: 'Tất cả tệp'
+  Drop Files: 'Thả tệp để phát'

@@ -4079,3 +4079,17 @@ Search Bar:
   Playlists Saved: '{count} esitusloend salvestatud | {count} esitusloendit salvestatud'
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress
+Local Files:
+  Open File: 'Ava fail'
+  Description: 'Failid jäävad sellesse seadmesse ega ilmu kunagi sinu ajalukku.'
+  Choose Files: 'Vali failid'
+  Choose File: 'Vali fail'
+  Open Folder: 'Ava kaust'
+  Recent Files: 'Hiljutised failid'
+  Clear Recent Files: 'Tühjenda hiljutised failid'
+  No Media Files: 'Video- ega helifaile ei leitud'
+  File Gone: 'See fail pole enam saadaval. Vali see uuesti, et esitust jätkata.'
+  Cannot Play: 'Seda faili ei saa esitada. Selle vorming ei pruugi olla toetatud.'
+  Media Files: 'Video- ja helifailid'
+  All Files: 'Kõik failid'
+  Drop Files: 'Lohista failid siia, et neid esitada'

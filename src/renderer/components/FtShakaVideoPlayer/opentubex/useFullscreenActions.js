@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import store from '../../../store/index'
+import { getLocalFileId } from '../../../../localFiles.js'
 import { getAvailableFullscreenActions } from '../../../helpers/fullscreenActions'
 
 /**
@@ -9,7 +10,7 @@ import { getAvailableFullscreenActions } from '../../../helpers/fullscreenAction
  * }} options
  */
 export function useFullscreenActions({ props, emit, video, isLive, sponsorBlock }) {
-  const showFullscreenShareAction = computed(() => !store.getters.getHideSharingActions)
+  const showFullscreenShareAction = computed(() => !store.getters.getHideSharingActions && getLocalFileId(props.externalUrl) === null)
   const showFullscreenPlaylistAction = computed(() => !store.getters.getHidePlaylists)
   const visibleFullscreenActions = computed(() => getAvailableFullscreenActions(store.getters.getFullscreenActions, {
     queue: props.queueAvailable,

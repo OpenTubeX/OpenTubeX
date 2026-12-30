@@ -1,8 +1,9 @@
-import { opendir, stat } from 'node:fs/promises'
-import { basename, extname, join, relative } from 'node:path'
+import { stat } from 'node:fs/promises'
+import { basename, extname, relative } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../constants'
+import { walkFolder } from './folderFiles'
 import { addImportedDownloads } from './ytDlpDownloads'
 
 /**
@@ -10,9 +11,6 @@ import { addImportedDownloads } from './ytDlpDownloads'
  * gets the files of the folder that the user picked and names them by their
  * path in it, as it may not name files itself.
  */
-
-/** Ends the search of a folder such as a whole disk */
-const MAX_VISITED_ENTRIES = 200_000
 
 /**
  * The files in the folder that each window picked last, by their path in it
@@ -30,25 +28,12 @@ const lastPicks = new WeakMap()
 async function findMediaFiles(root, names) {
   /** @type {{ path: string, absolutePath: string, size: number, modified: number }[]} */
   const files = []
-  const folders = [root]
-  let visited = 0
-  for (const folder of folders) {
-    try {
-      for await (const entry of await opendir(folder)) {
-        if (++visited > MAX_VISITED_ENTRIES) return files
-        const absolutePath = join(folder, entry.name)
-        // Links are neither, so the search stays in the folder
-        if (entry.isDirectory()) folders.push(absolutePath)
-        else if (entry.isFile() && names.has(entry.name.normalize('NFC')) &&
-          Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extname(entry.name).slice(1).toLowerCase())) {
-          const { size, mtimeMs } = await stat(absolutePath)
-          files.push({ path: relative(root, absolutePath), absolutePath, size, modified: mtimeMs })
-        }
-      }
-    } catch (error) {
-      if (folder === root) throw error
-      console.warn('Could not search a folder for downloads', error)
-    }
+  for await (const { name, path } of walkFolder(root)) {
+    if (!names.has(name.normalize('NFC')) ||
+      !Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extname(name).slice(1).toLowerCase())) continue
+    // The file can be gone by now
+    const stats = await stat(path).catch(() => null)
+    if (stats) files.push({ path: relative(root, path), absolutePath: path, size: stats.size, modified: stats.mtimeMs })
   }
   return files
 }

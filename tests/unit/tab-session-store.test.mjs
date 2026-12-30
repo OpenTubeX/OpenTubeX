@@ -5,6 +5,7 @@ import { loadModule } from '../helpers/load-module.mjs'
 
 const db = { tabSession: createDesktopDatastore(':memory:') }
 const { tabSession } = await loadModule('src/datastores/handlers/base.js', { db })
+const { toSyncedSession } = await loadModule('src/main/tabs/tabRoutes.js', { app: {} })
 const { copyTabSessionWithNewIds, loadAllTabSessions, replaceAllTabSessions } = await loadModule('src/main/tabs/TabSessionStore.js', { baseHandlers: { tabSession } })
 test.after(() => db.tabSession.driver.close())
 
@@ -69,4 +70,24 @@ test('a copied session keeps its tabs under new ids, so they do not clash with t
   assert.equal(copy.activeTabId, b.id)
   assert.equal(b.placementOpenerTabId, a.id)
   assert.equal(c.placementOpenerTabId, null)
+})
+
+test('other devices get neither the tabs of local files nor what names a file of this device', () => {
+  const page = fullPath => `app://bundle/index.html#${fullPath}`
+  const entry = fullPath => ({ route: { fullPath } })
+  const local = '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e'
+  const session = {
+    activeTabId: 'local',
+    tabs: [
+      { id: 'local', url: page(local) },
+      { id: 'mixed', url: page('/history'), historyIndex: 2, history: [entry('/home'), entry(local), entry('/history'), entry(local)] },
+      { id: 'download', url: page('/watch/aB3dE_fG-h1?downloadId=7&downloadFilePath=%2Fhome%2Falice%2Fclip.mp4&playlistId=PL1') },
+    ],
+  }
+  const synced = toSyncedSession(session)
+  assert.deepEqual(synced.tabs.map(tab => tab.id), ['mixed', 'download'])
+  assert.equal(synced.activeTabId, 'mixed')
+  assert.deepEqual(synced.tabs[0].history.map(({ route }) => route.fullPath), ['/home', '/history'])
+  assert.equal(synced.tabs[0].historyIndex, 1)
+  assert.equal(synced.tabs[1].url, page('/watch/aB3dE_fG-h1?playlistId=PL1'))
 })

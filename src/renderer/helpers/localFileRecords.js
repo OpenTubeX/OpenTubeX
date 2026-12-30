@@ -1,0 +1,114 @@
+// @ts-check
+import { getLocalFileId } from '../../localFiles.js'
+import { localFiles } from '../platform/localFiles.js'
+import { readStoredJson, writeStored } from './deviceStorage.js'
+
+/**
+ * The local files that were played, with where each one was left. They stay on
+ * this device and never join the history, which syncs. Each separate profile
+ * has its own.
+ *
+ * @typedef {object} LocalFileRecord
+ * @property {string} id
+ * @property {string} name
+ * @property {number} size
+ * @property {number} position in seconds
+ * @property {number | null} duration in seconds
+ * @property {number} playedAt
+ */
+
+const STORAGE_KEY = 'opentubex-local-files'
+const MAX_RECORDS = 200
+
+/** @param {string | null} scope */
+const storageKey = scope => scope === null ? STORAGE_KEY : `${STORAGE_KEY}:${scope}`
+
+/** @param {any} record @returns {record is LocalFileRecord} */
+const isRecord = record => typeof record?.id === 'string' && typeof record.name === 'string' && Number.isFinite(record.size)
+
+/** @param {string} key @returns {LocalFileRecord[]} */
+function readRecords(key) {
+  const records = readStoredJson(key)
+  return Array.isArray(records) ? records.filter(isRecord) : []
+}
+
+/**
+ * @param {string | null} scope see `getDataScope`
+ * @returns {LocalFileRecord[]} the last played first
+ */
+export function readLocalFileRecords(scope) {
+  return readRecords(storageKey(scope))
+}
+
+/**
+ * A file that was picked again can have another ID, and in a browser always
+ * does, so its name and size tell that it is the same.
+ * @param {{ name: string, size: number }} file
+ * @returns {(record: LocalFileRecord) => boolean}
+ */
+const isSameFile = file => record => record.name === file.name && record.size === file.size
+
+/**
+ * @param {string | null} scope
+ * @param {{ name: string, size: number }} file
+ */
+export function findLocalFileRecord(scope, file) {
+  return readLocalFileRecords(scope).find(isSameFile(file)) ?? null
+}
+
+/**
+ * Puts a file that starts to play first, and keeps where it was left.
+ * @param {string | null} scope
+ * @param {{ id: string, name: string, size: number }} file
+ */
+export function recordPlayedLocalFile(scope, { id, name, size }) {
+  const records = readLocalFileRecords(scope)
+  const previous = records.find(isSameFile({ name, size }))
+  writeStored(storageKey(scope), JSON.stringify([
+    { position: 0, duration: null, ...previous, id, name, size, playedAt: Date.now() },
+    ...records.filter(record => record !== previous),
+  ].slice(0, MAX_RECORDS)))
+}
+
+/**
+ * @param {string | null} scope
+ * @param {{ name: string, size: number }} file one that has a record, as clearing them ends what is saved of it
+ * @param {{ position: number, duration: number | null }} progress
+ */
+export function saveLocalFileProgress(scope, file, { position, duration }) {
+  const records = readLocalFileRecords(scope)
+  const record = records.find(isSameFile(file))
+  if (!record) return
+  Object.assign(record, { position, duration })
+  writeStored(storageKey(scope), JSON.stringify(records))
+}
+
+/** The IDs in the records of all profiles. */
+function readAllLocalFileIds() {
+  /** @type {string[]} */
+  const ids = []
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) ids.push(...readRecords(key).map(record => record.id))
+    }
+  } catch (error) {
+    console.error('Failed to read the saved local files', error)
+  }
+  return ids
+}
+
+/**
+ * Forgets the played files, and where each one was left. Those in the queue still play.
+ * @param {string | null} scope
+ * @param {{ videoId: string }[]} queue
+ */
+export async function clearLocalFileRecords(scope, queue) {
+  writeStored(storageKey(scope), null)
+  const queued = queue.flatMap(({ videoId }) => getLocalFileId(videoId) ?? [])
+  try {
+    await localFiles?.keepOnly([...queued, ...readAllLocalFileIds()])
+  } catch (error) {
+    // Error messages can name paths, which logs must not
+    console.error('Could not forget the local files', error?.name)
+  }
+}

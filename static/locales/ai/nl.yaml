@@ -4279,3 +4279,17 @@ Restart Confirmation:
   Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'
 Video Hidden From Lists: Video verborgen in zoekresultaten, aanbevelingen en abonnementen
 Video Shown In Lists Again: Video weer zichtbaar in zoekresultaten, aanbevelingen en abonnementen
+Local Files:
+  Open File: 'Bestand openen'
+  Description: 'Bestanden blijven op dit apparaat en verschijnen nooit in je geschiedenis.'
+  Choose Files: 'Bestanden kiezen'
+  Choose File: 'Bestand kiezen'
+  Open Folder: 'Map openen'
+  Recent Files: 'Recente bestanden'
+  Clear Recent Files: 'Recente bestanden wissen'
+  No Media Files: 'Geen video- of audiobestanden gevonden'
+  File Gone: 'Dit bestand is niet meer beschikbaar. Kies het opnieuw om verder te spelen.'
+  Cannot Play: 'Dit bestand kan niet worden afgespeeld. Het formaat wordt mogelijk niet ondersteund.'
+  Media Files: 'Video- en audiobestanden'
+  All Files: 'Alle bestanden'
+  Drop Files: 'Zet bestanden neer om ze af te spelen'

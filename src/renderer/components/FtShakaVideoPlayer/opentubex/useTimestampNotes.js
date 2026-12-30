@@ -8,6 +8,7 @@ import {
   normalizeTimestampNotes,
 } from '../../../helpers/timestampNotes'
 import { playMedia } from './playMedia'
+import { takesTimestampNotes } from './takesTimestampNotes'
 
 /**
  * Notes and markers that the viewer adds at a time of the video, and their marks on the seek bar.
@@ -148,7 +149,7 @@ export function useTimestampNotes({
 
   /** The notes and markers of this video, which the seek bar shows */
   const videoTimestampNotes = computed(() => {
-    if (!store.getters.getEnableTimestampNotes || isLive.value) return []
+    if (!takesTimestampNotes(props, isLive)) return []
     const key = getTimestampNoteGroupKey({ videoId: props.videoId, externalUrl: props.externalUrl ?? '' })
     return normalizeTimestampNotes(store.getters.getTimestampNotes).filter(note => getTimestampNoteGroupKey(note) === key)
   })

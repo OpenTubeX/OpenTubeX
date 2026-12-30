@@ -4267,3 +4267,17 @@ Restart Confirmation:
   Message: 'Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX? | Preuzimanja koja su još u tijeku: {count}. Svejedno ponovno pokrenuti OpenTubeX?'
 Video Hidden From Lists: Video je skriven iz pretraživanja, preporuka i pretplata
 Video Shown In Lists Again: Video se ponovno prikazuje u pretraživanju, preporukama i pretplatama
+Local Files:
+  Open File: 'Otvori datoteku'
+  Description: 'Datoteke ostaju na ovom uređaju i nikada se ne pojavljuju u tvojoj povijesti.'
+  Choose Files: 'Odaberi datoteke'
+  Choose File: 'Odaberi datoteku'
+  Open Folder: 'Otvori mapu'
+  Recent Files: 'Nedavne datoteke'
+  Clear Recent Files: 'Izbriši nedavne datoteke'
+  No Media Files: 'Nije pronađena nijedna video ili audio datoteka'
+  File Gone: 'Ova datoteka više nije dostupna. Odaberi je ponovno za nastavak reprodukcije.'
+  Cannot Play: 'Ova se datoteka ne može reproducirati. Njezin format možda nije podržan.'
+  Media Files: 'Video i audio datoteke'
+  All Files: 'Sve datoteke'
+  Drop Files: 'Ispusti datoteke za reprodukciju'

@@ -4233,3 +4233,17 @@ Restart Confirmation:
   Message: 'Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
 Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições
+Local Files:
+  Open File: 'Abrir ficheiro'
+  Description: 'Os ficheiros ficam neste dispositivo e nunca aparecem no seu histórico.'
+  Choose Files: 'Escolher ficheiros'
+  Choose File: 'Escolher ficheiro'
+  Open Folder: 'Abrir pasta'
+  Recent Files: 'Ficheiros recentes'
+  Clear Recent Files: 'Limpar ficheiros recentes'
+  No Media Files: 'Nenhum ficheiro de vídeo ou áudio encontrado'
+  File Gone: 'Este ficheiro já não está disponível. Escolha-o novamente para continuar a reprodução.'
+  Cannot Play: 'Não é possível reproduzir este ficheiro. O formato pode não ser suportado.'
+  Media Files: 'Ficheiros de vídeo e áudio'
+  All Files: 'Todos os ficheiros'
+  Drop Files: 'Largue ficheiros para os reproduzir'

@@ -4433,3 +4433,17 @@ Restart Confirmation:
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
 Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
 Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge
+Local Files:
+  Open File: 'Maak lêer oop'
+  Description: 'Lêers bly op hierdie toestel en verskyn nooit in jou geskiedenis nie.'
+  Choose Files: 'Kies lêers'
+  Choose File: 'Kies lêer'
+  Open Folder: 'Maak vouer oop'
+  Recent Files: 'Onlangse lêers'
+  Clear Recent Files: 'Vee onlangse lêers uit'
+  No Media Files: 'Geen video- of oudiolêers gevind nie'
+  File Gone: 'Hierdie lêer is nie meer beskikbaar nie. Kies dit weer om verder te speel.'
+  Cannot Play: 'Hierdie lêer kan nie gespeel word nie. Die formaat word dalk nie ondersteun nie.'
+  Media Files: 'Video- en oudiolêers'
+  All Files: 'Alle lêers'
+  Drop Files: 'Los lêers hier om hulle te speel'

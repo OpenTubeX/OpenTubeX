@@ -4791,3 +4791,17 @@ Restart Confirmation:
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
 Video Hidden From Lists: Videoposnetek je skrit iz iskanja, priporočil in naročnin
 Video Shown In Lists Again: Videoposnetek je znova prikazan v iskanju, priporočilih in naročninah
+Local Files:
+  Open File: 'Odpri datoteko'
+  Description: 'Datoteke ostanejo v tej napravi in se nikoli ne prikažejo v zgodovini.'
+  Choose Files: 'Izberi datoteke'
+  Choose File: 'Izberi datoteko'
+  Open Folder: 'Odpri mapo'
+  Recent Files: 'Nedavne datoteke'
+  Clear Recent Files: 'Počisti nedavne datoteke'
+  No Media Files: 'Ni najdenih videoposnetkov ali zvočnih datotek'
+  File Gone: 'Ta datoteka ni več na voljo. Za nadaljevanje predvajanja jo izberite znova.'
+  Cannot Play: 'Te datoteke ni mogoče predvajati. Njena oblika morda ni podprta.'
+  Media Files: 'Video in zvočne datoteke'
+  All Files: 'Vse datoteke'
+  Drop Files: 'Spustite datoteke za predvajanje'

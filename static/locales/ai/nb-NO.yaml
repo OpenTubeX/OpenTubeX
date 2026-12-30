@@ -4237,3 +4237,17 @@ Restart Confirmation:
   Message: 'En nedlasting pågår fortsatt. Starte OpenTubeX på nytt likevel? | Nedlastinger som fortsatt pågår: {count}. Starte OpenTubeX på nytt likevel?'
 Video Hidden From Lists: Video skjult fra søk, anbefalinger og abonnementer
 Video Shown In Lists Again: Video vises igjen i søk, anbefalinger og abonnementer
+Local Files:
+  Open File: 'Åpne fil'
+  Description: 'Filer blir værende på denne enheten og vises aldri i historikken din.'
+  Choose Files: 'Velg filer'
+  Choose File: 'Velg fil'
+  Open Folder: 'Åpne mappe'
+  Recent Files: 'Nylige filer'
+  Clear Recent Files: 'Fjern nylige filer'
+  No Media Files: 'Fant ingen video- eller lydfiler'
+  File Gone: 'Denne filen er ikke lenger tilgjengelig. Velg den på nytt for å fortsette avspillingen.'
+  Cannot Play: 'Denne filen kan ikke spilles av. Formatet støttes kanskje ikke.'
+  Media Files: 'Video- og lydfiler'
+  All Files: 'Alle filer'
+  Drop Files: 'Slipp filer for å spille dem av'

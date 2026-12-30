@@ -11,6 +11,7 @@ import { getSettingsCategories } from './settingsCategories'
 import { supportsThumbnailSaving } from './thumbnailSaving'
 import { isMostPopularAvailable, isTrendingAvailable } from '../../navigationAvailability'
 import { getTabAvatarUrl, getTabPageIcon } from '../tabs/tabPreview'
+import { localFiles } from '../platform/localFiles'
 import { isPlayerRoutePath } from '../tabs/playerDockDestination'
 import { switchActiveProfile, translateProfileName } from './profileSwitching'
 import { shouldShowKeyboardShortcutCommand } from './commandPalette'
@@ -103,6 +104,15 @@ export function createCommandPaletteRegistry(context) {
       icon: ['fas', 'clone'],
       shortcut: appShortcuts.NEW_WINDOW,
       run: createWindow,
+    }))
+  }
+
+  if (localFiles) {
+    commands.push(command('app.open-file', t('Local Files.Open File'), groups.app, {
+      aliases: ['open folder', 'play local media', 'recent files'],
+      icon: ['fas', 'folder-open'],
+      shortcut: appShortcuts.OPEN_FILE,
+      run: () => store.commit('setShowOpenFilePrompt', true),
     }))
   }
 

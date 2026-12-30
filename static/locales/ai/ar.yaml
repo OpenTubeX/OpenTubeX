@@ -4155,3 +4155,17 @@ Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
 Video Hidden From Lists: تم إخفاء الفيديو من البحث والتوصيات والاشتراكات
 Video Shown In Lists Again: عاد الفيديو للظهور في البحث والتوصيات والاشتراكات
+Local Files:
+  Open File: 'فتح ملف'
+  Description: 'تبقى الملفات على هذا الجهاز ولا تظهر أبدًا في سجلك.'
+  Choose Files: 'اختيار ملفات'
+  Choose File: 'اختيار ملف'
+  Open Folder: 'فتح مجلد'
+  Recent Files: 'الملفات الأخيرة'
+  Clear Recent Files: 'مسح الملفات الأخيرة'
+  No Media Files: 'لم يتم العثور على ملفات فيديو أو صوت'
+  File Gone: 'لم يعد هذا الملف متاحًا. اختره مرة أخرى لمتابعة التشغيل.'
+  Cannot Play: 'لا يمكن تشغيل هذا الملف. قد يكون تنسيقه غير مدعوم.'
+  Media Files: 'ملفات الفيديو والصوت'
+  All Files: 'كل الملفات'
+  Drop Files: 'أفلت الملفات لتشغيلها'

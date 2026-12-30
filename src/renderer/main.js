@@ -209,6 +209,8 @@ if (process.env.IS_ELECTRON) {
     }
   })
 
+  window.ftElectron.handleShowOpenFilePrompt(() => store.commit('setShowOpenFilePrompt', true))
+
   window.ftElectron.handleChangeView((route, tabId) => {
     const targetTabId = tabId ?? store.getters.getActiveTabId
     if (route && targetTabId) {

@@ -4232,3 +4232,17 @@ Restart Confirmation:
   Message: 'Sťahovanie stále prebieha. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX?'
 Video Hidden From Lists: Video skryté z vyhľadávania, odporúčaní a odberov
 Video Shown In Lists Again: Video sa znova zobrazuje vo vyhľadávaní, odporúčaniach a odberoch
+Local Files:
+  Open File: 'Otvoriť súbor'
+  Description: 'Súbory zostávajú v tomto zariadení a nikdy sa nezobrazia v histórii.'
+  Choose Files: 'Vybrať súbory'
+  Choose File: 'Vybrať súbor'
+  Open Folder: 'Otvoriť priečinok'
+  Recent Files: 'Nedávne súbory'
+  Clear Recent Files: 'Vymazať nedávne súbory'
+  No Media Files: 'Nenašli sa žiadne video ani zvukové súbory'
+  File Gone: 'Tento súbor už nie je dostupný. Vyberte ho znova, aby ste mohli pokračovať v prehrávaní.'
+  Cannot Play: 'Tento súbor sa nedá prehrať. Jeho formát možno nie je podporovaný.'
+  Media Files: 'Video a zvukové súbory'
+  All Files: 'Všetky súbory'
+  Drop Files: 'Presuňte sem súbory na prehratie'

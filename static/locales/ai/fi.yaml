@@ -4242,3 +4242,17 @@ Restart Confirmation:
   Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'
 Video Hidden From Lists: Video piilotettu hausta, suosituksista ja tilauksista
 Video Shown In Lists Again: Video näkyy taas haussa, suosituksissa ja tilauksissa
+Local Files:
+  Open File: 'Avaa tiedosto'
+  Description: 'Tiedostot pysyvät tällä laitteella eivätkä koskaan näy historiassasi.'
+  Choose Files: 'Valitse tiedostot'
+  Choose File: 'Valitse tiedosto'
+  Open Folder: 'Avaa kansio'
+  Recent Files: 'Viimeisimmät tiedostot'
+  Clear Recent Files: 'Tyhjennä viimeisimmät tiedostot'
+  No Media Files: 'Video- tai äänitiedostoja ei löytynyt'
+  File Gone: 'Tämä tiedosto ei ole enää käytettävissä. Valitse se uudelleen jatkaaksesi toistoa.'
+  Cannot Play: 'Tätä tiedostoa ei voi toistaa. Sen muotoa ei ehkä tueta.'
+  Media Files: 'Video- ja äänitiedostot'
+  All Files: 'Kaikki tiedostot'
+  Drop Files: 'Pudota tiedostot tähän toistaaksesi ne'

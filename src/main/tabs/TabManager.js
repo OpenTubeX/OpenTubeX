@@ -43,12 +43,15 @@ import {
   formatDefaultTabTitle,
   formatWindowTitle,
   getRouteFromUrl,
+  getSyncedTabUrl,
+  isDeviceTab,
   isLiveAutoplayTab,
   normalizeRoute,
   normalizeRoutePath,
   resolveTabTitle,
   sanitizeNavigationHistory,
-  stripOneTimeTimestampFromUrl
+  stripOneTimeTimestampFromUrl,
+  toSyncedSession
 } from './tabRoutes.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
@@ -2707,7 +2710,7 @@ export class TabManager {
    */
   getSyncSession() {
     this._resolveSessionTimestamp()
-    return { ...this._buildSyncSession(), updatedAt: this.sessionUpdatedAt }
+    return toSyncedSession({ ...this._buildSyncSession(), updatedAt: this.sessionUpdatedAt })
   }
 
   /** What the synced and the saved session share. */
@@ -2813,7 +2816,10 @@ export class TabManager {
       const removedTabs = new Set(previousTabs.values())
       /** Tabs that the user opened, or opened a page in, since the sync read them */
       const changedTabs = new Set(Array.from(previousTabs.values())
-        .filter(tab => readTabs !== undefined && readTabs.get(tab.id) !== stripOneTimeTimestampFromUrl(tab.url)))
+        .filter(tab => {
+          const url = getSyncedTabUrl(tab.url)
+          return url === null || (readTabs !== undefined && readTabs.get(tab.id) !== url)
+        }))
 
       for (const tabData of sessionData.tabs) {
         const syncedId = typeof tabData.id === 'string' && tabData.id.length > 0
@@ -2824,7 +2830,7 @@ export class TabManager {
         if (tab) {
           removedTabs.delete(tab)
           const nextUrl = stripOneTimeTimestampFromUrl(tabData.url)
-          if (tab.url !== nextUrl && !changedTabs.has(tab)) {
+          if (getSyncedTabUrl(tab.url) !== nextUrl && !changedTabs.has(tab)) {
             const previewFileName = tab.previewFileName
             const avatarFileName = tab.avatarFileName
             tab.url = nextUrl
@@ -2891,7 +2897,7 @@ export class TabManager {
       // while the sync ran aren't synced, so the remote session cannot close them.
       // Ones already closing still close.
       const localTabs = [...removedTabs].filter(tab => !this._deferredCloseTabIds.has(tab.id) && (
-        tab.isIncognito || isLiveAutoplayTab(tab) || (changedTabs.has(tab) && !syncedTabIds?.has(tab.id))
+        isDeviceTab(tab) || (changedTabs.has(tab) && !syncedTabIds?.has(tab.id))
       ))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
@@ -2926,7 +2932,7 @@ export class TabManager {
       this.sessionId = sessionData.sessionId
       // Tabs changed here are newer than the synced session
       const keepsChanges = Array.from(changedTabs)
-        .some(tab => this.tabs.has(tab.id) && !tab.isIncognito && !isLiveAutoplayTab(tab))
+        .some(tab => this.tabs.has(tab.id) && !isDeviceTab(tab))
       this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt) && !keepsChanges
         ? sessionData.updatedAt
         : Date.now()

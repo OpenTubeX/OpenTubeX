@@ -1,6 +1,7 @@
 import { toRaw } from 'vue'
 import { getContinueWatchingCandidates } from '../../helpers/homeSections'
 import { DBHistoryHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
+import { clearLocalFileRecords } from '../../helpers/localFileRecords'
 import { readLegacyExternalMediaPositions, removeLegacyExternalMediaPositions } from '../../helpers/externalMediaHistory'
 import {
   canMarkHistoryEntryAsWatched,
@@ -408,7 +409,7 @@ const actions = {
     }
   },
 
-  async removeAllHistory({ commit, dispatch, state }) {
+  async removeAllHistory({ commit, dispatch, rootGetters, state }) {
     // Read the scope before waiting, so a profile switch meanwhile can't
     // redirect the deletion.
     const scope = getDataScope()
@@ -418,6 +419,7 @@ const actions = {
       // Positions a failed migration kept would otherwise return on the next
       // start. They belong to the shared history.
       if (scope === null) removeLegacyExternalMediaPositions(readLegacyExternalMediaPositions({}, null).keys)
+      await clearLocalFileRecords(scope, rootGetters.getWatchQueue)
       if (scope !== getDataScope()) return true
       commit('setHistoryCacheSorted', [])
       commit('setHistoryCacheById', {})

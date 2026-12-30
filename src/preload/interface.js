@@ -1,5 +1,5 @@
 // @ts-check
-import { ipcRenderer, webFrame } from 'electron/renderer'
+import { ipcRenderer, webFrame, webUtils } from 'electron/renderer'
 import { DBActions, IpcChannels } from '../constants.js'
 import { SEEN_MARKS_SYNC_EVENT } from '../datastores/opentubex/protocol.js'
 import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
@@ -861,6 +861,35 @@ export default {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, names)
   },
 
+  localFiles: {
+    /**
+     * Opens the picker for media files, or for a folder of them.
+     * @param {{ folder?: boolean, multiple?: boolean }} [options]
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[] | null>} null when it was canceled
+     */
+    choose: (options) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_CHOOSE, options),
+
+    /**
+     * Opens files and folders that the user dropped on the page. Files that a
+     * page made itself have no path.
+     * @param {File[]} files
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[]>}
+     */
+    add: (files) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_ADD, files.map(file => webUtils.getPathForFile(file))),
+
+    /**
+     * @param {string} id
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile | null>} null when it is gone
+     */
+    get: (id) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_GET, id),
+
+    /** @param {string[]} ids the files to find again after a restart */
+    remember: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_REMEMBER, ids),
+
+    /** @param {string[]} ids the only files to still find then */
+    keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
+  },
+
   /**
    * Lists downloads from another app.
    * @param {import('../renderer/helpers/downloadImportPlan').ImportedDownload[]} downloads
@@ -1195,6 +1224,8 @@ export default {
    * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
    * @returns {() => void}
    */
+  handleShowOpenFilePrompt: handler => subscribe(IpcChannels.SHOW_OPEN_FILE_PROMPT, handler),
+
   handleShowSettingsWindow: handler => subscribe(IpcChannels.SHOW_SETTINGS_WINDOW, payload => {
     handler(payload?.view ?? null, payload?.toggle === true)
   }),

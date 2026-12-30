@@ -125,6 +125,7 @@ import { getSystemAccentColor, setupSystemInfoIpc } from './systemInfoIpc'
 import { setupToastIpc } from './toastIpc'
 import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
+import { setupLocalFilesIpc } from './localFiles'
 import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
 import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
 import { TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
@@ -2245,6 +2246,7 @@ function runApp() {
   }, null, { requireFocus: true })
 
   setupYtDlpIpc({ updateSettingFromMain })
+  setupLocalFilesIpc()
   handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
   handleTrusted(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod, null)
   handleTrusted(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod, null)
@@ -2806,6 +2808,15 @@ function runApp() {
             click: (_menuItem, browserWindow) => {
               if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) return
               reopenClosedWindow()
+            }
+          },
+          { type: 'separator' },
+          {
+            label: t('Local Files.Open File'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.OPEN_FILE),
+            click: (_menuItem, browserWindow) => {
+              if (!browserWindow || appShortcutBlockedWindows.has(browserWindow) || !isOpenTubeXUrl(browserWindow.webContents.getURL())) return
+              browserWindow.webContents.send(IpcChannels.SHOW_OPEN_FILE_PROMPT)
             }
           },
           { type: 'separator' },

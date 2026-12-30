@@ -1,0 +1,126 @@
+// @ts-check
+import { randomUUID } from 'node:crypto'
+import { stat } from 'node:fs/promises'
+import { basename, resolve } from 'node:path'
+
+import { createSerialQueue } from '../serialQueue.js'
+import { isLocalMediaFileName } from '../localFiles.js'
+import { walkFolder } from './folderFiles.js'
+import { readJsonState } from './readJsonState.js'
+import { writeFileAtomic } from './writeFileAtomic.js'
+
+/** Enough for the recent files and some opened folders */
+const MAX_SAVED_FILES = 1000
+/** A folder such as a whole disk opens the first of its files only */
+const MAX_FOLDER_FILES = 1000
+
+/**
+ * @typedef {object} LocalFile
+ * @property {string} id
+ * @property {string} name
+ * @property {number} size
+ * @property {string} folder where in the opened folder it is, such as `/Season 1/`, to sort by
+ */
+
+/**
+ * The files the user opened, by the random IDs that the renderer names them
+ * with. Only those opened outside incognito tabs, with the history on, are
+ * saved, so that restored tabs, the queue and the recent files find them.
+ * @param {string} file where to save them
+ */
+export function createLocalFileRegistry(file) {
+  /** @type {Map<string, string>} the paths by ID */
+  const paths = new Map()
+  /** @type {Map<string, string>} the IDs by path */
+  const ids = new Map()
+  /** @type {Set<string>} the IDs that are saved, the latest last */
+  let saved = new Set()
+
+  const loaded = readJsonState(file, 'list of local files', Array.isArray).then(files => {
+    for (const { id, path } of /** @type {{ id: string, path: string }[]} */ (files ?? [])) {
+      paths.set(id, path)
+      ids.set(path, id)
+      saved.add(id)
+    }
+  }).catch(error => {
+    // Error messages name paths, which logs must not
+    console.error('Could not read the saved list of local files', error.code)
+  })
+
+  const enqueue = createSerialQueue()
+  const save = () => enqueue(() => writeFileAtomic(file, JSON.stringify([...saved].map(id => ({ id, path: paths.get(id) })))))
+
+  /** @param {string} path @param {string} [folder] @returns {Promise<LocalFile | null>} */
+  async function register(path, folder = '') {
+    const stats = await stat(path).catch(() => null)
+    if (!stats?.isFile()) return null
+    let id = ids.get(path)
+    if (id === undefined) {
+      id = randomUUID()
+      ids.set(path, id)
+      paths.set(id, path)
+    }
+    return { id, name: basename(path), size: stats.size, folder }
+  }
+
+  return {
+    /**
+     * @param {string[]} openedPaths files, and folders to open the media files of
+     * @returns {Promise<LocalFile[]>} in no order, without the files that are no media
+     */
+    async add(openedPaths) {
+      await loaded
+      const files = []
+      for (const openedPath of openedPaths) {
+        const path = resolve(openedPath)
+        const stats = await stat(path).catch(() => null)
+        if (stats?.isDirectory()) {
+          let count = 0
+          for await (const entry of walkFolder(path)) {
+            if (!isLocalMediaFileName(entry.name)) continue
+            files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length)))
+            if (++count === MAX_FOLDER_FILES) break
+          }
+        } else if (isLocalMediaFileName(path)) {
+          files.push(await register(path))
+        }
+      }
+      return files.filter(file => file !== null)
+    },
+    /**
+     * @param {unknown} id
+     * @returns {Promise<string | null>} null for a file that isn't known or is gone
+     */
+    async getPath(id) {
+      await loaded
+      const path = typeof id === 'string' ? paths.get(id) : undefined
+      return path !== undefined && (await stat(path).catch(() => null))?.isFile() ? path : null
+    },
+    /** @param {unknown} id @returns {Promise<LocalFile | null>} */
+    async get(id) {
+      const path = await this.getPath(id)
+      return path === null ? null : register(path)
+    },
+    /** @param {unknown} remembered the IDs of files to find again after a restart */
+    async remember(remembered) {
+      await loaded
+      const known = Array.isArray(remembered) ? remembered.filter(id => paths.has(id)) : []
+      if (known.length === 0) return
+      for (const id of known) {
+        saved.delete(id)
+        saved.add(id)
+      }
+      saved = new Set([...saved].slice(-MAX_SAVED_FILES))
+      await save()
+    },
+    /**
+     * Forgets the other files, which open tabs can still play until the app closes.
+     * @param {unknown} kept
+     */
+    async keepOnly(kept) {
+      await loaded
+      saved = new Set([...saved].filter(id => Array.isArray(kept) && kept.includes(id)))
+      await save()
+    },
+  }
+}

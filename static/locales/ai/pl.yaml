@@ -3494,3 +3494,17 @@ Video Shown In Lists Again: Film ponownie widoczny w wyszukiwaniu, rekomendacjac
 Feed:
   Not Updated Yet: Jeszcze nie zaktualizowano
   Refreshing: Odświeżanie…
+Local Files:
+  Open File: 'Otwórz plik'
+  Description: 'Pliki pozostają na tym urządzeniu i nigdy nie pojawiają się w historii.'
+  Choose Files: 'Wybierz pliki'
+  Choose File: 'Wybierz plik'
+  Open Folder: 'Otwórz folder'
+  Recent Files: 'Ostatnie pliki'
+  Clear Recent Files: 'Wyczyść ostatnie pliki'
+  No Media Files: 'Nie znaleziono plików wideo ani audio'
+  File Gone: 'Ten plik nie jest już dostępny. Wybierz go ponownie, aby kontynuować odtwarzanie.'
+  Cannot Play: 'Nie można odtworzyć tego pliku. Jego format może nie być obsługiwany.'
+  Media Files: 'Pliki wideo i audio'
+  All Files: 'Wszystkie pliki'
+  Drop Files: 'Upuść pliki, aby je odtworzyć'

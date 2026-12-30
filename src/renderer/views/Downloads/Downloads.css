@@ -329,13 +329,15 @@
 }
 
 @container downloads-page (inline-size > 600px) {
-  .bulkMenuButton {
+  .bulkMenuButton,
+  .openFileIconButton {
     display: none;
   }
 }
 
 @container downloads-page (inline-size <= 600px) {
-  .bulkActions {
+  .bulkActions,
+  .openFileButton {
     display: none;
   }
 

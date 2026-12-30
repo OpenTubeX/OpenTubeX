@@ -4249,3 +4249,17 @@ Restart Confirmation:
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
 Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
 Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum
+Local Files:
+  Open File: 'Opna skrá'
+  Description: 'Skrár haldast á þessu tæki og birtast aldrei í ferlinum þínum.'
+  Choose Files: 'Velja skrár'
+  Choose File: 'Velja skrá'
+  Open Folder: 'Opna möppu'
+  Recent Files: 'Nýlegar skrár'
+  Clear Recent Files: 'Hreinsa nýlegar skrár'
+  No Media Files: 'Engar mynd- eða hljóðskrár fundust'
+  File Gone: 'Þessi skrá er ekki lengur tiltæk. Veldu hana aftur til að halda áfram að spila.'
+  Cannot Play: 'Ekki er hægt að spila þessa skrá. Snið hennar er hugsanlega ekki stutt.'
+  Media Files: 'Mynd- og hljóðskrár'
+  All Files: 'Allar skrár'
+  Drop Files: 'Slepptu skrám hér til að spila þær'

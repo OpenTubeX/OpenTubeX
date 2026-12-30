@@ -7,6 +7,7 @@
  */
 import { randomUUID } from 'node:crypto'
 
+import { toSyncedSession } from './tabRoutes.js'
 import * as baseHandlers from '../../datastores/handlers/base.js'
 
 /**
@@ -58,7 +59,7 @@ export async function loadUnopenedSyncSessions(getOpenSessionIds, rememberHistor
   return sessions
     .filter(({ sessionId, tabs }) => !openSessionIds.has(sessionId) && Array.isArray(tabs))
     // Window bounds and preview files stay on this device
-    .map(({ sessionId, updatedAt, activeTabId, groups, tabs }) => ({
+    .map(({ sessionId, updatedAt, activeTabId, groups, tabs }) => toSyncedSession({
       sessionId,
       updatedAt,
       activeTabId,

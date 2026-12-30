@@ -4326,3 +4326,17 @@ Restart Confirmation:
   Message: 'En download kører stadig. Genstart OpenTubeX alligevel? | Downloads, der stadig kører: {count}. Genstart OpenTubeX alligevel?'
 Video Hidden From Lists: Video skjult fra søgning, anbefalinger og abonnementer
 Video Shown In Lists Again: Video vises igen i søgning, anbefalinger og abonnementer
+Local Files:
+  Open File: 'Åbn fil'
+  Description: 'Filer bliver på denne enhed og vises aldrig i din historik.'
+  Choose Files: 'Vælg filer'
+  Choose File: 'Vælg fil'
+  Open Folder: 'Åbn mappe'
+  Recent Files: 'Seneste filer'
+  Clear Recent Files: 'Ryd seneste filer'
+  No Media Files: 'Ingen video- eller lydfiler fundet'
+  File Gone: 'Denne fil er ikke længere tilgængelig. Vælg den igen for at fortsætte afspilningen.'
+  Cannot Play: 'Denne fil kan ikke afspilles. Formatet understøttes muligvis ikke.'
+  Media Files: 'Video- og lydfiler'
+  All Files: 'Alle filer'
+  Drop Files: 'Slip filer for at afspille dem'

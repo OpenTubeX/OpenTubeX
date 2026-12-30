@@ -4855,3 +4855,17 @@ Restart Confirmation:
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
 Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
 Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions
+Local Files:
+  Open File: 'Obre un fitxer'
+  Description: 'Els fitxers es queden en aquest dispositiu i no apareixen mai a l’historial.'
+  Choose Files: 'Tria fitxers'
+  Choose File: 'Tria un fitxer'
+  Open Folder: 'Obre una carpeta'
+  Recent Files: 'Fitxers recents'
+  Clear Recent Files: 'Esborra els fitxers recents'
+  No Media Files: 'No s’han trobat fitxers de vídeo ni d’àudio'
+  File Gone: 'Aquest fitxer ja no està disponible. Torneu-lo a triar per continuar la reproducció.'
+  Cannot Play: 'Aquest fitxer no es pot reproduir. Potser el seu format no és compatible.'
+  Media Files: 'Fitxers de vídeo i àudio'
+  All Files: 'Tots els fitxers'
+  Drop Files: 'Deixeu anar fitxers per reproduir-los'

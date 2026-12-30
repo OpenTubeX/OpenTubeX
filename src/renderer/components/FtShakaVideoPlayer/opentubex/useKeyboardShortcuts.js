@@ -8,6 +8,7 @@ import { matchesKeyboardShortcut } from '../../../helpers/keyboardShortcuts'
 import { isMenuTarget, moveMenuFocus } from '../../../helpers/player/menuFocus'
 import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 import { playMedia } from './playMedia'
+import { takesTimestampNotes } from './takesTimestampNotes'
 
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
 
@@ -840,12 +841,12 @@ export function useKeyboardShortcuts({
         event.preventDefault()
         if (!event.repeat) fullscreenActions.toggleQuickBookmark()
         break
-      case store.getters.getEnableTimestampNotes && !isLive.value && !store.getters.isAnyPromptOpen &&
+      case takesTimestampNotes(props, isLive) && !store.getters.isAnyPromptOpen &&
         matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_TIMESTAMP_NOTE):
         event.preventDefault()
         if (!event.repeat) timestampNotes.takeTimestampNote()
         break
-      case store.getters.getEnableTimestampNotes && !isLive.value && !store.getters.isAnyPromptOpen &&
+      case takesTimestampNotes(props, isLive) && !store.getters.isAnyPromptOpen &&
         matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER):
         event.preventDefault()
         if (!event.repeat) timestampNotes.addTimestampMarker()

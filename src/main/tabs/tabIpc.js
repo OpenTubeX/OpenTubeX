@@ -4,6 +4,7 @@ import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
 import { getStoredRememberTabNavigationHistory, loadTabPreferences } from './tabPreferences.js'
 import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
+import { getSyncedTabUrl } from './tabRoutes.js'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
 
@@ -155,7 +156,7 @@ export async function setupTabsIPC(options = {}) {
             const liveManager = assignedManagers.get(session.sessionId)
             if (!liveManager) return session
             const { activeTabId, bounds, tabs } = liveManager.getSessionData()
-            const keptTabs = tabs.filter(tab => !syncedTabIds.has(tab.id) && readTabs.get(tab.id) !== tab.url)
+            const keptTabs = tabs.filter(tab => !syncedTabIds.has(tab.id) && readTabs.get(tab.id) !== getSyncedTabUrl(tab.url))
             return {
               ...session,
               tabs: [...session.tabs, ...keptTabs],

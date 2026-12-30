@@ -4236,3 +4236,17 @@ Restart Confirmation:
   Message: '仍有 {count} 個下載正在進行。仍要重新啟動 OpenTubeX 嗎？'
 Video Hidden From Lists: 已在搜尋、推薦和訂閱內容中隱藏此影片
 Video Shown In Lists Again: 已在搜尋、推薦和訂閱內容中重新顯示此影片
+Local Files:
+  Open File: '開啟檔案'
+  Description: '檔案會保留在此裝置上，絕不會出現在您的歷史記錄中。'
+  Choose Files: '選擇檔案'
+  Choose File: '選擇檔案'
+  Open Folder: '開啟資料夾'
+  Recent Files: '最近的檔案'
+  Clear Recent Files: '清除最近的檔案'
+  No Media Files: '找不到影片或音訊檔案'
+  File Gone: '此檔案已無法使用。請重新選擇以繼續播放。'
+  Cannot Play: '無法播放此檔案。其格式可能不受支援。'
+  Media Files: '影片和音訊檔案'
+  All Files: '所有檔案'
+  Drop Files: '拖放檔案即可播放'
