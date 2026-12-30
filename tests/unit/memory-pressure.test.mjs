@@ -34,6 +34,9 @@ test('unloads tabs only above half the heap limit and waits for memory to be rec
   usedHeapSize = 2400
   await tick()
   assert.deepEqual(notifications, [1, 2])
+
+  await tick(20 * 60_000)
+  assert.deepEqual(notifications, [1, 2, 3], 'a reading that is still the same after that time is a new one')
 })
 
 test('uses live enablement, memory threshold and unload percentage settings', async t => {

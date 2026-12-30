@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +82,7 @@ import org.opentubex.app.platforms.media.Divider
 import org.opentubex.app.platforms.media.MediaUi
 import org.opentubex.app.platforms.media.rememberMediaSlice
 import org.opentubex.app.design.press
-import org.opentubex.app.shell.pages.LocalPage
+import org.opentubex.app.shell.pages.KeepDraft
 
 /** Twitch's longest message. */
 private const val MAX_LENGTH = 500
@@ -175,8 +174,10 @@ private fun MediaUi.suggest(suggestion: ChatSuggestion) = call("twitchChat.sugge
 @Composable
 private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, suggests: Boolean, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
     var field by remember { mutableStateOf(TextFieldValue("")) }
-    LocalPage.current?.let { page -> SideEffect { page.hasDraft = { field.text.isNotBlank() } } }
-    var revision by remember { mutableIntStateOf(0) }
+    // The core has the text of every box of this chat, such as the one beside the video in fullscreen.
+    KeepDraft("chat") { (composer?.text ?: field.text).isNotBlank() }
+    /** Of the text that the core wrote last. A new box starts with what the last one left. */
+    var revision by remember { mutableIntStateOf(-1) }
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val emoteField = remember { EmoteFieldState() }
@@ -190,7 +191,9 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
     // What the core wrote: a mention, an emote, a message sent before, or nothing after sending.
     LaunchedEffect(composer?.revision) {
         if (composer == null || composer.revision == revision) return@LaunchedEffect
+        val isNew = revision < 0
         revision = composer.revision
+        if (isNew && field.text.isNotEmpty()) return@LaunchedEffect
         emoteField.typingEnd = -1
         // Typing the same text again would be no change otherwise, such as after sending it.
         typed.value = null

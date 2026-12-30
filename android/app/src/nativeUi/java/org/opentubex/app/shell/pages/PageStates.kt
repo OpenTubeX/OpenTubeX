@@ -17,7 +17,7 @@ internal object PageStates {
     }
 
     /** Whether a page of the tab has text that would be lost with it. */
-    fun hasDraft(tabId: String): Boolean = pages.values.any { it.tabId == tabId && it.hasDraft() }
+    fun hasDraft(tabId: String): Boolean = pages.values.any { page -> page.tabId == tabId && page.drafts.values.any { it() } }
 
     /** Every page whose state may have been saved. */
     private val known = HashSet<String>()

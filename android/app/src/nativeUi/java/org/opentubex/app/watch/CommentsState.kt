@@ -3,7 +3,6 @@ package org.opentubex.app.watch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -26,6 +25,7 @@ import kotlinx.serialization.json.put
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.items.Effects
+import org.opentubex.app.shell.pages.KeepDraft
 import org.opentubex.app.shell.pages.LocalPage
 
 /** Threads that cross at once. Each brings its open replies along. */
@@ -248,7 +248,8 @@ class CommentsUi(val sessionId: String) : ViewModel() {
 @Composable
 fun rememberComments(sessionId: String): CommentsUi {
     val comments = viewModel(key = "comments:$sessionId") { CommentsUi(sessionId) }
-    LocalPage.current?.let { page -> SideEffect { page.hasDraft = { comments.drafts.values.any { it.text.isNotBlank() } } } }
+    // A docked panel has drafts of its own.
+    KeepDraft(if (LocalPage.current == null) "dockedComments" else "comments") { comments.drafts.values.any { it.text.isNotBlank() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(comments, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
