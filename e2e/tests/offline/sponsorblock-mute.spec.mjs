@@ -29,6 +29,17 @@ test('mutes SponsorBlock mute segments without skipping', async ({ app, page }) 
   await openMockedVideo(page)
 
   const video = page.locator('.ftVideoPlayer video')
+  const muteNotification = page.locator('.skippedSegment').filter({ hasText: 'Sponsor Muted' })
+  // A busy machine can play into the segment before the test gets here, where
+  // unmuting the video below would count as the viewer's choice.
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 1
+    element.dispatchEvent(new Event('timeupdate'))
+  })
+  await expect(muteNotification).toHaveCount(0)
+  await expect(video).toHaveJSProperty('muted', false)
+
   await video.evaluate(element => {
     element.pause()
     element.muted = false
@@ -38,7 +49,6 @@ test('mutes SponsorBlock mute segments without skipping', async ({ app, page }) 
   await expect(video).toHaveJSProperty('muted', true)
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeLessThan(10)
 
-  const muteNotification = page.locator('.skippedSegment').filter({ hasText: 'Sponsor Muted' })
   await expect(muteNotification).toBeVisible()
   await expect(muteNotification.locator('.skippedSegmentTimer')).toHaveText('7s')
   await muteNotification.getByRole('button', { name: /Unmute/ }).click()
