@@ -1,7 +1,5 @@
 package org.opentubex.app.browse
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -14,16 +12,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.encodeToJsonElement
 import org.opentubex.app.core.Core
@@ -66,7 +68,8 @@ import org.opentubex.app.shell.pages.PageState
 import org.opentubex.app.shell.rememberCachedSlice
 import org.opentubex.app.shell.search.SearchState
 
-private const val LEAVE_MS = 200
+/** How long the New feed stays empty without the core saying that it is. */
+private const val CLEAR_LIMIT_MS = 2000L
 
 @Serializable
 private data class ShownTabs(val tab: String? = null, val newFeedTab: String? = null, val platformTab: String? = null)
@@ -245,10 +248,12 @@ private fun NewFeedTab(frame: Feed, pickedTab: MutableState<String?>) {
     var picked by pickedTab
     val ids = feed?.tabs.orEmpty().map(Tab::id)
     val section = shownTab(feed, picked, frame.header?.startNewFeedTab)
-    val sections = state?.sections.orEmpty().filter { if (section == null) it.id in ids else it.id == section }.sortedBy { ids.indexOf(it.id) }
+    var isCleared by remember(section) { mutableStateOf(false) }
+    val listed = state?.sections.orEmpty().filter { if (section == null) it.id in ids else it.id == section }.sortedBy { ids.indexOf(it.id) }
+    val sections = if (isCleared) listed.map { it.copy(hasNew = false, list = null) } else listed
+    val hasNew by rememberUpdatedState(listed.any(FeedSection::hasNew))
     val scope = rememberCoroutineScope()
     val scroll = rememberItemScroll("new/${section.orEmpty()}")
-    val shown = remember(section) { Animatable(1f) }
     val hasSources = (if (section == null) state?.hasSources else sections.firstOrNull()?.hasSources) == true
     val status = FeedStatus(
         isRefreshing = feed?.tabs.orEmpty().any { it.refreshing && (section == null || it.id == section) },
@@ -265,23 +270,24 @@ private fun NewFeedTab(frame: Feed, pickedTab: MutableState<String?>) {
     )
     val markSeen: () -> Unit = {
         scope.launch {
-            // The feed leaves as a whole, before the marks empty it.
-            scroll.scrollToTop()
-            shown.animateTo(0f, tween(LEAVE_MS))
-            callCore("feeds.markAllSeen", SeenInput("new", section, shownOnly = true))
-            shown.snapTo(1f)
+            // Saved even when the page closes meanwhile.
+            val saving = Core.scope.launch(start = CoroutineStart.LAZY) { callCore("feeds.markAllSeen", SeenInput("new", section, shownOnly = true)) }
+            try {
+                // On its own, as a touch that stops the list cancels it.
+                launch { scroll.scrollToTop() }.join()
+            } finally {
+                saving.start()
+            }
+            // At once, as the emptied feed only arrives some time later, and not together with the answer.
+            isCleared = true
+            saving.join()
+            withTimeoutOrNull(CLEAR_LIMIT_MS) { snapshotFlow { hasNew }.first { !it } }
+            isCleared = false
         }
     }
     frame.Show(status, scroll, markSeen) { start ->
-        Box(
-            Modifier.graphicsLayer {
-                alpha = shown.value
-                translationY = -10.dp.toPx() * (1f - shown.value)
-            },
-        ) {
-            CompositionLocalProvider(LocalFadesOut provides true) {
-                SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null, if (section == null) state?.empty else sections.firstOrNull()?.empty, state?.cacheError, state?.errors.orEmpty(), state?.refreshing == true)
-            }
+        CompositionLocalProvider(LocalFadesOut provides true) {
+            SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null, if (section == null) state?.empty else sections.firstOrNull()?.empty, state?.cacheError, state?.errors.orEmpty(), state?.refreshing == true)
         }
     }
 }

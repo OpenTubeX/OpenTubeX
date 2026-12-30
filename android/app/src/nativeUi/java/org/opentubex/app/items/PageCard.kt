@@ -1,5 +1,7 @@
 package org.opentubex.app.items
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.cardBackground
 import org.opentubex.app.design.ftScrollbar
@@ -49,7 +53,7 @@ fun PageCard(modifier: Modifier = Modifier, below: Dp = CARD_END, isBlank: Boole
     Box((if (window.isNarrow) modifier else modifier.pageGaps(pageTopGap())).fillMaxSize().onPlaced { end.card = it }) {
         if (!isBlank) Box(
             Modifier.layout { measurable, constraints ->
-                val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, end.height(this).coerceAtMost(constraints.maxHeight)))
+                val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, end.height(this, constraints.maxHeight)))
                 layout(constraints.maxWidth, 0) { placeable.place(0, 0) }
             }.cardBackground(if (window.isNarrow) RectangleShape else RoundedCornerShape(topStart = corner, topEnd = corner)),
         )
@@ -69,6 +73,11 @@ internal class PageCardEnd(private val below: Dp) {
 
     private var gap = 0.dp
 
+    private var height = 0
+    private var heldHeight = 0
+    /** How far the end has come from [heldHeight] to where the list ends. */
+    private var progress by mutableFloatStateOf(1f)
+
     /** @param gap that the last row of cards leaves below itself, although none follows */
     fun follow(state: LazyGridState, at: LayoutCoordinates, gap: Dp) {
         grid = state
@@ -80,7 +89,24 @@ internal class PageCardEnd(private val below: Dp) {
         list = null
     }
 
-    fun height(density: Density): Int {
+    /** Leaves the end where it is, until [glide] or [release]. */
+    fun hold() {
+        heldHeight = height
+        progress = 0f
+    }
+
+    suspend fun glide(durationMs: Int) = animate(0f, 1f, animationSpec = tween(durationMs)) { value, _ -> progress = value }
+
+    fun release() {
+        progress = 1f
+    }
+
+    fun height(density: Density, max: Int): Int {
+        height = lerp(heldHeight.coerceAtMost(max), listEnd(density).coerceAtMost(max), progress)
+        return height
+    }
+
+    private fun listEnd(density: Density): Int {
         val info = grid?.layoutInfo ?: return Int.MAX_VALUE
         val last = info.visibleItemsInfo.lastOrNull()?.takeIf { it.index == info.totalItemsCount - 1 } ?: return Int.MAX_VALUE
         val top = list?.takeIf { it.isAttached }?.let { list -> card?.takeIf { it.isAttached }?.localPositionOf(list)?.y } ?: return Int.MAX_VALUE
