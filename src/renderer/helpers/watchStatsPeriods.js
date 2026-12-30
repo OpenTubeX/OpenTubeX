@@ -128,9 +128,13 @@ export function watchStatsBucketKey(date, unit, weekStartsOn) {
  */
 export function createDayLabels(locales) {
   const { format } = new Intl.DateTimeFormat(locales, { weekday: 'short' })
+  // Scripts such as Tamil write one letter with several code units.
+  const segmenter = new Intl.Segmenter(locales, { granularity: 'grapheme' })
+  const letters = (/** @type {Date} */ date, /** @type {number} */ count) =>
+    Array.from(segmenter.segment(format(date)), ({ segment }) => segment).slice(0, count).join('')
   const forms = [
-    (/** @type {Date} */ date) => format(date).slice(0, 2),
-    (/** @type {Date} */ date) => format(date).slice(0, 3),
+    (/** @type {Date} */ date) => letters(date, 2),
+    (/** @type {Date} */ date) => letters(date, 3),
     new Intl.DateTimeFormat(locales, { weekday: 'narrow' }).format,
   ]
   const week = Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 4 + day))
