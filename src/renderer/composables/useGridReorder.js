@@ -187,7 +187,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
       return
     }
     const ids = items.map(getId)
-    Object.assign(session, { started: true, items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex })
+    Object.assign(session, { started: true, offsets: new Map(), items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex })
     if (clickableHandles) {
       list.setPointerCapture(session.pointerId)
       suppressReleaseClick()
@@ -357,9 +357,12 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (draggedOffset) offsets.set(draggedItemId, draggedOffset)
     items.forEach((element, index) => {
       const [x, y] = offsets.get(ids[index]) ?? [0, 0]
-      const translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`
-      // Long lists only restyle the cards that move.
-      if (element.style.translate !== translate) element.style.translate = translate
+      // Long lists only restyle the cards that move. The offsets are sums, whose
+      // rounding errors change with every measurement.
+      const [previousX, previousY] = session.offsets.get(element) ?? [0, 0]
+      if (Math.abs(x - previousX) < 0.01 && Math.abs(y - previousY) < 0.01) return
+      session.offsets.set(element, [x, y])
+      element.style.translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`
     })
   }
 
