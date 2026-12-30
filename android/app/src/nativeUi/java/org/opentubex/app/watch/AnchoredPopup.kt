@@ -15,6 +15,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import org.opentubex.app.design.GrayscaleWindow
+import org.opentubex.app.design.takesFocusFromField
 
 /**
  * Floats below what it is put into, or above it where there is no room below.
@@ -27,7 +28,7 @@ internal fun AnchoredPopup(gap: Dp, alignsEnd: Boolean, takesFocus: Boolean, onC
     val density = LocalDensity.current
     // The keyboard changes where there is room.
     val position = remember(density, gap, alignsEnd, WindowInsets.ime.getBottom(density)) { BesideAnchor(with(density) { gap.roundToPx() }, alignsEnd) }
-    Popup(position, onClose, PopupProperties(focusable = takesFocus)) {
+    Popup(position, onClose, PopupProperties(focusable = takesFocus && takesFocusFromField())) {
         GrayscaleWindow()
         CompositionLocalProvider(LocalDensity provides density, content = content)
     }

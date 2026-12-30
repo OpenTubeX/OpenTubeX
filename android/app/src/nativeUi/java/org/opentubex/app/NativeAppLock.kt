@@ -1,15 +1,13 @@
 package org.opentubex.app
 
 import android.app.Dialog
-import android.graphics.Color
-import android.os.Build
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
-import org.opentubex.app.design.drawBehindCutout
+import androidx.compose.ui.graphics.Color
+import org.opentubex.app.design.coverScreen
+import org.opentubex.app.design.isBright
+import org.opentubex.app.design.setBarIcons
 import org.opentubex.app.shell.PlayerSlot
 
 /**
@@ -32,15 +30,8 @@ internal fun createAppLock(activity: AppCompatActivity, page: () -> View?): AppL
             setCanceledOnTouchOutside(false)
             setContentView(root)
             window?.run {
-                setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                setWindowAnimations(0)
-                WindowCompat.setDecorFitsSystemWindows(this, false)
-                drawBehindCutout()
-                // The lock screen's color continues behind the system bars, like the pages that it covers.
-                @Suppress("DEPRECATION") statusBarColor = Color.TRANSPARENT
-                @Suppress("DEPRECATION") navigationBarColor = Color.TRANSPARENT
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isNavigationBarContrastEnforced = false
+                coverScreen()
+                setBarIcons(dark = Color(StartupBackground.getColor(activity)).isBright())
             }
         }
     }

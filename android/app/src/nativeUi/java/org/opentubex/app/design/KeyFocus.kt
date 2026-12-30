@@ -1,9 +1,12 @@
 package org.opentubex.app.design
 
 import android.view.KeyEvent
+import android.view.ViewGroup
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -29,15 +32,18 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.shell.LocalShellLayout
 import org.opentubex.app.shell.keys.isFromGamepad
@@ -175,7 +181,40 @@ fun Modifier.keyFocusArea(key: Any?, traps: Boolean = false): Modifier {
 internal fun LeavesFieldBehind() {
     val focus = LocalFocusManager.current
     val moves = usesKeys()
-    LaunchedEffect(Unit) { if (!moves) focus.clearFocus() }
+    val window = LocalView.current.rootView as ViewGroup
+    LaunchedEffect(Unit) { if (!moves) window.withoutNewFocus { focus.clearFocus() } }
+}
+
+/** Android 8 hands a focus that is cleared on to the first field of the window, whose keyboard then stays. */
+private inline fun ViewGroup.withoutNewFocus(clear: () -> Unit) {
+    val allowed = descendantFocusability
+    descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+    clear()
+    descendantFocusability = allowed
+}
+
+/** A keyboard that is still there after this does not leave with the focus of its field. */
+private const val KEYBOARD_MS = 600L
+
+/**
+ * [LeavesFieldBehind], for what opens in a window of its own. Such a window would
+ * take the keyboard over with the focus, which makes the keyboard flash and moves
+ * what is in the window.
+ *
+ * @return whether the window may take the focus, as the keyboard has left
+ */
+@Composable
+internal fun takesFocusFromField(): Boolean {
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime
+    val moves = usesKeys()
+    var takesFocus by remember { mutableStateOf(moves || keyboard.getBottom(density) == 0) }
+    LeavesFieldBehind()
+    LaunchedEffect(Unit) {
+        withTimeoutOrNull(KEYBOARD_MS) { snapshotFlow { keyboard.getBottom(density) }.first { it == 0 } }
+        takesFocus = true
+    }
+    return takesFocus
 }
 
 private val MOVES = setOf(FocusDirection.Up, FocusDirection.Down, FocusDirection.Left, FocusDirection.Right, FocusDirection.Next, FocusDirection.Previous)

@@ -22,10 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -164,13 +161,10 @@ internal fun DefaultInstanceText() {
 @Composable
 internal fun DislikeServerRow(row: SettingsRow) {
     val actions = LocalSettingsScope.current.actions
-    val focus = LocalFocusManager.current
-    val inputMode = LocalInputModeManager.current
     val servers = rememberCall<NoInput, List<String>>("settings.dislikeInstances", NoInput).value.orEmpty()
     val enabled = !rememberDisabled(row.id).value
     var picks by remember { mutableStateOf(false) }
-    // The field shows a value that it did not save itself only without the focus, which it keeps after a tap elsewhere.
-    SettingField(row, enabled, action = FieldAction("angle-down", t("Search Bar.Use Suggestion"), enabled) { if (inputMode.inputMode == InputMode.Touch) focus.clearFocus(); picks = true })
+    SettingField(row, enabled, action = FieldAction("angle-down", t("Search Bar.Use Suggestion"), enabled) { picks = true })
     if (picks) FtOptionsSheet(row.label(), servers.map { SelectOption(it, it.removePrefix("https://")) }, rememberValue(row.settingId).value.text, { actions.change(row, JsonPrimitive(it)) }, { picks = false })
 }
 

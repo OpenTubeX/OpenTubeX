@@ -4,6 +4,7 @@ import android.app.UiModeManager
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
@@ -40,6 +41,24 @@ internal fun Window.setBarIcons(dark: Boolean) {
         isAppearanceLightStatusBars = dark
         isAppearanceLightNavigationBars = dark
     }
+}
+
+internal fun Window.hasDarkBarIcons() = WindowCompat.getInsetsController(this, decorView).isAppearanceLightStatusBars
+
+/** For a window above the interface that covers all of it, whose content continues behind the system bars. */
+@Suppress("DEPRECATION")
+internal fun Window.coverScreen() {
+    setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    // The system would dim what is behind in an animation of its own, which starts late.
+    clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    setWindowAnimations(0)
+    WindowCompat.setDecorFitsSystemWindows(this, false)
+    drawBehindCutout()
+    // Android fills the bars with black without it.
+    addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    statusBarColor = android.graphics.Color.TRANSPARENT
+    navigationBarColor = android.graphics.Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isNavigationBarContrastEnforced = false
 }
 
 /** Lays a window out behind the display cutout too, as Android 15 enforces. Every window of the app has to, so that all get the same insets. */
