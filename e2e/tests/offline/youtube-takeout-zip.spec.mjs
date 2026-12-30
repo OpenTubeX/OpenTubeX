@@ -197,6 +197,35 @@ test('imports video CSVs and other selected types when playlist metadata is malf
   await expect(page.locator('.toast', { hasText: /playlists? ha(?:s|ve) been successfully imported/ })).toHaveCount(0)
 })
 
+test('merging a Takeout playlist keeps the edited description and dates the added videos', async ({ page }) => {
+  const createdAt = Date.parse('2024-01-01T00:00:00Z')
+  const archive = zipSync({
+    'Takeout/playlists/Mixes-videos.csv': strToU8('Video ID,Playlist video creation timestamp\nabcdefghijk,2025-01-01T00:00:00Z\n'),
+    'Takeout/playlists/playlists.csv': strToU8('Playlist ID,Playlist Title (Original),Playlist Description (Original),Playlist Create Timestamp,Playlist Update Timestamp\nPLmixes,Mixes,From YouTube,2024-01-01T00:00:00Z,2025-01-01T00:00:00Z\n')
+  })
+  const importedAfter = Date.now()
+  await page.evaluate(() => window.$store.dispatch('addPlaylist', {
+    playlistName: 'Mixes',
+    protected: false,
+    description: 'Edited here',
+    videos: [{ videoId: 'lmnopqrstuv', title: 'Local video', author: 'Channel', authorId: 'UCtakeouttestxxxxxxxxxxx', lengthSeconds: 60 }]
+  }))
+  const dataSection = await goToSettingsSection(page, 'data')
+  await pickZip(page, archive)
+  await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
+  const selection = page.locator('.takeoutSelectionCentered')
+  await selection.getByRole('button', { name: 'Preview changes', exact: true }).click()
+  await selection.getByRole('button', { name: 'Import selected data' }).click()
+  const playlist = () => page.evaluate(() => {
+    const { description, createdAt, lastUpdatedAt, videos } = window.$store.getters.getAllPlaylists.find(item => item.playlistName === 'Mixes')
+    return { description, createdAt, lastUpdatedAt, videoIds: videos.map(video => video.videoId) }
+  })
+  await expect.poll(async () => (await playlist()).videoIds).toEqual(['lmnopqrstuv', 'abcdefghijk'])
+  const merged = await playlist()
+  expect(merged).toMatchObject({ description: 'Edited here', createdAt })
+  expect(merged.lastUpdatedAt).toBeGreaterThanOrEqual(importedAfter)
+})
+
 for (const [kind, action, failedName] of [
   ['existing', 'importPlaylist', 'Favorites'],
   ['new', 'addPlaylist', 'Failed empty list'],
