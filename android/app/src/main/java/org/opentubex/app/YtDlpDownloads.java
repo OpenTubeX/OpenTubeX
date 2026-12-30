@@ -65,8 +65,9 @@ final class YtDlpDownloads {
     private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
+    static final String TWITCH_CHAT_STEP = "OpenTubeXTwitchChat";
     /** The post-processors that ask servers for chats, captions and segments */
-    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation", "SponsorBlock");
+    private static final List<String> NETWORK_STEPS = asList(TWITCH_CHAT_STEP, "OpenTubeXCaptionTranslation", "SponsorBlock");
     static final long STOP_UNANSWERED_MS = 10_000;
     private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
@@ -416,6 +417,9 @@ final class YtDlpDownloads {
         if (!ids.isEmpty() || SystemClock.elapsedRealtime() - savedAt >= PROGRESS_SAVE_INTERVAL_MS) save();
         return ids;
     }
+
+    /** New downloads always get a higher one. */
+    synchronized long latestQueuePosition() { return counter; }
 
     synchronized boolean hasRunning() { return !running.isEmpty(); }
 
@@ -1101,7 +1105,7 @@ final class YtDlpDownloads {
         return effectiveEnd - effectiveStart;
     }
 
-    private static Object formatDownloadEta(double seconds) {
+    static Object formatDownloadEta(double seconds) {
         if (!Double.isFinite(seconds) || seconds < 0) return JSONObject.NULL;
         long total = Math.round(seconds);
         long hours = total / 3600;

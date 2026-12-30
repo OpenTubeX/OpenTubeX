@@ -550,3 +550,12 @@ export function setAndroidSystemBarsBackground(color, followSystem) {
   const hex = color.replace(/^#([\da-f])([\da-f])([\da-f])$/i, '#$1$1$2$2$3$3')
   return AndroidUi?.setSystemBarsBackground({ color: hex, followSystem }) ?? Promise.resolve()
 }
+
+/**
+ * Keeps the theme's primary color for notifications, in both color schemes of the system.
+ * @param {string} light a hex color
+ * @param {string} dark a hex color
+ */
+export function setAndroidThemeAccent(light, dark) {
+  return AndroidUi?.setThemeAccent({ light, dark }) ?? Promise.resolve()
+}

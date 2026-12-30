@@ -7,17 +7,35 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.util.Log;
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
 import androidx.work.ForegroundInfo;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+import org.json.JSONObject;
 
 public final class YtDlpDownloadWorker extends Worker {
     static final int NOTIFICATION_ID = 0x5954444c;
+    private static final List<String> RUNNING = List.of("preparing", "downloading", "processing");
+    // The latest queue position when the user dismissed the notification. Outlives the worker, which restarts while downloads are left.
+    private static volatile long dismissedPosition;
     private final YtDlpDownloads downloads;
     private final ExecutorService executor = Executors.newFixedThreadPool(10);
+    // What the notification shows, guarded by the downloads' lock
+    private final Map<Long, JSONObject> running = new HashMap<>();
+    private long followedId = -1;
+    private int shownCount;
 
     public YtDlpDownloadWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -30,16 +48,15 @@ public final class YtDlpDownloadWorker extends Worker {
         OpenTubeXNotificationChannels.createAll(getApplicationContext());
         boolean foreground = AppVisibility.isVisible();
         long started = android.os.SystemClock.elapsedRealtime();
-        java.util.function.Consumer<org.json.JSONObject> progress = record -> {
-            try {
-                getApplicationContext().getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification(record));
-            } catch (Exception error) { android.util.Log.w("OpenTubeXYtDlp", "Unable to update download notification", error); }
+        Consumer<JSONObject> progress = record -> {
+            try { showProgress(record); }
+            catch (Exception error) { Log.w("OpenTubeXYtDlp", "Unable to update download notification", error); }
         };
         downloads.observe(progress);
         try {
             if (!downloads.hasQueued()) return Result.success();
+            // Without a foreground service, the first claim shows the notification
             if (foreground) setForegroundAsync(foreground()).get();
-            else getApplicationContext().getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification(null));
             while (!isStopped()) {
                 // Closed-app work stays under JobScheduler's execution limit and resumes partial files.
                 if (!foreground && android.os.SystemClock.elapsedRealtime() - started > 5 * 60 * 1000) return Result.retry();
@@ -58,7 +75,8 @@ public final class YtDlpDownloadWorker extends Worker {
             downloads.stopRunning();
             try { executor.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS); }
             catch (InterruptedException error) { Thread.currentThread().interrupt(); }
-            getApplicationContext().getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
+            // Downloads publish with this lock held, so none can bring the notification back afterwards
+            synchronized (downloads) { getApplicationContext().getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID); }
         }
     }
 
@@ -67,28 +85,86 @@ public final class YtDlpDownloadWorker extends Worker {
         downloads.stopRunning();
     }
 
-    private Notification notification(org.json.JSONObject record) {
+    /** Keeps the dismissed notification away until a download that is added later runs. */
+    static void dismissNotification(Context context) {
+        dismissedPosition = YtDlpDownloads.get(context).latestQueuePosition();
+    }
+
+    /**
+     * Follows one download until it ends, as alternating between parallel ones would be unreadable.
+     * Those the user started come first, since only they can become a Live Update.
+     */
+    private void showProgress(JSONObject record) {
+        long id = record.optLong("id");
+        if (RUNNING.contains(record.optString("status"))) running.put(id, record);
+        else running.remove(id);
+        // Without a running download, the notification stays until the next one starts or the worker ends
+        if (running.values().stream().noneMatch(item -> item.optLong("queuePosition") > dismissedPosition)) return;
+        dismissedPosition = 0;
+        JSONObject followed = Collections.min(running.values(), Comparator.comparing((JSONObject item) -> item.optBoolean("automatic"))
+            .thenComparingLong(item -> item.optLong("queuePosition")));
+        // Android drops updates of apps that send too many of them
+        if (followed != record && followed.optLong("id") == followedId && running.size() == shownCount) return;
+        followedId = followed.optLong("id");
+        shownCount = running.size();
+        getApplicationContext().getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, notification(followed, shownCount));
+    }
+
+    private Notification notification(JSONObject record, int count) {
         Context context = getApplicationContext();
+        Context localized = AppLocale.localize(context);
         PendingIntent open = PendingIntent.getActivity(context, 0,
             new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder builder = new Notification.Builder(context, OpenTubeXNotificationChannels.DOWNLOADS_ID);
-        PendingIntent cancel = PendingIntent.getBroadcast(context, 0, new Intent(context, YtDlpCancelReceiver.class),
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        int percent = record == null ? 0 : record.optInt("percent");
-        // Without progress to show, yt-dlp's latest line shows that the download is still working
-        if (record != null && !record.optString("status").equals("downloading") && record.has("output")) {
-            builder.setContentText(record.optString("output"));
+        Intent cancel = new Intent(context, YtDlpCancelReceiver.class);
+        Intent dismiss = new Intent(context, YtDlpCancelReceiver.class).setAction(YtDlpCancelReceiver.ACTION_DISMISS);
+        int accent = ThemeAccent.get(context);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, OpenTubeXNotificationChannels.DOWNLOADS_ID)
+            .setSmallIcon(R.drawable.ic_stat_opentubex).setColor(accent)
+            .setContentTitle("yt-dlp").setContentIntent(open).setDeleteIntent(broadcast(context, dismiss))
+            .addAction(0, localized.getString(android.R.string.cancel), broadcast(context, cancel))
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+            // Otherwise Android holds back the notification of a foreground service for ten seconds
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE);
+        // Android 16 and later draw the bar in the system's color unless its segment has one
+        NotificationCompat.ProgressStyle progress = new NotificationCompat.ProgressStyle().setProgressIndeterminate(true)
+            .addProgressSegment(new NotificationCompat.ProgressStyle.Segment(100).setColor(accent));
+        if (record == null) return builder.setStyle(progress).build();
+
+        String status = record.optString("status");
+        boolean downloading = status.equals("downloading");
+        boolean live = record.optBoolean("live");
+        int percent = Math.max(0, Math.min(100, record.optInt("percent")));
+        List<String> details = new ArrayList<>();
+        if (record.optInt("playlistCount") > 1) details.add(record.optInt("playlistIndex") + "/" + record.optInt("playlistCount"));
+        if (live && downloading) {
+            // How long a live stream lasts is unknown, so show how much of it is recorded
+            Object recorded = YtDlpDownloads.formatDownloadEta(record.optDouble("recordedSeconds", 0));
+            details.add(recorded.toString());
+            builder.setShortCriticalText(recorded.toString());
+        } else if (!live && (downloading || percent > 0 && YtDlpDownloads.TWITCH_CHAT_STEP.equals(record.optString("step")))) {
+            String text = NumberFormat.getPercentInstance(localized.getResources().getConfiguration().getLocales().get(0)).format(percent / 100.0);
+            details.add(text);
+            if (!record.isNull("speed")) details.add(record.optString("speed"));
+            if (!record.isNull("eta")) details.add(record.optString("eta"));
+            builder.setShortCriticalText(text);
+            progress.setProgressIndeterminate(false).setProgress(percent);
+        } else if (record.has("output")) {
+            // Without progress to show, yt-dlp's latest line shows that the download is still working
+            details.add(record.optString("output"));
         }
-        return builder.setSmallIcon(R.drawable.ic_stat_opentubex)
-            .setContentTitle(record == null ? "yt-dlp" : record.optString("title", "yt-dlp")).setContentIntent(open)
-            .setProgress(100, percent, record == null || !record.optString("status").equals("downloading"))
-            .addAction(new Notification.Action.Builder(0, AppLocale.localize(context).getString(android.R.string.cancel), cancel).build())
-            .setCategory(Notification.CATEGORY_PROGRESS).setOngoing(true).setOnlyAlertOnce(true).build();
+        if (count > 1) builder.setSubText(localized.getResources().getQuantityString(R.plurals.more_downloads, count - 1, count - 1));
+        return builder.setContentTitle(record.optString("title", "yt-dlp")).setContentText(String.join(" • ", details)).setStyle(progress)
+            // Live Updates are meant for what the user started. Elsewhere this stays a regular notification.
+            .setRequestPromotedOngoing(!record.optBoolean("automatic")).build();
+    }
+
+    private static PendingIntent broadcast(Context context, Intent intent) {
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private ForegroundInfo foreground() {
-        Notification notification = notification(null);
+        Notification notification = notification(null, 0);
         return Build.VERSION.SDK_INT >= 29
             ? new ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             : new ForegroundInfo(NOTIFICATION_ID, notification);
