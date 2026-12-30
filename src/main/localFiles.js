@@ -48,9 +48,7 @@ export function setupLocalFilesIpc(readQueues) {
     ? getLocalFiles().add(paths.filter(path => typeof path === 'string' && path !== ''))
     : [], [])
   handleTrusted(IpcChannels.LOCAL_FILES_GET, (_event, id) => getLocalFiles().get(id), null)
-  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids) => getLocalFiles().remember(ids))
-  handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, async (_event, ids) => {
-    const queued = (await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? [])
-    await getLocalFiles().keepOnly([...(Array.isArray(ids) ? ids : []), ...queued])
-  })
+  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids, kept) => getLocalFiles().remember(ids, kept))
+  handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, (_event, ids) => getLocalFiles().keepOnly(ids))
+  handleTrusted(IpcChannels.LOCAL_FILES_QUEUED, async () => (await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? []), [])
 }

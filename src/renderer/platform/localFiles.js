@@ -16,8 +16,9 @@ import { compareFileNames, isLocalMediaFileName, LOCAL_MEDIA_EXTENSIONS } from '
  * @property {(options?: { folder?: boolean, multiple?: boolean }) => Promise<LocalFile[] | null>} choose null when the user canceled
  * @property {(dropped: DataTransfer) => Promise<LocalFile[]>} drop the files, and those in the folders, that the user dropped
  * @property {(id: string) => Promise<OpenLocalFile | null>} open null when the file is gone
- * @property {(ids: string[]) => Promise<void>} remember saves which files these are, for after a restart
+ * @property {(ids: string[], kept: string[]) => Promise<void>} remember saves which files these are, for after a restart, without giving up those in `kept` for them
  * @property {(ids: string[]) => Promise<void>} keepOnly forgets all other saved files
+ * @property {() => Promise<string[]>} [readQueued] the files in the queues of all profiles, where this device's storage doesn't have them
  */
 
 /** @returns {LocalFilesPlatform} */
@@ -34,6 +35,7 @@ function createDesktopFiles() {
     },
     remember: localFiles.remember,
     keepOnly: localFiles.keepOnly,
+    readQueued: localFiles.readQueued,
   }
 }
 

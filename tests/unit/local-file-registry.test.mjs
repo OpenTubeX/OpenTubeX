@@ -66,3 +66,16 @@ test('a file that was deleted is gone', async t => {
   await rm(path)
   assert.equal(await files.get(id), null)
 })
+
+test('files that the queue still names do not make room for a large folder', async t => {
+  const { saved, open, create } = await setUp(t)
+  const path = await create('queued.mp4')
+  await writeFile(saved, JSON.stringify(Array.from({ length: 1000 }, (_, index) => ({ id: `id-${index}`, path: index === 0 ? path : `${path}.${index}.mp4` }))))
+  const files = open()
+  const [added] = await files.add([await create('new.mp4')])
+  await files.remember([added.id], ['id-0'])
+  const restarted = open()
+  assert.equal((await restarted.get('id-0')).name, 'queued.mp4')
+  assert.equal((await restarted.get(added.id)).name, 'new.mp4')
+  assert.equal(JSON.parse(await readFile(saved, 'utf8')).length, 1000)
+})

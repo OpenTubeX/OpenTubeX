@@ -19,9 +19,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
+import { requestLocalFiles } from '../../helpers/localFiles'
 import { localFiles } from '../../platform/localFiles'
 
-const emit = defineEmits(['files'])
 const { t } = useI18n()
 
 const dragsFiles = ref(false)
@@ -53,10 +53,7 @@ function handleDrop(event) {
   dragsFiles.value = false
   if (!hasFiles(event)) return
   event.preventDefault()
-  localFiles.drop(event.dataTransfer).then(files => emit('files', files), error => {
-    console.error('Could not open the dropped files', error?.name)
-    emit('files', [])
-  })
+  requestLocalFiles(() => localFiles.drop(event.dataTransfer))
 }
 
 const listeners = {

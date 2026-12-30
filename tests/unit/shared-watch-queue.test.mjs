@@ -321,6 +321,13 @@ test('unsaved items stay in their window, where the shared ones move around them
   assert.deepEqual(ids(first), ['three', 'one', 'private', 'two'])
   assert.deepEqual(ids(second), ['three', 'one', 'two'])
   assert.deepEqual(await restored(), ['three', 'one', 'two'])
+
+  // The move still counts when another window has removed the item after the target
+  const [moved, target] = first.getters.getWatchQueue
+  second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[2].queueItemId)
+  first.commit('moveVideoInWatchQueue', { queueItemId: moved.queueItemId, targetQueueItemId: target.queueItemId, after: true })
+  await settle()
+  assert.deepEqual(await restored(), ['one', 'three'])
 })
 
 test('all queues include that of a profile no window has shown yet', async t => {

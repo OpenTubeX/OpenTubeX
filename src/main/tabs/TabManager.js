@@ -2616,7 +2616,7 @@ export class TabManager {
   _updateSessionTimestamp(preserveUpdatedAt = false) {
     const changedAt = this._sessionChangedAt
     this._sessionChangedAt = null
-    const content = JSON.stringify(this._buildSyncSession())
+    const content = JSON.stringify(toSyncedSession(this._buildSyncSession()))
     if (content !== this._lastSyncSessionContent) {
       if (!preserveUpdatedAt) this.sessionUpdatedAt = changedAt ?? Date.now()
       this._lastSyncSessionContent = content
@@ -2868,8 +2868,11 @@ export class TabManager {
           const hasSavedTitle = savedTitle.trim().length > 0
           // createTab inserts into previousTabs through this.tabs. The synced
           // map and restored placement openers below replace that temporary order.
+          // A tab that plays a local file stays in its window, also after another device
+          // moved the page that was open in it before, which then needs an ID of its own.
+          const holder = syncedId === undefined ? undefined : TabManager.getManagerForTabId(syncedId)?.tabs.get(syncedId)
           tab = this.createTab({
-            id: syncedId,
+            id: holder && isDeviceTab(holder) ? undefined : syncedId,
             url: stripOneTimeTimestampFromUrl(tabData.url),
             title: hasSavedTitle ? savedTitle : undefined,
             isPinned: tabData.isPinned === true,
@@ -2965,7 +2968,7 @@ export class TabManager {
    */
   removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
-      .filter(tab => tabIds.has(tab.id))
+      .filter(tab => tabIds.has(tab.id) && !isDeviceTab(tab))
       // The active tab last, so only a tab that stays takes its place
       .sort((a, b) => Number(a.id === this.activeTabId) - Number(b.id === this.activeTabId))
     if (moved.length === 0) return

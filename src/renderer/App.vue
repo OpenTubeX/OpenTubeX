@@ -336,13 +336,9 @@
     />
     <OpenFilePrompt
       v-if="localFiles && store.getters.getShowOpenFilePrompt"
-      :open="openLocalFiles"
       @close="store.commit('setShowOpenFilePrompt', false)"
     />
-    <FileDropTarget
-      v-if="localFiles && !isCapacitor"
-      @files="openLocalFiles"
-    />
+    <FileDropTarget v-if="localFiles && !isCapacitor" />
     <FtContextMenu v-if="contextMenuMounted" />
     <FtMobileContextMenu
       ref="mobileContextMenu"
@@ -409,7 +405,7 @@ import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
-import { queueLocalFiles } from './helpers/localFiles'
+import { openLocalFiles } from './helpers/localFiles'
 import { localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
@@ -2770,21 +2766,6 @@ function enableOpenUrl() {
 async function openExternalMedia(url, doCreateNewTab = false) {
   const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')
   return openInternalPath({ ...getExternalUrlRoute(url, store.getters.getDisabledPlatforms), doCreateNewTab })
-}
-
-/**
- * @param {import('./platform/localFiles').LocalFile[]} files
- * @param {string | null} [tabId] the tab that opens them, null for the shown one
- */
-async function openLocalFiles(files, tabId = null) {
-  const route = queueLocalFiles(files, store.getters.getTabIncognito(tabId ?? presentedTabId.value))
-  if (route === null) {
-    showToast({ message: t('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  store.commit('setShowOpenFilePrompt', false)
-  await store.dispatch('hideSettingsWindow')
-  openInternalPath({ ...route, tabId })
 }
 
 // Autolinker, which finds the links, would otherwise load with the app's startup bundle.

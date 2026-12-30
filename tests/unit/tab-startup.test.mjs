@@ -832,6 +832,34 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
   await assert.rejects(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender, true), /Unreadable/)
 })
 
+test('a tab that plays a local file neither syncs nor shares its ID with the page it had before', async t => {
+  const local = getRouteFromUrl('app://bundle/index.html#/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e')
+  const first = createManager(t, 'first', 1)
+  const second = createManager(t, 'second', 2)
+  first.createTab({ id: 'stays', route: '/history' })
+  const { id } = first.createTab({ id: 'moved', route: '/subscriptions' })
+  second.createTab({ id: 'other', route: '/stats' })
+  t.after(() => { tabSession.all = [] })
+  const handlers = await setupIpc(t, [first, second])
+  const sender = { senderFrame: APP_FRAME, sender: first.browserWindow.webContents }
+  const sessions = await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender)
+  first.updateTabRoute(id, local, `app://bundle/index.html#${local.fullPath}`)
+
+  // Another device moves the page to the other window
+  const page = sessions[0].tabs.pop()
+  sessions[1].tabs.push(page)
+  sessions[1].activeTabId = page.id
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, sessions), true)
+  assert.equal(first.tabs.get(id).route.fullPath, local.fullPath)
+  assert.equal(second.tabs.has(id), false)
+  assert.deepEqual([...second.tabs.values()].map(tab => tab.route.fullPath), ['/stats', '/subscriptions'])
+
+  const { updatedAt } = first.getSyncSession()
+  t.mock.method(Date, 'now', () => updatedAt + 1000)
+  first.createTab({ route: local.fullPath })
+  assert.equal(first.getSyncSession().updatedAt, updatedAt)
+})
+
 // Windows with these tabs, of which the first syncs
 async function createSyncingWindows(t, windows) {
   const open = (manager, ...ids) => ids.forEach(id => manager.createTab({ id, route: '/history', title: id }))

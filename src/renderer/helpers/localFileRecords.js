@@ -83,18 +83,31 @@ export function saveLocalFileProgress(scope, file, { position, duration }) {
   writeStored(storageKey(scope), JSON.stringify(records))
 }
 
-/** The IDs in the records of all profiles. */
-function readAllLocalFileIds() {
-  /** @type {string[]} */
-  const ids = []
-  try {
-    for (const key of Object.keys(localStorage)) {
-      if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) ids.push(...readRecords(key).map(record => record.id))
-    }
-  } catch (error) {
-    console.error('Failed to read the saved local files', error)
+/**
+ * The IDs that the records and queues of all profiles name.
+ * @param {{ videoId: string }[]} queue the one of this window, which can be newer
+ */
+async function readUsedLocalFileIds(queue) {
+  const ids = queue.flatMap(({ videoId }) => getLocalFileId(videoId) ?? [])
+  for (const key of Object.keys(localStorage)) {
+    if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) ids.push(...readRecords(key).map(record => record.id))
   }
-  return ids
+  return [...ids, ...await localFiles?.readQueued?.() ?? []]
+}
+
+/**
+ * Lets files open again after a restart.
+ * @param {string[]} ids
+ * @param {{ videoId: string }[]} queue
+ */
+export async function rememberLocalFiles(ids, queue) {
+  if (!localFiles?.remembers) return
+  try {
+    await localFiles.remember(ids, await readUsedLocalFileIds(queue))
+  } catch (error) {
+    // Error messages can name paths, which logs must not
+    console.error('Could not remember the opened files', error?.name)
+  }
 }
 
 /**
@@ -104,11 +117,9 @@ function readAllLocalFileIds() {
  */
 export async function clearLocalFileRecords(scope, queue) {
   writeStored(storageKey(scope), null)
-  const queued = queue.flatMap(({ videoId }) => getLocalFileId(videoId) ?? [])
   try {
-    await localFiles?.keepOnly([...queued, ...readAllLocalFileIds()])
+    await localFiles?.keepOnly(await readUsedLocalFileIds(queue))
   } catch (error) {
-    // Error messages can name paths, which logs must not
     console.error('Could not forget the local files', error?.name)
   }
 }

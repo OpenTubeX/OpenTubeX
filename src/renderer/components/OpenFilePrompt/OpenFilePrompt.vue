@@ -15,14 +15,14 @@
           :label="t('Local Files.Choose Files')"
           :icon="['fas', 'file-video']"
           theme="primary"
-          @click="choose()"
+          @click="requestLocalFiles(() => localFiles.choose())"
         />
         <FtButton
           v-if="localFiles.opensFolders"
           :label="t('Local Files.Open Folder')"
           :icon="['fas', 'folder-open']"
           variant="tonal"
-          @click="choose({ folder: true })"
+          @click="requestLocalFiles(() => localFiles.choose({ folder: true }))"
         />
       </div>
       <section
@@ -46,7 +46,7 @@
             <button
               type="button"
               class="recentFile"
-              @click="open([file])"
+              @click="openLocalFiles([file])"
             >
               <FtIcon
                 class="recentFileIcon"
@@ -98,13 +98,9 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { getLocalMediaMimeType } from '../../../localFiles'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { formatBytes } from '../../helpers/fileSize'
-import { clearRecentLocalFiles, getLocalFileTitle, getRecentLocalFiles } from '../../helpers/localFiles'
+import { clearRecentLocalFiles, getLocalFileTitle, getRecentLocalFiles, openLocalFiles, requestLocalFiles } from '../../helpers/localFiles'
 import { localFiles } from '../../platform/localFiles'
 
-const props = defineProps({
-  /** @type {import('vue').PropType<(files: import('../../platform/localFiles').LocalFile[]) => void>} */
-  open: { type: Function, required: true },
-})
 const emit = defineEmits(['close'])
 const { t } = useI18n()
 
@@ -121,14 +117,6 @@ function describe({ size, position, duration }) {
   if (duration === null) return formatBytes(size)
   const length = formatDurationAsTimestamp(duration)
   return [position > 0 ? `${formatDurationAsTimestamp(position)} / ${length}` : length, formatBytes(size)].join(' • ')
-}
-
-/** @param {{ folder?: boolean }} [options] */
-async function choose(options) {
-  const files = await localFiles.choose(options)
-  // The picker was canceled
-  if (files === null) return
-  props.open(files)
 }
 
 function clearRecent() {

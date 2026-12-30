@@ -948,7 +948,7 @@ function runApp() {
 
         const files = getFileArgs(commandLine, workingDirectory)
         if (files.length > 0) {
-          openSystemFiles(files)
+          openSystemFiles(files, commandLine.includes('--new-window'))
           return
         }
 
@@ -2593,12 +2593,25 @@ function runApp() {
     openUrlInWindow(mainWindow, target, { reuseEmptyRootTab: typeof target !== 'string' })
   }
 
-  const openSystemFiles = createFileCollector(async paths => {
+  // Of the files that are being collected, as a window can open meanwhile
+  let filesStartApp = false
+  let filesNeedNewWindow = false
+  const collectSystemFiles = createFileCollector(async paths => {
     // The files that the app starts with open in its first window
-    const inNewWindow = startupWindowsCreated && await readSetting('openDeepLinksInNewWindow')
+    const asksForWindow = !filesStartApp
+    const needsNewWindow = filesNeedNewWindow
+    filesStartApp = false
+    filesNeedNewWindow = false
+    const inNewWindow = asksForWindow && (needsNewWindow || await readSetting('openDeepLinksInNewWindow'))
     await startupWindows.promise
     await openInRunningApp(await getLocalFiles().add(paths), inNewWindow)
   })
+  /** @param {string[]} paths @param {boolean} [inNewWindow] */
+  function openSystemFiles(paths, inNewWindow = false) {
+    filesStartApp ||= !startupWindowsCreated
+    filesNeedNewWindow ||= inNewWindow
+    collectSystemFiles(paths)
+  }
 
   /*
    * The Finder opens files (macOS), which can start the app

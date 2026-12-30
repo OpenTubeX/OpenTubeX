@@ -883,11 +883,17 @@ export default {
      */
     get: (id) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_GET, id),
 
-    /** @param {string[]} ids the files to find again after a restart */
-    remember: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_REMEMBER, ids),
+    /**
+     * @param {string[]} ids the files to find again after a restart
+     * @param {string[]} kept other files that must not make room for them
+     */
+    remember: (ids, kept) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_REMEMBER, ids, kept),
 
     /** @param {string[]} ids the only files to still find then */
     keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
+
+    /** @returns {Promise<string[]>} the files in the queues of all profiles */
+    readQueued: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_QUEUED),
   },
 
   /**

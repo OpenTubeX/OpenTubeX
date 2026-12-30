@@ -1,7 +1,7 @@
 // @ts-check
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
-import { basename, resolve } from 'node:path'
+import { basename, resolve, sep } from 'node:path'
 
 import { createSerialQueue } from '../serialQueue.js'
 import { isLocalMediaFileName } from '../localFiles.js'
@@ -78,7 +78,7 @@ export function createLocalFileRegistry(file) {
           let count = 0
           for await (const entry of walkFolder(path)) {
             if (!isLocalMediaFileName(entry.name)) continue
-            files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length)))
+            files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length).replaceAll(sep, '/')))
             if (++count === MAX_FOLDER_FILES) break
           }
         } else if (isLocalMediaFileName(path)) {
@@ -101,8 +101,11 @@ export function createLocalFileRegistry(file) {
       const path = await this.getPath(id)
       return path === null ? null : register(path)
     },
-    /** @param {unknown} remembered the IDs of files to find again after a restart */
-    async remember(remembered) {
+    /**
+     * @param {unknown} remembered the IDs of files to find again after a restart
+     * @param {unknown} [kept] those of other files that must not make room for them, such as queued ones
+     */
+    async remember(remembered, kept) {
       await loaded
       const known = Array.isArray(remembered) ? remembered.filter(id => paths.has(id)) : []
       if (known.length === 0) return
@@ -110,7 +113,11 @@ export function createLocalFileRegistry(file) {
         saved.delete(id)
         saved.add(id)
       }
-      saved = new Set([...saved].slice(-MAX_SAVED_FILES))
+      const needed = new Set([...known, ...(Array.isArray(kept) ? kept : [])])
+      for (const id of saved) {
+        if (saved.size <= MAX_SAVED_FILES) break
+        if (!needed.has(id)) saved.delete(id)
+      }
       await save()
     },
     /**

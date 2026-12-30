@@ -2,10 +2,12 @@
 import { getDataScope } from '../../datastores/handlers/index'
 import { getLocalFileAddress } from '../../localFiles.js'
 import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
+import i18n from '../i18n/index'
 import store from '../store/index'
 import {
-  clearLocalFileRecords, findLocalFileRecord, readLocalFileRecords, recordPlayedLocalFile, saveLocalFileProgress,
+  clearLocalFileRecords, findLocalFileRecord, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
 } from './localFileRecords.js'
+import { openInternalPath, showToast } from './utils'
 
 /** @typedef {import('../platform/localFiles.js').LocalFile} LocalFile */
 
@@ -35,9 +37,7 @@ export function queueLocalFiles(files, incognito) {
   const [first, ...rest] = sortLocalFiles(files)
   if (first === undefined) return null
   const saves = savesLocalFiles(incognito)
-  if (saves) {
-    localFiles?.remember(files.map(({ id }) => id)).catch(error => console.error('Could not remember the opened files', error?.name))
-  }
+  if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
   if (rest.length > 0) {
     store.commit('addVideosToWatchQueue', {
       playNext: true,
@@ -55,6 +55,41 @@ export function queueLocalFiles(files, incognito) {
   return { ...getLocalFileRoute(first.id), title: getLocalFileTitle(first.name) }
 }
 
+/**
+ * @param {LocalFile[]} files
+ * @param {string | null} [tabId] the tab that opens them, null for the shown one
+ */
+export async function openLocalFiles(files, tabId = null) {
+  const { getters } = store
+  const route = queueLocalFiles(files, getters.getTabIncognito(tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId))
+  if (route === null) {
+    showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  store.commit('setShowOpenFilePrompt', false)
+  await store.dispatch('hideSettingsWindow')
+  openInternalPath({ ...route, tabId })
+}
+
+/**
+ * Opens the files that the user picks or drops in the tab that shows now, as
+ * the user can switch to one that isn't incognito until they are read.
+ * @param {() => Promise<LocalFile[] | null>} request resolves to null when the user cancels
+ */
+export async function requestLocalFiles(request) {
+  const tabId = store.getters.getPresentedTabId ?? store.getters.getActiveTabId
+  /** @type {LocalFile[] | null} */
+  let files = []
+  try {
+    files = await request()
+  } catch (error) {
+    // Error messages can name paths, which logs must not
+    console.error('Could not read the opened files', /** @type {Error} */ (error)?.name)
+  }
+  // The user can also close the tab meanwhile
+  if (files !== null && store.getters.getTabById(tabId) !== null) await openLocalFiles(files, tabId)
+}
+
 /** The recent files of the shown profile, the last played first. */
 export function getRecentLocalFiles() {
   return readLocalFileRecords(getDataScope())
@@ -66,7 +101,10 @@ export function clearRecentLocalFiles() {
 
 /** @param {LocalFile} file @param {boolean} incognito */
 export function markLocalFilePlayed(file, incognito) {
-  if (savesLocalFiles(incognito)) recordPlayedLocalFile(getDataScope(), file)
+  if (!savesLocalFiles(incognito)) return
+  recordPlayedLocalFile(getDataScope(), file)
+  // Clearing the recent files forgets one that still plays
+  rememberLocalFiles([file.id], store.getters.getWatchQueue)
 }
 
 /** @param {LocalFile} file @returns {number | null} where the file was left, in seconds */

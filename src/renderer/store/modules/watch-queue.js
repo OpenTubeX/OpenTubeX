@@ -150,13 +150,16 @@ export function persistWatchQueue(store, storage, sharedQueue) {
           const start = payload.playNext ? 0 : items.length - payload.videos.length
           payload = { queueItemIds: items.slice(start, start + payload.videos.length).map(item => item.queueItemId), ...payload }
         } else if (mutation.type === 'moveVideoInWatchQueue') {
-          // Named by its new neighbor among the shared items, as the other one can be an unsaved item
           const shared = items.filter(item => !item.unsaved)
           const index = shared.findIndex(item => item.queueItemId === payload.queueItemId)
-          const next = shared[index + 1]
-          const neighbor = next ?? shared[index - 1]
-          if (index === -1 || neighbor === undefined) return
-          payload = { queueItemId: payload.queueItemId, targetQueueItemId: neighbor.queueItemId, after: next === undefined }
+          if (index === -1) return
+          // The shared queue doesn't know an unsaved target, so the new neighbor among the shared items replaces it
+          if (!shared.some(item => item.queueItemId === payload.targetQueueItemId)) {
+            const next = shared[index + 1]
+            const neighbor = next ?? shared[index - 1]
+            if (neighbor === undefined) return
+            payload = { queueItemId: payload.queueItemId, targetQueueItemId: neighbor.queueItemId, after: next === undefined }
+          }
         }
         updateSharedQueue(JSON.parse(JSON.stringify({ type: mutation.type, payload })))
         return
