@@ -16,12 +16,15 @@ function contrastRatio(first, second) {
   return (values[0] + 0.05) / (values[1] + 0.05)
 }
 
+// Light themes fill containers with a pale accent itself, which no preset is.
+const PALE_SEEDS = ['#c4cae6']
+
 /** Every theme's own accents, plus the main colors that stress light and dark surfaces most. */
 function tintedSelectionCombos() {
   const mainColors = ['Pink', 'Yellow', 'CatppuccinLatteRed']
   return BUILTIN_BASE_THEME_VALUES.filter(theme => theme !== 'system').flatMap(theme => {
     if (theme.startsWith('openTubeX')) return SIGNAL_ACCENT_PRESETS.map(({ color }) => ({ theme, mutation: 'setSignalAccentColor', color }))
-    if (theme.startsWith('material')) return MATERIAL_SEED_PRESETS.map(({ color }) => ({ theme, mutation: 'setMaterialSeedColor', color }))
+    if (theme.startsWith('material')) return [...MATERIAL_SEED_PRESETS.map(({ color }) => color), ...PALE_SEEDS].map(color => ({ theme, mutation: 'setMaterialSeedColor', color }))
     if (FIXED_COLOR_BASE_THEMES.includes(theme)) return [{ theme }]
     return mainColors.map(color => ({ theme, mutation: 'setMainColor', color }))
   })

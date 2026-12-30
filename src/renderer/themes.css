@@ -3480,6 +3480,11 @@ a:any-link {
     background-color: color-mix(in srgb, var(--primary-color) 12%, var(--tonal-container-color));
   }
 
+  /* The accent is not readable as text on every accent-colored fill. */
+  .moreOptionContainer .navOption.router-link-active {
+    color: var(--on-tonal-container-color);
+  }
+
   /* Off switches are identified by their outline; the track stays tonal. */
   .switch-label-text::before {
     border-color: var(--md-sys-color-outline);
