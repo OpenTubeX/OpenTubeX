@@ -19,32 +19,35 @@ export function containsWatchStatsDevice(device, deviceId) {
  * @param {{ date: string, imports?: import('./watchStatsImports.js').WatchStatsImport[] }[]} records
  * @param {object[]} devices
  * @param {string} currentDeviceId
+ * @param {object | null} [localReset] the last reset of this device, which it may not have synced yet
  */
-export function syncedWatchStatsImports(records, devices, currentDeviceId) {
+export function syncedWatchStatsImports(records, devices, currentDeviceId, localReset = null) {
+  localReset = resolveWatchStatsReset(devices, currentDeviceId, localReset)
   const sources = []
-  const counted = (device, groupReset = null) => ({ days: watchStatsDeviceDays(device, undefined, undefined, null, groupReset), used: {} })
+  const countedDays = (device, groupReset = null) => watchStatsDeviceDays(device, undefined, undefined, null, groupReset)
   // Time that this device's own group adds up counts in full, so it has no shared total.
   const collect = (device, groupReset, group) => {
     if (device.deviceId !== currentDeviceId) {
-      const own = counted({ ...device, replacedDevices: [] },
+      const own = countedDays({ ...device, replacedDevices: [] },
         groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null)
-      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: device.days ?? {}, own, group: group ?? { days: own.days, used: {} } })
+      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: device.days ?? {}, counted: own, charges: {}, group: group ?? { days: own, used: {} } })
     }
     for (const replaced of device.replacedDevices ?? []) {
       if (group || replaced.overlap === 'sum') collect(replaced, groupReset, group)
     }
   }
   for (const device of devices) {
-    collect(device, watchStatsGroupReset(device), containsWatchStatsDevice(device, currentDeviceId) ? null : counted(device))
+    collect(device, watchStatsGroupReset(device, currentDeviceId, localReset),
+      containsWatchStatsDevice(device, currentDeviceId) ? null : { days: countedDays(device), used: {} })
   }
   return findSyncedImports(records, sources)
 }
 
 /** This device's seconds per day, without imported ones that another synced device counts. */
-export function ownWatchStatsDays(records, devices, currentDeviceId) {
+export function ownWatchStatsDays(records, devices, currentDeviceId, localReset) {
   return daysWithoutSyncedImports(
     Object.fromEntries(records.map(({ date, seconds }) => [date, seconds])),
-    syncedWatchStatsImports(records, devices, currentDeviceId)
+    syncedWatchStatsImports(records, devices, currentDeviceId, localReset)
   )
 }
 
@@ -227,10 +230,10 @@ function withoutChannels({ channels: _channels, ...device }) {
 
 export function mergeWatchStats(remote, localRecords, deviceId, deviceName, platform, reset = null) {
   const remoteDevices = Array.isArray(remote) ? remote : []
-  const days = ownWatchStatsDays(localRecords, remoteDevices, deviceId)
-  const channels = channelsWithoutSyncedImports(channelWatchDaysFromRecords(localRecords),
-    syncedWatchStatsImports(localRecords, remoteDevices, deviceId))
   reset = resolveWatchStatsReset(remoteDevices, deviceId, reset)
+  const days = ownWatchStatsDays(localRecords, remoteDevices, deviceId, reset)
+  const channels = channelsWithoutSyncedImports(channelWatchDaysFromRecords(localRecords),
+    syncedWatchStatsImports(localRecords, remoteDevices, deviceId, reset))
   const ownDevice = {
     deviceId,
     deviceName,
@@ -274,7 +277,7 @@ export function replacedWatchStatsDays(devices, currentDeviceId, sourceDeviceId,
   const contains = device => containsWatchStatsDevice(device, currentDeviceId)
   const synced = devices.some(contains) ? devices : [...devices, { deviceId: currentDeviceId, days: {} }]
   const replaced = replaceWatchStatsDevice(synced, currentDeviceId, sourceDeviceId, overlap, 0)
-  const own = daysWithoutSyncedImports(days, syncedWatchStatsImports(imports, replaced, currentDeviceId))
+  const own = daysWithoutSyncedImports(days, syncedWatchStatsImports(imports, replaced, currentDeviceId, reset))
   return watchStatsDeviceDays(replaced.find(contains), currentDeviceId, own, reset)
 }
 

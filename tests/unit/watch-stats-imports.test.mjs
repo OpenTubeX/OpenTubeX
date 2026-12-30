@@ -27,7 +27,7 @@ function createAccount(t) {
       getSyncServerWatchStatsSupported: true,
       getSyncServerSyncWatchStats: true,
     }
-    for (const name of ['getSyncedWatchStats', 'getSyncedWatchStatsImports', 'getWatchSecondsByDate', 'getWatchChannelsByDate', 'getWatchSecondsAfterReplacing', 'getActiveWatchStatsReset']) {
+    for (const name of ['getActiveWatchStatsReset', 'getSyncedWatchStats', 'getSyncedWatchStatsImports', 'getWatchSecondsByDate', 'getWatchChannelsByDate', 'getWatchSecondsAfterReplacing']) {
       Object.defineProperty(getters, name, { get: () => module.getters[name](state, getters, { settings }, {}) })
     }
     const refresh = async () => module.mutations.setWatchStats(state, await WatchStats.find())
@@ -344,4 +344,37 @@ test('adjusting estimates changes only the estimated part of an import, and can 
   assert.deepEqual(await local(), { '2026-05-01': 2700, '2026-05-02': 25 })
   await current.adjust(1)
   assert.deepEqual(await local(), { '2026-05-01': 3600, '2026-05-02': 100 })
+})
+
+test('two backups of a device count once when the newer one also has an earlier day', async t => {
+  const connect = createAccount(t)
+  const old = await connect('old')
+  await old.watch('2026-05-02', 100)
+  const current = await connect('current')
+  await current.restore(await old.backup())
+  await old.watch('2026-05-01', 10)
+  await old.watch('2026-05-02', 50)
+  await old.sync()
+  await current.restore(await old.backup())
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 10, '2026-05-02': 150 })
+})
+
+test('imported time counts right after a reset of a group that was not synced yet', async t => {
+  const connect = createAccount(t)
+  const old = await connect('old')
+  await old.watch('2026-05-01', 100)
+  await old.sync()
+  const current = await connect('current')
+  await current.sync()
+  const { replaceWatchStatsDevice } = await loadModule('src/renderer/helpers/sync-watch-stats.js')
+  connect.edit(devices => replaceWatchStatsDevice(devices, 'current', 'old', 'sum', 1))
+  await current.sync()
+  await current.reset()
+  await current.restore(await old.backup())
+  await current.sync()
+  assert.deepEqual(await current.total(), { '2026-05-01': 100 })
+  const other = await connect('other')
+  await other.sync()
+  assert.deepEqual(await other.total(), { '2026-05-01': 100 })
 })

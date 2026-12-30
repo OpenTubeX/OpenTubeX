@@ -2472,7 +2472,7 @@ const actions = {
           const records = await DBWatchStatsHandlers.find()
           // Compared with everything saved, also imported time that only the result includes
           const days = Object.fromEntries(records.map(record => [record.date, record.seconds]))
-          const ownDays = ownWatchStatsDays(records, devices, settings.syncServerDeviceId)
+          const ownDays = ownWatchStatsDays(records, devices, settings.syncServerDeviceId, savedReset)
           const current = devices.find(device => containsWatchStatsDevice(device, settings.syncServerDeviceId))
           const previous = devices.find(device => device.deviceId === source.deviceId)
           assertCurrentAccount(client)

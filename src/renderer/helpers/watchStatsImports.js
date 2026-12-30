@@ -35,11 +35,18 @@ const TOLERANCE_SECONDS = 0.001
  */
 
 /**
+ * @typedef {object} Charge What an import took of a day of a device
+ * @property {number} later the seconds that the device recorded after the import's backup
+ * @property {number} seconds
+ */
+
+/**
  * @typedef {object} ImportSource Another synced device
  * @property {string} deviceId
  * @property {string | null} resetId
  * @property {Record<string, number>} days what it recorded
- * @property {CountedDays} own what the statistics count of it, as a reset can have cleared a part
+ * @property {Record<string, number>} counted what the statistics count of it, as a reset can have cleared a part
+ * @property {Record<string, Charge[]>} charges what imports already took of that
  * @property {CountedDays} group the same for all devices that are combined with it
  */
 
@@ -175,6 +182,20 @@ function hasDaysOfImport(days, distance, deviceDays) {
 }
 
 /**
+ * How much of a day an import can still take. The time after a backup is not
+ * in it, so what imports with the same or older backups take has to fit into
+ * the rest, in whichever order the imports come.
+ * @param {number} counted
+ * @param {Charge[]} charges
+ * @param {number} later
+ */
+function availableSeconds(counted, charges, later) {
+  const limits = [later, 0, ...charges.map(charge => charge.later).filter(value => value < later)]
+  return Math.min(...limits.map(limit => counted - limit -
+    charges.reduce((total, charge) => charge.later >= limit ? total + charge.seconds : total, 0)))
+}
+
+/**
  * What the given devices already count of the imported watch time, by day.
  * @param {{ date: string, imports?: WatchStatsImport[] }[]} records
  * @param {ImportSource[]} sources
@@ -206,16 +227,16 @@ export function findSyncedImports(records, sources) {
         ? hasDaysOfImport(days, distance, candidate.days)
         : candidate.deviceId === device.id && candidate.resetId === device.resetId)
       if (!source) continue
-      const { own, group } = source
+      const { counted, charges, group } = source
       for (const [date, { devices, added, channels }] of days) {
         // A reset clears the older time first.
         const later = Math.max(0, (source.days[date] ?? 0) - (devices[distance]?.seconds ?? 0))
         const seconds = Math.min(remaining.get(date) ?? 0,
-          (own.days[date] ?? 0) - later - (own.used[date] ?? 0),
+          availableSeconds(counted[date] ?? 0, charges[date] ?? [], later),
           (group.days[date] ?? 0) - (group.used[date] ?? 0))
         if (seconds <= 0) continue
         remaining.set(date, (remaining.get(date) ?? 0) - seconds)
-        addTo(own.used, { [date]: seconds })
+        charges[date] = [...charges[date] ?? [], { later, seconds }]
         addTo(group.used, { [date]: seconds })
         const day = synced.get(date) ?? { seconds: 0, channels: {} }
         synced.set(date, day)

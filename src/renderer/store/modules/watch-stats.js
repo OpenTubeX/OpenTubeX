@@ -26,7 +26,7 @@ const getters = {
 
   getSyncedWatchStatsImports(state, getters, rootState) {
     return state.importedWatchStats.length > 0 && syncedWatchStatsAvailable(getters)
-      ? syncedWatchStatsImports(state.importedWatchStats, state.syncedWatchStats, rootState.settings.syncServerDeviceId)
+      ? syncedWatchStatsImports(state.importedWatchStats, state.syncedWatchStats, rootState.settings.syncServerDeviceId, getters.getActiveWatchStatsReset)
       : new Map()
   },
 
