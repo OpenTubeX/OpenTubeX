@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
 import org.opentubex.app.design.Backdrop
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.LocalBackdrop
 import org.opentubex.app.design.LocalOtxPalette
@@ -85,7 +86,7 @@ internal fun SettingsWindowHost(backdrop: Backdrop?) {
     }
     val background = settingsColor()
     // The settings begin with a bar of their own.
-    if (target != null) BehindSystemBars(top = Otx.colors.navigation.compositeOver(background), bottom = background)
+    if (target != null) BehindSystemBars(BarLevel.Settings, top = Otx.colors.navigation.compositeOver(background), bottom = background)
     val title = t("Settings.Settings")
     val origin = SettingsWindow.buttons[current.view]
     Box(

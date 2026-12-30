@@ -323,6 +323,14 @@ export function cssColorToHex(color) {
     .map(value => value.toString(16).padStart(2, '0')).join('')
 }
 
+/** The opaque color that a color with transparency shows over an opaque one. Colors that are not `#rrggbbaa` stay as they are. */
+export function blendHexColors(color, below) {
+  if (color.length !== 9 || !HEX_COLOR_PATTERN.test(color) || !HEX_COLOR_PATTERN.test(below)) return color
+  const alpha = hexColorAlpha(color) / 255
+  const [over, under] = [color, below].map(value => hexColorToRgbComponents(value).split(' ').map(Number))
+  return formatHexColor(over.map((component, index) => Math.round(component * alpha + under[index] * (1 - alpha))), 255)
+}
+
 export function customThemeBackdropBlur(color, strength) {
   return hexColorAlpha(color) < 255 && strength > 0 ? `blur(${strength}px)` : 'none'
 }

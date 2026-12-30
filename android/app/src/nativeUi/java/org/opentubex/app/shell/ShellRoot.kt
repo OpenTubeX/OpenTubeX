@@ -84,6 +84,7 @@ import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.Backdrop
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.LeavesFieldBehind
 import org.opentubex.app.design.LocalBackdrop
@@ -240,7 +241,7 @@ private fun BoxScope.Shell(session: TabSession, layout: ShellLayout, video: Back
     // The rail also covers what the system or a cutout takes there.
     val railEnd = if (start == 0.dp) start else start + WindowInsets.safeDrawing.asPaddingValues().calculateStartPadding(LocalLayoutDirection.current)
 
-    BehindSystemBars(top = if (PlayerSlot.coversBars) Color.Black else Otx.colors.card)
+    BehindSystemBars(BarLevel.Page, top = if (PlayerSlot.coversBars) Color.Black else Otx.colors.card)
     // Bars above and beside the page. The organizer lies over them, and the page
     // over the organizer while it moves into its card.
     if (!layout.isTv) Column(Modifier.fillMaxWidth().zIndex(1f).then(inert).aboveHeader(Otx.colors.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
@@ -382,7 +383,7 @@ private fun RailArea(tab: Tab, navigation: NavigationState, isDrawer: Boolean, t
     val open by animateFloatAsState(if (NavigationRailState.isDrawerOpen) 1f else 0f, ShellMotion.settle(200), label = "drawer")
     if (open <= 0f) return
     val leaving = rememberBackPreview(NavigationRailState.isDrawerOpen) { NavigationRailState.isDrawerOpen = false }
-    BehindSystemBars(bottom = Color.Black.copy(alpha = if (NavigationRailState.isDrawerOpen) DRAWER_SCRIM else 0f))
+    BehindSystemBars(BarLevel.Drawer, bottom = Color.Black.copy(alpha = if (NavigationRailState.isDrawerOpen) DRAWER_SCRIM else 0f))
     val outwards = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
     Box(modifier.fillMaxSize().padding(top = top)) {
         Box(
@@ -419,6 +420,7 @@ private fun BoxScope.BottomArea(
     }
     SideEffect { PlayerSlot.bottomEdge = edge }
     BehindSystemBars(
+        BarLevel.Page,
         bottom = when {
             PlayerSlot.coversBars -> Color.Black
             // At the side of the window, it is over the page.

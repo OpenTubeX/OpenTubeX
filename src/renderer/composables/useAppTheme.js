@@ -2,6 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Capacitor } from '@capacitor/core'
 
 import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
+import { blendHexColors } from '../../customTheme.js'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
 import {
   androidDynamicColors,
@@ -252,7 +253,8 @@ export function useAppTheme({ store }) {
     // Native video needs a transparent WebView; use the theme backdrop behind it.
     const bodyStyle = getComputedStyle(document.body)
     const backgroundColor = bodyStyle.getPropertyValue('--bg-color').trim() || bodyStyle.backgroundColor
-    const headerColor = bodyStyle.getPropertyValue('--card-bg-color').trim() || backgroundColor
+    // Custom themes can show the page through the header.
+    const headerColor = blendHexColors(bodyStyle.getPropertyValue('--card-bg-color').trim() || backgroundColor, backgroundColor)
     /** @param {string} color */
     const takesDarkIcons = color => calculateColorLuminance(color) === '#000000'
     Promise.all([

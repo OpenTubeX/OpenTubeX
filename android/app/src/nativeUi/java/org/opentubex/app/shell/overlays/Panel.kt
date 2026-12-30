@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.LocalBackdrop
@@ -75,14 +77,21 @@ internal fun Panel(layer: PanelLayer, onGone: () -> Unit) {
             else -> LayerMove.Sheet
         },
     )
+    val scrim = if (layer.place == PanelPlace.Palette) PALETTE_SCRIM else PROMPT_SCRIM
+    val behindBars = when {
+        layer.isClosing || !fillsWindow && layer.place == PanelPlace.Dropdown -> Color.Transparent
+        fillsWindow -> Otx.colors.card
+        else -> Color.Black.copy(alpha = scrim)
+    }
+    BehindSystemBars(BarLevel.Layer, behindBars, behindBars)
     val title = layer.title()
     val back = layer.onBack()
     Box(Modifier.fillMaxSize()) {
         when {
-            fillsWindow -> if (!layer.isClosing) BehindSystemBars(Otx.colors.card, Otx.colors.card)
+            fillsWindow -> {}
             // The page stays as it is behind a menu, and only takes no taps.
             layer.place == PanelPlace.Dropdown -> Box(Modifier.fillMaxSize().pointerInput(layer) { detectTapGestures { layer.close() } })
-            else -> Scrim(if (layer.place == PanelPlace.Palette) PALETTE_SCRIM else PROMPT_SCRIM, motion, enabled = !layer.isClosing, onDismiss = layer::close)
+            else -> Scrim(scrim, motion, enabled = !layer.isClosing, onDismiss = layer::close)
         }
         Column(
             Modifier

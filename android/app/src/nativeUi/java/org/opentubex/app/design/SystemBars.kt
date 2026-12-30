@@ -25,8 +25,11 @@ import androidx.core.view.WindowCompat
 /** The brightness that decides between dark and light content on a color, as `calculateColorLuminance()` does. */
 internal fun Color.isBright(): Boolean = 0.299f * red + 0.587f * green + 0.114f * blue > 0.5f
 
+/** The parts of the interface that reach behind the bars, from the bottom up as they are drawn. */
+internal enum class BarLevel { Page, Drawer, PageSheet, Organizer, Settings, Tutorial, Layer, Splash, StorageError, Dialog }
+
 /** What a part of the interface has behind the status bar and the navigation bar. */
-private class BarSurface {
+private class BarSurface(val level: BarLevel) {
     var top by mutableStateOf(Color.Transparent)
     var bottom by mutableStateOf(Color.Transparent)
 }
@@ -36,18 +39,20 @@ private val surfaces = mutableStateListOf<BarSurface>()
 
 /**
  * Tells what the caller draws behind the bars of the system, for icons that are
- * readable on it. It lies over everything that told so before, which shows
- * through where a color is translucent.
+ * readable on it. What is below shows through where a color is translucent.
+ * On the same [level], later callers are above earlier ones. So a layer calls
+ * it as long as it is there, also while nothing of it is behind the bars.
  */
 @Composable
-internal fun BehindSystemBars(top: Color = Color.Transparent, bottom: Color = Color.Transparent) {
-    val surface = remember { BarSurface() }
+internal fun BehindSystemBars(level: BarLevel, top: Color = Color.Transparent, bottom: Color = Color.Transparent) {
+    val surface = remember { BarSurface(level) }
     SideEffect {
         surface.top = top
         surface.bottom = bottom
     }
     DisposableEffect(surface) {
-        surfaces += surface
+        // A resize composes parts again that are below what is open.
+        surfaces.add(surfaces.indexOfLast { it.level <= level } + 1, surface)
         onDispose { surfaces -= surface }
     }
 }

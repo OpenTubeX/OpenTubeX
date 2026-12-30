@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reactive } from 'vue'
 
+import { blendHexColors } from '../../src/customTheme.js'
 import { loadModule } from '../helpers/load-module.mjs'
 import { mountComposable } from '../helpers/mount-component.mjs'
 
@@ -16,7 +17,8 @@ test('system bar icons follow the page and the header while native video makes t
     window: { matchMedia: () => ({ addEventListener() {} }) },
     watch() {},
     getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => theme[name] }),
-    calculateColorLuminance: color => color === '#f1f1f1' ? '#000000' : '#FFFFFF',
+    calculateColorLuminance: color => color.startsWith('#f') ? '#000000' : '#FFFFFF',
+    blendHexColors,
     setAndroidSystemBarsBackground: (color, followSystem) => { backgrounds.push([color, followSystem]); return Promise.resolve() },
     setSystemBarIcons: dark => { calls.push(dark); return Promise.resolve() }
   })
@@ -25,8 +27,11 @@ test('system bar icons follow the page and the header while native video makes t
   theme = { '--bg-color': '#111111', '--card-bg-color': '#f1f1f1' }
   getters.getBaseTheme = 'dark'
   update()
-  assert.deepEqual(calls, [{ onPage: true, onHeader: false }, { onPage: false, onHeader: true }])
-  assert.deepEqual(backgrounds, [['#f1f1f1', true], ['#111111', false]])
+  // An almost transparent header looks like the page.
+  theme = { '--bg-color': '#111111', '--card-bg-color': '#ffffff10' }
+  update()
+  assert.deepEqual(calls, [{ onPage: true, onHeader: false }, { onPage: false, onHeader: true }, { onPage: false, onHeader: false }])
+  assert.deepEqual(backgrounds, [['#f1f1f1', true], ['#111111', false], ['#111111', false]])
 })
 
 test('native inset colors expand short hex and skip platforms without AndroidUi', async () => {

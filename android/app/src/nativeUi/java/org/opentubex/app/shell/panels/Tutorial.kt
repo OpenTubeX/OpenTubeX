@@ -65,6 +65,7 @@ import kotlinx.serialization.Serializable
 import org.opentubex.app.WindowHost
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.ControlFillScope
@@ -239,7 +240,7 @@ private fun TutorialPlace(target: Rect?, title: String, card: @Composable () -> 
     val highlight = target?.let { animateRectAsState(it, ShellMotion.defaultSpatial(), label = "highlight").value }
     val systemBar = WindowInsets.navigationBars.getBottom(LocalDensity.current)
     val shade = Color.Black.copy(alpha = 0.72f)
-    BehindSystemBars(shade, shade)
+    BehindSystemBars(BarLevel.Tutorial, shade, shade)
     Box(
         Modifier
             .fillMaxSize()

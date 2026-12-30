@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.opentubex.app.core.t
 import org.opentubex.app.core.tCount
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.ControlFillScope
 import org.opentubex.app.design.Otx
@@ -113,7 +114,7 @@ internal fun OrganizerScreen(session: TabSession, canSendTabs: Boolean, modifier
     val title = t("Tab Organizer.Title")
     var isMenuOpen by remember { mutableStateOf(false) }
     if (!Organizer.isOpen) isMenuOpen = false
-    if (Organizer.isOpen) BehindSystemBars(top = Otx.colors.card, bottom = background)
+    if (Organizer.isOpen) BehindSystemBars(BarLevel.Organizer, top = Otx.colors.card, bottom = background)
     Box(
         modifier
             .fillMaxSize()

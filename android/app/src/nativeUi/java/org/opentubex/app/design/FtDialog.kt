@@ -182,7 +182,7 @@ internal fun FtDialogWindow(
     val takesFocus = takesFocusFromField()
     FullWindowDialog(close, takesFocus) {
         val scrim = Color.Black.copy(alpha = if (isOpen) look.scrim else 0f)
-        BehindSystemBars(scrim, scrim)
+        BehindSystemBars(BarLevel.Dialog, scrim, scrim)
         BarIcons((LocalView.current.parent as DialogWindowProvider).window, Otx.colors.background)
         val dim = remember { Animatable(0f) }
         val entered = remember { Animatable(0f) }

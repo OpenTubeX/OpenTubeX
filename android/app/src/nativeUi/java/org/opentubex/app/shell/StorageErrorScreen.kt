@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BarLevel
 import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.SelectionContainer
@@ -46,7 +47,7 @@ import org.opentubex.app.shell.ui.roundness
 internal fun StorageErrorScreen(details: String, onRetry: () -> Unit) {
     var showsDetails by rememberSaveable { mutableStateOf(false) }
     val style = ShellType.body
-    BehindSystemBars(Otx.colors.background, Otx.colors.background)
+    BehindSystemBars(BarLevel.StorageError, Otx.colors.background, Otx.colors.background)
     Box(Modifier.fillMaxSize().background(Otx.colors.background).pointerInput(Unit) {}.windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp), Alignment.Center) {
         Column(Modifier.verticalScroll(rememberScrollState()).widthIn(max = 512.dp)) {
             Text(t("Storage Startup Error.Title"), Modifier.semantics { heading() }, style = Otx.type.dialogTitle.copy(fontSize = 28.sp, lineHeight = 42.sp))
