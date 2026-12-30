@@ -70,7 +70,7 @@ export function descriptionView(part, mode) {
     spans,
     // Its first characters preview it on the card, with the short names of links
     preview: spans.filter(span => !span.image).map(span => span.text).join('').slice(0, 600).replaceAll(/\s+/g, ' ').trim().slice(0, 300),
-    isEmpty: part.shownDescription === '' && !part.hasMetadata,
+    isEmpty: part.shownDescription === '',
     translation: part.translationAvailable
       ? { label: part.translationButtonTitle, loading: part.translationLoading, shown: part.translatedText !== null }
       : null,
@@ -138,7 +138,7 @@ export function videoView(session) {
     disclosures: (vm.contentDisclosures ?? []).map((/** @type {any} */ { label, description: text, attribution }) => ({
       label,
       description: text ?? '',
-      attribution: attribution ?? null,
+      attribution: attribution || null,
     })),
     infoPanels: vm.infoPanels ?? [],
     license: vm.license || null,

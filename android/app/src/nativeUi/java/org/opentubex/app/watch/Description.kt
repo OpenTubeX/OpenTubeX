@@ -62,8 +62,8 @@ private const val SHORT_LINES = 5
 private val SHORT_HEIGHT = 86.dp
 private val CARD_TOP = 19.dp
 
-/** Whether the description says anything, so that its card shows. */
-internal val Video.hasDescription: Boolean get() = description?.isEmpty == false || (description != null && hasDetails)
+/** Whether there is a text or anything else to show, so that the card shows. */
+internal val Video.hasDescription: Boolean get() = description != null && (!description.isEmpty || hasDetails)
 private val Video.hasDetails get() = disclosures.isNotEmpty() || license != null || games.isNotEmpty() || music.isNotEmpty() || sections.isNotEmpty() || tags.isNotEmpty()
 
 /** The whole description, in the sheet of phones and beside a video that fills the window. */
@@ -82,7 +82,7 @@ internal fun DescriptionPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Uni
 }
 
 /** Translates and copies the text. */
-private fun descriptionTools(ui: WatchUi, description: Description?): List<PanelAction> = if (description == null || description.isEmpty) emptyList() else listOfNotNull(
+private fun descriptionTools(ui: WatchUi, description: Description): List<PanelAction> = if (description.isEmpty) emptyList() else listOfNotNull(
     description.translation?.let { PanelAction(if (it.loading) "arrows-rotate" else "language", it.label, isActive = it.shown, isBusy = it.loading) { ui.run("watch.toggleDescriptionTranslation") } },
     PanelAction("copy", t("Description.Copy Description")) { ui.run("watch.copyDescription") },
 )
@@ -93,8 +93,9 @@ internal fun DescriptionCard(ui: WatchUi, video: Video, modifier: Modifier = Mod
     val description = video.description ?: return
     if (LocalPageCards.current != PageCards.OnPage) return PageCard(modifier) { DescriptionBody(ui, video, isShort = false) }
     val card = viewModel(key = "description:${video.videoId}") { FoldedCard(description.expanded) }
-    val isExpanded = card.isOpen
-    val hasFooter = card.isCut || video.hasDetails
+    // Without a text, nothing would show while it is folded.
+    val isExpanded = card.isOpen || description.isEmpty
+    val hasFooter = !description.isEmpty && (card.isCut || video.hasDetails)
     val expands = !isExpanded && hasFooter
     PageCard(modifier, onClick = if (expands) ({ card.isOpen = true }) else null, padding = 0.dp) {
         Column(Modifier.fillMaxWidth().animateContentSize(Otx.motion.defaultEffects())) {
@@ -125,8 +126,9 @@ private fun DescriptionBody(ui: WatchUi, video: Video, isShort: Boolean, isCut: 
     val description = video.description ?: return
     val tools = descriptionTools(ui, description)
     Box(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(end = if (tools.size > 1) 84.dp else 40.dp)) {
+        Column(Modifier.padding(end = when (tools.size) { 0 -> 0.dp; 1 -> 40.dp; else -> 84.dp })) {
             lead()
+            if (description.isEmpty) return@Column
             val style = Otx.type.body.copy(fontSize = 17.sp, lineHeight = 23.8.sp)
             val text = @Composable { modifier: Modifier ->
                 SpanText(
@@ -146,7 +148,7 @@ private fun DescriptionBody(ui: WatchUi, video: Video, isShort: Boolean, isCut: 
     }
     if (isShort) return
     // Without a text, the first of them starts at the edge of the card.
-    var isFirst = description.spans.isEmpty()
+    var isFirst = description.isEmpty
     fun gap(size: Dp) = Modifier.padding(top = if (isFirst) 0.dp else size).also { isFirst = false }
     Column(Modifier.fillMaxWidth()) {
         if (video.disclosures.isNotEmpty()) Disclosures(video.disclosures, gap(24.dp))
@@ -194,7 +196,7 @@ private fun Disclosures(disclosures: List<Disclosure>, modifier: Modifier) = Col
     val style = Otx.type.supporting.copy(fontSize = 15.sp, lineHeight = 21.sp).userText()
     val color = Otx.colors.text.copy(alpha = 0.9f)
     for (disclosure in disclosures) Column {
-        Text(disclosure.label, style = style.copy(lineHeight = 19.5.sp, fontWeight = FontWeight.SemiBold))
+        if (disclosure.label.isNotEmpty()) Text(disclosure.label, style = style.copy(lineHeight = 19.5.sp, fontWeight = FontWeight.SemiBold))
         if (disclosure.description.isNotEmpty()) Text(disclosure.description, Modifier.padding(top = 4.dp), color, style = style)
         disclosure.attribution?.let { Text(it, Modifier.padding(top = 6.dp), color, style = style) }
     }
