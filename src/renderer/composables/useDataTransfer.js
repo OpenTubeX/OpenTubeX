@@ -1431,13 +1431,15 @@ export function useDataTransfer() {
       const orderedVideos = existing.addVideosToTop === true
         ? videos.slice(existing.videos.length).concat(videos.slice(0, existing.videos.length))
         : videos
+      const hasOwnDescription = existing.description !== undefined &&
+        !store.state.playlists.defaultPlaylists.some(item => item._id === existing._id && item.description === existing.description)
       await store.dispatch('importPlaylist', {
         ...playlist,
         _id: existing._id,
         createdAt: Math.min(existing.createdAt, playlist.createdAt ?? Infinity),
-        // Only a playlist that the import fills, such as the default Favorites, takes the file's details
+        description: hasOwnDescription ? existing.description : playlist.description ?? existing.description ?? '',
+        // The date in the file only fits a playlist that the import fills, such as the default Favorites
         ...(existing.videos.length > 0 && {
-          description: existing.description || playlist.description || '',
           lastUpdatedAt: videos.length > existing.videos.length ? now : existing.lastUpdatedAt
         }),
         videos: orderedVideos

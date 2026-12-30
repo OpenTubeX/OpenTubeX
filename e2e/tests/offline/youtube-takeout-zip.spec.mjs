@@ -208,6 +208,7 @@ test('merging a Takeout playlist keeps the edited description and dates the adde
     playlistName: 'Mixes',
     protected: false,
     description: 'Edited here',
+    lastUpdatedAt: Date.parse('2024-06-01T00:00:00Z'),
     videos: [{ videoId: 'lmnopqrstuv', title: 'Local video', author: 'Channel', authorId: 'UCtakeouttestxxxxxxxxxxx', lengthSeconds: 60 }]
   }))
   const dataSection = await goToSettingsSection(page, 'data')
