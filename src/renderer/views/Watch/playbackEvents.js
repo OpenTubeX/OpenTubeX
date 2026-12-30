@@ -134,7 +134,8 @@ export const playbackEventsMethods = {
         : () => this.historyEntry?.watchProgress ?? 0
 
       // Once this playback marked it, the entry says whether the viewer unmarked it since
-      this.addToHistory(watchProgress, !this.isWatchedMarkApplied() || undefined)
+      if (this.isWatchedMarkApplied()) this.addToHistory(watchProgress)
+      else this.saveWatchedMark(watchProgress)
     }
 
     this.updateCurrentChapter(currentSeconds)
