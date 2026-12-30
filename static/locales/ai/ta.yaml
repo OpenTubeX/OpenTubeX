@@ -3869,6 +3869,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: பணிமேடையில் குறுக்குவழியை உருவாக்கு
+  Play File: '{appName} மூலம் இயக்கு'
+  Queue File: '{appName} வரிசையில் சேர்'
 Older Version Changes:
   Title: "பழைய பதிப்பிலிருந்து மாற்றங்கள்"
   Message: "OpenTubeX இன் பழைய பதிப்பில் நீங்கள் செய்த மாற்றங்கள் உங்கள் நூலகத்தில் பயன்படுத்தப்பட்டன."

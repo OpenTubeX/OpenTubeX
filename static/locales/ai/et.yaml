@@ -3664,6 +3664,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
+  Play File: 'Esita rakendusega {appName}'
+  Queue File: 'Lisa {appName} järjekorda'
 Older Version Changes:
   Message: "OpenTubeXi vanemas versioonis tehtud muudatused rakendati sinu kogule."
   Backup: "Sinu kogu iga muutunud osa varundati kõigepealt sinu profiilikausta."

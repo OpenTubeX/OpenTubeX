@@ -4186,6 +4186,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Opprett ein snarveg på skrivebordet
+  Play File: 'Spel av med {appName}'
+  Queue File: 'Legg til i {appName}-køen'
 Older Version Changes:
   Title: "Endringar frå ein eldre versjon"
   Message: "Endringar du gjorde i ein eldre versjon av OpenTubeX, er tekne i bruk i biblioteket ditt."

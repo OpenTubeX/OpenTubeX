@@ -405,7 +405,7 @@ import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
-import { openLocalFiles } from './helpers/localFiles'
+import { addLocalFilesToQueue, openLocalFiles } from './helpers/localFiles'
 import { canChooseLocalFiles, localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
@@ -2738,6 +2738,10 @@ function enableOpenUrl() {
     if (!url) return
     if (Array.isArray(url)) {
       await openLocalFiles(url, tabId)
+      return
+    }
+    if (typeof url === 'object') {
+      addLocalFilesToQueue(url.queue)
       return
     }
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video

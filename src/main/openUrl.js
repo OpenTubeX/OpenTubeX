@@ -209,7 +209,10 @@ export function createAppRouteUrl(rootAppUrl, path, query = {}) {
   return `${rootAppUrl}#${path}${search.length > 0 ? `?${search}` : ''}`
 }
 
-/** @typedef {string | import('./localFileRegistry').LocalFile[]} OpenTarget a link, or files of this device */
+/**
+ * A link, files of this device, or files that only join the queue.
+ * @typedef {string | import('./localFileRegistry').LocalFile[] | { queue: import('./localFileRegistry').LocalFile[] }} OpenTarget
+ */
 
 /**
  * Opens URLs from deep links, the command line and notifications, and files
@@ -287,6 +290,11 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
     await tabManager.initialTabsCreated
     if (tabManager.browserWindow.isDestroyed()) return
 
+    if (typeof url === 'object' && 'queue' in url) {
+      sendOpenUrlToWebContents(tabManager.browserWindow.webContents, url, null)
+      return
+    }
+
     const directOpenUrl = getDirectOpenUrl(url, rootAppUrl)
     if (directOpenUrl) {
       await tabManager.createTabWithPreference({
@@ -326,7 +334,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
   /**
    * @param {import('electron').WebContents} webContents
    * @param {OpenTarget} url
-   * @param {string} tabId
+   * @param {string | null} tabId
    */
   function sendOpenUrlToWebContents(webContents, url, tabId) {
     const payload = { url, tabId }

@@ -3805,6 +3805,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: デスクトップにショートカットを作成
+  Play File: '{appName} で再生'
+  Queue File: '{appName} のキューに追加'
 Older Version Changes:
   Title: "以前のバージョンでの変更"
   Message: "以前のバージョンの OpenTubeX で行った変更をライブラリに反映しました。"

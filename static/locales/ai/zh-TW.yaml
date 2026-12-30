@@ -3809,6 +3809,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: 建立桌面捷徑
+  Play File: '使用 {appName} 播放'
+  Queue File: '加入 {appName} 佇列'
 Older Version Changes:
   Title: "來自舊版本的變更"
   Message: "你在舊版 OpenTubeX 中所做的變更已套用到你的媒體庫。"

@@ -3810,6 +3810,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Creează o scurtătură pe desktop
+  Play File: 'Redă cu {appName}'
+  Queue File: 'Adaugă în coada {appName}'
 Older Version Changes:
   Title: "Modificări dintr-o versiune mai veche"
   Message: "Modificările făcute într-o versiune mai veche a OpenTubeX au fost aplicate în biblioteca ta."

@@ -3759,6 +3759,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Criar um atalho na área de trabalho
+  Play File: 'Reproduzir com {appName}'
+  Queue File: 'Adicionar à fila do {appName}'
 Invidious Fallback Warning: "Esta solicitação ignora a instância do Invidious configurada e se conecta diretamente ao YouTube, expondo seu endereço IP."
 Automatically unloaded to free memory: "Descarregada automaticamente para liberar memória"
 Home Widgets:

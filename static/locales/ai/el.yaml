@@ -3821,6 +3821,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Δημιουργία συντόμευσης στην επιφάνεια εργασίας
+  Play File: 'Αναπαραγωγή με {appName}'
+  Queue File: 'Προσθήκη στην ουρά του {appName}'
 Older Version Changes:
   Title: "Αλλαγές από παλαιότερη έκδοση"
   Message: "Οι αλλαγές που κάνατε σε παλαιότερη έκδοση του OpenTubeX εφαρμόστηκαν στη βιβλιοθήκη σας."

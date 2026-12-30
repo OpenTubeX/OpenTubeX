@@ -3822,6 +3822,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Buat pintasan desktop
+  Play File: 'Putar dengan {appName}'
+  Queue File: 'Tambahkan ke antrean {appName}'
 Older Version Changes:
   Title: "Perubahan dari versi lama"
   Message: "Perubahan yang Anda buat di versi lama OpenTubeX telah diterapkan ke pustaka Anda."

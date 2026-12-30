@@ -1247,7 +1247,7 @@ export default {
   handleSyncServerOidcCallback: handler => subscribe(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, handler),
 
   /**
-   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string) => void} handler files instead of a URL when the system opens the app with them
+   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string | null) => void} handler files instead of a URL when the system opens the app with them
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {

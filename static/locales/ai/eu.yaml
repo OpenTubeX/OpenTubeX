@@ -3815,6 +3815,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Sortu lasterbide bat mahaigainean
+  Play File: 'Erreproduzitu {appName} erabiliz'
+  Queue File: 'Gehitu {appName} aplikazioaren ilarara'
 Older Version Changes:
   Title: "Bertsio zaharrago bateko aldaketak"
   Message: "OpenTubeX-en bertsio zaharrago batean egindako aldaketak zure liburutegian aplikatu dira."

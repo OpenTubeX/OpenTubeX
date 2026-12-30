@@ -3891,6 +3891,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Направи пречицу на радној површини
+  Play File: 'Пусти помоћу {appName}'
+  Queue File: 'Додај у ред {appName}'
 Older Version Changes:
   Title: "Промене из старије верзије"
   Message: "Промене које сте направили у старијој верзији OpenTubeX-а примењене су на вашу библиотеку."

@@ -3805,6 +3805,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Asztali parancsikon létrehozása
+  Play File: 'Lejátszás ezzel: {appName}'
+  Queue File: 'Hozzáadás a(z) {appName} lejátszási sorához'
 Older Version Changes:
   Title: "Módosítások egy régebbi verzióból"
   Message: "Az OpenTubeX egy régebbi verziójában végzett módosításaid érvénybe léptek a könyvtáradban."

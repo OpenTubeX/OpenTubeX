@@ -3869,6 +3869,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: יצירת קיצור דרך בשולחן העבודה
+  Play File: 'ניגון באמצעות {appName}'
+  Queue File: 'הוספה לתור של {appName}'
 Older Version Changes:
   Title: "שינויים מגרסה ישנה יותר"
   Message: "שינויים שביצעת בגרסה ישנה יותר של OpenTubeX הוחלו על הספרייה שלך."

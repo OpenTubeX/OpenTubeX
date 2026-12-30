@@ -5186,6 +5186,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Desktop-Verknüpfung erstellen
+  Play File: 'Mit {appName} abspielen'
+  Queue File: 'Zur Warteschlange von {appName} hinzufügen'
 Invidious Fallback Warning: "Diese Anfrage umgeht deine konfigurierte Invidious-Instanz und verbindet sich direkt mit YouTube. Dabei wird deine IP-Adresse offengelegt."
 Yattee Fallback Warning: "Diese Anfrage umgeht deinen konfigurierten Yattee-Server und verbindet sich direkt mit YouTube. Dabei wird deine IP-Adresse offengelegt."
 Automatically unloaded to free memory: "Automatisch entladen, um Speicher freizugeben"

@@ -3805,6 +3805,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Masaüstü kısayolu oluştur
+  Play File: '{appName} ile oynat'
+  Queue File: '{appName} kuyruğuna ekle'
 Older Version Changes:
   Title: "Eski bir sürümdeki değişiklikler"
   Message: "OpenTubeX'in eski bir sürümünde yaptığınız değişiklikler kitaplığınıza uygulandı."

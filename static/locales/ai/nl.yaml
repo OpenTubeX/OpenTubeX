@@ -3862,6 +3862,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Een snelkoppeling op het bureaublad maken
+  Play File: 'Afspelen met {appName}'
+  Queue File: 'Aan wachtrij van {appName} toevoegen'
 Older Version Changes:
   Title: "Wijzigingen uit een oudere versie"
   Message: "Wijzigingen die je in een oudere versie van OpenTubeX hebt gemaakt, zijn in je bibliotheek doorgevoerd."

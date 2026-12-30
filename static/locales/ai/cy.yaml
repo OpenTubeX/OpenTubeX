@@ -3844,6 +3844,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Creu llwybr byr ar y bwrdd gwaith
+  Play File: 'Chwarae gyda {appName}'
+  Queue File: 'Ychwanegu at giw {appName}'
 Older Version Changes:
   Title: "Newidiadau o fersiwn hŷn"
   Message: "Mae'r newidiadau a wnaethoch mewn fersiwn hŷn o OpenTubeX wedi'u rhoi ar waith yn eich llyfrgell."

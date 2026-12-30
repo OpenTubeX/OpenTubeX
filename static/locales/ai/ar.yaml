@@ -3768,6 +3768,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب
+  Play File: 'تشغيل باستخدام {appName}'
+  Queue File: 'إضافة إلى قائمة انتظار {appName}'
 Invidious Fallback Warning: "يتجاوز هذا الطلب خادم Invidious الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك."
 Automatically unloaded to free memory: "أُلغي تحميلها تلقائيًا لتحرير الذاكرة"
 Home Widgets:

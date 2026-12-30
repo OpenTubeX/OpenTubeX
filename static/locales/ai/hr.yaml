@@ -3840,6 +3840,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Stvori prečac na radnoj površini
+  Play File: 'Reproduciraj pomoću {appName}'
+  Queue File: 'Dodaj u red čekanja aplikacije {appName}'
 Older Version Changes:
   Title: "Promjene iz starije verzije"
   Message: "Promjene koje ste napravili u starijoj verziji OpenTubeXa primijenjene su na vašu biblioteku."
