@@ -218,7 +218,8 @@ export function useAutoPictureInPicture({
   }
 
   function handleBrowserBlur() {
-    if (!isAndroidBrowser) {
+    // Only opening has to wait. An open window must not close on an outdated focus.
+    if (!isAndroidBrowser || state.autoPipActive) {
       refreshFocusState()
       return
     }
