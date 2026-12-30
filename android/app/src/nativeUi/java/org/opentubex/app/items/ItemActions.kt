@@ -195,8 +195,7 @@ class ItemActions internal constructor(val navigator: Navigator, private val sco
 
     private fun entry(menu: String, action: MenuAction, quickGroup: Int = 0, startsGroup: Boolean = false) = MenuEntry(
         label = action.label,
-        icon = action.icon?.takeUnless { it.startsWith("image:") }?.let(::registryName),
-        image = action.icon?.takeIf { it.startsWith("image:") }?.removePrefix("image:"),
+        icon = action.icon?.let(::registryName),
         destructive = action.destructive,
         enabled = !action.disabled,
         checked = if (action.isToggle) action.checked else null,

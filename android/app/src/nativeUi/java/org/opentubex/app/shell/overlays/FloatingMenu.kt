@@ -87,7 +87,6 @@ import org.opentubex.app.design.keyFocusArea
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.design.pressSurface
 import org.opentubex.app.design.scrollsWithBar
-import org.opentubex.app.items.AnyIcon
 import org.opentubex.app.shell.LocalShellLayout
 import org.opentubex.app.shell.MenuEntry
 
@@ -380,7 +379,7 @@ private fun MenuItem(entry: MenuEntry, modifier: Modifier, onPoint: suspend () -
     ) {
         Box(Modifier.size(16.dp), Alignment.Center) {
             if (entry.image != null) AsyncImage(entry.image, null, Modifier.size(16.dp).clip(CircleShape))
-            else if (entry.icon != null) AnyIcon(entry.icon, null, Modifier.requiredSize(iconSizeFor(14.sp)), icon)
+            else if (entry.icon != null) FtIcon(entry.icon, null, Modifier.requiredSize(iconSizeFor(14.sp)), icon)
         }
         Column(Modifier.weight(1f)) {
             val style = if (isTv) Otx.type.body.copy(fontSize = 18.sp) else Otx.type.supporting.copy(fontSize = 13.sp, lineHeight = 17.5.sp)
@@ -401,7 +400,7 @@ private fun QuickButton(entry: MenuEntry, modifier: Modifier, onClick: () -> Uni
             .heightIn(min = 30.dp),
         Alignment.Center,
     ) {
-        if (entry.icon != null) AnyIcon(entry.icon, entry.label, Modifier.size(iconSizeFor(14.sp)), Otx.colors.token("menu-accent", Otx.colors.primary))
+        if (entry.icon != null) FtIcon(entry.icon, entry.label, Modifier.size(iconSizeFor(14.sp)), Otx.colors.token("menu-accent", Otx.colors.primary))
         HoverTooltip(entry.label, interactions)
     }
 }

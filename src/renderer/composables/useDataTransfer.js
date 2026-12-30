@@ -20,6 +20,7 @@ import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../helpers/p
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../helpers/playlist-preferences-sync'
 import { mergeSourceRead } from '../helpers/playlist-source'
 import { normalizePlaylistThumbnail } from '../helpers/playlist-thumbnails'
+import { getQuickBookmarkIconValue } from '../helpers/quickBookmarkIcons'
 import {
   convertLibreTubeSubscriptions,
   detectSubscriptionJsonFormat,
@@ -1628,6 +1629,7 @@ export function useDataTransfer() {
       'sortOrder',
       'sourcePlaylistId',
       'addNewSourceVideos',
+      'quickBookmarkIcon',
     ]
 
     const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
@@ -1718,6 +1720,8 @@ export function useDataTransfer() {
           }
         } else if (key === 'removeWatchedVideosThreshold') {
           playlistObject.removeWatchedVideosThreshold = normalizeRemoveWatchedVideosThreshold(playlistData.removeWatchedVideosThreshold)
+        } else if (key === 'quickBookmarkIcon') {
+          playlistObject.quickBookmarkIcon = getQuickBookmarkIconValue(playlistData)
         } else if (key === 'sourcePlaylistId') {
           if (typeof playlistData.sourcePlaylistId === 'string' && playlistData.sourcePlaylistId !== '') {
             playlistObject.sourcePlaylistId = playlistData.sourcePlaylistId

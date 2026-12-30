@@ -80,6 +80,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.ButtonVariant
+import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.leavesWithArrowKeys
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.settings.FormDialog
@@ -89,7 +90,6 @@ import org.opentubex.app.design.Otx
 import org.opentubex.app.design.PressStyle
 import org.opentubex.app.design.Tone
 import org.opentubex.app.design.pressSurface
-import org.opentubex.app.items.AnyIcon
 import org.opentubex.app.items.sheets.lastEmoji
 import org.opentubex.app.shell.Toast
 import org.opentubex.app.shell.overlays.ShellOverlays
@@ -288,7 +288,7 @@ internal fun PictureOption(icon: String, label: String, isSelected: Boolean, isS
         Alignment.Center,
     ) {
         val size = if (!isSmall) 28.8.dp else if (icon.startsWith("emoji:")) 26.4.dp else 21.6.dp
-        AnyIcon(icon, null, Modifier.size(size), if (!isSelected) colors.text else if (isSmall) colors.primary else colors.onSelected)
+        FtIcon(icon, null, Modifier.size(size), if (!isSelected) colors.text else if (isSmall) colors.primary else colors.onSelected)
     }
 }
 

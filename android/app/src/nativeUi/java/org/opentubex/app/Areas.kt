@@ -15,8 +15,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.opentubex.app.browse.PostCommentList
 import org.opentubex.app.browse.startBrowse
 import org.opentubex.app.core.Core
+import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtLogo
-import org.opentubex.app.items.AnyIcon
 import org.opentubex.app.items.EffectSheets
 import org.opentubex.app.items.ItemGridDefaults
 import org.opentubex.app.items.pageTopGap
@@ -67,7 +67,7 @@ internal fun connectAreas(context: Context) {
     startPlatforms()
     startLibrary()
     SettingsActions { ShellOverlays.toast(it, "circle-exclamation") }.resumeBackupImport(context)
-    ShellDesign.icon = { name, tint, modifier -> AnyIcon(name, null, modifier, tint) }
+    ShellDesign.icon = { name, tint, modifier -> FtIcon(name, null, modifier, tint) }
     ShellDesign.logo = { showsName -> FtLogo(showsName = showsName) }
     SettingsWindow.content = { target ->
         // A new request navigates, so it stays the same while the target does.
