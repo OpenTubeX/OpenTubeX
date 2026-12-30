@@ -7,6 +7,7 @@ import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS } from '../localFiles'
 import { handleTrusted } from './ipc'
 import { createLocalFileRegistry } from './localFileRegistry'
 import { getMainTranslator } from './mainTranslator'
+import { TabManager } from './tabs/TabManager'
 
 /** @type {ReturnType<typeof createLocalFileRegistry> | null} */
 let registry = null
@@ -40,6 +41,11 @@ async function handleChooseLocalFiles(event, { folder = false, multiple = true }
   return result.canceled ? null : await getLocalFiles().add(result.filePaths)
 }
 
+/** The files that tabs would open again after a restart, also ones that left the recent files. */
+function getOpenFileIds() {
+  return Array.from(TabManager.getAll(), manager => [...manager.tabs.values()].flatMap(tab => getLocalFileId(tab.route.query?.url) ?? [])).flat()
+}
+
 /** @param {() => Promise<object[]>} readQueues the items in the watch queues of all profiles */
 export function setupLocalFilesIpc(readQueues) {
   handleTrusted(IpcChannels.LOCAL_FILES_CHOOSE, handleChooseLocalFiles, null, { requireFocus: true })
@@ -48,7 +54,8 @@ export function setupLocalFilesIpc(readQueues) {
     ? getLocalFiles().add(paths.filter(path => typeof path === 'string' && path !== ''))
     : [], [])
   handleTrusted(IpcChannels.LOCAL_FILES_GET, (_event, id) => getLocalFiles().get(id), null)
-  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids, kept) => getLocalFiles().remember(ids, kept))
+  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids, kept) => getLocalFiles()
+    .remember(ids, [...(Array.isArray(kept) ? kept : []), ...getOpenFileIds()]))
   handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, (_event, ids) => getLocalFiles().keepOnly(ids))
   handleTrusted(IpcChannels.LOCAL_FILES_QUEUED, async () => (await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? []), [])
 }

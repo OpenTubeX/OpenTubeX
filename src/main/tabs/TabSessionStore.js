@@ -131,6 +131,28 @@ export async function replaceAllTabSessions(sessions) {
 }
 
 /**
+ * Gives the tabs of a session other ids, and everything in it that names them.
+ * @template {{ tabs: Array<{ id?: string, placementOpenerTabId?: string | null }>, activeTabId?: string }} T
+ * @param {T} session
+ * @param {Map<string | undefined, string>} ids the new ids by the old ones, which other tabs keep
+ * @returns {T}
+ */
+export function renameSessionTabs(session, ids) {
+  const known = new Set(session.tabs.map(tab => tab.id))
+  return {
+    ...session,
+    tabs: session.tabs.map(tab => ({
+      ...tab,
+      id: ids.get(tab.id) ?? tab.id,
+      ...(typeof tab.placementOpenerTabId === 'string' && {
+        placementOpenerTabId: ids.get(tab.placementOpenerTabId) ?? (known.has(tab.placementOpenerTabId) ? tab.placementOpenerTabId : null)
+      })
+    })),
+    ...(typeof session.activeTabId === 'string' && { activeTabId: ids.get(session.activeTabId) ?? session.activeTabId })
+  }
+}
+
+/**
  * Copies a session under new tab ids and without its session id, for a window
  * whose session another open window already has. Tab ids must be unique across
  * windows, as moving a tab finds its window by the tab id.
@@ -139,16 +161,5 @@ export async function replaceAllTabSessions(sessions) {
  * @returns {Omit<T, 'sessionId'>}
  */
 export function copyTabSessionWithNewIds({ sessionId: _sessionId, ...session }) {
-  const ids = new Map(session.tabs.map(tab => [tab.id, randomUUID()]))
-  return {
-    ...session,
-    tabs: session.tabs.map(tab => ({
-      ...tab,
-      id: ids.get(tab.id),
-      ...(typeof tab.placementOpenerTabId === 'string' && {
-        placementOpenerTabId: ids.get(tab.placementOpenerTabId) ?? null
-      })
-    })),
-    ...(typeof session.activeTabId === 'string' && { activeTabId: ids.get(session.activeTabId) })
-  }
+  return renameSessionTabs(session, new Map(session.tabs.map(tab => [tab.id, randomUUID()])))
 }

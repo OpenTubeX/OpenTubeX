@@ -847,12 +847,15 @@ test('a tab that plays a local file neither syncs nor shares its ID with the pag
 
   // Another device moves the page to the other window
   const page = sessions[0].tabs.pop()
-  sessions[1].tabs.push(page)
+  sessions[1].tabs.push(page, { ...page, id: 'opened', url: 'app://bundle/index.html#/history', placementOpenerTabId: page.id })
   sessions[1].activeTabId = page.id
   assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, sessions), true)
   assert.equal(first.tabs.get(id).route.fullPath, local.fullPath)
   assert.equal(second.tabs.has(id), false)
-  assert.deepEqual([...second.tabs.values()].map(tab => tab.route.fullPath), ['/stats', '/subscriptions'])
+  const [, moved, opened] = second.tabs.values()
+  assert.equal(moved.route.fullPath, '/subscriptions')
+  assert.equal(second.activeTabId, moved.id)
+  assert.equal(opened.placementOpenerTabId, moved.id)
 
   const { updatedAt } = first.getSyncSession()
   t.mock.method(Date, 'now', () => updatedAt + 1000)

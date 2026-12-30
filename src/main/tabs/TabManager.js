@@ -6,6 +6,7 @@ import { IpcChannels } from '../../constants.js'
 import { getFixedInternalRouteTitle } from '../../internalRoutes.js'
 import {
   clearTabSession,
+  renameSessionTabs,
   saveTabSession
 } from './TabSessionStore.js'
 import { tabPreviewStorage } from './TabPreviewStorage.js'
@@ -2812,6 +2813,13 @@ export class TabManager {
       restoreNavigationHistory ??= await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)
       const previousTabs = this.tabs
+      // A tab that plays a local file stays in its window, also after another device
+      // moved the page that was open in it before, which then needs an ID of its own.
+      const heldIds = sessionData.tabs.map(tab => tab.id).filter(id => {
+        const holder = previousTabs.has(id) ? undefined : TabManager.getManagerForTabId(id)?.tabs.get(id)
+        return holder !== undefined && isDeviceTab(holder)
+      })
+      sessionData = renameSessionTabs(sessionData, new Map(heldIds.map(id => [id, randomUUID()])))
       const syncedTabs = new Map()
       const removedTabs = new Set(previousTabs.values())
       /** Tabs that the user opened, or opened a page in, since the sync read them */
@@ -2868,11 +2876,8 @@ export class TabManager {
           const hasSavedTitle = savedTitle.trim().length > 0
           // createTab inserts into previousTabs through this.tabs. The synced
           // map and restored placement openers below replace that temporary order.
-          // A tab that plays a local file stays in its window, also after another device
-          // moved the page that was open in it before, which then needs an ID of its own.
-          const holder = syncedId === undefined ? undefined : TabManager.getManagerForTabId(syncedId)?.tabs.get(syncedId)
           tab = this.createTab({
-            id: holder && isDeviceTab(holder) ? undefined : syncedId,
+            id: syncedId,
             url: stripOneTimeTimestampFromUrl(tabData.url),
             title: hasSavedTitle ? savedTitle : undefined,
             isPinned: tabData.isPinned === true,
