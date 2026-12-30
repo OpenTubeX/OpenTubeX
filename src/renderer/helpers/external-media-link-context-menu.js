@@ -8,10 +8,12 @@ import { isHistoryEntryWatched } from './history'
 import { openElsewhereMenuItems } from './openElsewhereMenuItems'
 import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
+import { usesMobileContextSheet } from './buttonMenu'
+import { saveMediaAsWatched } from './markAsWatched'
 import { copyToClipboard, openExternalLink, openInternalPath, showToast } from './utils'
 import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { normalizeHttpUrl } from '../../sharedUtils'
+import { useMediaPlaylistSaving } from '../composables/useMediaPlaylistSaving'
 import { removeTrackingParameters } from '../../trackingParameters'
 
 /**
@@ -50,6 +52,7 @@ export function showHistoryUpdateFailed(t) {
 export function unwatchMenuItem(historyId, historyEntry, thumbnail, t) {
   return {
     label: t('Video.Unmark As Watched'),
+    actionId: 'history',
     icon: ['fas', 'eye-slash'],
     run: async () => {
       // Like the cards, which keep the progress when it counts as watched by itself.
@@ -87,14 +90,30 @@ export function removeFromHistoryMenuItem(historyId, thumbnail, t) {
 }
 
 /**
- * Runs an action with the media's playlist entry, from its feed, the history
- * or yt-dlp, or reports that it didn't load. Like for video links, an action
- * whose details load after a profile switch is dropped.
+ * The quick bookmark toggle, such as Watch Later, for the bottom sheets of
+ * phones. Elsewhere it is a button on thumbnails.
+ * @param {string} historyId
+ * @param {string | null} thumbnail the image the toast shows
+ * @param {() => Promise<object | null>} loadEntry
+ * @returns {object[]}
+ */
+export function quickBookmarkMenuItems(historyId, thumbnail, loadEntry) {
+  if (!usesMobileContextSheet()) return []
+  const saving = useMediaPlaylistSaving(() => ({ videoId: historyId }), () => thumbnail, loadEntry)
+  return saving.quickBookmarkEnabled.value
+    ? [{ label: saving.quickBookmarkLabel.value, icon: saving.quickBookmarkIcon.value, run: saving.toggleQuickBookmark }]
+    : []
+}
+
+/**
+ * Loads the media's playlist entry, from its feed, the history or yt-dlp, or
+ * reports that it didn't load. Like for video links, an entry that loads after
+ * a profile switch is dropped.
  * @param {string} url
  * @param {(key: string) => string} t
- * @param {(entry: object) => unknown} action
+ * @returns {Promise<object | null>}
  */
-async function withMedia(url, t, action) {
+export async function loadMediaLinkEntry(url, t) {
   const scope = getDataScope()
   let entry
   try {
@@ -104,27 +123,35 @@ async function withMedia(url, t, action) {
   } catch (error) {
     console.error('Unable to load media information for a link', error)
   }
-  if (scope !== getDataScope()) return
+  if (scope !== getDataScope()) return null
   // yt-dlp found a live stream, which playlists and the history don't keep
-  if (!entry) {
-    showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  await action(entry)
+  if (!entry) showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
+  return entry ?? null
 }
 
 /**
- * Like opening it on the media page, marking a feed item as watched also marks
- * it as seen, in every feed that has it.
  * @param {string} url
+ * @param {(key: string) => string} t
+ * @param {(entry: object) => unknown} action
  */
-async function markFeedItemSeen(url) {
-  if (!store.getters.getEnableRssFeeds) return
-  const { rssFeedItems, setRssFeedItemsSeen } = await import('./rssFeeds')
-  // Feeds save their addresses normalized, while links keep their spelling
-  const href = normalizeHttpUrl(url)
-  const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
-  if (newItems.length > 0) setRssFeedItemsSeen(newItems, true)
+async function withMedia(url, t, action) {
+  const entry = await loadMediaLinkEntry(url, t)
+  if (entry) await action(entry)
+}
+
+/**
+ * @param {string} url
+ * @param {(key: string) => string} t
+ * @param {boolean} [fully] whether it also counts as played to its end
+ */
+export function markMediaLinkAsWatched(url, t, fully = false) {
+  return withMedia(url, t, async (entry) => {
+    if (!await saveMediaAsWatched(url, entry, fully)) {
+      showHistoryUpdateFailed(t)
+      return
+    }
+    showToast({ message: t('Video.Video has been marked as watched'), image: entry.thumbnail || null, icon: ['fas', 'eye'] })
+  })
 }
 
 /**
@@ -132,10 +159,10 @@ async function markFeedItemSeen(url) {
  * cards and of video links.
  * @param {ExternalMediaLink} media
  * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
- * @param {{ morphFrom?: Element | null }} [options] the link, which morphs into new tabs
+ * @param {{ morphFrom?: Element | null, hasPlaylistButton?: boolean }} [options] see `getVideoLinkMenuItems`
  * @returns {object[]}
  */
-export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avatar = null }, { t, locale }, { morphFrom = null } = {}) {
+export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avatar = null }, { t, locale }, { morphFrom = null, hasPlaylistButton = false } = {}) {
   const historyId = /** @type {string} */ (getExternalMediaHistoryId(externalUrl))
   const historyEntry = store.getters.getHistoryCacheById[historyId]
   const thumbnail = historyEntry?.thumbnail || null
@@ -163,15 +190,15 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
     }
     items.push(
       { type: 'separator' },
-      { label: t('Video.Play Next'), shortLabel: t('Video.Play Next'), quickAction: true, icon: ['fas', 'play-next'], run: () => addToQueue(true) },
-      { label: t('Video.Add to Queue'), shortLabel: t('Video.Queue'), quickAction: true, icon: ['fas', 'add-to-queue'], run: () => addToQueue(false) }
+      { label: t('Video.Play Next'), actionId: 'playNext', shortLabel: t('Video.Play Next'), quickAction: true, icon: ['fas', 'play-next'], run: () => addToQueue(true) },
+      { label: t('Video.Add to Queue'), actionId: 'addToQueue', shortLabel: t('Video.Queue'), quickAction: true, icon: ['fas', 'add-to-queue'], run: () => addToQueue(false) }
     )
-    if (!isLive && !store.getters.getHidePlaylists) {
+    if (!isLive && !hasPlaylistButton && !store.getters.getHidePlaylists) {
       items.push({
         label: t('User Playlists.Add to Playlist'),
         icon: store.getters.getPlaylistVideoCounts.has(historyId) ? ['fac', 'playlist-check'] : ['fac', 'playlist-add'],
         run: () => withMedia(externalUrl, t, entry => store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: [entry] }))
-      })
+      }, ...quickBookmarkMenuItems(historyId, thumbnail, () => loadMediaLinkEntry(externalUrl, t)))
     }
     items.push({ type: 'separator' })
   }
@@ -182,37 +209,9 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
     } else {
       items.push({
         label: t('Video.Mark As Watched'),
+        actionId: 'history',
         icon: ['fas', 'eye'],
-        run: () => withMedia(externalUrl, t, async (entry) => {
-          // Startup may not have read the history yet, and the record keeps its details
-          try {
-            await store.dispatch('ensureHistoryEntries', [historyId])
-          } catch (error) {
-            console.error(error)
-            showHistoryUpdateFailed(t)
-            return
-          }
-          const latestEntry = store.getters.getHistoryCacheById[historyId]
-          // Like feed item cards, the record keeps its details and only gains them when it has none.
-          const saved = await store.dispatch('updateHistory', {
-            ...entry,
-            description: '',
-            isLive: false,
-            isUpcoming: false,
-            ...latestEntry,
-            lengthSeconds: latestEntry?.lengthSeconds > 0 ? latestEntry.lengthSeconds : entry.lengthSeconds,
-            watchProgress: latestEntry?.watchProgress ?? 0,
-            isWatched: true,
-            timeWatched: latestEntry?.timeWatched ?? Date.now(),
-            type: 'video'
-          })
-          if (saved === false) {
-            showHistoryUpdateFailed(t)
-            return
-          }
-          await markFeedItemSeen(externalUrl)
-          showToast({ message: t('Video.Video has been marked as watched'), image: entry.thumbnail || null, icon: ['fas', 'eye'] })
-        })
+        run: () => markMediaLinkAsWatched(externalUrl, t)
       })
     }
     if (historyEntry) items.push(removeFromHistoryMenuItem(historyId, thumbnail, t))
@@ -220,6 +219,7 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download'),
+      actionId: 'download',
       target: () => ({ externalUrl, title: displayTitle, thumbnail }),
       customize: () => { videoLinkDownloadPrompt.value = { externalUrl, title: displayTitle, thumbnail } },
       t,
@@ -232,9 +232,10 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
   const outsideUrl = removeTrackingParameters(externalUrl)
   if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
   items.push(
-    { label: t('Share.Copy Link'), icon: ['fas', 'link'], run: () => copyToClipboard(outsideUrl) },
+    { label: t('Share.Copy Link'), actionId: 'copyYoutube', icon: ['fas', 'link'], run: () => copyToClipboard(outsideUrl) },
     {
       label: platform ? t('Platforms.Open Website', { platform: platform.name }) : t('Share.Open Link'),
+      actionId: 'openYoutube',
       icon: (platform && PLATFORM_ICONS[platform.id]) ?? ['fas', 'up-right-from-square'],
       run: () => openExternalLink(outsideUrl)
     }

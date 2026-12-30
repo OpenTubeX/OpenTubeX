@@ -1,10 +1,11 @@
 import { registerPluginOnce } from './capacitorPlugins'
 
 /**
- * The native queue of the system share menu's entries that run without
- * opening the app. Android hands them to the app's renderer, or to a hidden
- * one while the app is closed. The iOS share extension cannot run the app's
- * code, so the app runs them once it opens.
+ * The native queue of the system share menu's entries, and of the buttons on
+ * Android's upload notifications, that run without opening the app. Android
+ * hands them to the app's renderer, or to a hidden one while the app is
+ * closed. The iOS share extension cannot run the app's code, so the app runs
+ * them once it opens.
  */
 const ShareQueue = process.env.IS_CAPACITOR
   ? registerPluginOnce(process.env.IS_IOS ? 'IOSShare' : 'AndroidShare')
@@ -17,6 +18,8 @@ const ShareQueue = process.env.IS_CAPACITOR
  * @property {string} text
  * @property {string | null} [scope] The data scope of the profile the app
  *   showed when the action was queued, see `shareActionScope`.
+ * @property {boolean} [fromNotification] true on Android when a button of a
+ *   notification queued it.
  * @property {boolean} [runsHidden] false on Android once hidden renderers used
  *   up their attempts at it, which leaves it to the app.
  */
@@ -29,8 +32,9 @@ let drainAgain = false
  * Runs the queued actions one at a time until none that `accepts` is left;
  * the others stay queued. A call while they run checks the queue again
  * afterwards, with the first call's functions.
- * @param {(entry: QueuedShareAction) => Promise<string | null>} run Returns
- *   the message the native side shows, as Android shows them as system toasts.
+ * @param {(entry: QueuedShareAction) => Promise<string | null | false>} run
+ *   Returns the message the native side shows, as Android shows them as system
+ *   toasts, or false to leave the action queued, which `accepts` then rejects.
  * @param {(entry: QueuedShareAction) => boolean} [accepts]
  * @returns {Promise<void>}
  */
@@ -60,6 +64,7 @@ export function drainShareActions(run, accepts = () => true) {
           }
           console.error('Unable to run a shared action', error)
         }
+        if (message === false) continue
         await ShareQueue.completeAction({ id: entry.id, ...(message ? { message } : {}) })
       }
       if (actions.length > 0 && !interrupted) drainAgain = true
@@ -95,8 +100,9 @@ export async function onShareActionsQueued(callback) {
  * Tells the native side which entries the share menu offers: the playlist
  * entry's label follows the chosen playlist, and downloads can be off. The
  * iOS share extension shows the playlist's name. Actions queued afterwards
- * run in `scope`, the active profile's data scope.
- * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null }} configuration
+ * run in `scope`, the active profile's data scope. Android also takes the
+ * labels of the buttons on upload notifications, once the playlists loaded.
+ * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null, notificationLabels?: ReturnType<typeof import('./systemNotificationActionLabels').systemNotificationActionLabels> }} configuration
  */
 export function configureShareActions(configuration) {
   ShareQueue?.configureActions(configuration).catch(error => {

@@ -4,10 +4,9 @@ import { effectScope, ref, shallowRef } from 'vue'
 import { useEarlyHistoryEntries } from '../../renderer/composables/useEarlyHistoryEntries'
 import { addAndroidNotificationsQueuedListener } from '../../renderer/helpers/androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from '../../renderer/helpers/capacitorNotificationHistory'
-import { getExternalMediaHistoryId } from '../../renderer/helpers/externalMediaHistory'
 import { getHistoryEntryProgress } from '../../renderer/helpers/history'
 import { initializeCapacitorLiveReminderActions } from '../../renderer/helpers/liveReminders'
-import { collectNotificationHistory, getNotificationTabTitle, NOTIFICATION_KIND_ICONS, openNotificationEntry, showInAppNotification } from '../../renderer/helpers/notificationHistory'
+import { collectNotificationHistory, getNotificationHistoryId, getNotificationTabTitle, NOTIFICATION_KIND_ICONS, openNotificationEntry, showInAppNotification } from '../../renderer/helpers/notificationHistory'
 import { getRelativeTimeFromDate } from '../../renderer/helpers/utils'
 import store from '../../renderer/store/index'
 import { getLocalNotificationTarget, VIEW_NOTIFICATION_PATHS } from '../../notificationHistory'
@@ -52,12 +51,6 @@ async function change(pending, ids, save) {
   }
 }
 
-/** @param {any} entry @returns {string | null} the history record of what the notification is about */
-function historyId(entry) {
-  if (entry.kind === 'feed-item') return getExternalMediaHistoryId(entry.query?.url)
-  return entry.kind === 'video' || entry.kind === 'short' ? entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1] ?? null : null
-}
-
 export const notificationSlices = {
   'shell.unread': () => ({
     count: entries.value.length,
@@ -82,7 +75,7 @@ function pageUrl({ path, query }) {
 function list() {
   const showsThumbnails = store.getters.getThumbnailPreference !== 'hidden'
   return entries.value.map(entry => {
-    const id = historyId(entry)
+    const id = getNotificationHistoryId(entry)
     return {
       id: entry.id,
       icon: iconName(/** @type {any} */ (NOTIFICATION_KIND_ICONS)[entry.kind]) ?? 'bell',
@@ -99,7 +92,7 @@ function list() {
 }
 
 export async function startNotifications() {
-  effectScope(true).run(() => useEarlyHistoryEntries(() => entries.value.map(historyId)))
+  effectScope(true).run(() => useEarlyHistoryEntries(() => entries.value.map(getNotificationHistoryId)))
   setEntries(await history.list())
   history.onUpdated((/** @type {Entry[]} */ next) => {
     const known = new Set(entries.value.map(entry => entry.id))

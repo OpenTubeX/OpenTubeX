@@ -96,12 +96,12 @@ public class AndroidSharePluginTest {
         for (int i = 0; i < leftover.length(); i++) {
             ShareActions.remove(context, leftover.getJSONObject(i).getString("id"));
         }
-        assertFalse(ShareActions.add(context, "delete", "https://youtu.be/abcdefghijk"));
-        assertFalse(ShareActions.add(context, ShareActions.QUEUE, ""));
+        assertFalse(ShareActions.add(context, "delete", "https://youtu.be/abcdefghijk", false));
+        assertFalse(ShareActions.add(context, ShareActions.QUEUE, "", false));
         // Actions run in the data of the profile the app showed when they were queued.
         ShareActions.setScope(context, "separate-profile");
         try {
-            assertTrue(ShareActions.add(context, ShareActions.QUEUE, "https://youtu.be/abcdefghijk"));
+            assertTrue(ShareActions.add(context, ShareActions.QUEUE, "https://youtu.be/abcdefghijk", false));
         } finally {
             ShareActions.setScope(context, null);
         }
@@ -125,7 +125,7 @@ public class AndroidSharePluginTest {
         assertFalse(ShareActions.beginHiddenAttempt(context));
         assertFalse(ShareActions.list(context).getJSONObject(0).getBoolean("runsHidden"));
         // So does one that a later share starts.
-        assertTrue(ShareActions.add(context, ShareActions.FAVORITES, "https://youtu.be/abcdefghijk"));
+        assertTrue(ShareActions.add(context, ShareActions.FAVORITES, "https://youtu.be/abcdefghijk", false));
         assertTrue(ShareActions.beginHiddenAttempt(context));
         JSONArray queued = ShareActions.list(context);
         assertEquals(2, queued.length());

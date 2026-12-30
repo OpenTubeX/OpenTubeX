@@ -16,8 +16,9 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 /**
- * The actions that the system share menu's entries queue, such as saving a
- * video to Favorites, until a renderer ran them. They survive the process, so
+ * The actions that the system share menu's entries and the buttons of upload
+ * notifications queue, such as saving a video to Favorites, until a renderer
+ * ran them. They survive the process, so
  * the app runs those a hidden renderer could not finish once it opens.
  */
 final class ShareActions {
@@ -25,6 +26,8 @@ final class ShareActions {
     static final String PLAYLIST = "playlist";
     static final String QUEUE = "queue";
     static final String DOWNLOAD = "download";
+    /** Marks the video as watched, only from upload notifications */
+    static final String WATCHED = "watched";
     // Each share menu entry is an alias of ShareActionActivity.
     static final Map<String, String> ALIASES = Map.of(
         ".ShareToFavoritesActivity", FAVORITES,
@@ -39,6 +42,7 @@ final class ShareActions {
     private static final String PREFERENCES = "share-actions";
     private static final String ACTIONS_KEY = "actions";
     private static final String SCOPE_KEY = "scope";
+    private static final String NOTIFICATION_LABELS_KEY = "notificationLabels";
     // Shared text longer than this is no link someone shared on purpose.
     private static final int MAXIMUM_TEXT_LENGTH = 16 * 1024;
 
@@ -52,8 +56,12 @@ final class ShareActions {
         return name.startsWith(prefix) ? ALIASES.get(name.substring(prefix.length())) : null;
     }
 
-    static synchronized boolean add(Context context, String action, String text) {
-        if (!ALIASES.containsValue(action) || text == null || text.isEmpty() || text.length() > MAXIMUM_TEXT_LENGTH) return false;
+    /**
+     * @param fromNotification whether a button of a notification queued it, whose failure the user
+     *     may not see, as the open notification shade covers toasts. The app then tries it again.
+     */
+    static synchronized boolean add(Context context, String action, String text, boolean fromNotification) {
+        if (!(ALIASES.containsValue(action) || WATCHED.equals(action)) || text == null || text.isEmpty() || text.length() > MAXIMUM_TEXT_LENGTH) return false;
         JSONArray actions = read(context);
         String id = UUID.randomUUID().toString();
         try {
@@ -63,6 +71,7 @@ final class ShareActions {
                 .put("id", id)
                 .put("action", action)
                 .put("text", text)
+                .put("fromNotification", fromNotification)
                 .put("scope", scope == null ? JSONObject.NULL : scope)
                 .put("hiddenAttempts", 0));
         } catch (JSONException error) {
@@ -90,6 +99,7 @@ final class ShareActions {
                     .put("id", action.optString("id"))
                     .put("action", action.optString("action"))
                     .put("text", action.optString("text"))
+                    .put("fromNotification", action.optBoolean("fromNotification"))
                     .put("scope", action.isNull("scope") ? JSONObject.NULL : action.optString("scope"))
                     .put("runsHidden", action.optInt("hiddenAttempts") <= MAXIMUM_HIDDEN_ATTEMPTS));
             } catch (JSONException ignored) { }
@@ -180,6 +190,20 @@ final class ShareActions {
     static synchronized void setScope(Context context, String scope) {
         SharedPreferences.Editor editor = preferences(context).edit();
         (scope == null || scope.isEmpty() ? editor.remove(SCOPE_KEY) : editor.putString(SCOPE_KEY, scope)).commit();
+    }
+
+    /** Remembers the labels of the buttons on upload notifications, by their action. */
+    static void setNotificationLabels(Context context, JSONObject labels) {
+        preferences(context).edit().putString(NOTIFICATION_LABELS_KEY, labels.toString()).apply();
+    }
+
+    /** @return the translated labels by action, empty until the app has told them */
+    static JSONObject notificationLabels(Context context) {
+        try {
+            return new JSONObject(preferences(context).getString(NOTIFICATION_LABELS_KEY, "{}"));
+        } catch (JSONException error) {
+            return new JSONObject();
+        }
     }
 
     /**

@@ -4,24 +4,20 @@ import { getDataScope } from '../../datastores/handlers/index'
 import { dataScopeLoading } from './sync-data-scope'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { configureShareActions, drainShareActions, onShareActionsQueued } from './shareActionQueue'
+import { ACTION_ICONS } from './shareActionIcons'
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
 import { getSharePlaylistId } from './sharePlaylist'
-
-const ACTION_ICONS = {
-  favorites: ['fas', 'heart'],
-  playlist: ['fas', 'bookmark'],
-  queue: ['fas', 'queue'],
-  download: ['fas', 'download'],
-}
+import { systemNotificationActionLabels } from './systemNotificationActionLabels'
 
 // The actions that change a profile's data; downloads and opening a link run
 // in any profile.
-const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
+const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue', 'watched'])
 
 /**
- * Runs the actions that the system share menu queued, now and whenever it
- * queues more, and keeps the menu's entries in line with the settings. Actions
- * for another profile's data wait until the app shows that profile.
+ * Runs the actions that the system share menu and the buttons of Android's
+ * upload notifications queued, now and whenever they queue more, and keeps the
+ * entries and buttons in line with the settings. Actions for another profile's
+ * data wait until the app shows that profile.
  * @param {(text: string) => Promise<void>} openSharedText Opens the shared
  *   link like the "OpenTubeX" entry, for the iOS share extension's Open action.
  * @returns {Promise<() => void>} stops it
@@ -63,7 +59,11 @@ export async function initializeAppShareActions(openSharedText) {
   // The iOS share extension shows the playlist's name.
   const playlistEntry = () => {
     const playlistId = getSharePlaylistId()
-    return { watchLater: playlistId === 'watchLater', playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '' }
+    return {
+      watchLater: playlistId === 'watchLater',
+      playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '',
+      notificationLabels: systemNotificationActionLabels(),
+    }
   }
   const stopWatching = store.watch(() => {
     const ready = store.getters.getPlaylistsReady

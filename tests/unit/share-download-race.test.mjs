@@ -16,6 +16,10 @@ const store = {
     getYtDlpSelectedTemplate: 'video:best',
     getYtDlpDownloadCustomArgs: '',
     getEnableDownloads: true,
+    getHistoryCacheById: {},
+    getVideoCache: {},
+    getShortsCache: {},
+    getLiveCache: {},
   },
   dispatch: async (action, payload) => action === 'getYoutubeUrlInfo' ? { urlType: 'video', videoId: payload.slice(-11) } : true,
   commit: () => {},
@@ -28,7 +32,6 @@ const [{ startTemplateDownload }, { runShareAction }] = await loadModules([
   store,
   i18n: { global: { t: key => key, locale: { value: 'en-US' } } },
   showToast: toast => toasts.push(toast.message),
-  loadVideoMetadata: async videoId => ({ videoId, title: 'Shared video' }),
   supportsYtDlp: true,
   isAndroidBackgroundRenderer: false,
   DOWNLOADS_NEED_FOLDER: false,
@@ -42,7 +45,7 @@ const [{ startTemplateDownload }, { runShareAction }] = await loadModules([
     },
     ytDlpListDownloads: async () => [],
   },
-})
+}, { modules: { 'src/renderer/helpers/videoMetadata.js': { loadVideoMetadata: async videoId => ({ videoId, title: 'Shared video' }) } } })
 
 test('a shared video that the download menu is starting is not downloaded twice', async () => {
   let answer

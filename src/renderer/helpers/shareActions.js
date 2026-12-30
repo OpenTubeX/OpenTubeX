@@ -3,24 +3,28 @@ import i18n from '../i18n/index'
 import { extractSharedMediaLink, extractSharedYoutubeLink } from './sharedYoutubeLink'
 import { playlistTakesVideo, savedVideoRoute } from './externalMediaHistory'
 import { loadSharedMediaEntry } from './sharedMediaEntry'
-import { loadVideoMetadata } from './videoMetadata'
 import { claimDownloadStart, downloadStartedMessage, downloadWithTemplate, findActiveDownload } from './templateDownloads'
 import { downloadStartFailedMessage } from './downloadErrors'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { getSharePlaylistId } from './sharePlaylist'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
+import { canMarkHistoryEntryAsWatched } from './history'
+import { saveMediaAsWatched, saveVideoAsWatched } from './markAsWatched'
+import { loadVideoDetails } from './videoDetails'
 import { ytDlp } from './ytDlp'
+import { getNotificationOpenFeedItem } from '../../notificationHistory'
 import { isVideoId } from '../../sharedUtils'
 
 /**
  * What the entries of the system share menu do with a shared video, besides
- * opening it in the app.
- * @typedef {'favorites' | 'playlist' | 'queue' | 'download'} ShareAction
+ * opening it in the app, and what the buttons of system notifications do with
+ * the announced one, see `systemNotificationActionLabels`.
+ * @typedef {'favorites' | 'playlist' | 'queue' | 'download' | 'watched'} ShareAction
  */
 
 /** @type {ReadonlySet<string>} */
-export const SHARE_ACTIONS = new Set(['favorites', 'playlist', 'queue', 'download'])
+export const SHARE_ACTIONS = new Set(['favorites', 'playlist', 'queue', 'download', 'watched'])
 
 /**
  * The data scope that a queued action runs in: the one of the profile the app
@@ -36,10 +40,10 @@ export function shareActionScope(scope) {
 }
 
 /**
- * Runs an action of the system share menu on the shared text, without asking
- * anything, as the app may not be visible.
+ * Runs an action of the system share menu or a system notification on the
+ * shared text, without asking anything, as the app may not be visible.
  * @param {ShareAction} action
- * @param {string} text
+ * @param {string} text a notification about a feed item gives the address that opens it
  * @param {AbortSignal} signal
  * @param {() => boolean} [canWrite] Whether the app still shows the action's
  *   profile. Checked right before it writes, as the user can switch profiles
@@ -50,6 +54,8 @@ export function shareActionScope(scope) {
  */
 export async function runShareAction(action, text, signal, canWrite = () => true) {
   const { t, locale } = i18n.global
+  const feedItem = getNotificationOpenFeedItem(text)
+  if (feedItem) return runExternalMediaShareAction(action, feedItem.query.url, signal, canWrite, { feedPages: true })
   const url = extractSharedYoutubeLink(text)
   let info = null
   try {
@@ -72,7 +78,7 @@ export async function runShareAction(action, text, signal, canWrite = () => true
 
   let video
   try {
-    video = await loadVideoMetadata(info.videoId, signal)
+    video = await loadVideoDetails(info.videoId, action === 'watched', signal)
   } catch (error) {
     signal.throwIfAborted()
     console.error('Unable to load the shared video', error)
@@ -88,6 +94,12 @@ export async function runShareAction(action, text, signal, canWrite = () => true
 
   if (action === 'download') {
     return startShareDownload(video, t, locale.value)
+  }
+
+  if (action === 'watched') {
+    // A stream can have started again since the notification
+    if (!canMarkHistoryEntryAsWatched(video)) return { ok: false, message: t('Video.Live videos cannot be marked as watched') }
+    return watchedResult(await saveVideoAsWatched(info.videoId, video))
   }
 
   return saveSharedVideo(action, {
@@ -125,18 +137,28 @@ async function saveSharedVideo(action, videoData) {
 }
 
 /**
- * Saves or queues media from another site, which plays on the media page.
- * @param {'favorites' | 'playlist' | 'queue'} action
+ * @param {boolean} saved
+ * @returns {{ ok: boolean, message: string }}
+ */
+function watchedResult(saved) {
+  const { t } = i18n.global
+  return { ok: saved, message: saved ? t('Video.Video has been marked as watched') : t('Video.History could not be updated') }
+}
+
+/**
+ * Saves, queues or marks media from another site, which plays on the media page.
+ * @param {'favorites' | 'playlist' | 'queue' | 'watched'} action
  * @param {string} url
  * @param {AbortSignal} signal
  * @param {() => boolean} canWrite
+ * @param {{ feedPages?: boolean }} [options] see `loadSharedMediaEntry`
  * @returns {Promise<{ ok: boolean, message: string }>}
  */
-async function runExternalMediaShareAction(action, url, signal, canWrite) {
+async function runExternalMediaShareAction(action, url, signal, canWrite, options) {
   const { t } = i18n.global
   let entry
   try {
-    entry = await loadSharedMediaEntry(url, signal)
+    entry = await loadSharedMediaEntry(url, signal, options)
   } catch (error) {
     signal.throwIfAborted()
     console.error('Unable to load the shared media', error)
@@ -152,6 +174,7 @@ async function runExternalMediaShareAction(action, url, signal, canWrite) {
     store.commit('addVideoToWatchQueue', { video: { ...entry, route: savedVideoRoute(entry.videoId) } })
     return { ok: true, message: t('Video.Added to Queue') }
   }
+  if (action === 'watched') return watchedResult(await saveMediaAsWatched(url, entry))
   return saveSharedVideo(action, entry)
 }
 

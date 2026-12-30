@@ -4,6 +4,8 @@ import { showsInAppNotifications } from '../../notificationModes'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
+import { getExternalMediaHistoryId } from './externalMediaHistory'
+import { isHistoryEntryWatched } from './history'
 import { collectFiredCapacitorReminders } from './liveReminders'
 import { getMediumVideoThumbnailUrl, openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
@@ -126,6 +128,26 @@ export function removeOverNotifications(isOver) {
  */
 function markSeenNotificationsRead(isSeen) {
   return updateNotifications(entry => !entry.read && isSeen(entry), id => notificationHistory.markRead(id))
+}
+
+/**
+ * The history record of the video or feed item that an entry announces.
+ * @param {import('../../notificationHistory').NotificationHistoryTarget} entry
+ * @returns {string | null}
+ */
+export function getNotificationHistoryId(entry) {
+  if (entry.kind === 'feed-item') return getExternalMediaHistoryId(entry.query?.url)
+  const videoId = entry.path.match(/^\/watch\/([\w-]{11})$/)?.[1]
+  return videoId && isNotificationAboutRoute(entry, entry.path) ? videoId : null
+}
+
+/**
+ * Marking videos as watched leaves nothing to announce about them.
+ * @param {string[]} historyIds
+ */
+export function removeWatchedVideoNotifications(historyIds) {
+  const watched = new Set(historyIds)
+  return removeOverNotifications(entry => watched.has(getNotificationHistoryId(entry) ?? ''))
 }
 
 /** @param {string} videoId */
@@ -263,6 +285,24 @@ export function showInAppNotification(entry) {
 let collecting = null
 let collectAgain = false
 
+/**
+ * The hidden Android renderer that runs the buttons of system notifications
+ * can't remove the entries of the videos it marked as watched.
+ * @param {import('../../notificationHistory').NotificationHistoryTarget[]} targets
+ */
+async function removeHandledWatchedNotifications(targets) {
+  const historyIds = targets.flatMap(target => getNotificationHistoryId(target) ?? [])
+  if (historyIds.length === 0) return
+  try {
+    await store.dispatch('ensureHistoryEntries', historyIds)
+  } catch (error) {
+    console.error('Failed to read the history of opened notifications', error)
+    return
+  }
+  const watched = historyIds.filter(id => isHistoryEntryWatched(store.getters.getHistoryCacheById[id]))
+  if (watched.length > 0) await removeWatchedVideoNotifications(watched)
+}
+
 async function collectOnce() {
   collectFiredCapacitorReminders()
   const { notifications, dismissed } = await takeAndroidUploadNotifications()
@@ -277,7 +317,10 @@ async function collectOnce() {
   // Android records system notifications the user opened or dismissed after
   // showing them, so their entries exist by now.
   const handled = dismissed.flatMap(({ feedType, id, live }) => getUploadTarget(feedType, id, live === true) ?? [])
-  if (handled.length > 0) capacitorNotificationHistory.markTargetsRead(handled)
+  if (handled.length > 0) {
+    capacitorNotificationHistory.markTargetsRead(handled)
+    await removeHandledWatchedNotifications(handled)
+  }
   // Notifications may have changed mode while Android handed the uploads over.
   if (!showsInAppNotifications(store.getters.getNotificationMode)) return
   for (const entry of entries) {

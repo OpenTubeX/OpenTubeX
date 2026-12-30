@@ -615,8 +615,24 @@ function runApp() {
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
   })
-  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl, getBackgroundWindow })
   const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
+
+  /** @type {Promise<BrowserWindow> | null} */
+  let openingBackgroundWindow = null
+  /**
+   * The window for what the app does on its own or from a notification, which
+   * can be hidden to the tray. Without one, the app opens one there, as it
+   * runs in the background.
+   * @returns {Promise<BrowserWindow | null>} null while the app quits
+   */
+  async function getBackgroundWindow() {
+    if (isQuitting) return null
+    const window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
+    if (window) return window
+    openingBackgroundWindow ??= createWindow({ startHidden: true }).finally(() => { openingBackgroundWindow = null })
+    return openingBackgroundWindow
+  }
 
   /** @param {string} url */
   function openNotificationUrl(url) {
@@ -679,10 +695,8 @@ function runApp() {
         const route = getTwitchLiveAutoplayRoute(login, streamId)
         // The streams play in background tabs, which the app has none of without tabs
         if (!route || isQuitting || !TabManager.areTabsEnabled()) return null
-        // A window hidden to the tray plays it too, and without one, the app
-        // opens one there, as it runs in the background
-        let window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
-        window ??= await createWindow({ startHidden: true })
+        const window = await getBackgroundWindow()
+        if (!window) return null
         const manager = TabManager.getForWindow(window.id)
         if (!manager) return null
         await manager.initialTabsCreated

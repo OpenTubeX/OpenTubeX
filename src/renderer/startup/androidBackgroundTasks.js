@@ -131,21 +131,33 @@ async function runShareActions(store) {
     throw new Error('Unable to load the profiles')
   }
   const signal = new AbortController().signal
+  const leftToApp = new Set()
   for (const scope of new Set(actions.map(entry => shareActionScope(entry.scope)))) {
     try {
       setDataScope(scope)
       await store.dispatch('loadWatchQueueScope', scope)
       await store.dispatch('grabAllPlaylists')
       if (!store.state.playlists.playlistsReady) throw new Error('Unable to load the playlists')
+      // Marking a video as watched reads its record, and the history before it writes.
+      store.commit('setHistoryDeferred', true)
       await drainShareActions(
-        async ({ action, text }) => (await runShareAction(action, text, signal)).message,
-        entry => runsHere(entry) && shareActionScope(entry.scope) === scope
+        async ({ id, action, text, fromNotification }) => {
+          const { ok, message } = await runShareAction(action, text, signal)
+          if (ok || !fromNotification) return message
+          // The notification is gone and its open shade hides toasts, so the
+          // app tries again, for example once it is online.
+          leftToApp.add(id)
+          return false
+        },
+        entry => runsHere(entry) && !leftToApp.has(entry.id) && shareActionScope(entry.scope) === scope
       )
     } finally {
       setDataScope(null)
       await store.dispatch('loadWatchQueueScope', null)
       store.commit('setAllPlaylists', [])
       store.commit('setPlaylistsReady', false)
+      store.commit('setHistoryCacheSorted', [])
+      store.commit('setHistoryCacheById', {})
     }
   }
 }

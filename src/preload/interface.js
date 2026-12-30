@@ -1288,6 +1288,21 @@ export default {
     record: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_RECORD, notification),
 
     /**
+     * Sets the labels of the buttons on system notifications about videos.
+     * @param {Partial<Record<import('../notificationHistory').NotificationAction, string>>} labels
+     */
+    configureActions: (labels) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, labels),
+
+    /** @returns {Promise<import('../main/notificationActions').QueuedNotificationAction[]>} what the pressed buttons do, for this window to run */
+    takeActions: () => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_TAKE),
+
+    /**
+     * @param {() => void} handler
+     * @returns {() => void}
+     */
+    onActionsQueued: handler => subscribe(IpcChannels.NOTIFICATION_ACTIONS_QUEUED, handler),
+
+    /**
      * Notifications read or removed on this device, for other devices.
      * @param {() => void} handler
      * @returns {() => void}

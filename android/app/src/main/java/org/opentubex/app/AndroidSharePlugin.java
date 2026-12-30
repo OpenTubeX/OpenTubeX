@@ -100,9 +100,12 @@ public class AndroidSharePlugin extends Plugin {
         boolean watchLater = Boolean.TRUE.equals(call.getBoolean("watchLater", true));
         boolean downloads = Boolean.TRUE.equals(call.getBoolean("downloads", true));
         String scope = call.getString("scope");
+        // Missing until the playlists loaded, which keeps the last ones.
+        JSObject notificationLabels = call.getObject("notificationLabels");
         Context context = getContext();
         CONFIGURATION.execute(() -> {
             ShareActions.setScope(context, scope);
+            if (notificationLabels != null) ShareActions.setNotificationLabels(context, notificationLabels);
             ShareActions.configure(context, watchLater, downloads);
         });
         call.resolve();

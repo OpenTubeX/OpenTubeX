@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel, setWindowSize, mainProfile } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel, setWindowSize, mainProfile, waitForAppReady } from '../../helpers/app.mjs'
 
 const shortcutModifier = process.platform === 'darwin' ? 'Meta' : 'Control'
 
@@ -74,8 +74,8 @@ const closedNotifications = ({ electronApp }) => electronApp.evaluate(() => (
  * Acts on a system notification as the user would.
  * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
  * @param {string} body
- * @param {'click' | 'close'} event
- * @param {{ reason?: string }} [details]
+ * @param {'click' | 'close' | 'action'} event
+ * @param {{ reason?: string, actionIndex?: number }} [details]
  */
 const emitSystemNotification = ({ electronApp }, body, event, details = {}) => electronApp.evaluate((_electron, { body, event, details }) => {
   globalThis.systemNotifications.find(notification => notification.body === body).emit(event, details)
@@ -281,6 +281,116 @@ test('read notifications can be cleared one at a time', async ({ app, page }) =>
   await expect(dropdown.getByRole('button', { name: 'Mark as read', exact: true })).toHaveCount(1)
   await expect.poll(async () => (await page.evaluate(() => window.ftElectron.notificationHistory.list())).map(entry => entry.body))
     .toStrictEqual([`Upload ${first}`])
+})
+
+test.describe('thumbnail buttons', () => {
+  test.use(withSettings({ extraThumbnailAction: 'history' }))
+
+  test('save videos to playlists, and marking one as watched clears its notification', async ({ app, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mockSystemNotifications(app)
+    const [first, second] = await announceUploads(page, ['b', 'a'])
+    // The details of partly watched videos load from the history instead of the network.
+    await page.evaluate(videoIds => Promise.all(videoIds.map(videoId => window.$store.dispatch('updateHistory', {
+      videoId,
+      title: `Upload ${videoId}`,
+      author: 'Alpha Channel',
+      authorId: '',
+      published: 1,
+      description: '',
+      viewCount: 1,
+      lengthSeconds: 100,
+      watchProgress: 10,
+      isWatched: false,
+      timeWatched: 1,
+      isLive: false,
+      type: 'video'
+    }))), [first, second])
+    const savedVideos = () => page.evaluate(() => window.$store.getters.getQuickBookmarkPlaylist.videos
+      .map(({ videoId, author, lengthSeconds }) => ({ videoId, author, lengthSeconds })))
+
+    await page.getByRole('button', { name: 'Notifications (2 unread)', exact: true }).click()
+    const dropdown = page.locator('.notificationCenterDropdown')
+    const rows = dropdown.locator('.notificationRow')
+    const newest = rows.filter({ hasText: `Upload ${second}` })
+    const playlistName = await page.evaluate(() => window.$store.getters.getQuickBookmarkPlaylist.playlistName)
+    await newest.hover()
+    await newest.getByRole('button', { name: `Add to ${playlistName}`, exact: true }).click()
+    await expect.poll(savedVideos).toStrictEqual([{ videoId: second, author: 'Alpha Channel', lengthSeconds: 100 }])
+
+    // The playlists open over the list, which stays open behind them.
+    await newest.getByRole('button', { name: 'Add to Playlist', exact: true }).click()
+    const playlist = page.getByRole('option', { name: playlistName })
+    await expect(playlist).toHaveAttribute('aria-selected', 'true')
+    await playlist.click()
+    await expect.poll(savedVideos).toStrictEqual([])
+    await page.keyboard.press('Escape')
+    await expect(playlist).toHaveCount(0)
+    await expect(rows).toHaveCount(2)
+
+    await newest.getByRole('button', { name: 'Mark As Watched', exact: true }).click()
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText(`Upload ${first}`)
+    await expect.poll(async () => (await page.evaluate(() => window.ftElectron.notificationHistory.list())).map(entry => entry.body))
+      .toStrictEqual([`Upload ${first}`])
+
+    // Leaving the playlists for the page closes both.
+    await rows.hover()
+    await rows.getByRole('button', { name: 'Add to Playlist', exact: true }).click()
+    await expect(playlist).toBeVisible()
+    await page.locator('#app').click({ position: { x: 5, y: 300 } })
+    await expect(playlist).toHaveCount(0)
+    await expect(dropdown).toHaveCount(0)
+  })
+})
+
+test('the buttons of system notifications act on their videos, also without a window', async ({ app, page }) => {
+  await mockSystemNotifications(app)
+  const [first, second, third] = await announceUploads(page, ['c', 'b', 'a'])
+  // The details load from the history instead of the network.
+  await page.evaluate(videoIds => Promise.all(videoIds.map(videoId => window.$store.dispatch('updateHistory', {
+    videoId,
+    title: `Upload ${videoId}`,
+    author: 'Alpha Channel',
+    authorId: '',
+    published: 1,
+    description: '',
+    viewCount: 1,
+    lengthSeconds: 100,
+    watchProgress: 10,
+    isWatched: false,
+    timeWatched: 1,
+    isLive: false,
+    type: 'video'
+  }))), [first, second, third])
+  await expect.poll(async () => (await shownNotifications(app)).length).toBe(3)
+  const buttons = await app.electronApp.evaluate(() => globalThis.systemNotifications[0].actions.map(({ text }) => text))
+  expect(buttons).toStrictEqual(['Watch Later', 'Add to Queue', 'Mark As Watched'])
+  const press = (videoId, label) => emitSystemNotification(app, `Upload ${videoId}`, 'action', { actionIndex: buttons.indexOf(label) })
+
+  await press(first, 'Mark As Watched')
+  await expect.poll(() => page.evaluate(id => {
+    const { isWatched, watchProgress } = window.$store.getters.getHistoryCacheById[id]
+    return { isWatched, watchProgress }
+  }, first)).toStrictEqual({ isWatched: true, watchProgress: 10 })
+  await expect.poll(async () => (await page.evaluate(() => window.ftElectron.notificationHistory.list())).map(({ body }) => body).sort()).toStrictEqual([`Upload ${second}`, `Upload ${third}`].sort())
+
+  // The app can run without a window, such as for background refreshes, and opens one for the button.
+  await page.evaluate(() => window.$store.dispatch('updateEnableClosedAppSubscriptionRefresh', true))
+  await expect.poll(() => app.electronApp.evaluate(({ app }) => app.getAppMetrics().some(process => process.name === 'Subscription refresh'))).toBe(true)
+  await Promise.all([
+    page.waitForEvent('close'),
+    app.electronApp.evaluate(({ BrowserWindow }) => { for (const window of BrowserWindow.getAllWindows()) window.destroy() })
+  ])
+  const opened = app.electronApp.waitForEvent('window')
+  await press(second, 'Mark As Watched')
+  await press(third, 'Mark As Watched')
+  const newPage = await opened
+  await waitForAppReady(newPage)
+  await expect.poll(() => newPage.evaluate(ids => ids.map(id => window.$store.getters.getHistoryCacheById[id]?.isWatched), [second, third]))
+    .toStrictEqual([true, true])
+  await expect.poll(() => newPage.evaluate(() => window.ftElectron.notificationHistory.list())).toStrictEqual([])
+  expect(await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(window => window.isVisible()))).toStrictEqual([false])
 })
 
 test('notifications appear in the app instead of the system while it is in use', async ({ app, page }) => {

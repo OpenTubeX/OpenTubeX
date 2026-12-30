@@ -23,7 +23,7 @@ public class ShareActionActivity extends Activity {
         String action = ShareActions.actionOf(this, intent.getComponent());
         CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
         if (action == null || text == null) return;
-        if (ShareActions.add(this, action, text.toString())) {
+        if (ShareActions.add(this, action, text.toString(), false)) {
             ShareActionWorker.enqueue(this);
             return;
         }
