@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createStore } from 'vuex'
-import { createSharedWatchQueue, createFileWatchQueue } from '../../src/main/watchQueue.js'
+import { createSharedWatchQueue, createFileWatchQueue, createScopedFileWatchQueues } from '../../src/main/watchQueue.js'
 import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/watch-queue.js'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
@@ -321,4 +321,15 @@ test('unsaved items stay in their window, where the shared ones move around them
   assert.deepEqual(ids(first), ['three', 'one', 'private', 'two'])
   assert.deepEqual(ids(second), ['three', 'one', 'two'])
   assert.deepEqual(await restored(), ['three', 'one', 'two'])
+})
+
+test('all queues include that of a profile no window has shown yet', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'opentubex-queue-test-'))
+  t.after(() => rm(directory, { recursive: true }))
+  const open = () => createScopedFileWatchQueues(directory, scope => `profile-${scope}`)
+  const add = (queues, videoId, scope) => queues.update({ type: 'addVideoToWatchQueue', payload: { video: { videoId } } }, scope)
+  await add(open(), 'other profile', 'other')
+  const restarted = open()
+  add(restarted, 'shared')
+  assert.deepEqual((await restarted.readAll()).map(item => item.videoId).toSorted(), ['other profile', 'shared'])
 })

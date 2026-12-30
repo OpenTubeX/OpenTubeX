@@ -226,7 +226,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
     })
     child.unref()
   } catch (error) {
-    console.error('Could not start the external player', error)
+    // The error also holds the arguments, which can name a local file
+    console.error('Could not start the external player', error.message)
     launchFailed = true
   }
 

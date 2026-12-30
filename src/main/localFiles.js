@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 
 import { IpcChannels } from '../constants'
-import { LOCAL_MEDIA_EXTENSIONS } from '../localFiles'
+import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS } from '../localFiles'
 import { handleTrusted } from './ipc'
 import { createLocalFileRegistry } from './localFileRegistry'
 import { getMainTranslator } from './mainTranslator'
@@ -40,7 +40,8 @@ async function handleChooseLocalFiles(event, { folder = false, multiple = true }
   return result.canceled ? null : await getLocalFiles().add(result.filePaths)
 }
 
-export function setupLocalFilesIpc() {
+/** @param {() => Promise<object[]>} readQueues the items in the watch queues of all profiles */
+export function setupLocalFilesIpc(readQueues) {
   handleTrusted(IpcChannels.LOCAL_FILES_CHOOSE, handleChooseLocalFiles, null, { requireFocus: true })
   // The preload script reads the paths from files that the user dropped
   handleTrusted(IpcChannels.LOCAL_FILES_ADD, (_event, paths) => Array.isArray(paths)
@@ -48,5 +49,8 @@ export function setupLocalFilesIpc() {
     : [], [])
   handleTrusted(IpcChannels.LOCAL_FILES_GET, (_event, id) => getLocalFiles().get(id), null)
   handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids) => getLocalFiles().remember(ids))
-  handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, (_event, ids) => getLocalFiles().keepOnly(ids))
+  handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, async (_event, ids) => {
+    const queued = (await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? [])
+    await getLocalFiles().keepOnly([...(Array.isArray(ids) ? ids : []), ...queued])
+  })
 }

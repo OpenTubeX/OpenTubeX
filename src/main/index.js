@@ -2255,7 +2255,7 @@ function runApp() {
   }, null, { requireFocus: true })
 
   setupYtDlpIpc({ updateSettingFromMain })
-  setupLocalFilesIpc()
+  setupLocalFilesIpc(watchQueues.readAll)
   handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
   handleTrusted(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod, null)
   handleTrusted(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod, null)

@@ -37,25 +37,40 @@ function createDesktopFiles() {
   }
 }
 
+/** Like the desktop app, a folder such as a whole disk opens some of its files only */
+const MAX_FOLDER_FILES = 1000
+const MAX_VISITED_ENTRIES = 200_000
+
+/** @param {(resolve: (value: any) => void, reject: (reason: unknown) => void) => void} read @param {any} unreadable */
+const readEntry = (read, unreadable) => new Promise(read).catch(() => unreadable)
+
 /**
- * @param {FileSystemEntry | null} entry
- * @returns {Promise<{ file: File, folder: string }[]>}
+ * The media files that the user dropped, and those in the folders.
+ * @param {(FileSystemEntry | null)[]} dropped
  */
-async function readDroppedEntry(entry) {
-  if (entry?.isFile) {
-    const file = await new Promise((resolve, reject) => /** @type {FileSystemFileEntry} */ (entry).file(resolve, reject))
-    return [{ file, folder: entry.fullPath.slice(0, -entry.name.length) }]
-  }
-  if (!entry?.isDirectory) return []
-  const reader = /** @type {FileSystemDirectoryEntry} */ (entry).createReader()
+async function readDroppedEntries(dropped) {
+  /** @type {{ file: File, folder: string }[]} */
   const files = []
-  // It returns some of the entries at a time, and none at the end
-  for (;;) {
-    /** @type {FileSystemEntry[]} */
-    const entries = await new Promise((resolve, reject) => reader.readEntries(resolve, reject))
-    if (entries.length === 0) return files
-    for (const child of entries) files.push(...await readDroppedEntry(child))
+  const entries = dropped.filter(entry => entry !== null)
+  let visited = 0
+  for (const entry of entries) {
+    if (entry.isDirectory) {
+      const reader = /** @type {FileSystemDirectoryEntry} */ (entry).createReader()
+      // It returns some of the entries at a time, and none at the end
+      while (visited < MAX_VISITED_ENTRIES) {
+        /** @type {FileSystemEntry[]} */
+        const children = await readEntry((resolve, reject) => reader.readEntries(resolve, reject), [])
+        if (children.length === 0) break
+        visited += children.length
+        entries.push(...children)
+      }
+    } else if (isLocalMediaFileName(entry.name)) {
+      /** @type {File | null} */
+      const file = await readEntry((resolve, reject) => /** @type {FileSystemFileEntry} */ (entry).file(resolve, reject), null)
+      if (file && files.push({ file, folder: entry.fullPath.slice(0, -entry.name.length) }) === MAX_FOLDER_FILES) break
+    }
   }
+  return files
 }
 
 /**
@@ -90,7 +105,7 @@ function createBrowserFiles() {
       input.click()
     }),
     // The browser empties the dropped items once the event ends, so this reads them first
-    drop: async ({ items }) => add((await Promise.all(Array.from(items, item => readDroppedEntry(item.webkitGetAsEntry())))).flat()),
+    drop: async ({ items }) => add(await readDroppedEntries(Array.from(items, item => item.webkitGetAsEntry()))),
     async open(id) {
       const file = held.get(id)
       if (!file) return null
