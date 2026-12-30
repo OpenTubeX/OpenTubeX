@@ -66,6 +66,7 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   hardwareKeyboardAttached: import('vue').Ref<boolean>,
  *   isLive: import('vue').Ref<boolean>,
  *   locale: import('vue').Ref<string>,
+ *   playbackEnded: import('vue').Ref<boolean>,
  *   props: { videoId: string, published: number, offline: boolean, sponsorBlockAutoSkipDisabled: boolean, sponsorBlockChannelWhitelisted: boolean, sponsorBlockInfoOpen: boolean },
  *   refreshSponsorBlockMarkers: () => void,
  *   resetAccumulatedSeek: () => void,
@@ -95,6 +96,7 @@ export function useSponsorBlockPlayback({
   hardwareKeyboardAttached,
   isLive,
   locale,
+  playbackEnded,
   props,
   refreshSponsorBlockMarkers,
   resetAccumulatedSeek,
@@ -310,7 +312,7 @@ export function useSponsorBlockPlayback({
    * @returns {number}
    */
   function getSponsorBlockPlaybackPosition() {
-    return video.value?.ended ? Infinity : video.value?.currentTime ?? 0
+    return playbackEnded.value ? Infinity : video.value?.currentTime ?? 0
   }
 
   function syncSponsorBlockPlaybackState() {

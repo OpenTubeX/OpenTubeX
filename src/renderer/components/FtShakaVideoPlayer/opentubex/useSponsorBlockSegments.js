@@ -33,6 +33,7 @@ export function useSponsorBlockSegments({
   container,
   video,
   isLive,
+  playbackEnded,
   getPlayer,
   getUi,
   playbackState,
@@ -193,6 +194,7 @@ export function useSponsorBlockSegments({
     hardwareKeyboardAttached,
     isLive,
     locale,
+    playbackEnded,
     props,
     refreshSponsorBlockMarkers,
     resetAccumulatedSeek: () => {
