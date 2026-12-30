@@ -10,6 +10,7 @@ import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
 import { usesMobileContextSheet } from './buttonMenu'
 import { saveMediaAsWatched } from './markAsWatched'
+import { hasCoarsePointer } from './touchScreen'
 import { copyToClipboard, openExternalLink, openInternalPath, showToast } from './utils'
 import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -90,15 +91,15 @@ export function removeFromHistoryMenuItem(historyId, thumbnail, t) {
 }
 
 /**
- * The quick bookmark toggle, such as Watch Later, for the bottom sheets of
- * phones. Elsewhere it is a button on thumbnails.
+ * The quick bookmark toggle, such as Watch Later, for phones and touch
+ * screens. Elsewhere it is a button on thumbnails.
  * @param {string} historyId
  * @param {string | null} thumbnail the image the toast shows
  * @param {() => Promise<object | null>} loadEntry
  * @returns {object[]}
  */
 export function quickBookmarkMenuItems(historyId, thumbnail, loadEntry) {
-  if (!usesMobileContextSheet()) return []
+  if (!usesMobileContextSheet() && !hasCoarsePointer()) return []
   const saving = useMediaPlaylistSaving(() => ({ videoId: historyId }), () => thumbnail, loadEntry)
   return saving.quickBookmarkEnabled.value
     ? [{ label: saving.quickBookmarkLabel.value, icon: saving.quickBookmarkIcon.value, run: saving.toggleQuickBookmark }]

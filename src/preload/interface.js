@@ -1290,11 +1290,15 @@ export default {
     /**
      * Sets the labels of the buttons on system notifications about videos.
      * @param {Partial<Record<import('../notificationHistory').NotificationAction, string>>} labels
+     * @param {string | null} scope the data scope the buttons act on
      */
-    configureActions: (labels) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, labels),
+    configureActions: (labels, scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, labels, scope),
 
-    /** @returns {Promise<import('../main/notificationActions').QueuedNotificationAction[]>} what the pressed buttons do, for this window to run */
-    takeActions: () => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_TAKE),
+    /**
+     * @param {string | null} scope the data scope this window shows
+     * @returns {Promise<import('../main/notificationActions').QueuedNotificationAction[]>} what the pressed buttons do, for this window to run
+     */
+    takeActions: (scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_TAKE, scope),
 
     /**
      * @param {() => void} handler

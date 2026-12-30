@@ -176,8 +176,9 @@ function formatFullDate(timestamp) {
 }
 
 const phoneLayout = usePhoneLayout()
-// Like on cards, phones and TVs show these in the menu instead.
-const showVideoActions = computed(() => !process.env.IS_CAPACITOR && !phoneLayout.value && !store.getters.getTvLayout)
+const coarsePointer = usePhoneLayout('(pointer: coarse)')
+// Phones, TVs and touch screens, whose fingers need larger buttons, show these in the menu instead.
+const showVideoActions = computed(() => !process.env.IS_CAPACITOR && !phoneLayout.value && !coarsePointer.value && !store.getters.getTvLayout)
 
 /** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
 function hasVideoActions(entry) {

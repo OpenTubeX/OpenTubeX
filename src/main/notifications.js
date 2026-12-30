@@ -25,12 +25,11 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDo
  * @param {string} options.rootAppUrl the app page that in-app routes open in
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
  * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
- * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow the window that runs the buttons of system notifications
+ * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for the buttons of system notifications when there is none
  */
 export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getBackgroundWindow }) {
   const notificationActions = createNotificationActions(async () => {
-    const window = await getBackgroundWindow()
-    window?.webContents.send(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+    if (await getBackgroundWindow()) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
   })
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
@@ -111,8 +110,8 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     // Like system notifications, the bell only keeps them while it shows.
     if (notification && showsInAppNotifications(notificationMode)) return notificationHistory.record(notification)
   })
-  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (_event, labels) => notificationActions.configure(labels))
-  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_TAKE, () => notificationActions.take(), [])
+  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (_event, labels, scope) => notificationActions.configure(labels, scope))
+  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_TAKE, (_event, scope) => notificationActions.take(scope), [])
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
     const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return

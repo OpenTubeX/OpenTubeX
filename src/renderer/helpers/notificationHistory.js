@@ -103,9 +103,11 @@ export function recordNotification(notification) {
 /**
  * @param {(entry: import('../../notificationHistory').NotificationHistoryEntry) => boolean} matches
  * @param {(id: string) => unknown} update
+ * @param {{ inBackground?: boolean }} [options] whether Android's hidden renderer
+ *   updates them too, which only knows the entries that the app collected
  */
-async function updateNotifications(matches, update) {
-  if (!supportsNotificationHistory || isAndroidBackgroundRenderer) return
+async function updateNotifications(matches, update, { inBackground = false } = {}) {
+  if (!supportsNotificationHistory || (isAndroidBackgroundRenderer && !inBackground)) return
   try {
     const entries = await notificationHistory.list()
     await Promise.all(entries.filter(matches).map(entry => update(entry.id)))
@@ -147,7 +149,8 @@ export function getNotificationHistoryId(entry) {
  */
 export function removeWatchedVideoNotifications(historyIds) {
   const watched = new Set(historyIds)
-  return removeOverNotifications(entry => watched.has(getNotificationHistoryId(entry) ?? ''))
+  // Android's hidden renderer finishes what the app didn't get to before it closed.
+  return updateNotifications(entry => watched.has(getNotificationHistoryId(entry) ?? ''), id => notificationHistory.remove(id), { inBackground: true })
 }
 
 /** @param {string} videoId */
@@ -286,8 +289,8 @@ let collecting = null
 let collectAgain = false
 
 /**
- * The hidden Android renderer that runs the buttons of system notifications
- * can't remove the entries of the videos it marked as watched.
+ * The hidden Android renderer can mark videos as watched before the app
+ * collects the notifications whose buttons did that.
  * @param {import('../../notificationHistory').NotificationHistoryTarget[]} targets
  */
 async function removeHandledWatchedNotifications(targets) {

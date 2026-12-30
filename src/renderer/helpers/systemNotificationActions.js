@@ -3,11 +3,13 @@ import { getDataScope } from '../../datastores/handlers/index'
 import { ACTION_ICONS } from './shareActionIcons'
 import { runShareAction } from './shareActions'
 import { systemNotificationActionLabels } from './systemNotificationActionLabels'
+import { dataScopeLoading } from './sync-data-scope'
 import { showToast } from './utils'
 
 /**
  * Runs what the buttons of the desktop's system notifications do, now and
- * whenever the main process hands this window more, and tells it their labels.
+ * whenever the main process has more for this window's profile, and tells it
+ * their labels.
  * Android runs them as shared actions, see `initializeAppShareActions`.
  * @returns {() => void} stops it
  */
@@ -35,19 +37,38 @@ export function startSystemNotificationActions() {
     else window.addEventListener('focus', show, { once: true, signal: controller.signal })
   }
 
+  /** The data scope this window shows, or undefined until its playlists loaded. */
+  function shownScope() {
+    const scope = store.getters.getActiveDataScope
+    return store.getters.getPlaylistsReady && scope === getDataScope() && dataScopeLoading() === null ? scope : undefined
+  }
+
   async function run() {
-    for (const entry of await notificationHistory.takeActions()) await runAction(entry)
+    // Runs the actions for the profile that a switch is loading.
+    dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) start() }).catch(() => {})
+    const scope = shownScope()
+    if (scope === undefined) return
+    for (const entry of await notificationHistory.takeActions(scope)) await runAction(entry)
   }
   const start = () => run().catch(error => console.error('Unable to run the notification actions', error))
 
+  /** Notifications act on the profile of the window used last. */
+  function configure() {
+    const { getPlaylistsReady, getActiveDataScope } = store.getters
+    // The labels include a playlist's name, so they wait for the playlists.
+    if (getPlaylistsReady) notificationHistory.configureActions(systemNotificationActionLabels(), getActiveDataScope)
+  }
+
   const stopListening = notificationHistory.onActionsQueued(start)
-  // The labels include a playlist's name, so they wait for the playlists.
+  window.addEventListener('focus', configure, { signal: controller.signal })
   const stopWatching = store.watch(
-    () => store.getters.getPlaylistsReady ? JSON.stringify(systemNotificationActionLabels()) : null,
-    labels => { if (labels) notificationHistory.configureActions(JSON.parse(labels)) },
+    () => JSON.stringify([store.getters.getPlaylistsReady, store.getters.getActiveDataScope, systemNotificationActionLabels()]),
+    () => {
+      configure()
+      start()
+    },
     { immediate: true }
   )
-  start()
   return () => {
     controller.abort()
     stopListening()

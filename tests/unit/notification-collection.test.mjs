@@ -110,6 +110,20 @@ test('videos that Android marked as watched without the app leave the list', asy
   assert.deepEqual(removed, [watched])
 })
 
+test('the hidden Android renderer removes entries that the app collected before it closed', async () => {
+  const { removeWatchedVideoNotifications, markVideoNotificationsRead } = await loadModule('src/renderer/helpers/notificationHistory.js', {
+    isAndroidBackgroundRenderer: true,
+    capacitorNotificationHistory: { list: async () => listed, remove: id => { removed.push(id) }, markRead: id => { markedRead.push(id) } },
+  })
+  removed.length = 0
+  markedRead.length = 0
+  listed = ['watchedfrom', 'openedvideo'].map(id => ({ id, kind: 'video', path: `/watch/${id}`, read: false }))
+  await removeWatchedVideoNotifications(['watchedfrom'])
+  await markVideoNotificationsRead('openedvideo')
+  assert.deepEqual(removed, ['watchedfrom'])
+  assert.deepEqual(markedRead, [])
+})
+
 test('uploads another device already dismissed show no toast', async () => {
   toasts.length = 0
   readElsewhere.add('sixth')

@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import store from '../store/index'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { canMarkHistoryEntryAsWatched } from './history'
@@ -14,8 +15,8 @@ async function findFeedVideo(videoId) {
   await store.dispatch('ensureFullSubscriptionCacheLoaded').catch(error => console.error(error))
   const { getVideoCache, getShortsCache, getLiveCache } = store.getters
   for (const cache of [getVideoCache, getShortsCache, getLiveCache]) {
-    for (const { videos } of Object.values(cache)) {
-      const video = videos?.find(video => video.videoId === videoId)
+    for (const { videos } of Object.values(toRaw(cache))) {
+      const video = toRaw(videos)?.find(video => video.videoId === videoId)
       if (!video) continue
       const { title, author, authorId, published, viewCount, lengthSeconds, liveNow, isLive, isUpcoming, isMusic } = video
       if (liveNow || isLive || isUpcoming || !title || !author || !authorId || !(lengthSeconds > 0) || !Number.isFinite(published)) continue
