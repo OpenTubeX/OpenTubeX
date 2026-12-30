@@ -131,7 +131,7 @@ internal fun SubscriptionsHeader(header: FeedsHeader?, tab: String?, status: Fee
     // Feeds that are still empty keep the row of the actions, so that switching feeds doesn't move the tabs, unless nothing is followed yet.
     val followsAnything = header?.followsAnything == true
     val hasActions = followsAnything || status.canCancel
-    val pageTabs = @Composable { modifier: Modifier -> HeaderTabs(tabs, tab, onTab, modifier, keys = TabKeys.ChooseBeside, dots = dots, onLongClick = { showFeedMenu(it, header) }) }
+    val pageTabs = @Composable { modifier: Modifier -> HeaderTabs(tabs, tab, onTab, modifier, keys = TabKeys.ChooseBeside, onLongClick = { showFeedMenu(it, header) }) }
 
     Column(Modifier.padding(start = 16.dp, top = TITLE_OFFSET, end = 16.dp, bottom = if (isNarrow) 10.dp else 12.dp)) {
         BoxWithConstraints {

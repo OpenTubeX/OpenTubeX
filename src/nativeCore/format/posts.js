@@ -148,7 +148,7 @@ export function formatPost(post, context, formatItem) {
       route: getters.getDisableChannelLinks || !post.authorId ? undefined : `/channel/${post.authorId}`,
     },
     date: post.publishedTime ? relativeText(post.publishedTime) : undefined,
-    isNew: getters.getShowNewSubscriptionFeedIndicators && isNewPost(post, context) && post.hideNewSubscriptionFeedIndicator !== true,
+    isNew: getters.getShowNewSubscriptionFeedIndicators && isNewPost(post, context) && !context.newFeed,
     post: {
       text,
       translation: translation ? { label: translation.label, loading: translation.loading } : undefined,

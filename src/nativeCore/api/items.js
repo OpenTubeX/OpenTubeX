@@ -41,15 +41,14 @@ export const itemsApi = {
   },
   /**
    * Opening an entry marks it as seen, unless its tab is incognito. A video
-   * does that itself once it plays.
+   * does that itself once it plays, and a post once its page opens.
    * @param {{ list: string, key: string, incognito?: boolean }} target
    */
-  'item.opened': async target => {
+  'item.opened': target => {
     const { data, context } = resolveTarget(target)
     if (context.incognito) return
     const { type, entry } = unwrapEntry(data, context)
-    if (type === 'community') await store.dispatch('markSubscriptionPostAsSeen', entry.postId)
-    else if (type === 'media' && entry.isNew === true) (context.setSeen ?? setRssFeedItemsSeen)([entry], true)
+    if (type === 'media' && entry.isNew === true) (context.setSeen ?? setRssFeedItemsSeen)([entry], true)
   },
   /** Switches between DeArrow's and the creator's title and thumbnail. @param {{ videoId: string }} input */
   'item.toggleDeArrow': ({ videoId }) => { toggleDeArrow(videoId) },

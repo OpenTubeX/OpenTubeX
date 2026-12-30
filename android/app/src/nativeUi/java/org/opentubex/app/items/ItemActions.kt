@@ -77,7 +77,8 @@ class ItemActions internal constructor(val navigator: Navigator, private val sco
     /** Opens the page of an entry. */
     fun open(item: ListItem, list: String? = null) {
         val route = item.route ?: return
-        if (item.isNew && list != null) act("item.opened", ItemTarget(list, item.key, navigator.isIncognito))
+        // Also without a dot, which the New feed leaves out. The pages of videos and posts mark those themselves.
+        if (item.type == "media" && list != null) act("item.opened", ItemTarget(list, item.key, navigator.isIncognito))
         navigator.open(Route(route), PagePreview(item.tabTitle ?: item.title, item.thumbnail, item.channel?.avatars?.firstOrNull()))
     }
 

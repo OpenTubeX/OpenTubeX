@@ -122,7 +122,7 @@ export function createNewFeed(_input, page) {
         newFeed: true,
         feedType: category,
         shorts: category === 'shorts',
-        overrides: { hideNewSubscriptionFeedIndicator: true, isInNewSubscriptionFeed: true, ...(category === 'shorts' ? { isShort: true } : {}) },
+        ...(category === 'shorts' ? { overrides: { isShort: true } } : {}),
       }),
     })
   }
