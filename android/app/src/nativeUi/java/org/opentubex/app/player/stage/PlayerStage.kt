@@ -1,5 +1,6 @@
 package org.opentubex.app.player.stage
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.player.controls.NavigationKeys
 import org.opentubex.app.player.controls.Shortcuts
 import org.opentubex.app.player.engine.PlayerController
+import org.opentubex.app.player.engine.cast.CastController
 import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.pages.PageState
 
@@ -106,6 +108,9 @@ object PlayerStage {
         PlayerSlot.glow = { Ambient.glow }
         PlayerSlot.exitFullscreen = { fullscreen.isActive.also { if (it) fullscreen.exit() } }
         PlayerSlot.position = { tabId -> WatchSessions.current?.takeIf { it.tabId == tabId }?.let { controller.position } ?: WatchSessions.handle(tabId)?.saved?.positionSeconds }
+        val cast = CastController.get(context.applicationContext as Application)
+        PlayerSlot.needsTab = { tabId -> WatchSessions.playingTab == tabId && (place == Place.Mini || place == Place.PictureInPicture || cast.state.value.isCasting) }
+        PlayerSlot.trimBuffer = controller::trimBuffer
         PlayerSlot.takesKeys = { slot != null && NavigationKeys.isOnPlayer }
         PlayerSlot.runShortcut = { Shortcuts.run(it) }
         PlayerSlot.restart = {

@@ -1,5 +1,7 @@
 package org.opentubex.app.shell.pages
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +51,9 @@ class PageState internal constructor(tabId: String, val key: String, route: Rout
 
     /** What the page does when it is pulled down. Without this, the tab reloads. The indicator shows until it returns. */
     var onRefresh: (suspend () -> Unit)? by mutableStateOf(null)
+
+    /** Whether the boxes to write in have text that the user has not sent yet. See [KeepDraft]. */
+    internal val drafts = HashMap<String, () -> Boolean>()
 
     /**
      * Focuses the page's own search, which finds more than the text in view, for
@@ -108,6 +113,18 @@ class PageState internal constructor(tabId: String, val key: String, route: Rout
 
 /** The page that a composable belongs to, or null in the settings, which have lists of their own. */
 val LocalPage = staticCompositionLocalOf<PageState?> { null }
+
+/**
+ * Keeps the tab loaded when memory runs short while the user has not sent what they wrote, also after the box has gone.
+ *
+ * @param key names the box. The latest one with the same name counts
+ */
+@Composable
+internal fun KeepDraft(key: String, hasDraft: () -> Boolean) {
+    // A panel beside a video in fullscreen is on no page itself, and belongs to the one below.
+    val page = LocalPage.current ?: TabStore.active?.let { PageStates.get(it.id, it.entry) } ?: return
+    SideEffect { page.drafts[key] = hasDraft }
+}
 
 private class PageNavigator(private val page: PageState) : Navigator {
     override val current: Route get() = page.route

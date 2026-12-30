@@ -25,6 +25,8 @@ import kotlinx.serialization.json.put
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.items.Effects
+import org.opentubex.app.shell.pages.KeepDraft
+import org.opentubex.app.shell.pages.LocalPage
 
 /** Threads that cross at once. Each brings its open replies along. */
 private const val PAGE = 25
@@ -246,6 +248,8 @@ class CommentsUi(val sessionId: String) : ViewModel() {
 @Composable
 fun rememberComments(sessionId: String): CommentsUi {
     val comments = viewModel(key = "comments:$sessionId") { CommentsUi(sessionId) }
+    // A docked panel has drafts of its own.
+    KeepDraft(if (LocalPage.current == null) "dockedComments" else "comments") { comments.drafts.values.any { it.text.isNotBlank() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(comments, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

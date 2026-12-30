@@ -5,6 +5,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.tCount
+import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.overlays.ShellOverlays
 
 private const val CHECK_INTERVAL_MS = 30_000L
@@ -31,7 +32,11 @@ internal object TabMemory {
     private suspend fun isAboveLimit(): Boolean {
         val threshold = Settings.get("autoUnloadMemoryThreshold", 50).takeIf { it in 10..90 } ?: 50
         val runtime = Runtime.getRuntime()
-        fun isAbove() = runtime.totalMemory() - runtime.freeMemory() >= runtime.maxMemory() / 100 * threshold
+        // Only the rest of the memory is for the tabs. The player fills up to 40% of all of it, whichever tabs are loaded.
+        fun isAbove(): Boolean {
+            val video = PlayerSlot.trimBuffer()
+            return runtime.totalMemory() - runtime.freeMemory() - video >= (runtime.maxMemory() - video) / 100 * threshold
+        }
         if (!isAbove()) return false
         // Much of that can be waiting for its collection.
         withContext(Dispatchers.Default) { runtime.gc() }

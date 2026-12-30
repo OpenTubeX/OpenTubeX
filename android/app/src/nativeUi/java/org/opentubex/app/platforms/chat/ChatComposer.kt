@@ -82,6 +82,7 @@ import org.opentubex.app.platforms.media.Divider
 import org.opentubex.app.platforms.media.MediaUi
 import org.opentubex.app.platforms.media.rememberMediaSlice
 import org.opentubex.app.design.press
+import org.opentubex.app.shell.pages.KeepDraft
 
 /** Twitch's longest message. */
 private const val MAX_LENGTH = 500
@@ -173,7 +174,12 @@ private fun MediaUi.suggest(suggestion: ChatSuggestion) = call("twitchChat.sugge
 @Composable
 private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, suggests: Boolean, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
     var field by remember { mutableStateOf(TextFieldValue("")) }
+    // The core has the text of every box of this chat, such as the one beside the video in fullscreen, but the last letters only after a moment.
+    KeepDraft("chat") { field.text.isNotBlank() || !composer?.text.isNullOrBlank() }
+    /** Of the text that the core wrote last. */
     var revision by remember { mutableIntStateOf(0) }
+    // Until the user types here, the box shows what the core has, which another box of this chat may have changed.
+    var isEdited by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val emoteField = remember { EmoteFieldState() }
@@ -185,9 +191,10 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
     // The text on its way, until the core has emptied the field.
     var sending by remember { mutableStateOf<String?>(null) }
     // What the core wrote: a mention, an emote, a message sent before, or nothing after sending.
-    LaunchedEffect(composer?.revision) {
-        if (composer == null || composer.revision == revision) return@LaunchedEffect
+    LaunchedEffect(composer?.revision, if (isEdited) null else composer?.text) {
+        if (composer == null || isEdited && composer.revision == revision) return@LaunchedEffect
         revision = composer.revision
+        isEdited = false
         emoteField.typingEnd = -1
         // Typing the same text again would be no change otherwise, such as after sending it.
         typed.value = null
@@ -234,7 +241,10 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
                     // IRC ends a message at a line break.
                     val text = next.text.replace('\n', ' ')
                     if (text.length > MAX_LENGTH && text.length > field.text.length) return@BasicTextField
-                    if (text != field.text) emoteField.typingEnd = if (text.length > field.text.length && next.selection.collapsed) next.selection.end else -1
+                    if (text != field.text) {
+                        isEdited = true
+                        emoteField.typingEnd = if (text.length > field.text.length && next.selection.collapsed) next.selection.end else -1
+                    }
                     field = withoutHalfEmotes(field.text, next.copy(text = text), emotes)
                     typed.value = field
                 },

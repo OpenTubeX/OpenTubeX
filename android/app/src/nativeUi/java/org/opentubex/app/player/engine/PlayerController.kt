@@ -103,6 +103,9 @@ class PlayerController private constructor(private val application: Application)
     /** The frequencies of the sound, for the music visualizer. */
     val spectrum: AudioSpectrum get() = engine.spectrum
 
+    /** See [PlayerLoadControl.trim]. */
+    internal fun trimBuffer(): Int = engine.loadControl.trim()
+
     private var video: LoadedVideo? = null
     private var loading: Job? = null
     private var hasLoaded = false
