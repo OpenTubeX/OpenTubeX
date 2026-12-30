@@ -177,7 +177,7 @@ private fun Filters(filters: DownloadFilters, columns: Int) = Column(Modifier.pa
     } }
 }
 
-/** A download, which a swipe can cancel, remove, queue or mark as watched, by the settings for thumbnails. */
+/** A download, which a swipe can cancel, remove, queue, save, share or mark as watched, by the settings for thumbnails. */
 @Composable
 private fun Download(item: ListItem, place: CardPlace, actions: ItemActions, isNarrow: Boolean) {
     val row = item.download ?: return

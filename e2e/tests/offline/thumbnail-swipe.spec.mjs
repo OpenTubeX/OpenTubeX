@@ -116,6 +116,31 @@ for (const surface of ['history', 'downloads']) {
       await page.getByRole('button', { name: 'Cancel', exact: true }).click()
       await verifyReverseSwipes(page, session, target)
     })
+    if (surface === 'downloads') {
+      test('saves a downloaded video in playlists and copies its link', async ({ page, app }) => {
+        await page.setViewportSize({ width: 480, height: 900 })
+        await goTo(page, surface)
+        const session = await page.context().newCDPSession(page)
+        await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+        const target = page.locator('.downloadRow h3').first()
+        const configure = action => page.evaluate(action => window.$store.commit('setThumbnailLeftSwipeAction', action), action)
+        const isBookmarked = () => page.evaluate(id => window.$store.getters.getQuickBookmarkVideoIds.has(id), SWIPE_VIDEO.videoId)
+        await configure('quickBookmark')
+        await swipeAction(page, session, target)
+        await expect.poll(isBookmarked).toBe(true)
+        await swipeAction(page, session, target)
+        await expect.poll(isBookmarked).toBe(false)
+        await configure('copyYoutube')
+        await swipeAction(page, session, target)
+        await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(`https://youtu.be/${SWIPE_VIDEO.videoId}`)
+        await configure('addToPlaylist')
+        await swipeAction(page, session, target)
+        // The picker opens above the window that lists the downloads
+        const playlist = page.locator('.phonePlaylistPicker').getByText('Favorites', { exact: true })
+        await playlist.click()
+        await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylistVideoCounts.has(id), SWIPE_VIDEO.videoId)).toBe(true)
+      })
+    }
   })
 }
 
