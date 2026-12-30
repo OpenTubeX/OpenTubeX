@@ -1134,6 +1134,7 @@ Settings:
       Unavailable: Não foi possível ajustar os controles de reprodução.
     yt-dlp Streaming: "Streaming do yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuar a reprodução com a tela bloqueada'
+    Unrestricted Battery Use: "Uso irrestrito da bateria"
     Switch to Audio in Background: 'Mudar para formatos de áudio em segundo plano'
     Ignore Headphone Controls: 'Ignorar controles dos fones de ouvido'
     Seek With Headphone Controls: "Retroceder e avançar com os botões dos fones de ouvido"
@@ -3145,6 +3146,7 @@ Tooltips:
     Pause When Muted: "Pausa o vídeo quando você o silencia ou abaixa o volume para 0 e o retoma quando você aumenta o volume novamente. No Android e no iOS, isso também vale para o volume de mídia do dispositivo."
     Continue Playback When Screen Is Locked: 'Mantém o áudio tocando em segundo plano e fornece controles de mídia do Android. Desative para pausar quando o aplicativo não estiver mais visível.'
     Picture in Picture Buttons: "Os botões ao lado de Reproduzir e Pausar. Se não estiverem disponíveis para um vídeo, os outros aparecem."
+    Unrestricted Battery Use: "Impede que o Android pause a reprodução com a tela desligada. Alguns celulares precisam disso."
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto o app está em segundo plano ou a tela está desligada, o que economiza dados e bateria. O picture-in-picture mantém o vídeo. O vídeo volta quando você abre o app novamente. Requer que a reprodução continue com a tela bloqueada.'
     Ignore Headphone Controls: 'Ignora comandos de reproduzir, pausar e pular de dispositivos Bluetooth, fones com fio e teclas de mídia de teclados, para que toques acidentais nos fones de ouvido não interrompam a reprodução. Os controles no app e na notificação de mídia continuam funcionando.'
     Seek With Headphone Controls: "Os botões próximo e anterior de dispositivos Bluetooth, fones com fio e teclados avançam e retrocedem no vídeo em vez de trocar de vídeo. Se não for possível avançar ou retroceder em um vídeo, como em algumas transmissões ao vivo, eles continuam trocando de vídeo. Os controles na notificação de mídia continuam iguais."

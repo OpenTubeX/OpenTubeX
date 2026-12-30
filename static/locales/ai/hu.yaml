@@ -1180,6 +1180,7 @@ Settings:
       Unavailable: Nem sikerült módosítani a lejátszás vezérlőit.
     yt-dlp Streaming: "yt-dlp streamelés"
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
+    Unrestricted Battery Use: "Korlátlan akkumulátorhasználat"
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
     Seek With Headphone Controls: "Tekerés a fejhallgató gombjaival"
@@ -3191,6 +3192,7 @@ Tooltips:
     Pause When Muted: "Szünetelteti a videót, amikor elnémítod vagy 0-ra veszed a hangerőt, és folytatja, amikor újra felhangosítod. Androidon és iOS-en ez az eszköz médiahangerejére is vonatkozik."
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
     Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
+    Unrestricted Battery Use: "Megakadályozza, hogy az Android kikapcsolt képernyőnél szüneteltesse a lejátszást. Egyes telefonokon erre szükség van."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
     Seek With Headphone Controls: "A Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek következő és előző gombja előre- és visszaugrik a videóban, ahelyett hogy videót váltana. Ha egy videóban nem lehet tekerni, például egyes élő adásokban, továbbra is videót váltanak. A médiaértesítés vezérlői változatlanok maradnak."

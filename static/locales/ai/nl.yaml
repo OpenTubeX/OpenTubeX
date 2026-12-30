@@ -1176,6 +1176,7 @@ Settings:
       Unavailable: De afspeelbediening kon niet worden aangepast.
     yt-dlp Streaming: "yt-dlp-streaming"
     Continue Playback When Screen Is Locked: 'Doorgaan met afspelen wanneer het scherm is vergrendeld'
+    Unrestricted Battery Use: "Onbeperkt batterijgebruik"
     Switch to Audio in Background: 'Op de achtergrond overschakelen naar audioformaten'
     Ignore Headphone Controls: 'Hoofdtelefoonbediening negeren'
     Seek With Headphone Controls: "Terug- en vooruitspoelen met koptelefoonknoppen"
@@ -3243,6 +3244,7 @@ Tooltips:
     Pause When Muted: "Pauzeert de video wanneer je het geluid dempt of het volume naar 0 zet, en hervat hem wanneer je het volume weer verhoogt. Op Android en iOS geldt dit ook voor het mediavolume van het apparaat."
     Continue Playback When Screen Is Locked: 'Blijft audio op de achtergrond afspelen en biedt Android-mediabediening. Schakel dit uit om te pauzeren wanneer de app niet meer zichtbaar is.'
     Picture in Picture Buttons: "De knoppen naast Afspelen en Pauzeren. Als ze voor een video niet beschikbaar zijn, verschijnen de andere."
+    Unrestricted Battery Use: "Voorkomt dat Android het afspelen pauzeert terwijl het scherm uit is. Sommige telefoons hebben dit nodig."
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
     Seek With Headphone Controls: "Volgende en vorige op Bluetooth-apparaten, bedrade koptelefoons en toetsenborden springen vooruit en terug in de video in plaats van van video te wisselen. Als je in een video niet kunt spoelen, zoals bij sommige livestreams, wisselen ze nog steeds van video. De bediening in de mediamelding blijft hetzelfde."

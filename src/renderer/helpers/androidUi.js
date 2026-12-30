@@ -341,6 +341,20 @@ export function restartAndroidApp() {
 }
 
 /**
+ * Whether Android exempts the app from battery optimization, and the last time
+ * that the system suspended the app while it played.
+ * @returns {Promise<{ batteryExempt: boolean, suspension?: { endedAt: number, seconds: number, asleepSeconds: number } }>}
+ */
+export function getAndroidBackgroundState() {
+  return AndroidUi.getBackgroundState()
+}
+
+/** Opens the system's dialog or list, where the user decides. */
+export function changeAndroidBatteryExemption(exempt) {
+  return AndroidUi.changeBatteryExemption({ exempt })
+}
+
+/**
  * Whether Android runs on a TV or a TV box whose remote has been used, see Television.java.
  * @returns {Promise<boolean>}
  */

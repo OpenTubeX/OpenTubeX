@@ -42,6 +42,7 @@ export const ROW_RULES = {
   twitchListType: { visibleWhen: (getters, flags) => flags.supportsYtDlp && getters.getEnableTwitchPage },
   ambientModeStrength: { visibleWhen: getters => getters.getAmbientMode },
   expandedAmbientMode: { visibleWhen: getters => getters.getAmbientMode },
+  batteryExemption: { visibleWhen: getters => getters.getContinuePlaybackWhenScreenIsLocked && !getters.getTelevision },
   switchToAudioInBackground: { visibleWhen: getters => getters.getContinuePlaybackWhenScreenIsLocked },
   seekWithHeadphoneControls: { visibleWhen: getters => !getters.getIgnoreHeadphoneControls },
   rewindOnResumeMinimumPause: { visibleWhen: getters => getters.getRewindOnResume !== 0 },

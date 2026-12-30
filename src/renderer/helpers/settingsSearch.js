@@ -89,6 +89,7 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
   'Settings.Download Settings.Remove Listened Episodes': getters => getters.getEnableRssFeeds,
   'Settings.Player Settings.Upcoming RSS Episodes to Preload': getters => getters.getEnableRssFeeds,
+  'Settings.Player Settings.Unrestricted Battery Use': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
   'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
@@ -463,6 +464,7 @@ const VISIBILITY_RULES = {
       'Quality Limit While Roaming',
       'Ignore Headphone Controls'
     ], onAndroid),
+    'Unrestricted Battery Use': context => onAndroid(context) && !context.getters.getTelevision,
     'Seek With Headphone Controls': context => onAndroid(context) && !context.getters.getIgnoreHeadphoneControls,
     // Shaka offers side double taps wherever there is a touch screen.
     'Double-Tap the Sides to Skip': ({ isCapacitor, touchScreen }) => isCapacitor || touchScreen,

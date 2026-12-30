@@ -1189,6 +1189,7 @@ Settings:
       Unavailable: Non se puideron axustar os controis de reprodución.
     yt-dlp Streaming: "Transmisión con yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuar a reprodución coa pantalla bloqueada'
+    Unrestricted Battery Use: "Uso da batería sen restricións"
     Switch to Audio in Background: 'Cambiar a formatos de audio en segundo plano'
     Ignore Headphone Controls: 'Ignorar os controis dos auriculares'
     Seek With Headphone Controls: "Retroceder e avanzar cos botóns dos auriculares"
@@ -3253,6 +3254,7 @@ Tooltips:
     Pause When Muted: "Pausa o vídeo cando o silencias ou baixas o volume a 0, e retómao cando volves subir o volume. En Android e iOS, tamén se aplica ao volume multimedia do dispositivo."
     Continue Playback When Screen Is Locked: 'Mantén o audio reproducíndose en segundo plano e fornece controis multimedia de Android. Desactívao para pausar cando a aplicación deixe de estar visible.'
     Picture in Picture Buttons: "Os botóns xunto a Reproducir e Pausar. Se non están dispoñibles nun vídeo, aparecen os outros."
+    Unrestricted Battery Use: "Evita que Android poña en pausa a reprodución coa pantalla apagada. Algúns teléfonos necesítano."
     Switch to Audio in Background: 'Reproduce formatos de audio mentres a aplicación está en segundo plano ou a pantalla está apagada, o que aforra datos e batería. A imaxe en imaxe mantén o vídeo. O vídeo volve cando abres de novo a aplicación. Require continuar a reprodución coa pantalla bloqueada.'
     Ignore Headphone Controls: 'Ignora as ordes de reprodución, pausa e salto dos dispositivos Bluetooth, os auriculares con cable e as teclas multimedia dos teclados, para que os toques accidentais nos auriculares non interrompan a reprodución. Os controis da aplicación e da notificación multimedia seguen funcionando.'
     Seek With Headphone Controls: "Os botóns seguinte e anterior dos dispositivos Bluetooth, os auriculares con cable e os teclados avanzan e retroceden dentro do vídeo en lugar de cambiar de vídeo. Se non se pode avanzar nin retroceder nun vídeo, como nalgunhas emisións en directo, seguen cambiando de vídeo. Os controis da notificación multimedia non cambian."

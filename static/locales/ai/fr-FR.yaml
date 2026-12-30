@@ -1153,6 +1153,7 @@ Settings:
       Unavailable: Impossible de régler les commandes de lecture.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuer la lecture lorsque l’écran est verrouillé'
+    Unrestricted Battery Use: "Utilisation de la batterie sans restriction"
     Switch to Audio in Background: 'Passer aux formats audio en arrière-plan'
     Ignore Headphone Controls: 'Ignorer les commandes du casque'
     Seek With Headphone Controls: "Reculer et avancer avec les boutons du casque"
@@ -3162,6 +3163,7 @@ Tooltips:
     Pause When Muted: "Met la vidéo en pause lorsque vous la coupez ou baissez son volume à 0, et reprend la lecture lorsque vous remontez le volume. Sur Android et iOS, cela s’applique aussi au volume multimédia de l’appareil."
     Continue Playback When Screen Is Locked: 'Maintient la lecture audio en arrière-plan et fournit les commandes multimédias d’Android. Désactivez cette option pour mettre en pause lorsque l’application n’est plus visible.'
     Picture in Picture Buttons: "Les boutons à côté de Lire et Pause. S’ils ne sont pas disponibles pour une vidéo, les autres s’affichent."
+    Unrestricted Battery Use: "Empêche Android d’interrompre la lecture lorsque l’écran est éteint. Certains téléphones en ont besoin."
     Switch to Audio in Background: 'Lit les formats audio lorsque l’application est en arrière-plan ou que l’écran est éteint, ce qui économise les données et la batterie. Le Picture-in-Picture conserve la vidéo. La vidéo revient lorsque vous rouvrez l’application. Nécessite de continuer la lecture lorsque l’écran est verrouillé.'
     Ignore Headphone Controls: 'Ignore les commandes de lecture, de pause et de saut provenant des appareils Bluetooth, des écouteurs filaires et des touches multimédias des claviers, afin que les appuis accidentels sur les écouteurs n’interrompent pas la lecture. Les commandes de l’application et de la notification multimédia continuent de fonctionner.'
     Seek With Headphone Controls: "Les boutons suivant et précédent des appareils Bluetooth, des écouteurs filaires et des claviers avancent et reculent dans la vidéo au lieu de changer de vidéo. Si une vidéo ne permet pas d’avancer ou de reculer, comme certains directs, ils changent toujours de vidéo. Les commandes de la notification multimédia ne changent pas."

@@ -179,6 +179,21 @@ public class AndroidUiPlugin extends Plugin {
         notifyListeners("gamepadChange", new JSObject().put("connected", connected));
     }
 
+    @PluginMethod
+    public void getBackgroundState(PluginCall call) {
+        getActivity().runOnUiThread(() -> call.resolve(new JSObject()
+            .put("batteryExempt", BatteryOptimization.isExempt(getContext()))
+            .put("suspension", PlaybackSuspension.last())));
+    }
+
+    @PluginMethod
+    public void changeBatteryExemption(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            BatteryOptimization.change(getActivity(), Boolean.TRUE.equals(call.getBoolean("exempt")));
+            call.resolve();
+        });
+    }
+
     /** Also covers a remote first used after the page loaded, but before it listened. */
     @PluginMethod
     public void getTelevision(PluginCall call) {

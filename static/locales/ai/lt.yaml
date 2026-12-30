@@ -1368,6 +1368,7 @@ Settings:
       Unavailable: Nepavyko sureguliuoti atkūrimo valdiklių.
     yt-dlp Streaming: "yt-dlp srautinis perdavimas"
     Continue Playback When Screen Is Locked: 'Tęsti atkūrimą, kai ekranas užrakintas'
+    Unrestricted Battery Use: "Neribotas akumuliatoriaus naudojimas"
     Switch to Audio in Background: 'Fone perjungti į garso formatus'
     Ignore Headphone Controls: 'Nepaisyti ausinių valdiklių'
     Seek With Headphone Controls: "Atsukti atgal ir prasukti pirmyn ausinių mygtukais"
@@ -3604,6 +3605,7 @@ Tooltips:
     Pause When Muted: "Pristabdo vaizdo įrašą, kai jį nutildote arba sumažinate garsumą iki 0, ir tęsia, kai vėl padidinate garsumą. „Android“ ir „iOS“ sistemose tai taikoma ir įrenginio medijos garsumui."
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
     Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
+    Unrestricted Battery Use: "Neleidžia „Android“ pristabdyti atkūrimo, kai ekranas išjungtas. Kai kuriems telefonams to reikia."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
     Seek With Headphone Controls: "„Bluetooth“ įrenginių, laidinių ausinių ir klaviatūrų mygtukai „Kitas“ ir „Ankstesnis“ persuka vaizdo įrašą pirmyn ir atgal, o ne perjungia vaizdo įrašus. Jei vaizdo įrašo negalima persukti, pavyzdžiui, kai kurių tiesioginių transliacijų, jie toliau perjungia vaizdo įrašus. Medijos pranešimo valdikliai lieka tokie patys."

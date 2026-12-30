@@ -1182,6 +1182,7 @@ Settings:
       Unavailable: 無法調整播放控制項。
     yt-dlp Streaming: "yt-dlp 串流"
     Continue Playback When Screen Is Locked: '螢幕鎖定時繼續播放'
+    Unrestricted Battery Use: "無限制使用電池"
     Switch to Audio in Background: '在背景時切換為音訊格式'
     Ignore Headphone Controls: '忽略耳機控制'
     Seek With Headphone Controls: "使用耳機按鈕倒帶和快轉"
@@ -3195,6 +3196,7 @@ Tooltips:
     Pause When Muted: "將影片靜音或把音量調到 0 時暫停影片，再次調高音量時繼續播放。在 Android 和 iOS 上，這也適用於裝置的媒體音量。"
     Continue Playback When Screen Is Locked: '在背景繼續播放音訊並提供 Android 媒體控制項。關閉此選項後，應用程式不再顯示時將暫停播放。'
     Picture in Picture Buttons: "播放和暫停旁邊的按鈕。如果影片不支援這些按鈕，則會顯示另一組按鈕。"
+    Unrestricted Battery Use: "防止 Android 在螢幕關閉時暫停播放。部分手機需要開啟此項。"
     Switch to Audio in Background: '在應用程式於背景執行或螢幕關閉時播放音訊格式，以節省數據用量與電量。子母畫面會保留影片。重新開啟應用程式後會恢復影片。需要開啟「螢幕鎖定時繼續播放」。'
     Ignore Headphone Controls: '忽略來自藍牙裝置、有線耳機和鍵盤媒體鍵的播放、暫停和跳過指令，避免誤觸耳機中斷播放。應用程式內和媒體通知中的控制項仍可正常使用。'
     Seek With Headphone Controls: "藍牙裝置、有線耳機和鍵盤上的下一個和上一個按鈕會在影片內快轉和倒帶，而不是切換影片。如果影片無法快轉或倒帶（例如某些直播），這些按鈕仍會切換影片。媒體通知中的控制項維持不變。"

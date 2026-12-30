@@ -1180,6 +1180,7 @@ Settings:
       Unavailable: 无法调整播放控件。
     yt-dlp Streaming: "yt-dlp 流媒体"
     Continue Playback When Screen Is Locked: '屏幕锁定时继续播放'
+    Unrestricted Battery Use: "无限制使用电池"
     Switch to Audio in Background: '在后台时切换到音频格式'
     Ignore Headphone Controls: '忽略耳机控制'
     Seek With Headphone Controls: "使用耳机按钮快退和快进"
@@ -3190,6 +3191,7 @@ Tooltips:
     Pause When Muted: "将视频静音或把音量调到 0 时暂停视频，再次调高音量时继续播放。在 Android 和 iOS 上，这也适用于设备的媒体音量。"
     Continue Playback When Screen Is Locked: '在后台继续播放音频并提供 Android 媒体控件。关闭此选项后，应用不再可见时将暂停播放。'
     Picture in Picture Buttons: "播放和暂停旁边的按钮。如果视频不支持这些按钮，则会显示另一组按钮。"
+    Unrestricted Battery Use: "防止 Android 在屏幕关闭时暂停播放。部分手机需要开启此项。"
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'
     Seek With Headphone Controls: "蓝牙设备、有线耳机和键盘上的下一个和上一个按钮会在视频内快进和快退，而不是切换视频。如果视频无法快进或快退（例如某些直播），这些按钮仍会切换视频。媒体通知中的控件保持不变。"

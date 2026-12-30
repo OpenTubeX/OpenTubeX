@@ -44,6 +44,10 @@ internal object SettingsSystem {
 
     fun setLockTimeout(context: Context, seconds: Int) = AppLock.setTimeoutSeconds(context, seconds)
 
+    fun isBatteryExempt(context: Context): Boolean = BatteryOptimization.isExempt(context)
+
+    fun changeBatteryExemption(activity: Activity, exempt: Boolean) = BatteryOptimization.change(activity, exempt)
+
     /** What vivo's own font weight setting adds to normal text. Compose follows Android's Bold Text itself. */
     fun fontWeightAdjustment(): Int = AndroidUiPlugin.vivoFontWeightAdjustment().coerceAtLeast(0)
 
