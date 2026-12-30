@@ -93,8 +93,8 @@
 
 /* Material 3 connected button groups: tonal buttons with rounded outer ends. */
 .mobileLinkQuickActions {
-  --quick-action-container: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
-  --quick-action-foreground: var(--primary-text-color);
+  --quick-action-container: var(--tonal-container-color);
+  --quick-action-foreground: var(--on-tonal-container-color);
   --quick-action-outer-radius: calc(28px * var(--ui-roundness));
   --quick-action-inner-radius: calc(8px * var(--ui-roundness));
 

@@ -239,7 +239,8 @@ for (const mode of ['light', 'dark', 'black']) {
 
 for (const dark of [false, true]) {
   test(`Material ${dark ? 'dark' : 'light'} container pairs and state layers retain contrast for every preset`, () => {
-    for (const preset of MATERIAL_SEED_PRESETS) {
+    // Light themes fill containers with a pale accent itself, which no preset is.
+    for (const preset of [...MATERIAL_SEED_PRESETS, { name: 'Pale green', color: '#00e800' }]) {
       const roles = materialColorScheme(materialSeedPalette(preset.color), dark)
       for (const base of ['primaryContainer', 'secondaryContainer', 'tertiaryContainer', 'errorContainer']) {
         const on = roles[`on${base[0].toUpperCase()}${base.slice(1)}`]

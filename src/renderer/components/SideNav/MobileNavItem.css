@@ -63,7 +63,7 @@
   }
 
   .sideNav .mobileNavItem.router-link-active::before {
-    background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
     opacity: 1;
     transform: scaleX(1);
   }

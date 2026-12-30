@@ -441,6 +441,12 @@ body,
   --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
   --on-selected-container-color: var(--primary-text-color);
 
+  /* Tonal buttons, chips and icon circles at rest. */
+  --tonal-container-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  --tonal-container-hover-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  --accent-tonal-container-color: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg-color));
+  --on-tonal-container-color: var(--primary-text-color);
+
   /* Settings tiles keep the card color the controls are made for, on a
      window tinted towards the text color so they stand out in every theme. */
   --settings-window-bg-color: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-bg-color));
@@ -3435,6 +3441,17 @@ a:any-link {
   --inactive-tab-color: var(--md-sys-color-surface-container-high);
   --tab-bar-color: var(--side-nav-color);
 
+  /* Mixing the accent into the card, as other themes do, turns muted accents
+     gray, because the accent itself is darkened to stay readable. Tonal fills
+     with a mix of their own use --material-tonal-color where it is set. */
+  --material-tonal-color: var(--md-sys-color-secondary-container);
+  --tonal-container-color: var(--md-sys-color-secondary-container);
+  --tonal-container-hover-color: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
+  --accent-tonal-container-color: var(--md-sys-color-secondary-container);
+  --on-tonal-container-color: var(--md-sys-color-on-secondary-container);
+  --selected-container-color: var(--md-sys-color-secondary-container);
+  --selected-container-hover-color: var(--tonal-container-hover-color);
+
   .settingsWindow {
     background-color: var(--bg-color);
     border-radius: calc(28px * var(--ui-roundness));
@@ -3450,23 +3467,23 @@ a:any-link {
 
   .btn.variant-tonal:not(.destructive, .selected),
   .btn.variant-filled[aria-pressed='false']:not(.destructive, .selected) {
-    --button-container: var(--md-sys-color-secondary-container);
-    --button-foreground: var(--md-sys-color-on-secondary-container);
+    --button-container: var(--tonal-container-color);
+    --button-foreground: var(--on-tonal-container-color);
   }
 
-  /* The bell and options segments share the tonal subscribe button's colors. */
-  .buttonList.subscribed {
-    --subscribe-container: var(--md-sys-color-secondary-container);
-    --subscribe-on-container: var(--md-sys-color-on-secondary-container);
+  /* Selected buttons sit beside tonal ones, so they take a stronger tint. */
+  .btn.selected:not(.destructive) {
+    --button-container: color-mix(in srgb, var(--primary-color) 16%, var(--tonal-container-color));
   }
 
-  /* The light palette's container would be too bright on a fullscreen dock's dark glass. */
-  .mobileLinkActions:not(.fullscreenDockTheme) .mobileLinkQuickActions {
-    --quick-action-container: var(--md-sys-color-secondary-container);
-    --quick-action-foreground: var(--md-sys-color-on-secondary-container);
+  .btn.selected:not(.destructive, :disabled):is(:hover, :focus-visible, :active) {
+    background-color: color-mix(in srgb, var(--primary-color) 12%, var(--tonal-container-color));
   }
 
-
+  /* The accent is not readable as text on every accent-colored fill. */
+  .moreOptionContainer .navOption.router-link-active {
+    color: var(--on-tonal-container-color);
+  }
 
   /* Off switches are identified by their outline; the track stays tonal. */
   .switch-label-text::before {
@@ -3596,6 +3613,11 @@ a:any-link {
   --selected-container-color: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
   --selected-container-hover-color: color-mix(in srgb, var(--primary-tint) 20%, var(--card-bg-color));
   --on-selected-container-color: var(--primary-text-color);
+  --material-tonal-color: initial;
+  --tonal-container-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  --tonal-container-hover-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  --accent-tonal-container-color: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg-color));
+  --on-tonal-container-color: var(--primary-text-color);
   --menu-selected-text-color: color-mix(in srgb, var(--primary-color) 30%, #fff);
 
   color-scheme: only var(--native-color-scheme);

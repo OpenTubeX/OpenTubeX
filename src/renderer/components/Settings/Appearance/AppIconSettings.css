@@ -27,7 +27,7 @@
 
 .appIconPreset:has(:checked) {
   border-color: var(--primary-color);
-  background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background: var(--tonal-container-color);
 }
 
 .appIconPreset:hover {
@@ -40,7 +40,7 @@
 }
 
 .appIconPreset:has(:checked):hover {
-  background: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  background: var(--tonal-container-hover-color);
 }
 
 .appIconPreset:active:not(:has(:disabled)) {

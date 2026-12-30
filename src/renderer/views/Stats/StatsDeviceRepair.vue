@@ -171,7 +171,7 @@ async function apply() {
 }
 
 .repairResult {
-  background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background: var(--tonal-container-color);
 }
 
 .repairTotals strong,
@@ -213,7 +213,7 @@ async function apply() {
 
 .overlapChoices label:has(:checked) {
   border-color: var(--primary-color);
-  background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background: var(--tonal-container-color);
 }
 
 .overlapChoices label > span {

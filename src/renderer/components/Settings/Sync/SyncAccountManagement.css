@@ -55,7 +55,7 @@
 
 .sessionDeviceIcon {
   align-items: center;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   block-size: 3.5rem;
   border-radius: 50%;
   color: var(--primary-color);

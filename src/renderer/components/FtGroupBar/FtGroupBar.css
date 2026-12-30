@@ -40,7 +40,7 @@
 }
 
 .groupTabs[role='tablist'] .groupTab[role='tab']::before {
-  background: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background: var(--tonal-container-color);
 }
 
 /* One line, with a menu for the groups that don't fit */

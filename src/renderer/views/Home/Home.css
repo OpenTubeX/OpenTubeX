@@ -433,7 +433,7 @@
   gap: 8px;
   padding: 18px;
   border-radius: var(--shape-corner-large);
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
 }
 
 .statsSummary span {
@@ -533,7 +533,7 @@
   block-size: 40px;
   place-items: center;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   color: var(--primary-color);
 }
 

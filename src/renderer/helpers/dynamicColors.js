@@ -120,7 +120,8 @@ export function dynamicThemeColors(palette, dark, black = false) {
     scrollbarHover: roles.primary,
     scrollbarActive: roles.primary,
     scrollbarTextHover: roles.onPrimary,
-    dropdownHover: roles.secondaryContainer,
+    // Links and errors in menus are not readable on a pale accent, which the light role can be.
+    dropdownHover: dark ? roles.secondaryContainer : palette.accent2[100],
     dropdownHoverText: roles.onSurface,
     // Hover is a neutral state layer so it never matches the selected container.
     sideNavHover: neutralHover,

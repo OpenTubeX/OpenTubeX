@@ -24,7 +24,7 @@
 
 .moreOptionContainer .navOption.router-link-active {
   color: var(--primary-color);
-  background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
 }
 
 .moreOptionScroll {
