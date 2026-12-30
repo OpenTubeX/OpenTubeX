@@ -1180,7 +1180,7 @@ Stats:
   Total watch time: Общее время просмотра
   Daily average: Среднее по дням
   So far today: За сегодня
-  Since: Начиная с
+  Since: Начало недели — {day}
   All recorded time: За все время
   Per calendar day: За календарный день
 Screenshot Clipboard Success: Скриншот сохранён в буфер обмена

@@ -51,21 +51,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
 
-        if let shortcut = connectionOptions.shortcutItem { deliver(shortcut) }
+        if let shortcut = connectionOptions.shortcutItem { AppShortcutsPlugin.handleShortcutItem(shortcut) }
     }
 
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {
-        deliver(shortcutItem)
+        AppShortcutsPlugin.handleShortcutItem(shortcutItem)
         completionHandler(true)
-    }
-
-    private func deliver(_ shortcut: UIApplicationShortcutItem) {
-        // Ensure the plugin exists before posting; it retains the event until
-        // the renderer's startup listener consumes it.
-        window?.rootViewController?.loadViewIfNeeded()
-        NotificationCenter.default.post(name: NSNotification.Name(AppShortcutsPlugin.notificationName), object: nil,
-                                        userInfo: [AppShortcutsPlugin.userInfoShortcutItemKey: shortcut])
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

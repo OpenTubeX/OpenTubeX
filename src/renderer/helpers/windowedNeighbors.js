@@ -1,3 +1,5 @@
+import store from '../store/index'
+
 // Windowed rows far from the viewport keep only an empty shell. Focus can stay
 // in a row after the page scrolls away from it, and Tab would then skip the
 // shells next to it. The rows before and after the focused one, including
@@ -5,6 +7,8 @@
 
 const REVEAL_EVENT = 'opentubex:reveal-windowed-row'
 const ROW_ATTRIBUTE = 'data-windowed-row'
+// Enough for the row above and below in a grid, where a remote moves up and down.
+const REMOTE_NEIGHBORS = 8
 
 /** @type {Element | null} */
 let focusedRow = null
@@ -18,10 +22,23 @@ let neighborRows = null
  * @returns {Element[]}
  */
 function findNeighbors(row) {
+  const count = store.getters.getTelevision ? REMOTE_NEIGHBORS : 1
+  const siblings = []
+  for (const direction of ['previousElementSibling', 'nextElementSibling']) {
+    let sibling = row[direction]
+    for (let found = 0; found < count && sibling?.hasAttribute(ROW_ATTRIBUTE); found++) {
+      siblings.push(sibling)
+      sibling = sibling[direction]
+    }
+  }
+  if (siblings.length === count * 2) return siblings
+
+  // Only at the ends of a section, as this scans every row of the page.
   const page = row.closest('.tabContent') ?? document
   const rows = Array.from(page.querySelectorAll(`[${ROW_ATTRIBUTE}]`))
   const index = rows.indexOf(row)
-  return index === -1 ? [] : [rows[index - 1], rows[index + 1]].filter(neighbor => neighbor !== undefined)
+  if (index === -1) return []
+  return [...rows.slice(Math.max(0, index - count), index), ...rows.slice(index + 1, index + 1 + count)]
 }
 
 let refreshPending = false

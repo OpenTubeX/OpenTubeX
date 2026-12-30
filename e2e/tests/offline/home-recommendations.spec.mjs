@@ -1188,10 +1188,12 @@ test.describe('keyboard navigation through windowed recommendations', () => {
     await expect(entries).toHaveCount(12)
     const title = index => entries.nth(index).locator('a.title')
     await title(0).focus()
-    // Scrolling away keeps the focused card, but the next one leaves only its windowed shell.
+    // Scrolling away keeps the focused card and the one next to it, but the others leave only their windowed shells.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(title(1)).toHaveCount(0)
+    await expect(title(2)).toHaveCount(0)
     await page.keyboard.press('ArrowDown')
     await expect(title(1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(title(2)).toBeFocused()
   })
 })

@@ -337,6 +337,7 @@ test('preview reports existing generated playlist names as merge targets on repe
     allPlaylists: playlists,
     deepCopy: structuredClone,
     store: {
+      state: { playlists: { defaultPlaylists: [] } },
       getters: {},
       dispatch: async (action, playlist) => {
         assert.equal(action, 'importPlaylist', 'Matching names must merge rather than create renamed duplicates')
