@@ -62,6 +62,7 @@
                 <FtLinearProgress
                   v-if="file.position > 0 && file.duration > 0"
                   class="recentFileProgress"
+                  flat
                   :value="file.position / file.duration * 100"
                   aria-hidden="true"
                 />
