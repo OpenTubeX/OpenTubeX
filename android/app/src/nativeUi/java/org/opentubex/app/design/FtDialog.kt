@@ -215,21 +215,24 @@ internal fun FtDialogWindow(
         }
         GrayscaleWindow()
         CompositionLocalProvider(LocalDensity provides density, LocalContentColor provides Otx.colors.text, LocalBackdrop provides (LocalBackdrop.current ?: LocalWindowBackdrop.current)) {
-            Box(
-                Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = look.scrim * dim.value.coerceIn(0f, 1f)) }
-                    .pointerInput(Unit) { detectTapGestures { close() } }.windowInsetsPadding(WindowInsets.safeDrawing.union(outer)).padding(LocalShellLayout.current.tvMargin),
-                Alignment.Center,
-            ) {
-                if (hasContent) content(
-                    close,
-                    Modifier.graphicsLayer {
-                        val hidden = 1f - entered.value
-                        alpha = entered.value.coerceIn(0f, 1f)
-                        scaleX = 1f - hidden * (1f - if (isOpen) look.smallest else (1f + look.smallest) / 2)
-                        scaleY = scaleX
-                        translationY = hidden * (if (isOpen) look.rise else look.sink).toPx()
-                    },
+            Box(Modifier.fillMaxSize()) {
+                // Beside the dialog instead of around it, where it would also get the taps that nothing in the dialog takes.
+                Box(
+                    Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = look.scrim * dim.value.coerceIn(0f, 1f)) }
+                        .pointerInput(Unit) { detectTapGestures { close() } },
                 )
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.union(outer)).padding(LocalShellLayout.current.tvMargin), Alignment.Center) {
+                    if (hasContent) content(
+                        close,
+                        Modifier.graphicsLayer {
+                            val hidden = 1f - entered.value
+                            alpha = entered.value.coerceIn(0f, 1f)
+                            scaleX = 1f - hidden * (1f - if (isOpen) look.smallest else (1f + look.smallest) / 2)
+                            scaleY = scaleX
+                            translationY = hidden * (if (isOpen) look.rise else look.sink).toPx()
+                        },
+                    )
+                }
             }
         }
     }
