@@ -4844,6 +4844,7 @@ Downloads:
   Open Downloads: Downloads öffnen
   No Downloads: Noch keine Downloads
   No Downloads Description: Gestartete Downloads erscheinen hier.
+  Clean Up List: Liste aufräumen
   Clear Failed Canceled Skipped And Missing: Fehlgeschlagene, abgebrochene, übersprungene und fehlende Einträge entfernen
   Clear From List: Aus der Liste entfernen
   Show in Folder: Im Ordner anzeigen
@@ -4859,7 +4860,7 @@ Downloads:
   Move Later: Nach hinten verschieben
   Pause All: Alle pausieren
   Resume All: Alle fortsetzen
-  Retry All: Alle fehlgeschlagenen Downloads erneut versuchen
+  Retry All: Fehlgeschlagene erneut versuchen
   Total Size: 'Gesamtgröße: {size}'
   Local File: Lokale Datei
   Available Offline: Offline verfügbar

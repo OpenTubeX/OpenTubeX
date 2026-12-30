@@ -101,6 +101,9 @@ private data class RowAction(val id: Long, val action: String)
 
 private const val CORE_PAGE = "downloads-window"
 
+/** The bulk actions that wide windows show as buttons instead of in the menu. */
+private val QUEUE_ACTIONS = setOf("pause-all", "resume-all")
+
 /** All downloads by what they do. It fills the settings window, which has no page of a tab. */
 @Composable
 internal fun DownloadsScreen() {
@@ -164,9 +167,10 @@ private fun DownloadsHeader(state: DownloadsPage, isWide: Boolean) = FlowRow(Mod
         if (rememberSlice("shell.canOpenFiles", false)) {
             if (isWide) OpenFileButton() else FtIconButton("folder-open", t("Local Files.Open File"), ::openFile, size = 48.dp)
         }
-        if (isWide) for (action in state.actions) FtButton(action.label, { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) }, icon = action.icon, variant = ButtonVariant.Outlined)
-        else if (state.actions.isNotEmpty()) FtIconButton("ellipsis-vertical", t("Video.More Options"), {
-            overlays.menu(t("Video.More Options"), state.actions.map { action -> MenuEntry(action.label, action.icon) { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) } })
+        val (buttons, rows) = state.actions.partition { isWide && it.id in QUEUE_ACTIONS }
+        for (action in buttons) FtButton(action.label, { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) }, icon = action.icon, variant = ButtonVariant.Outlined)
+        if (rows.isNotEmpty()) FtIconButton("ellipsis-vertical", t("Video.More Options"), {
+            overlays.menu(t("Video.More Options"), rows.map { action -> MenuEntry(action.label, action.icon, detail = action.detail) { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) } })
         }, size = 48.dp)
     }
 }

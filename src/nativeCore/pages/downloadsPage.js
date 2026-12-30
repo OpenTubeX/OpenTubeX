@@ -286,7 +286,7 @@ export function createDownloadsPage(_input, page) {
         downloads.value.some(download => ['queued', 'preparing', 'downloading', 'processing'].includes(download.status) && download.live !== true) && { id: 'pause-all', label: t('Downloads.Pause All'), icon: 'pause' },
         downloads.value.some(isPaused) && { id: 'resume-all', label: t('Downloads.Resume All'), icon: 'play' },
         otherFinished.value.some(download => download.status === 'failed') && { id: 'retry-all', label: t('Downloads.Retry All'), icon: 'arrows-rotate' },
-        clearable().length > 0 && { id: 'clear', label: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: 'trash' },
+        clearable().length > 0 && { id: 'clear', label: t('Downloads.Clean Up List'), detail: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: 'trash' },
       ]
       return {
         enabled: store.getters.getEnableDownloads,

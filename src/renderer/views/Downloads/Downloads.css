@@ -42,7 +42,7 @@
   max-inline-size: 100%;
 }
 
-.bulkActions {
+.queueActions {
   display: contents;
 }
 
@@ -329,14 +329,14 @@
 }
 
 @container downloads-page (inline-size > 600px) {
-  .bulkMenuButton,
+  .bulkMenuButton.onlyQueueActions,
   .openFileIconButton {
     display: none;
   }
 }
 
 @container downloads-page (inline-size <= 600px) {
-  .bulkActions,
+  .queueActions,
   .openFileButton {
     display: none;
   }

@@ -32,9 +32,12 @@
             @click="openFile"
           />
         </template>
-        <div class="bulkActions">
+        <div
+          ref="queueActions"
+          class="queueActions"
+        >
           <FtButton
-            v-for="item in bulkMenuItems"
+            v-for="item in queueMenuItems"
             :key="item.label"
             :label="item.label"
             :icon="item.icon"
@@ -44,9 +47,10 @@
           />
         </div>
         <FtIconButton
-          v-if="bulkMenuItems.length > 0"
+          v-if="queueMenuItems.length > 0 || cleanupMenuItems.length > 0"
           ref="bulkMenuButton"
           class="bulkMenuButton"
+          :class="{ onlyQueueActions: cleanupMenuItems.length === 0 }"
           :title="t('Video.More Options')"
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
@@ -400,15 +404,21 @@ const clearableDownloads = computed(() => downloads.value.filter(download => (
   ['failed', 'cancelled', 'skipped'].includes(download.status) ||
   (download.status === 'completed' && download.availability === 'missing')
 )))
-// narrow pages move the bulk actions into this menu instead of wrapping them
-const bulkMenuItems = computed(() => [
+const queueMenuItems = computed(() => [
   pausableDownloads.value.length > 0 && { label: t('Downloads.Pause All'), icon: ['fas', 'pause'], run: () => queueAction('pause-all') },
   resumableDownloads.value.length > 0 && { label: t('Downloads.Resume All'), icon: ['fas', 'play'], run: () => queueAction('resume-all') },
-  failedDownloads.value.length > 0 && { label: t('Downloads.Retry All'), icon: ['fas', 'arrows-rotate'], run: () => queueAction('retry-all') },
-  clearableDownloads.value.length > 0 && { label: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: ['fas', 'trash'], run: clearFailedAndMissing },
 ].filter(Boolean).map(item => ({ enabled: true, ...item })))
+const cleanupMenuItems = computed(() => [
+  failedDownloads.value.length > 0 && { label: t('Downloads.Retry All'), icon: ['fas', 'arrows-rotate'], run: () => queueAction('retry-all') },
+  clearableDownloads.value.length > 0 && { label: t('Downloads.Clean Up List'), detail: t('Downloads.Clear Failed Canceled Skipped And Missing'), icon: ['fas', 'trash'], run: clearFailedAndMissing },
+].filter(Boolean).map(item => ({ enabled: true, ...item })))
+// Narrow pages hide the buttons for the queue, so the menu has them there
+const menuHasQueueActions = ref(false)
+const bulkMenuItems = computed(() => [...(menuHasQueueActions.value ? queueMenuItems.value : []), ...cleanupMenuItems.value])
+const queueActions = useTemplateRef('queueActions')
 const bulkMenuButton = useTemplateRef('bulkMenuButton')
 function openBulkMenu() {
+  menuHasQueueActions.value = getComputedStyle(queueActions.value).display === 'none'
   openButtonMenu(bulkMenuButton.value.$el.querySelector('button'), bulkMenuItems, t('Video.More Options'))
 }
 function closeBulkMenu() {

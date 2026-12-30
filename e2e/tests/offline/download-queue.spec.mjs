@@ -316,7 +316,8 @@ test('controls queue order, running jobs, bandwidth, and retry-all', async ({ ap
   await expect.poll(() => readFile(startsFile, 'utf8')).toContain('ddddddddddd')
   await expect(page.locator('.downloadRow').filter({ hasText: 'Retry-all download' })).toContainText('Download failed')
 
-  await clickUntil(page, page.getByRole('button', { name: 'Retry all failed downloads' }), async () => (
+  await page.locator('.downloadHeaderActions').getByRole('button', { name: 'More options' }).click()
+  await clickUntil(page, page.getByRole('menuitem', { name: 'Retry all failed downloads' }), async () => (
     /ddddddddddd\nddddddddddd\n$/.test(await readFile(startsFile, 'utf8'))
   ))
   await expect.poll(() => statusOf(page, results[4].id)).toBe('cancelled')

@@ -776,10 +776,8 @@ test.describe('video downloads', () => {
     await expect(downloadRow.getByTitle('Play download')).toHaveCount(0)
     await expect(downloadRow.getByTitle('Show in Folder')).toHaveCount(0)
     await expect(downloadRow.getByTitle('Remove File')).toHaveCount(0)
-    // the narrow downloads window moves the bulk actions into a menu
-    await expect(page.getByRole('button', { name: 'Clear failed, canceled, skipped, and missing' })).toBeHidden()
     await page.locator('.downloadHeaderActions').getByRole('button', { name: 'More options' }).click()
-    await page.getByRole('menuitem', { name: 'Clear failed, canceled, skipped, and missing' }).click()
+    await page.getByRole('menuitem', { name: 'Clean up list' }).click()
     await expect(downloadRow).toHaveCount(0)
     await expect(page.locator('.downloadRow').filter({ hasText: 'Downloaded audio alternative' })).toHaveCount(0)
   })
@@ -960,7 +958,8 @@ test.describe('video downloads', () => {
     await hydratedDownload.getByTitle('Cancel Download').click()
     await expect(otherDownload.getByTitle('Retry download')).toBeVisible()
 
-    await lateWindow.getByRole('button', { name: 'Clear failed, canceled, skipped, and missing' }).click()
+    await lateWindow.locator('.downloadHeaderActions').getByRole('button', { name: 'More options' }).click()
+    await lateWindow.getByRole('menuitem', { name: 'Clean up list' }).click()
     await expect(otherDownload).toHaveCount(0)
   })
 
