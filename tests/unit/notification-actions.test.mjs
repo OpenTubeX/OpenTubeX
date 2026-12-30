@@ -19,9 +19,15 @@ test('a button acts on the profile and playlist of the window used last when it 
   lastUsed = shared
   assert.deepEqual(actions.getButtons(target).map(({ label }) => label), ['Music'])
   save.run()
-  assert.equal(actions.take(null), null)
-  assert.deepEqual(actions.take('separate-profile'), { action: 'playlist', text: 'https://www.youtube.com/watch?v=abcdefghijk', playlistId: 'watchLater' })
-  assert.equal(actions.take('separate-profile'), null)
+  assert.equal(actions.take(shared, null), null)
+  assert.deepEqual(actions.take(separate, 'separate-profile'), { action: 'playlist', text: 'https://www.youtube.com/watch?v=abcdefghijk', playlistId: 'watchLater' })
+  // Another window finishes what the first one took when it closes or reloads.
+  actions.release(separate)
+  assert.equal(actions.take(shared, 'separate-profile').action, 'playlist')
+  // Asking for the next one tells that it ran.
+  assert.equal(actions.take(shared, undefined), null)
+  actions.release(shared)
+  assert.equal(actions.take(separate, 'separate-profile'), null)
   // Without a window, notifications keep the last ones, also of a window that closed before one appeared.
   lastUsed = null
   assert.deepEqual(actions.getButtons(target).map(({ label }) => label), ['Music'])
@@ -38,6 +44,7 @@ test('a window runs one notification action at a time, so a profile switch leave
     },
   }
   const queued = [{ action: 'queue', text: 'first' }, { action: 'queue', text: 'second' }]
+  const taken = []
   const configured = []
   const ran = []
   let finishFirst
@@ -48,7 +55,10 @@ test('a window runs one notification action at a time, so a profile switch leave
     ftElectron: {
       notificationHistory: {
         configureActions: buttons => configured.push(buttons),
-        takeAction: async scope => scope === 'one' ? queued.shift() ?? null : null,
+        async takeAction(scope) {
+          taken.push(scope)
+          return scope === 'one' ? queued.shift() ?? null : null
+        },
         onActionsQueued(callback) {
           actionsQueued = callback
           return () => {}
@@ -81,6 +91,8 @@ test('a window runs one notification action at a time, so a profile switch leave
     finishFirst()
     await settle()
     assert.deepEqual(queued.map(({ text }) => text), ['second'])
+    // Also without a profile to run more for, the main process learns that the first one ran.
+    assert.deepEqual(taken.slice(0, 2), ['one', undefined])
     stop()
     configured.length = 0
     startSystemNotificationActions()()

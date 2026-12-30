@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { getExternalMediaHistoryId } from './externalMediaHistory'
 import { removeWatchedVideoNotifications } from './notificationHistory'
+import { fillHistoryEntry } from './videoDetails'
 import { normalizeHttpUrl } from '../../sharedUtils'
 
 /**
@@ -11,13 +12,13 @@ import { normalizeHttpUrl } from '../../sharedUtils'
  * @returns {Promise<boolean>} whether it was saved
  */
 export async function saveVideoAsWatched(videoId, video, fully = false) {
-  // Playback can have saved its progress while the details loaded.
+  // Playback can have saved its progress, or an import a record without details, while the details loaded.
   const latestEntry = store.getters.getHistoryCacheById[videoId]
   const lengthSeconds = video.lengthSeconds || latestEntry?.lengthSeconds
   const saved = await store.dispatch('updateHistory', {
     record: {
       ...video,
-      ...latestEntry,
+      ...(latestEntry ? fillHistoryEntry(latestEntry, video) : {}),
       videoId,
       lengthSeconds,
       watchProgress: fully ? lengthSeconds : latestEntry?.watchProgress ?? 0,
@@ -75,7 +76,7 @@ export async function saveMediaAsWatched(url, entry, fully = false) {
       description: '',
       isLive: false,
       isUpcoming: false,
-      ...latestEntry,
+      ...(latestEntry ? fillHistoryEntry(latestEntry, entry) : {}),
       lengthSeconds,
       watchProgress: fully ? lengthSeconds : latestEntry?.watchProgress ?? 0,
       isWatched: true,

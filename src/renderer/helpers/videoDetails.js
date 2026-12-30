@@ -33,6 +33,22 @@ async function findFeedVideo(videoId) {
   return null
 }
 
+/** @param {object} entry a history entry, which imports title with its ID when they have no title */
+const hasOwnTitle = entry => Boolean(entry.title) && entry.title !== entry.videoId
+
+/**
+ * A history entry with the details that imports can lack, as playlists and the history would keep the gaps.
+ * @param {object} entry
+ * @param {object} details
+ */
+export function fillHistoryEntry(entry, details) {
+  const filled = { ...entry }
+  for (const field of ['title', 'author', 'authorId', 'published']) {
+    if (details[field] && !(field === 'title' ? hasOwnTitle(entry) : entry[field])) filled[field] = details[field]
+  }
+  return filled
+}
+
 /**
  * The video's details for the watch queue, a playlist or the history. The
  * history or the subscription feeds can have them already, otherwise they load
@@ -52,10 +68,8 @@ export async function loadVideoDetails(videoId, forHistory, signal = new AbortCo
     console.error(error)
   }
   const entry = store.getters.getHistoryCacheById[videoId]
-  // Imports can lack them, and playlists would keep the gaps.
-  const hasTitle = Boolean(entry?.title) && entry.title !== videoId
-  const isComplete = hasTitle && Boolean(entry.author) && entry.lengthSeconds > 0
-  if (entry && (forHistory ? canMarkHistoryEntryAsWatched(entry) : isComplete)) return { ...entry, type: 'video' }
+  const isComplete = () => hasOwnTitle(entry) && Boolean(entry.author) && entry.lengthSeconds > 0
+  if (entry && (forHistory ? canMarkHistoryEntryAsWatched(entry) : isComplete())) return { ...entry, type: 'video' }
   let video = await findFeedVideo(videoId)
   if (!video) {
     // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
@@ -65,12 +79,8 @@ export async function loadVideoDetails(videoId, forHistory, signal = new AbortCo
   if (!entry) return video
   // Only the state and what is missing, since these don't have every detail the entry has
   return {
-    ...entry,
+    ...fillHistoryEntry(entry, video),
     type: 'video',
-    title: hasTitle ? entry.title : video.title,
-    author: entry.author || video.author,
-    authorId: entry.authorId || video.authorId,
-    published: entry.published ?? video.published,
     isLive: video.isLive,
     isUpcoming: video.isUpcoming,
     lengthSeconds: video.lengthSeconds || entry.lengthSeconds

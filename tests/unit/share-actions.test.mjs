@@ -208,6 +208,11 @@ test('marking a video as watched keeps the details and progress its history has'
     assert.deepEqual(loads, [[episode.videoId, { feedPages: true }]])
     const { title, watchProgress, timeWatched, isWatched } = saved()
     assert.deepEqual({ title, watchProgress, timeWatched, isWatched }, { title: 'Heard before', watchProgress: 60, timeWatched: 7, isWatched: true })
+    // A position saved before the history had such media has its address as the title.
+    history = { [episode.videoId]: { videoId: episode.videoId, title: episode.videoId, author: '', published: 0, watchProgress: 60, timeWatched: 7 } }
+    calls.length = 0
+    await runShareAction('watched', link, signal)
+    assert.deepEqual([saved().title, saved().watchProgress], [episode.title, 60])
   } finally {
     loadMediaEntry = async () => episode
     history = {}
@@ -247,6 +252,18 @@ test('marking a video as watched keeps the progress that playback saved while it
     await runShareAction('watched', shared, signal)
     const { watchProgress, lastViewedPlaylistId, isWatched } = calls.find(([action]) => action === 'updateHistory')[1].record
     assert.deepEqual({ watchProgress, lastViewedPlaylistId, isWatched }, { watchProgress: 70, lastViewedPlaylistId: 'list', isWatched: true })
+
+    // An import can add a record without the details meanwhile.
+    loadMetadata = async () => {
+      history = { [id]: { videoId: id, title: id, author: '', authorId: '', published: 0, lengthSeconds: null, watchProgress: 30, timeWatched: 9 } }
+      return video
+    }
+    history = {}
+    calls.length = 0
+    await runShareAction('watched', shared, signal)
+    const { record } = calls.find(([action]) => action === 'updateHistory')[1]
+    for (const field of ['title', 'author', 'authorId', 'published', 'lengthSeconds']) assert.equal(record[field], video[field], field)
+    assert.equal(record.watchProgress, 30)
   } finally {
     loadMetadata = async () => video
     history = {}

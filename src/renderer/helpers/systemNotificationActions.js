@@ -20,6 +20,7 @@ export function startSystemNotificationActions() {
   /**
    * @param {import('../../main/notificationActions').QueuedNotificationAction} entry
    * @param {string | null} scope the data scope it is for
+   * @returns {Promise<boolean>} false when the window went away, which leaves the action to another one
    */
   async function runAction({ action, text, playlistId }, scope) {
     try {
@@ -27,11 +28,12 @@ export function startSystemNotificationActions() {
       if (ok) showToast({ message, icon: ACTION_ICONS[action] })
       else showFailure(message)
     } catch (error) {
-      if (controller.signal.aborted) return
+      if (controller.signal.aborted) return false
       if (error?.name !== 'AbortError') console.error('Unable to run a notification action', error)
       // Also after a profile switch while the video loaded, as it must not write into the other profile's data
       showFailure(i18n.global.t('Share.Video Information Failed'))
     }
+    return true
   }
 
   /** The user pressed the button outside the app, which can be hidden, so a failure waits for them. */
@@ -52,10 +54,12 @@ export function startSystemNotificationActions() {
 
   // One at a time, so the others stay queued for their profile when the user switches it.
   async function run() {
-    for (let scope; (scope = shownScope()) !== undefined && !controller.signal.aborted;) {
+    for (let ran = true; ran;) {
+      const scope = controller.signal.aborted ? undefined : shownScope()
+      // Also without a scope, as this tells the main process that the last one ran.
       const entry = await notificationHistory.takeAction(scope)
       if (entry === null) return
-      await runAction(entry, scope)
+      ran = await runAction(entry, scope)
     }
   }
 
@@ -69,7 +73,8 @@ export function startSystemNotificationActions() {
     running = true
     run().catch(error => console.error('Unable to run the notification actions', error)).finally(() => {
       running = false
-      if (!runAgain) return
+      // Once the window goes away, taking another one would tell that an interrupted one ran.
+      if (!runAgain || controller.signal.aborted) return
       runAgain = false
       start()
     })

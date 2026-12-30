@@ -38,6 +38,23 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
       return window && !window.isDestroyed() ? window.webContents : null
     }
   })
+  /** @type {WeakSet<import('electron').WebContents>} */
+  const followedSenders = new WeakSet()
+  /**
+   * Hands the action of a window that closes or reloads to the other ones, or
+   * to the next one that opens, as opening one could keep the app from quitting.
+   * @param {import('electron').WebContents} sender
+   */
+  function releaseActionWhenGone(sender) {
+    if (followedSenders.has(sender)) return
+    followedSenders.add(sender)
+    const release = () => {
+      if (notificationActions.release(sender)) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+    }
+    sender.once('destroyed', release)
+    sender.on('render-process-gone', release)
+    sender.on('did-navigate', release)
+  }
   app.on('browser-window-focus', (_event, window) => notificationActions.use(window.webContents))
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
@@ -119,7 +136,10 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     if (notification && showsInAppNotifications(notificationMode)) return notificationHistory.record(notification)
   })
   handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (event, buttons) => notificationActions.configure(event.sender, buttons))
-  handleTrusted(IpcChannels.NOTIFICATION_ACTION_TAKE, (_event, scope) => notificationActions.take(scope), null)
+  handleTrusted(IpcChannels.NOTIFICATION_ACTION_TAKE, ({ sender }, scope) => {
+    releaseActionWhenGone(sender)
+    return notificationActions.take(sender, scope)
+  }, null)
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
     const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return

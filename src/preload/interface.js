@@ -1294,7 +1294,8 @@ export default {
     configureActions: (buttons) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, buttons),
 
     /**
-     * @param {string | null} scope the data scope this window shows
+     * Also tells that the last one this window took ran.
+     * @param {string | null | undefined} scope the data scope this window shows, or undefined for no other one
      * @returns {Promise<import('../main/notificationActions').QueuedNotificationAction | null>} what a pressed button does, for this window to run
      */
     takeAction: (scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTION_TAKE, scope),

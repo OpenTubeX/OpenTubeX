@@ -28,6 +28,8 @@ export function createNotificationActions({ notifyWindows, getLastUsedWindow }) 
   let current = null
   /** @type {(QueuedNotificationAction & { scope: string | null })[]} */
   const queued = []
+  /** @type {WeakMap<object, typeof queued[number]>} what each window runs */
+  const running = new WeakMap()
 
   function updateCurrent() {
     const window = getLastUsedWindow()
@@ -61,14 +63,32 @@ export function createNotificationActions({ notifyWindows, getLastUsedWindow }) 
     },
 
     /**
-     * @param {unknown} scope the data scope that the window shows
+     * A window runs one action at a time, so this also tells that its last one ran.
+     * @param {object} window the sender
+     * @param {unknown} scope the data scope that the window shows, or undefined while it can't run any
      * @returns {QueuedNotificationAction | null} the next action for it to run, which no other window gets
      */
-    take(scope) {
+    take(window, scope) {
+      running.delete(window)
       const index = queued.findIndex(entry => entry.scope === scope)
       if (index === -1) return null
-      const [{ action, text, playlistId }] = queued.splice(index, 1)
+      const [entry] = queued.splice(index, 1)
+      running.set(window, entry)
+      const { action, text, playlistId } = entry
       return { action, text, playlistId }
+    },
+
+    /**
+     * Queues the action of a window that closed or reloaded while running it again.
+     * @param {object} window the sender
+     * @returns {boolean} whether it ran one
+     */
+    release(window) {
+      const entry = running.get(window)
+      if (!entry) return false
+      running.delete(window)
+      queued.unshift(entry)
+      return true
     },
 
     /**
