@@ -508,7 +508,7 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
-      /** @type {Set<string>} the IDs of the videos whose track was last chosen by the Stable Volume setting instead of the user */
+      /** @type {Set<string>} the IDs of the videos that change to the WEB streams for the Stable Volume setting, not for a picked track */
       automaticAudioTracks: markRaw(new Set()),
       /**
        * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those

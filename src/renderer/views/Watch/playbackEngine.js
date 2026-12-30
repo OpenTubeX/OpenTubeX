@@ -218,13 +218,15 @@ export const playbackEngineMethods = {
   },
 
   /**
-   * Whether the video loads the WEB client's streams, for a picked audio track that visionOS lacks.
+   * Whether the video loads the WEB client's streams, for a picked audio track or the preferred
+   * Stable Volume that visionOS lacks.
    * Picking another track lets the next load return to visionOS.
    * @param {string} videoId
    */
   needsWebStreams: function (videoId) {
-    if (this.automaticAudioTracks.has(videoId) && isStableVolumePaused()) return false
-    return this.webStreamsAudioLabels.get(videoId)?.has(this.pickedAudioTracks.get(videoId)?.label) === true
+    const labels = this.webStreamsAudioLabels.get(videoId)
+    if (!labels) return false
+    return this.automaticAudioTracks.has(videoId) ? !isStableVolumePaused() : labels.has(this.pickedAudioTracks.get(videoId)?.label)
   },
 
   /** Changes to the Stable Volume track that the playing streams lack, when the user prefers it. */
@@ -244,7 +246,6 @@ export const playbackEngineMethods = {
   forgetPreferredStableVolume: function (preferred) {
     if (preferred) return
     if (this.automaticAudioTracks.has(this.videoId)) this.pendingWebAudioTrack = null
-    for (const videoId of this.automaticAudioTracks) this.pickedAudioTracks.delete(videoId)
     this.automaticAudioTracks.clear()
   },
 
@@ -278,7 +279,8 @@ export const playbackEngineMethods = {
       const manifestSrc = this.createLocalSabrManifest(info, { poToken, mintPoToken }, clientInfo,
         storyboards?.type === 'PlayerStoryboardSpec' ? this.chooseLocalStoryboard(storyboards) : undefined)
 
-      this.pickedAudioTracks.set(videoId, track)
+      // Without a pick, the player chooses Stable Volume itself
+      if (pickedByUser) this.pickedAudioTracks.set(videoId, track)
       // Reloads, and returning to this Short, start with these streams
       this.webStreamsAudioLabels.set(videoId, new Set(webAudio.tracks.map(({ label }) => label)))
       this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))

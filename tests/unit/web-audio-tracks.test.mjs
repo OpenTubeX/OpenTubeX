@@ -143,13 +143,7 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
   toasts.length = 0
 
   const switched = await play()
-  assert.deepEqual(getState(switched), { source: 'web', sourceKey: 1, picked: STABLE_VOLUME, reloadsWeb: true, pending: null })
-
-  // As when the WEB streams failed and the page returns to visionOS
-  switched.manifestMimeType = 'dash'
-  assert.equal(switched.webAudioTracks.length, 2)
-  switched.playPreferredStableVolume()
-  assert.equal(switched.pendingWebAudioTrack, null, 'It must not switch again')
+  assert.deepEqual(getState(switched), { source: 'web', sourceKey: 1, picked: undefined, reloadsWeb: true, pending: null }, 'It is not a pick')
 
   for (const [name, change] of [
     ['the setting is off', view => { view.$store.getters.getPreferStableVolume = false }],
@@ -179,7 +173,6 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
 
     const automatic = await play()
     automatic.forgetPreferredStableVolume(false)
-    assert.equal(automatic.pickedAudioTracks.size, 0)
     assert.equal(automatic.needsWebStreams('video'), false)
 
     const picked = await play(view => view.handleAudioTrackUserSet({ label: STABLE_VOLUME, language: 'original' }))
@@ -203,6 +196,10 @@ test('Stable Volume that visionOS lacks replaces the track that plays when the u
   assert.equal(waiting.manifestSrc, 'visionos', 'Its streams arrived after the rejection')
   assert.equal(reopened.needsWebStreams('video'), false)
   assert.equal(picked.needsWebStreams('video'), true)
+  rejected.manifestMimeType = 'dash'
+  assert.equal(rejected.webAudioTracks.length, 2)
+  rejected.playPreferredStableVolume()
+  assert.equal(rejected.pendingWebAudioTrack, null, 'It must not switch again')
   const next = await play()
   assert.equal(next.manifestSrc, 'visionos', 'YouTube would interrupt the next videos too')
   next.handleAudioTrackUserSet(next.webAudioTracks[1])

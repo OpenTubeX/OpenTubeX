@@ -3,7 +3,7 @@ import store from '../../../store/index'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
 import { getReadableLanguagesFromSettings } from '../../../helpers/original-text'
 import { DUB_ROLES, getAudioTrackLanguage, getDefaultAudioVariants, ORIGINAL_AUDIO } from '../../../helpers/player/defaultAudioTrack'
-import { STABLE_VOLUME } from '../../../helpers/player/sabrAudioTracks'
+import { isStableVolumeOf, STABLE_VOLUME } from '../../../helpers/player/sabrAudioTracks'
 import { deduplicateAudioTracks } from '../../../helpers/player/utils'
 
 /**
@@ -58,13 +58,17 @@ export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shor
   }
 
   /**
-   * The label of the track to play after a source switch: the picked track's, which the
-   * previous source can have lacked, or else the one of the track that played.
+   * The label of the track to play after a source switch: the picked track's or the preferred
+   * Stable Volume's, which the previous source can have lacked, or else the one of the track
+   * that played.
    * @param {string | undefined} previousLabel
    */
   function getLabelAfterSourceSwitch(previousLabel) {
-    const pickedLabel = props.pickedAudioTrack?.label
-    return pickedLabel && getPlayer().getVariantTracks().some(({ label }) => label === pickedLabel) ? pickedLabel : previousLabel
+    const { pickedAudioTrack } = props
+    const isWanted = pickedAudioTrack
+      ? label => !!label && label === pickedAudioTrack.label
+      : label => store.getters.getPreferStableVolume && isStableVolumeOf(label, previousLabel)
+    return getPlayer().getVariantTracks().find(({ label }) => isWanted(label))?.label ?? previousLabel
   }
 
   /** Automatic quality keeps the audio it started with, so switch it when another track should play. */
