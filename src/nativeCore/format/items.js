@@ -306,8 +306,7 @@ function formatVideo(data, context, short) {
     ? t('Video.Premiere')
     : badge.isLive ? t('Video.Live') : badge.isUpcoming ? t('Video.Upcoming') : badge.isStation ? t('Video.Station') : null
   const badgeText = status ?? duration.text
-  const isNew = getters.getShowNewSubscriptionFeedIndicators && isNewInFeed(video, context) &&
-    video.hideNewSubscriptionFeedIndicator !== true && !watched
+  const isNew = getters.getShowNewSubscriptionFeedIndicators && isNewInFeed(video, context) && !context.newFeed && !watched
   const hiddenCount = Number.isInteger(video.subscriptionHiddenVideoCount) ? video.subscriptionHiddenVideoCount : 0
   // As in useThumbnailPlayback.js.
   const previews = getters.getThumbnailPreviewMode !== 'off' && getters.getThumbnailPreference !== 'hidden' && !short &&

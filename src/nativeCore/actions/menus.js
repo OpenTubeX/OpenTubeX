@@ -215,7 +215,7 @@ function videoMenu(video, context, place) {
   const canWatch = !badge.isLive && !upcoming
   const inSubscriptions = context.page === 'subscriptions'
   const isNew = isNewInFeed(video, context)
-  const showsNew = getters.getShowNewSubscriptionFeedIndicators && isNew && video.hideNewSubscriptionFeedIndicator !== true && !watched
+  const showsNew = getters.getShowNewSubscriptionFeedIndicators && isNew && !watched
   const playlist = playlistOf(video, context)
   const sharedPlaylistId = playlist && playlist.type !== 'user' && getters.getPlaylist(playlist.id) == null ? playlist.id : ''
   const invidious = usesInvidiousInstance(getters.getBackendPreference, getters.getBackendFallback)
@@ -250,7 +250,7 @@ function videoMenu(video, context, place) {
     { id: 'addToQueue', label: t('Video.Add to Queue'), shortLabel: t('Video.Queue'), icon: ['fas', 'add-to-queue'], quickAction: true, run: () => addToQueue(queueVideo, false, image) },
     SEPARATOR
   )
-  if (isNew && (video.isInNewSubscriptionFeed === true || context.newFeed || showsNew)) {
+  if (isNew && (context.newFeed || showsNew)) {
     items.push({ id: 'markSeen', label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => store.dispatch('markSubscriptionVideoAsSeen', videoId) })
   }
   if (inSubscriptions && typeof video.isNewInSubscriptionFeed === 'boolean' && !isNew) {
@@ -591,8 +591,7 @@ function playlistGroupsItem(key) {
 /** @param {any} post @param {ItemContext} context @returns {Menu} */
 function postMenu(post, context) {
   const isNew = isNewPost(post, context)
-  const shown = post.isInNewSubscriptionFeed === true || context.newFeed ||
-    (store.getters.getShowNewSubscriptionFeedIndicators && post.hideNewSubscriptionFeedIndicator !== true)
+  const shown = context.newFeed || store.getters.getShowNewSubscriptionFeedIndicators
   const hideType = hideFeedTypeItem(post.authorId, context.feedType, true)
   return {
     title: post.author ?? '',
