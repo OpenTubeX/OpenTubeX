@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 import { nextTick, reactive, ref } from 'vue'
 
 import { loadModule } from '../helpers/load-module.mjs'
@@ -39,29 +40,57 @@ test('enabling family friendly results searches again instead of keeping unrestr
   }
 })
 
-test('an open search moves to a new backend, but a hidden one only once it shows', async () => {
+test('an open search moves to a new backend, but a hidden one drops its requests and waits until it shows', async () => {
   const searches = []
+  const metadataRequests = []
+  const caches = []
+  const request = backend => {
+    const { promise, resolve } = Promise.withResolvers()
+    searches.push({ backend, resolve })
+    return promise
+  }
   const isTabPresented = ref(true)
-  const getters = reactive({ getBackendPreference: 'local' })
+  const getters = reactive({ getBackendPreference: 'local', getSessionSearchHistory: [], getSearchMinimumViews: 0, getSubscribedChannelIdSet: new Set() })
   await mountComponent('src/renderer/views/SearchPage/SearchPage.vue', {
     stand: {
-      store: { getters, commit() {} },
+      store: { getters, commit: name => { if (name === 'addToSessionSearchHistory') caches.push(getters.getBackendPreference) } },
       useOwnRoute: () => () => true,
       useRouter() {},
       useRoute: () => ({ query: { platform: 'youtube' }, params: { query: 'query' } }),
       useTabContext: () => ({ tabId: 'tab', isTabPresented }),
-      search: () => searches.push(getters.getBackendPreference),
+      requestLocalWithFallback: () => request('local'),
+      getInvidiousSearchResults: () => request('invidious'),
+      getLocalMissingVideoMetadata: async results => {
+        metadataRequests.push(results)
+        return new Map()
+      },
     },
   })
+  const backends = () => searches.map(({ backend }) => backend)
+  const local = { results: [{ type: 'video', videoId: 'video' }], continuationData: null }
+
   getters.getBackendPreference = 'invidious'
   await nextTick()
-  assert.deepEqual(searches, ['local', 'invidious'])
+  assert.deepEqual(backends(), ['local', 'invidious'])
+  getters.getBackendPreference = 'local'
+  await nextTick()
+  assert.deepEqual(backends(), ['local', 'invidious', 'local'])
 
   isTabPresented.value = false
-  getters.getBackendPreference = 'yattee'
+  getters.getBackendPreference = 'invidious'
   await nextTick()
-  assert.equal(searches.length, 2)
+  // Also after a change back, which cleared the cache that the search would have filled.
+  getters.getBackendPreference = 'local'
+  await nextTick()
+  searches[2].resolve(local)
+  await setImmediate()
+  assert.equal(searches.length, 3)
+  assert.deepEqual([metadataRequests, caches], [[], []])
+
   isTabPresented.value = true
   await nextTick()
-  assert.deepEqual(searches, ['local', 'invidious', 'yattee'])
+  assert.deepEqual(backends(), ['local', 'invidious', 'local', 'local'])
+  searches[3].resolve(local)
+  await setImmediate()
+  assert.deepEqual([metadataRequests.length, caches], [1, ['local']])
 })

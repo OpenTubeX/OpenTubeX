@@ -81,7 +81,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   /** The sign-in that found the account's results, which their next pages need. @type {any} */
   let account = null
   const controller = new AbortController()
-  /** The preferred backend when the search started. @type {string | null} */
+  /** The preferred backend when the search started, or null once it changed. @type {string | null} */
   let searchBackend = null
 
   const backend = () => ({ backend: getters.getBackendPreference, fallback: getters.getBackendFallback })
@@ -101,7 +101,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
 
   /** Regular searches are cached for the session, incognito ones leave no trace. @param {object} [extra] */
   function cache(extra = {}) {
-    // A hidden page can still load results of the backend used before.
+    // Results of the previous backend can arrive just before the page drops its requests.
     if (incognito || getters.getBackendPreference !== searchBackend) return
     store.commit('addToSessionSearchHistory', {
       query,
@@ -303,6 +303,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     visible.value.length - before < MINIMUM_NEW_VISIBLE_RESULTS
 
   function loadMoreIfFewVisible() {
+    // A hidden page waits with the new backend's search until it shows.
+    if (searchBackend === null) return
     if (!status.loadingMore && needsMore(0)) loadMore(0)
   }
 
@@ -366,8 +368,14 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   watch(() => getters.getSearchMinimumViews, loadMoreIfFewVisible)
   // These settings clear the cache first. Unrestricted results are replaced.
   watch(() => getters.getShowFamilyFriendlyOnly, enabled => { if (enabled) start() })
-  // A hidden page searches again once it shows, if the backend is still another one.
-  watch(() => shown.value ? getters.getBackendPreference : null, backend => { if (backend !== null && backend !== searchBackend) start() })
+  // A hidden page drops what it still loads, and searches again once it shows.
+  watch([() => getters.getBackendPreference, shown], ([backend, isShown], [previousBackend]) => {
+    if (backend !== previousBackend) {
+      requestId++
+      searchBackend = null
+    }
+    if (isShown && searchBackend === null) start()
+  })
   onScopeDispose(() => {
     requestId++
     controller.abort()
