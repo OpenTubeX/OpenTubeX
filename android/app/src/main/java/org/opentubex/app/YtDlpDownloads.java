@@ -95,6 +95,8 @@ final class YtDlpDownloads {
     private final LinkedHashMap<Long, ArrayDeque<String>> logs = new LinkedHashMap<>();
     // Downloads whose throttled progress waits for a delayed publish
     private final Set<Long> pendingPublishes = new HashSet<>();
+    /** The active downloads when the user swiped their notification away, guarded by this lock. Later ones show it again. */
+    final Set<Long> dismissed = new HashSet<>();
     private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
         java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private long counter;
@@ -417,9 +419,6 @@ final class YtDlpDownloads {
         if (!ids.isEmpty() || SystemClock.elapsedRealtime() - savedAt >= PROGRESS_SAVE_INTERVAL_MS) save();
         return ids;
     }
-
-    /** New downloads always get a higher one. */
-    synchronized long latestQueuePosition() { return counter; }
 
     synchronized boolean hasRunning() { return !running.isEmpty(); }
 
@@ -1402,7 +1401,7 @@ final class YtDlpDownloads {
         if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
     }
 
-    private List<Long> activeIds() {
+    synchronized List<Long> activeIds() {
         List<Long> ids = new ArrayList<>();
         for (Map.Entry<Long, JSONObject> entry : records.entrySet()) {
             if (ACTIVE.contains(entry.getValue().optString("status"))) ids.add(entry.getKey());
@@ -1647,6 +1646,8 @@ final class YtDlpDownloads {
     }
 
     private void publish(JSONObject record) throws Exception {
+        // Trying it again counts as a later download
+        if (!ACTIVE.contains(record.optString("status"))) dismissed.remove(record.optLong("id"));
         if (listeners.isEmpty()) return;
         JSONObject copy = snapshot(record);
         for (Consumer<JSONObject> listener : listeners) listener.accept(copy);

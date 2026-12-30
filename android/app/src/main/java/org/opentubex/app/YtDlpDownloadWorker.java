@@ -29,8 +29,6 @@ import org.json.JSONObject;
 public final class YtDlpDownloadWorker extends Worker {
     static final int NOTIFICATION_ID = 0x5954444c;
     private static final List<String> RUNNING = List.of("preparing", "downloading", "processing");
-    // The latest queue position when the user dismissed the notification. Outlives the worker, which restarts while downloads are left.
-    private static volatile long dismissedPosition;
     private final YtDlpDownloads downloads;
     private final ExecutorService executor = Executors.newFixedThreadPool(10);
     // What the notification shows, guarded by the downloads' lock
@@ -58,7 +56,11 @@ public final class YtDlpDownloadWorker extends Worker {
         try {
             if (!downloads.hasQueued()) return Result.success();
             // Without a foreground service, the first claim shows the notification
-            if (foreground) setForegroundAsync(foreground()).get();
+            if (foreground) {
+                // It needs a notification, so also show the progress of downloads that the user dismissed before
+                synchronized (downloads) { downloads.dismissed.clear(); }
+                setForegroundAsync(foreground()).get();
+            }
             while (!isStopped()) {
                 // Closed-app work stays under JobScheduler's execution limit and resumes partial files.
                 if (!foreground && android.os.SystemClock.elapsedRealtime() - started > 5 * 60 * 1000) return Result.retry();
@@ -91,8 +93,8 @@ public final class YtDlpDownloadWorker extends Worker {
     static void dismissNotification(Context context) {
         YtDlpDownloads downloads = YtDlpDownloads.get(context);
         synchronized (downloads) {
-            // Android tells about it with a delay, in which a later download can have brought the notification back
-            if (!isNotificationShown(context)) dismissedPosition = downloads.latestQueuePosition();
+            // Android tells about it with a delay, in which showProgress can have noticed, or a later download brought it back
+            if (downloads.dismissed.isEmpty() && !isNotificationShown(context)) downloads.dismissed.addAll(downloads.activeIds());
         }
     }
 
@@ -106,20 +108,22 @@ public final class YtDlpDownloadWorker extends Worker {
      * Those the user started come first, since only they can become a Live Update.
      */
     private void showProgress(JSONObject record) {
+        long id = record.optLong("id");
         // Otherwise an update between the swipe and dismissNotification would bring the notification back
         boolean isShown = isNotificationShown(getApplicationContext());
         if (wasShown && !isShown) {
-            for (JSONObject item : running.values()) dismissedPosition = Math.max(dismissedPosition, item.optLong("queuePosition"));
+            downloads.dismissed.addAll(downloads.activeIds());
+            // Possibly added just now
+            if (record.optString("status").equals("queued")) downloads.dismissed.remove(id);
         }
         wasShown = isShown;
-        long id = record.optLong("id");
         if (RUNNING.contains(record.optString("status"))) running.put(id, record);
         else running.remove(id);
         // Without a running download, the notification stays until the next one starts or the worker ends
-        if (running.values().stream().noneMatch(item -> item.optLong("queuePosition") > dismissedPosition)) return;
-        dismissedPosition = 0;
+        if (downloads.dismissed.containsAll(running.keySet())) return;
+        downloads.dismissed.clear();
         JSONObject followed = Collections.min(running.values(), Comparator.comparing((JSONObject item) -> item.optBoolean("automatic"))
-            .thenComparingLong(item -> item.optLong("queuePosition")));
+            .thenComparing(item -> item.optLong("id") != followedId).thenComparingLong(item -> item.optLong("queuePosition")));
         // Android drops updates of apps that send too many of them
         if (followed != record && followed.optLong("id") == followedId && running.size() == shownCount) return;
         followedId = followed.optLong("id");

@@ -3,7 +3,7 @@ category: improvement
 platforms: [android]
 ---
 
-Downloads you start show their progress as a Live Update in the status bar and on the lock screen on Android 16 and later. The download notification also uses your theme color and shows the speed and remaining time.
+Downloads you start can show their progress as a Live Update in the status bar and on the lock screen on Android 16 and later. The download notification also uses your theme color and shows the speed and remaining time.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/8896075f-f651-4e3d-a022-ea7437dec053">
