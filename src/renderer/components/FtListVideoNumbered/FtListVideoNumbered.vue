@@ -208,10 +208,6 @@ const props = defineProps({
     type: Boolean,
     default: null
   },
-  isVideoDragging: {
-    type: Boolean,
-    default: false,
-  },
   videoIndex: {
     type: Number,
     default: null
@@ -318,7 +314,7 @@ watch(row, element => {
     mount: onFirstVisible,
     unmount: height => { shellHeight.value = height; visible.value = false },
     isMounted: () => visible.value,
-    isProtected: () => props.isVideoDragging ||
+    isProtected: () => element.classList.contains('reorderDragged') ||
       element.contains(document.activeElement) || isNextToFocus(element) ||
       hasOpenPopup(element),
     suspended: isSuspended(),

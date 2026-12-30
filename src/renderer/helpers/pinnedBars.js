@@ -1,4 +1,5 @@
 // @ts-check
+import { getViewportHeight } from './viewport.js'
 
 // The header, a top tab bar, a page toolbar and a pinned player can stack.
 const MAX_STACKED_BARS = 4
@@ -13,7 +14,7 @@ const MAX_STACKED_BARS = 4
  */
 export function getPinnedBarsEdge(content, x, side = 'top') {
   const atTop = side === 'top'
-  let edge = atTop ? 0 : window.innerHeight
+  let edge = atTop ? 0 : getViewportHeight()
   for (let depth = 0; depth < MAX_STACKED_BARS; depth++) {
     // Fractional UI Scale values can end a bar inside a pixel.
     const element = document.elementFromPoint(x, atTop ? edge + 1 : edge - 1)

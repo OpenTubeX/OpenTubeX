@@ -266,7 +266,6 @@
               :can-remove-from-playlist="isUserPlaylist"
               :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
               :is-sort-order-custom="isSortOrderCustom"
-              :is-video-dragging="isVideoDragging"
               appearance="watchPlaylistItem"
               nested-scroller
               :initial-shell-height="height"

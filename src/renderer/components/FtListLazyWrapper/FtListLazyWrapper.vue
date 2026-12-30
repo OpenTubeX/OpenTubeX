@@ -231,10 +231,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  isVideoDragging: {
-    type: Boolean,
-    default: false,
-  },
   videoDraggingPossible: {
     type: Boolean,
     default: false,
@@ -435,7 +431,7 @@ if (windowed) {
           nearViewport = bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX &&
             bounds.top < window.innerHeight + WINDOWED_LIST_OVERSCAN_PX
         }
-        return nearViewport || props.isVideoDragging ||
+        return nearViewport || element.classList.contains('reorderDragged') ||
           element.contains(document.activeElement) || isNextToFocus(element) ||
           hasOpenPopup(element) || !!element.querySelector('[contenteditable="true"]')
       },
