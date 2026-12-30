@@ -13,8 +13,10 @@ const TOLERANCE_SECONDS = 0.001
  * @property {string} id the same for every day of the import
  * @property {ImportDevice[]} devices the device that recorded the time, and then the ones whose
  *   backups passed it on
- * @property {number} added how much of it this device did not have yet
- * @property {Record<string, number>} channels the same by channel
+ * @property {number} added how much of it this device did not have yet. Adjusting estimates can
+ *   take it below zero, from where a later adjustment brings it back.
+ * @property {number} estimated how much more of the day is estimated since the import, before any adjustment
+ * @property {Record<string, number>} channels what the import added by channel
  */
 
 /** @typedef {import('./watchStatsChannels.js').ChannelWatchTime} ChannelWatchTime */
@@ -27,7 +29,7 @@ const TOLERANCE_SECONDS = 0.001
  */
 
 /**
- * @typedef {object} CountedDays What the statistics count of devices that are combined
+ * @typedef {object} CountedDays What the statistics count
  * @property {Record<string, number>} days
  * @property {Record<string, number>} used what imports already took of it
  */
@@ -37,8 +39,8 @@ const TOLERANCE_SECONDS = 0.001
  * @property {string} deviceId
  * @property {string | null} resetId
  * @property {Record<string, number>} days what it recorded
- * @property {Record<string, number>} used what imports already took of it
- * @property {CountedDays} counted
+ * @property {CountedDays} own what the statistics count of it, as a reset can have cleared a part
+ * @property {CountedDays} group the same for all devices that are combined with it
  */
 
 /**
@@ -60,11 +62,12 @@ function normalizeImports(value) {
   return Array.isArray(value)
     ? value
         .filter(entry => entry !== null && typeof entry === 'object' && typeof entry.id === 'string' && entry.id !== '' &&
-        isSeconds(entry.added))
-        .map(({ id, devices, added, channels }) => ({
+        Number.isFinite(entry.added))
+        .map(({ id, devices, added, estimated, channels }) => ({
           id,
           devices: normalizeDevices(devices),
           added,
+          estimated: isSeconds(estimated) ? estimated : 0,
           channels: Object.fromEntries(Object.entries(channels ?? {}).filter(([, value]) => isSeconds(value))),
         }))
     : []
@@ -88,13 +91,17 @@ function addTo(amounts, others, share = 1) {
   for (const [key, amount] of Object.entries(others)) amounts[key] = (amounts[key] ?? 0) + amount * share
 }
 
+/** @typedef {{ seconds: number, channels?: unknown, imports?: unknown, historyEstimateSeconds?: unknown }} DayRecord */
+
+const estimatedSeconds = (/** @type {DayRecord | undefined} */ record) => Number(record?.historyEstimateSeconds) || 0
+
 /**
  * The merged day with what the import added to it. A backup can hold earlier
  * imports of its device, which keep their own entries.
- * @template {{ seconds: number, channels?: unknown }} T
+ * @template {DayRecord} T
  * @param {T} merged
- * @param {{ seconds: number, channels?: unknown, imports?: unknown } | undefined} current
- * @param {{ seconds: number, channels?: unknown, imports?: unknown }} imported
+ * @param {DayRecord | undefined} current
+ * @param {DayRecord} imported
  * @param {string} id
  * @param {{ id?: unknown, resetId?: unknown }} [device] the one that made the backup
  * @returns {T & { imports: WatchStatsImport[] }}
@@ -102,42 +109,50 @@ function addTo(amounts, others, share = 1) {
 export function recordWatchStatsImport(merged, current, imported, id, device) {
   const earlier = normalizeImports(imported.imports)
   let own = imported.seconds
+  let ownEstimate = estimatedSeconds(imported)
   let ownChannels = channelSeconds(imported.channels)
-  for (const { added, channels } of earlier) {
-    own = Math.max(0, own - added)
+  for (const { added, estimated, channels } of earlier) {
+    own = Math.max(0, own - Math.max(0, added))
+    ownEstimate = Math.max(0, ownEstimate - estimated)
     ownChannels = subtract(ownChannels, channels)
   }
   let remaining = Math.max(0, merged.seconds - (current?.seconds ?? 0))
+  let remainingEstimate = remaining > 0 ? Math.max(0, estimatedSeconds(merged) - estimatedSeconds(current)) : 0
   let remainingChannels = subtract(channelSeconds(merged.channels), channelSeconds(current?.channels))
   const imports = new Map(normalizeImports(current?.imports).map(entry => [entry.id, entry]))
   const passedOn = normalizeDevices([{ id: '', ...device, seconds: imported.seconds }])
-  for (const part of [{ id, devices: [], added: own, channels: ownChannels }, ...earlier]) {
-    const added = Math.min(remaining, part.added)
+  for (const part of [{ id, devices: [], added: own, estimated: ownEstimate, channels: ownChannels }, ...earlier]) {
+    const added = Math.min(remaining, Math.max(0, part.added))
+    const estimated = Math.min(remainingEstimate, part.estimated)
     const channels = Object.fromEntries(Object.entries(part.channels)
       .map(([channel, seconds]) => /** @type {[string, number]} */ ([channel, Math.min(remainingChannels[channel] ?? 0, seconds)]))
       .filter(([, seconds]) => seconds > 0))
     remaining -= added
+    remainingEstimate -= estimated
     remainingChannels = subtract(remainingChannels, channels)
     const known = imports.get(part.id)
     if (known) addTo(channels, known.channels)
-    imports.set(part.id, { ...part, devices: [...part.devices, ...passedOn], added: (known?.added ?? 0) + added, channels })
+    imports.set(part.id, {
+      id: part.id,
+      devices: [...part.devices, ...passedOn],
+      added: (known?.added ?? 0) + added,
+      estimated: (known?.estimated ?? 0) + estimated,
+      channels,
+    })
   }
   return { ...merged, imports: [...imports.values()] }
 }
 
 /**
- * Keeps what imports added to a day in step with a changed estimate of its
- * time, which is part of the time of an import that added any.
+ * Keeps what imports added to a day in step with its adjusted estimate.
  * @template {{ imports?: WatchStatsImport[] }} T
  * @param {T} record
- * @param {number} change in seconds
+ * @param {number} change of the estimate, as a share of the one before any adjustment
  * @returns {T}
  */
-export function rescaleWatchStatsImports(record, change) {
-  const total = (record.imports ?? []).reduce((sum, { added }) => sum + added, 0)
-  if (total === 0) return record
-  const factor = Math.max(0, total + change) / total
-  return { ...record, imports: record.imports?.map(entry => ({ ...entry, added: entry.added * factor })) }
+export function adjustWatchStatsImports(record, change) {
+  if (!record.imports) return record
+  return { ...record, imports: record.imports.map(entry => ({ ...entry, added: entry.added + entry.estimated * change })) }
 }
 
 /**
@@ -175,35 +190,38 @@ export function findSyncedImports(records, sources) {
       else byImport.set(entry.id, [[date, entry]])
     }
   }
-  const matches = [...byImport.values()].flatMap(days => {
-    days.sort(([a], [b]) => a < b ? -1 : 1)
-    const [[, { devices }]] = days
-    // The device that recorded the time counts it, or else one that passed it on.
-    for (const [distance, { id, resetId }] of devices.entries()) {
-      const source = sources.find(candidate => id === ''
-        ? hasDaysOfImport(days, distance, candidate.days)
-        : candidate.deviceId === id && candidate.resetId === resetId)
-      if (source) return [{ days, source, distance }]
-    }
-    return []
-  }).sort((a, b) => a.distance - b.distance)
-
+  const imports = [...byImport.values()].map(days => ({
+    days: days.sort(([a], [b]) => a < b ? -1 : 1),
+    remaining: new Map(days.map(([date, { added }]) => [date, added])),
+  }))
   /** @type {Map<string, SyncedImport>} */
   const synced = new Map()
-  for (const { days, distance, source: { days: recorded, used, counted } } of matches) {
-    for (const [date, { devices, added, channels }] of days) {
-      const sourceSeconds = recorded[date] ?? 0
-      // A reset of the devices combined with the source clears its older time first.
-      const later = Math.max(0, sourceSeconds - (devices[distance]?.seconds ?? 0))
-      const seconds = Math.min(added, sourceSeconds - (used[date] ?? 0),
-        (counted.days[date] ?? 0) - later - (counted.used[date] ?? 0))
-      if (seconds <= 0) continue
-      addTo(used, { [date]: seconds })
-      addTo(counted.used, { [date]: seconds })
-      const day = synced.get(date) ?? { seconds: 0, channels: {} }
-      synced.set(date, day)
-      day.seconds += seconds
-      addTo(day.channels, channels, seconds / added)
+  // The device that recorded the time counts it first, and the ones that
+  // passed it on count what that one has not synced.
+  const distances = Math.max(0, ...imports.map(({ days: [[, { devices }]] }) => devices.length))
+  for (let distance = 0; distance < distances; distance++) {
+    for (const { days, remaining } of imports) {
+      const device = days[0][1].devices[distance]
+      const source = device && sources.find(candidate => device.id === ''
+        ? hasDaysOfImport(days, distance, candidate.days)
+        : candidate.deviceId === device.id && candidate.resetId === device.resetId)
+      if (!source) continue
+      const { own, group } = source
+      for (const [date, { devices, added, channels }] of days) {
+        // A reset clears the older time first.
+        const later = Math.max(0, (source.days[date] ?? 0) - (devices[distance]?.seconds ?? 0))
+        const seconds = Math.min(remaining.get(date) ?? 0,
+          (own.days[date] ?? 0) - later - (own.used[date] ?? 0),
+          (group.days[date] ?? 0) - (group.used[date] ?? 0))
+        if (seconds <= 0) continue
+        remaining.set(date, (remaining.get(date) ?? 0) - seconds)
+        addTo(own.used, { [date]: seconds })
+        addTo(group.used, { [date]: seconds })
+        const day = synced.get(date) ?? { seconds: 0, channels: {} }
+        synced.set(date, day)
+        day.seconds += seconds
+        addTo(day.channels, channels, seconds / added)
+      }
     }
   }
   return synced

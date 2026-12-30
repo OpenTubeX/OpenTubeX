@@ -23,7 +23,7 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
-import { recordWatchStatsImport, rescaleWatchStatsImports } from '../../renderer/helpers/watchStatsImports'
+import { recordWatchStatsImport, adjustWatchStatsImports } from '../../renderer/helpers/watchStatsImports'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
@@ -1147,7 +1147,7 @@ class WatchStats {
       const seconds = Math.max(0, Number(record.seconds) - previousAdjustedSeconds + adjustedSeconds)
 
       adjusted.push({
-        ...rescaleWatchStatsImports(record, adjustedSeconds - previousAdjustedSeconds),
+        ...adjustWatchStatsImports(record, (adjustedSeconds - previousAdjustedSeconds) / baselineSeconds),
         seconds,
         historyEstimateSeconds: baselineSeconds,
         historyAdjustedSeconds: adjustedSeconds,

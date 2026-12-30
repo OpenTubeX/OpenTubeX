@@ -22,24 +22,20 @@ export function containsWatchStatsDevice(device, deviceId) {
  */
 export function syncedWatchStatsImports(records, devices, currentDeviceId) {
   const sources = []
-  const countedDays = (device, groupReset) => ({ days: watchStatsDeviceDays(device, undefined, undefined, null, groupReset), used: {} })
-  const collect = (device, counted, groupReset = null) => {
+  const counted = (device, groupReset = null) => ({ days: watchStatsDeviceDays(device, undefined, undefined, null, groupReset), used: {} })
+  // Time that this device's own group adds up counts in full, so it has no shared total.
+  const collect = (device, groupReset, group) => {
     if (device.deviceId !== currentDeviceId) {
-      sources.push({
-        deviceId: device.deviceId,
-        resetId: device.reset?.id ?? null,
-        days: device.days ?? {},
-        used: {},
-        counted: counted ?? countedDays(device, groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null),
-      })
+      const own = counted({ ...device, replacedDevices: [] },
+        groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null)
+      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: device.days ?? {}, own, group: group ?? { days: own.days, used: {} } })
     }
     for (const replaced of device.replacedDevices ?? []) {
-      if (counted || replaced.overlap === 'sum') collect(replaced, counted, groupReset)
+      if (group || replaced.overlap === 'sum') collect(replaced, groupReset, group)
     }
   }
   for (const device of devices) {
-    if (containsWatchStatsDevice(device, currentDeviceId)) collect(device, null, watchStatsGroupReset(device))
-    else collect(device, countedDays(device, null))
+    collect(device, watchStatsGroupReset(device), containsWatchStatsDevice(device, currentDeviceId) ? null : counted(device))
   }
   return findSyncedImports(records, sources)
 }
