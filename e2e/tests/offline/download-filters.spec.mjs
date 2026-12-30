@@ -111,7 +111,10 @@ test.describe('completed download filters', () => {
       await expect.poll(() => scroller.evaluate(async element => {
         element.scrollTop = element.scrollHeight
         for (let frame = 0; frame < 3; frame++) await new Promise(resolve => requestAnimationFrame(resolve))
-        return element.scrollTop > 0 && element.scrollHeight - element.clientHeight - element.scrollTop <= 1
+        // scrollHeight and clientHeight are rounded, so at 125% they can miss scrollTop by over a pixel at the end.
+        const end = element.scrollTop
+        element.scrollTop = element.scrollHeight
+        return end > 0 && element.scrollTop === end
       })).toBe(true)
     }
     const expectClamped = async () => {
