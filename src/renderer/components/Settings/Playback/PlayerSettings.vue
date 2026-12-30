@@ -1153,7 +1153,7 @@ const fullscreenViewingModesSupported = process.env.IS_ELECTRON || process.env.I
 const viewingModes = computed(() => [
   { value: 'default', name: t('Settings.General Settings.Thumbnail Preference.Default'), icon: ['fas', 'circle-play'] },
   { value: 'theatre', name: t('Settings.Player Settings.Default Viewing Mode.Theater'), icon: ['fas', 'theatre-mode'] },
-  ...process.env.IS_CAPACITOR
+  ...usesMobilePlayer
     ? []
     : [
         { value: 'fullwindow', name: t('Video.Player.Full Window'), icon: ['fas', 'full-window'] },
