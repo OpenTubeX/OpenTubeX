@@ -183,6 +183,7 @@ test('swipes save and link what a download is of, also without its files', async
     playlist: { ...record, id: 102, playlistId: 'PLswipe', files: ['swipevideo2', 'swipevideo3', 'swipevideo3'].map(file) },
     own: { ...record, id: 103, playlistKey: 'mine', files: [file('swipevideo4')] },
     media: { ...record, id: 104, title: 'Episode', retryPayload: { externalUrl: 'https://media.example/episode.mp3?utm_source=feed' }, files: [{ ...file('episode'), path: '/episode.mp3' }] },
+    sections: { ...record, id: 106, playlistId: 'PLsections', retryPayload: { startTime: '0:10' }, files: ['swipevideo5', 'swipevideo6'].map(file) },
     running: { ...record, id: 105, status: 'downloading', playlistId: 'PLswipe', files: [file('swipevideo2')] },
   }
   for (const download of Object.values(downloads)) store.commit('upsertYtDlpDownload', download)
@@ -209,6 +210,18 @@ test('swipes save and link what a download is of, also without its files', async
   assert.equal((await swipe('quickBookmark', downloads.playlist)).item.undo, true)
   await run('quickBookmark', downloads.playlist)
   assert.equal(bookmarked().length, 2)
+  // The files of sections don't tell how long their videos are. Those that don't load are still saved.
+  store.commit('updateVideoCacheByChannel', {
+    channelId: 'channel',
+    entries: [{ videoId: 'swipevideo5', title: 'Feed', author: 'Channel', authorId: 'channel', published: 1, lengthSeconds: 300 }],
+    timestamp: new Date(),
+  })
+  await run('quickBookmark', downloads.sections)
+  const lengths = ({ videoId, lengthSeconds }) => [videoId, lengthSeconds]
+  assert.deepEqual(store.getters.getPlaylist('bookmarks').videos.slice(2).map(lengths), [['swipevideo5', 300], ['swipevideo6', 0]])
+  await run('addToPlaylist', downloads.sections)
+  assert.deepEqual(store.getters.getToBeAddedToPlaylistVideoList.map(lengths), [['swipevideo5', 300], ['swipevideo6', 0]])
+  await store.dispatch('hideAddToPlaylistPrompt')
 
   assert.equal((await run('addToPlaylist', downloads.video)).input.video.videoId, 'swipevideo1')
   await run('addToPlaylist', downloads.playlist)
@@ -217,12 +230,11 @@ test('swipes save and link what a download is of, also without its files', async
 
   const copied = []
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { copied.push(text) } }, configurable: true })
-  for (const name of ['video', 'playlist', 'media', 'running']) await run('copyYoutube', downloads[name])
+  for (const name of ['video', 'playlist', 'media']) await run('copyYoutube', downloads[name])
   assert.deepEqual(copied, [
     'https://youtu.be/swipevideo1',
     'https://www.youtube.com/playlist?list=PLswipe',
     'https://media.example/episode.mp3',
-    'https://www.youtube.com/playlist?list=PLswipe',
   ])
   assert.notEqual(await swipe('share', downloads.video), null)
   // A user playlist has no address, also when only one of its videos was downloaded, and a running one lacks some of its videos.

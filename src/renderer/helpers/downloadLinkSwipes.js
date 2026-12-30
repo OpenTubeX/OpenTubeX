@@ -1,4 +1,5 @@
 import store from '../store/index'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { useMediaPlaylistSaving } from '../composables/useMediaPlaylistSaving'
 import { share } from '../platform/share'
 import { removeTrackingParameters } from '../../trackingParameters'
@@ -76,6 +77,9 @@ function downloadPlaylistEntries(download) {
   })
 }
 
+/** Whether playlists need no more details of the entry. @param {any} download @param {any} entry */
+const isCompleteEntry = (download, entry) => entry.lengthSeconds > 0 && Boolean(entry.author || isExternalMediaDownload(download))
+
 /**
  * The entry of a single video with its details, which load if the download lacks them.
  * @param {any} download
@@ -84,20 +88,50 @@ function downloadPlaylistEntries(download) {
  * @returns {Promise<object | null>} null when they didn't load, which a toast tells
  */
 async function completeEntry(download, entry, t) {
-  if (entry.lengthSeconds > 0 && (entry.author || isExternalMediaDownload(download))) return entry
+  if (isCompleteEntry(download, entry)) return entry
   // Loaded on demand, as the menus of links are only needed here for incomplete downloads.
   const { loadLinkPlaylistEntry } = await import('./youtube-link-context-menu')
   return await loadLinkPlaylistEntry(isExternalMediaDownload(download) ? { externalUrl: entry.videoId } : { videoId: entry.videoId }, t)
 }
 
 /**
+ * The entries of a playlist download, with the details it lacks, such as the lengths of videos it only saved sections of.
+ * Videos whose details don't load keep what the download knows, so that the playlist is still saved as a whole.
+ * @param {any} download
+ * @param {any[]} entries
+ * @returns {Promise<object[] | null>} null when the profile changed meanwhile
+ */
+async function completeEntries(download, entries) {
+  const incomplete = entries.filter(entry => !isCompleteEntry(download, entry))
+  if (incomplete.length === 0) return entries
+  const scope = getDataScope()
+  const [{ loadLinks }, { fillHistoryEntry, loadVideoDetails }] = await Promise.all([import('./linkBatch'), import('./videoDetails')])
+  // Another profile's history must not reach this one's playlists, also when this one is shown again meanwhile
+  let scopeChanged = false
+  const { loaded } = await loadLinks(incomplete, async ({ videoId }, signal) => {
+    scopeChanged ||= scope !== getDataScope()
+    if (scopeChanged) return null
+    const video = await loadVideoDetails(videoId, false, signal)
+    scopeChanged ||= scope !== getDataScope()
+    return video
+  })
+  if (scopeChanged || scope !== getDataScope()) return null
+  const details = new Map(loaded.map(video => [video.videoId, video]))
+  return entries.map(entry => {
+    const video = details.get(entry.videoId)
+    return video ? { ...fillHistoryEntry(entry, video), lengthSeconds: entry.lengthSeconds || video.lengthSeconds } : entry
+  })
+}
+
+/**
  * Saves all videos of a playlist download in the quick bookmark playlist, or removes them when it has them all.
+ * @param {any} download
  * @param {any[]} entries
  * @param {{ _id: string, playlistName: string, videos: any[] }} playlist
  * @param {boolean} saved
  * @param {(key: string, ...parameters: any[]) => string} t
  */
-async function toggleBookmarkedVideos(entries, playlist, saved, t) {
+async function toggleBookmarkedVideos(download, entries, playlist, saved, t) {
   const { _id, playlistName } = playlist
   try {
     if (saved) {
@@ -110,7 +144,9 @@ async function toggleBookmarkedVideos(entries, playlist, saved, t) {
       })
       return
     }
-    if (!await store.dispatch('addVideos', { _id, videos: entries, deduplicate: true })) throw new Error('The videos were not saved')
+    const videos = await completeEntries(download, entries)
+    if (videos === null) return
+    if (!await store.dispatch('addVideos', { _id, videos, deduplicate: true })) throw new Error('The videos were not saved')
     showToast({
       message: t('User Playlists.AddVideoPrompt.Toast.Video(s) added to {playlistCount} playlists', { playlistCount: 1 }, 1),
       icon: ['fas', 'bookmark'],
@@ -177,8 +213,8 @@ export function downloadLinkSwipeAction(actionId, download, t, pickPlaylists) {
       label: t('User Playlists.Add to Playlist'),
       icon: ['fac', isSaved ? 'playlist-check' : 'playlist-add'],
       run: async () => {
-        const videos = entries.length > 1 ? entries : [await completeEntry(download, entry, t)]
-        return videos[0] ? await pickPlaylists(videos) : null
+        const videos = entries.length > 1 ? await completeEntries(download, entries) : [await completeEntry(download, entry, t)]
+        return videos?.[0] ? await pickPlaylists(videos) : null
       },
     }
   }
@@ -199,6 +235,6 @@ export function downloadLinkSwipeAction(actionId, download, t, pickPlaylists) {
     label: saved ? t('User Playlists.Remove from Favorites', { playlistName }) : t('User Playlists.Add to Favorites', { playlistName }),
     icon: saved ? getQuickBookmarkSavedIcon : getQuickBookmarkIcon,
     undo: saved,
-    run: () => toggleBookmarkedVideos(entries, playlist, saved, t),
+    run: () => toggleBookmarkedVideos(download, entries, playlist, saved, t),
   }
 }
