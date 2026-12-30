@@ -22,11 +22,22 @@ let neighborRows = null
  * @returns {Element[]}
  */
 function findNeighbors(row) {
+  const count = store.getters.getTelevision ? REMOTE_NEIGHBORS : 1
+  const siblings = []
+  for (const direction of ['previousElementSibling', 'nextElementSibling']) {
+    let sibling = row[direction]
+    for (let found = 0; found < count && sibling?.hasAttribute(ROW_ATTRIBUTE); found++) {
+      siblings.push(sibling)
+      sibling = sibling[direction]
+    }
+  }
+  if (siblings.length === count * 2) return siblings
+
+  // Only at the ends of a section, as this scans every row of the page.
   const page = row.closest('.tabContent') ?? document
   const rows = Array.from(page.querySelectorAll(`[${ROW_ATTRIBUTE}]`))
   const index = rows.indexOf(row)
   if (index === -1) return []
-  const count = store.getters.getTelevision ? REMOTE_NEIGHBORS : 1
   return [...rows.slice(Math.max(0, index - count), index), ...rows.slice(index + 1, index + 1 + count)]
 }
 

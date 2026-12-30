@@ -398,7 +398,7 @@ test.describe('returning to scrolled history', () => {
     await expect(rows.nth(3).locator('a.title')).toHaveCount(0)
     expect(await focusedRow()).toBe(6)
     await page.keyboard.press('Shift+Tab')
-    expect(await focusedRow()).toBe(5)
+    await expect.poll(focusedRow).toBe(5)
   })
 })
 
