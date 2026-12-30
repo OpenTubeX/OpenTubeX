@@ -305,9 +305,17 @@ export function useSponsorBlockPlayback({
     updateSponsorBlockHighlightState(0)
   }
 
+  /**
+   * The end of the video is behind every segment, as the times of some run past it.
+   * @returns {number}
+   */
+  function getSponsorBlockPlaybackPosition() {
+    return video.value?.ended ? Infinity : video.value?.currentTime ?? 0
+  }
+
   function syncSponsorBlockPlaybackState() {
     if (useSponsorBlock.value && canSeek()) {
-      const currentTime = video.value?.currentTime ?? 0
+      const currentTime = getSponsorBlockPlaybackPosition()
       syncPromptSponsorBlockSegments(currentTime)
       updateSponsorBlockHighlightState(currentTime)
       syncSponsorBlockMuteSegments(currentTime, !props.sponsorBlockAutoSkipDisabled)
@@ -1477,6 +1485,7 @@ export function useSponsorBlockPlayback({
     getSponsorBlockPromptActionLabel,
     getSponsorBlockPromptLabel,
     getSponsorBlockPromptTimeLabel,
+    getSponsorBlockPlaybackPosition,
     getSponsorBlockSeekBarTooltipLabel,
     getSponsorBlockToastActionLabel,
     getSponsorBlockActionIcon,
