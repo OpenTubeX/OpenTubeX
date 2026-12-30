@@ -1181,6 +1181,7 @@ Settings:
       Unavailable: Ezin izan dira erreprodukzio-kontrolak doitu.
     yt-dlp Streaming: "yt-dlp transmisioa"
     Continue Playback When Screen Is Locked: 'Jarraitu erreproduzitzen pantaila blokeatuta dagoenean'
+    Unrestricted Battery Use: "Bateriaren erabilera mugagabea"
     Switch to Audio in Background: 'Aldatu audio-formatuetara atzeko planoan'
     Ignore Headphone Controls: 'Ez ikusi egin entzungailuen kontrolei'
     Seek With Headphone Controls: "Atzeratu eta aurreratu entzungailuen botoiekin"
@@ -3201,6 +3202,7 @@ Tooltips:
     Pause When Muted: "Bideoa pausatzen du isilarazten duzunean edo bolumena 0ra jaisten duzunean, eta berriro abiarazten du bolumena berriro igotzen duzunean. Android-en eta iOS-en, gailuaren multimedia-bolumenari ere aplikatzen zaio."
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
     Picture in Picture Buttons: "Erreproduzitu eta Pausatu ondoko botoiak. Bideo baterako erabilgarri ez badaude, besteak agertzen dira."
+    Unrestricted Battery Use: "Lagungarria izan daiteke telefonoak atzeko planoko erreprodukzioa gelditzen badu."
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
     Seek With Headphone Controls: "Bluetooth gailuetako, kabledun entzungailuetako eta teklatuetako hurrengoa eta aurrekoa botoiek bideoan aurrera eta atzera egiten dute, bideoz aldatu beharrean. Bideo batean ezin bada aurreratu edo atzeratu, zuzeneko emankizun batzuetan bezala, bideoz aldatzen jarraitzen dute. Multimedia-jakinarazpeneko kontrolak ez dira aldatzen."

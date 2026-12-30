@@ -192,6 +192,10 @@ const getters = {
     return state.television || getters.getTvLayout
   },
 
+  getTelevisionDevice(state) {
+    return state.television
+  },
+
   getSessionSearchHistory(state) {
     return state.sessionSearchHistory
   },

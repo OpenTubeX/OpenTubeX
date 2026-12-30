@@ -463,6 +463,7 @@ const VISIBILITY_RULES = {
       'Quality Limit While Roaming',
       'Ignore Headphone Controls'
     ], onAndroid),
+    'Unrestricted Battery Use': context => onAndroid(context) && !context.getters.getTelevisionDevice,
     'Seek With Headphone Controls': context => onAndroid(context) && !context.getters.getIgnoreHeadphoneControls,
     // Shaka offers side double taps wherever there is a touch screen.
     'Double-Tap the Sides to Skip': ({ isCapacitor, touchScreen }) => isCapacitor || touchScreen,

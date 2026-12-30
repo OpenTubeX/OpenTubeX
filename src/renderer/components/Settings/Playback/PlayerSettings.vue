@@ -99,6 +99,7 @@
             :description="t('Tooltips.Player Settings.Continue Playback When Screen Is Locked')"
             :icon="['fas', 'lock']"
           />
+          <BatteryExemptionRow v-if="!IS_IOS && !store.getters.getTelevisionDevice" />
           <FtSettingSwitchRow
             v-if="continuePlaybackWhenScreenIsLocked"
             setting="switchToAudioInBackground"
@@ -1008,6 +1009,7 @@ import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import BatteryExemptionRow from './BatteryExemptionRow.vue'
 import DataSaverSettings from './DataSaverSettings.vue'
 import PlayerInterfaceSettings from './PlayerInterfaceSettings.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'

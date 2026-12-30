@@ -1182,6 +1182,7 @@ Settings:
       Unavailable: Toiston säätimiä ei voitu säätää.
     yt-dlp Streaming: "yt-dlp-suoratoisto"
     Continue Playback When Screen Is Locked: 'Jatka toistoa näytön ollessa lukittuna'
+    Unrestricted Battery Use: "Rajoittamaton akunkäyttö"
     Switch to Audio in Background: 'Vaihda äänimuotoihin taustalla'
     Ignore Headphone Controls: 'Ohita kuulokkeiden ohjaimet'
     Seek With Headphone Controls: "Kelaa kuulokkeiden painikkeilla"
@@ -3201,6 +3202,7 @@ Tooltips:
     Pause When Muted: "Keskeyttää videon, kun mykistät sen tai lasket äänenvoimakkuuden nollaan, ja jatkaa sitä, kun nostat äänenvoimakkuutta taas. Androidissa ja iOS:ssä tämä koskee myös laitteen median äänenvoimakkuutta."
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
     Picture in Picture Buttons: "Painikkeet toiston ja tauon vieressä. Jos ne eivät ole videossa käytettävissä, toiset näkyvät niiden tilalla."
+    Unrestricted Battery Use: "Voi auttaa, jos puhelimesi pysäyttää toiston taustalla."
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
     Seek With Headphone Controls: "Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen seuraava- ja edellinen-painikkeet siirtyvät videossa eteen- ja taaksepäin videon vaihtamisen sijaan. Jos videota ei voi kelata, kuten joitakin suoria lähetyksiä, ne vaihtavat yhä videota. Mediailmoituksen säätimet pysyvät ennallaan."

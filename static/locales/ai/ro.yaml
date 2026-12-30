@@ -1181,6 +1181,7 @@ Settings:
       Unavailable: Nu s-au putut ajusta comenzile de redare.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuă redarea când ecranul este blocat'
+    Unrestricted Battery Use: "Utilizare nerestricționată a bateriei"
     Switch to Audio in Background: 'Comută la formate audio în fundal'
     Ignore Headphone Controls: 'Ignoră comenzile căștilor'
     Seek With Headphone Controls: "Derulează cu butoanele căștilor"
@@ -3197,6 +3198,7 @@ Tooltips:
     Pause When Muted: "Întrerupe videoclipul când îi dezactivezi sunetul sau reduci volumul la 0 și îl reia când mărești din nou volumul. Pe Android și iOS, acest lucru se aplică și volumului media al dispozitivului."
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Picture in Picture Buttons: "Butoanele de lângă Redă și Pauză. Dacă nu sunt disponibile pentru un videoclip, apar celelalte."
+    Unrestricted Battery Use: "Poate ajuta dacă telefonul oprește redarea în fundal."
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
     Seek With Headphone Controls: "Butoanele următorul și anteriorul de pe dispozitivele Bluetooth, căștile cu fir și tastaturi sar înainte și înapoi în videoclip în loc să schimbe videoclipul. Dacă într-un videoclip nu se poate derula, ca în unele transmisiuni în direct, ele schimbă în continuare videoclipul. Comenzile din notificarea media rămân la fel."

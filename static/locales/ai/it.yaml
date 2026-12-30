@@ -1181,6 +1181,7 @@ Settings:
       Unavailable: Impossibile regolare i controlli di riproduzione.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Continua la riproduzione quando lo schermo è bloccato'
+    Unrestricted Battery Use: "Utilizzo della batteria senza restrizioni"
     Switch to Audio in Background: 'Passa ai formati audio in background'
     Ignore Headphone Controls: 'Ignora i controlli delle cuffie'
     Seek With Headphone Controls: "Riavvolgi e avanza con i pulsanti delle cuffie"
@@ -3191,6 +3192,7 @@ Tooltips:
     Pause When Muted: "Mette in pausa il video quando ne disattivi l'audio o abbassi il volume a 0 e lo riprende quando alzi di nuovo il volume. Su Android e iOS vale anche per il volume multimediale del dispositivo."
     Continue Playback When Screen Is Locked: 'Mantiene l’audio in riproduzione in background e fornisce i controlli multimediali di Android. Disattiva questa opzione per mettere in pausa quando l’app non è più visibile.'
     Picture in Picture Buttons: "I pulsanti accanto a Riproduci e Pausa. Se non sono disponibili per un video, compaiono gli altri."
+    Unrestricted Battery Use: "Può essere utile se il telefono interrompe la riproduzione in background."
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'
     Seek With Headphone Controls: "I pulsanti successivo e precedente di dispositivi Bluetooth, cuffie con filo e tastiere vanno avanti e indietro nel video invece di cambiare video. Se in un video non è possibile spostarsi, come in alcune dirette, continuano a cambiare video. I controlli nella notifica multimediale restano invariati."

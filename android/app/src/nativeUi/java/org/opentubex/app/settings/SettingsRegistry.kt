@@ -27,6 +27,7 @@ internal val CustomRows: Map<String, RowView> = mapOf(
     "historyRetentionDays" to { RetentionRow(it) },
     "searchHistoryRetentionDays" to { RetentionRow(it) },
     "newPassword" to { NewPasswordRow(it) },
+    "batteryExemption" to { BatteryExemptionRow(it) },
     "appLockEnabled" to { AppLockRow(it) },
     "appLockTimeout" to { AppLockTimeoutRow(it) },
     "syncServerSharedTabs" to { SharedTabsRow(it) },

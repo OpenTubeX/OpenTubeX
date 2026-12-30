@@ -1,5 +1,6 @@
 package org.opentubex.app.settings
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -47,10 +49,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import org.opentubex.app.SettingsSystem
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
@@ -323,6 +328,18 @@ private fun SpeedField(speed: QuickSpeed, modifier: Modifier) {
         numberValue(speed.speed.toFloat()).content, t("Settings.Player Settings.Playback Speed"), modifier, KeyboardOptions(keyboardType = KeyboardType.Decimal),
         placeholder = t("Form Inputs.Example", "example" to "1.25"), icon = "gauge-high",
     ) { value -> actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, speed = value.replace(',', '.'))) } }
+}
+
+// --- Battery optimization
+
+/** Android keeps the exemption and asks the user itself, so the row reads it again when they return. */
+@Composable
+internal fun BatteryExemptionRow(row: SettingsRow) {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    var isExempt by remember { mutableStateOf(SettingsSystem.isBatteryExempt(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isExempt = SettingsSystem.isBatteryExempt(context) }
+    SwitchRow(row, isExempt, activity != null) { SettingsSystem.changeBatteryExemption(activity!!, it) }
 }
 
 // --- File names

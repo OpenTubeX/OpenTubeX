@@ -1181,6 +1181,7 @@ Settings:
       Unavailable: Kunde inte justera uppspelningskontrollerna.
     yt-dlp Streaming: "yt-dlp-strömning"
     Continue Playback When Screen Is Locked: 'Fortsätt uppspelningen när skärmen är låst'
+    Unrestricted Battery Use: "Obegränsad batterianvändning"
     Switch to Audio in Background: 'Byt till ljudformat i bakgrunden'
     Ignore Headphone Controls: 'Ignorera hörlurskontroller'
     Seek With Headphone Controls: "Spola med hörlursknappar"
@@ -3192,6 +3193,7 @@ Tooltips:
     Pause When Muted: "Pausar videon när du stänger av ljudet eller sänker volymen till 0, och återupptar den när du höjer volymen igen. På Android och iOS gäller det även enhetens medievolym."
     Continue Playback When Screen Is Locked: 'Fortsätter spela upp ljud i bakgrunden och tillhandahåller Android-mediekontroller. Stäng av detta för att pausa när appen inte längre är synlig.'
     Picture in Picture Buttons: "Knapparna bredvid Spela upp och Pausa. Om de inte är tillgängliga för en video visas de andra i stället."
+    Unrestricted Battery Use: "Kan hjälpa om telefonen stoppar uppspelningen i bakgrunden."
     Switch to Audio in Background: 'Spelar upp ljudformat medan appen körs i bakgrunden eller skärmen är avstängd, vilket sparar data och batteri. Bild-i-bild behåller videon. Videon kommer tillbaka när du öppnar appen igen. Kräver att uppspelningen fortsätter när skärmen är låst.'
     Ignore Headphone Controls: 'Ignorerar uppspelnings-, paus- och hoppkommandon från Bluetooth-enheter, trådbundna hörlurar och medietangenter på tangentbord, så att oavsiktliga tryck på hörsnäckor inte avbryter uppspelningen. Kontrollerna i appen och i medieaviseringen fungerar fortfarande.'
     Seek With Headphone Controls: "Nästa och föregående på Bluetooth-enheter, trådbundna hörlurar och tangentbord hoppar framåt och bakåt i videon i stället för att byta video. Om det inte går att spola i en video, som i vissa livesändningar, byter de fortfarande video. Kontrollerna i medieaviseringen förblir desamma."

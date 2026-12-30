@@ -180,6 +180,14 @@
               "icon": ["fas", "lock"]
             },
             {
+              "id": "batteryExemption",
+              "control": "switch",
+              "labelKey": "Settings.Player Settings.Unrestricted Battery Use",
+              "descriptionKey": "Tooltips.Player Settings.Unrestricted Battery Use",
+              "icon": ["fas", "battery-charging"],
+              "visibleWhen": "!getters.getTelevisionDevice"
+            },
+            {
               "id": "switchToAudioInBackground",
               "control": "switch",
               "settingId": "switchToAudioInBackground",

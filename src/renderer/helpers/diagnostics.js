@@ -4,6 +4,7 @@ import {
   createDiagnosticLog,
   formatDiagnosticEntry,
 } from '../../diagnosticLog.js'
+import { getAndroidBackgroundState } from './androidUi.js'
 import { getNightlyCommit } from './versionDisplay.js'
 import packageDetails from '../../../package.json'
 
@@ -98,7 +99,17 @@ async function getPlatformLines() {
   }
 
   const app = process.env.IS_IOS ? 'iOS' : process.env.IS_CAPACITOR ? 'Android' : 'Web'
-  return [`Platform: ${app}`, `User agent: ${navigator.userAgent}`]
+  const lines = [`Platform: ${app}`, `User agent: ${navigator.userAgent}`]
+  if (process.env.IS_ANDROID) {
+    const { batteryExempt, suspension } = await getAndroidBackgroundState()
+    lines.push(
+      `Exempt from battery optimization: ${batteryExempt}`,
+      `Playback suspended by the system: ${suspension
+        ? `${suspension.seconds} s until ${new Date(suspension.endedAt).toISOString()}, device asleep for ${suspension.asleepSeconds} s`
+        : 'not since the app started'}`,
+    )
+  }
+  return lines
 }
 
 /**

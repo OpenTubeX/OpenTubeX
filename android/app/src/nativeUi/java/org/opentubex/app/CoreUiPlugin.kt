@@ -77,6 +77,11 @@ class CoreUiPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun getBackgroundState(call: PluginCall) {
+        main.post { call.resolve(JSObject().put("batteryExempt", BatteryOptimization.isExempt(context)).put("suspension", PlaybackSuspension.last())) }
+    }
+
+    @PluginMethod
     fun getTelevision(call: PluginCall) {
         call.resolve(JSObject().put("television", Television.isTelevision(context)))
     }
