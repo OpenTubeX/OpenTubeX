@@ -182,7 +182,7 @@ private fun Videos(ui: WatchUi, state: PlaylistState, list: ItemList, scroll: La
         order.move(from.key, to.key)
         haptics.tap()
     }
-    LazyColumn(Modifier.fillMaxSize().ftScrollbar(scroll) { if (it) follow.leave() }, scroll, contentPadding = (if (isShort) 8.dp else 16.dp).let { PaddingValues(it, top, it, 16.dp) }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    LazyColumn(Modifier.fillMaxSize().ftScrollbar(scroll) { if (it) follow.leave() }, scroll, contentPadding = (if (isShort) 8.dp else 16.dp).let { PaddingValues(it, top, it, maxOf(16.dp, follow.syncSpace)) }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items(list.count, key = { order.keyAt(it) }) { index ->
             val key = order.keyAt(index)
             val item = order.itemAt(index)
@@ -221,7 +221,7 @@ private fun Videos(ui: WatchUi, state: PlaylistState, list: ItemList, scroll: La
         }
     }
     val isInView by remember(scroll, state.currentIndex) { derivedStateOf { state.currentIndex < 0 || scroll.layoutInfo.visibleItemsInfo.any { it.index == state.currentIndex } } }
-    SyncButton(!follow.isFollowing && !isInView, { follow.isFollowing = true }, t("Playlist.Jump to Current Video"), "location-crosshairs")
+    SyncButton(follow, isShown = !follow.isFollowing && !isInView, t("Playlist.Jump to Current Video"), "location-crosshairs")
 }
 
 /** Stands before the video that plays, and before the others where the user can move them. */

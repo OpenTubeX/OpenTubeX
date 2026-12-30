@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -346,17 +347,23 @@ internal fun Modifier.rowButton(onClick: () -> Unit, shape: Shape, label: String
     return if (onMenu != null) surface.clickableLink(interactions, onMenu, onClick = onClick) else surface.clickable(interactions, indication = null, onClickLabel = label, role = role, onClick = onClick)
 }
 
-/** Floats over a list that no longer follows the video, and lets it follow again. */
+internal val SYNC_BUTTON_MIN_HEIGHT = 40.dp
+
+/** Below the button, and also kept above it at the end of the list. */
+internal val SYNC_BUTTON_INSET = 12.dp
+
+/** Floats over a list that no longer follows the video, and lets it follow again. The list ends with [PlaybackFollow.syncSpace]. */
 @Composable
-internal fun BoxScope.SyncButton(isShown: Boolean, onClick: () -> Unit, label: String = t("Chapters.Sync to Video Time"), icon: String = "clock") {
+internal fun BoxScope.SyncButton(follow: PlaybackFollow, isShown: Boolean = !follow.isFollowing, label: String = t("Chapters.Sync to Video Time"), icon: String = "clock") {
     AnimatedVisibility(
-        isShown, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+        isShown, Modifier.align(Alignment.BottomCenter).padding(bottom = SYNC_BUTTON_INSET),
         enter = fadeIn(Otx.motion.defaultEffects()) + slideInVertically(Otx.motion.defaultSpatial()) { it / 2 },
         exit = fadeOut(Otx.motion.fastEffects()) + slideOutVertically(Otx.motion.defaultEffects()) { it / 2 },
     ) {
         ControlFillScope {
             val interactions = remember { MutableInteractionSource() }
             val colors = Otx.colors
+            val density = LocalDensity.current
             val radius = 24.dp * Otx.shapes.roundness
             val style = PressStyle(
                 colors.primary, PressStyle.stateLayer(colors.primary, colors.onPrimary, 0.08f), PressStyle.stateLayer(colors.primary, colors.onPrimary, 0.12f),
@@ -364,10 +371,11 @@ internal fun BoxScope.SyncButton(isShown: Boolean, onClick: () -> Unit, label: S
             )
             Row(
                 Modifier
+                    .onSizeChanged { follow.syncButtonHeight = with(density) { it.height.toDp() } }
                     .shadow(6.dp, RoundedCornerShape(radius))
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = SYNC_BUTTON_MIN_HEIGHT)
                     .pressSurface(interactions, style)
-                    .clickable(interactions, indication = null, role = Role.Button, onClick = onClick)
+                    .clickable(interactions, indication = null, role = Role.Button) { follow.isFollowing = true }
                     .padding(horizontal = 16.dp),
                 Arrangement.spacedBy(8.dp),
                 Alignment.CenterVertically,
