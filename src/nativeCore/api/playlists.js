@@ -103,6 +103,9 @@ function createOverview(input, page) {
     context: () => ({
       page: 'other',
       playlistsPage: true,
+      // Like the other apps, the page shows every playlist the user keeps.
+      channelsHidden: false,
+      forbiddenTitles: false,
       searchQuery: matchVideos.value ? query.value || undefined : undefined,
       rowMenu: playlist => canReorder() ? moveItems(keyOf(playlist)) : [],
     }),

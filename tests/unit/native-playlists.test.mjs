@@ -5,6 +5,7 @@ import { PLAYLIST, PLAYLIST_ID } from '../helpers/native-watch-page.mjs'
 
 const { default: store } = await import('../../src/renderer/store/index.js')
 const { playlistsApi, playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
+const { listSlices } = await import('../../src/nativeCore/lists.js')
 const core = await connectNativeCore(playlistsApi)
 
 const saved = name => store.getters.getAllPlaylists.find(playlist => playlist.playlistName === name)
@@ -46,6 +47,24 @@ test('a copied playlist adds new videos of its source once the user turns that o
   await core.call('playlist.edit', { page, changed: { description: 'Checks the source again' } })
   await until(() => videoIds('Copy').includes('playlistv05'))
   assert.deepEqual(videoIds('Copy'), PLAYLIST.slice(1))
+})
+
+test('the user\'s playlists stay uncovered when a block list matches them', async () => {
+  const channel = { id: 'UCblockedchannel00000000', name: 'Hidden channel' }
+  const bookmark = (id, title, uploader) => ({ savedAt: 1, playlist: { id, title, description: '', thumbnail_url: null, video_count: 1 }, uploader })
+  store.commit('setPlaylistBookmarks', [
+    bookmark('PLbytitle', 'Blocked list', { id: 'UCother', name: 'Other' }),
+    bookmark('PLbychannel', 'Fine list', channel),
+  ])
+  store.commit('setForbiddenTitles', JSON.stringify(['blocked']))
+  store.commit('setChannelsHidden', JSON.stringify([channel]))
+  store.commit('setBlockedItemsMode', 'blur')
+
+  const { list } = playlistSlices['playlists.overview'].open({ page: 'test/overview' }).read()
+  const { items } = listSlices['list.items'].open({ list: list.id }).read()
+  const shown = Object.fromEntries(items.map(({ title, blocked }) => [title, blocked === true]))
+  assert.equal(shown['Blocked list'], false)
+  assert.equal(shown['Fine list'], false)
 })
 
 test('a copy that finishes loading after a profile switch leaves the playlists of the other profile alone', async t => {
