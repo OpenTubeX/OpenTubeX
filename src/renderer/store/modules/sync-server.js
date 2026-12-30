@@ -2470,14 +2470,16 @@ const actions = {
           )
           const devices = remote.data ?? []
           const records = await DBWatchStatsHandlers.find()
-          const days = ownWatchStatsDays(records, devices, settings.syncServerDeviceId)
+          // Compared with everything saved, also imported time that only the result includes
+          const days = Object.fromEntries(records.map(record => [record.date, record.seconds]))
+          const ownDays = ownWatchStatsDays(records, devices, settings.syncServerDeviceId)
           const current = devices.find(device => containsWatchStatsDevice(device, settings.syncServerDeviceId))
           const previous = devices.find(device => device.deviceId === source.deviceId)
           assertCurrentAccount(client)
           if (!areJsonValuesEqual(previous, source) || !areJsonValuesEqual(days, localDays) ||
               !areJsonValuesEqual(current?.replacedDevices ?? [], replacedDevices) ||
               !areJsonValuesEqual(savedWatchStatsReset(rootState.settings, dataScope), localReset) ||
-              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, days, localReset) : days, currentDays)) {
+              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, ownDays, localReset) : ownDays, currentDays)) {
             commit('setSyncedWatchStats', devices)
             throw new Error(i18n.global.t('Stats.Replacement changed'))
           }

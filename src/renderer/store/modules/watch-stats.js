@@ -30,6 +30,11 @@ const getters = {
       : new Map()
   },
 
+  /** Everything saved on this device, including imported time that another synced device counts */
+  getSavedWatchSecondsByDate(state) {
+    return state.watchSecondsByDate
+  },
+
   /** This device's watch time. Imported time that another synced device counts belongs to that one. */
   getWatchSecondsByDate(state, getters) {
     return daysWithoutSyncedImports(state.watchSecondsByDate, getters.getSyncedWatchStatsImports)
