@@ -374,7 +374,7 @@ async function removeFilter({ name, value }, index) {
   target?.focus({ preventScroll: true })
 }
 
-const { tabId } = useTabContext()
+const { tabId, isTabPresented } = useTabContext()
 const setTabTitle = useTabTitle()
 
 const isLoading = ref(false)
@@ -423,10 +423,7 @@ const authenticatedRetries = computed(() => [
 
 // A search finishing after the page closed must not fill caches or start
 // missing metadata requests for results nobody sees.
-onBeforeUnmount(() => {
-  searchRequestId++
-  abortSearchRequest()
-})
+onBeforeUnmount(dropPendingRequests)
 
 const query = ref('')
 const processedQuery = computed(() => query.value.trim())
@@ -508,14 +505,31 @@ useTabLifecycle({
   afterNavigate: restoreActiveSearchFilters
 })
 
-watch(showFamilyFriendlyOnly, (enabled) => {
-  // Replace unrestricted results and ignore responses still loading for them,
-  // the setting cleared the search cache before this runs
-  if (!enabled) return
+/**
+ * Replaces results that a setting made outdated and ignores responses still
+ * loading for them. The setting cleared the search cache before this runs.
+ */
+function restartSearch() {
   // A failed search would keep them
   shownResults.value = []
   nextPageRef.value = null
   search()
+}
+
+watch(showFamilyFriendlyOnly, (enabled) => {
+  if (enabled) restartSearch()
+})
+
+// The preferred backend when the search started, or null once it changed
+let searchBackend = null
+
+// A hidden page drops what it still loads, and searches again once it shows
+watch([backendPreference, () => (isTabPresented?.value ?? true) && isOwnRoute()], ([backend, shown], [previousBackend]) => {
+  if (backend !== previousBackend) {
+    dropPendingRequests()
+    searchBackend = null
+  }
+  if (shown && searchBackend === null) restartSearch()
 })
 
 onMounted(() => {
@@ -553,8 +567,8 @@ function updateSearchHistoryEntry(searchSettings) {
 }
 
 function checkSearchCache(payload) {
-  searchRequestId++
-  abortSearchRequest()
+  dropPendingRequests()
+  searchBackend = backendPreference.value
   // Other platforms search on their own
   if (searchPlatform.value !== YOUTUBE) {
     isLoading.value = false
@@ -624,13 +638,15 @@ function checkSearchCache(payload) {
  * @param {object} payload
  */
 function cacheSearch(payload) {
-  if (!isIncognitoTab.value) store.commit('addToSessionSearchHistory', payload)
+  // Results of the previous backend can arrive just before the page drops its requests
+  if (!isIncognitoTab.value && backendPreference.value === searchBackend) store.commit('addToSessionSearchHistory', payload)
 }
 
 // Cancels the local search that a newer one or leaving the page replaced.
 let searchAbortController = null
 
-function abortSearchRequest() {
+function dropPendingRequests() {
+  searchRequestId++
   searchAbortController?.abort()
   searchAbortController = null
 }
@@ -920,6 +936,8 @@ function needsMoreVisibleResults(visibleBefore) {
 }
 
 function loadMoreIfFewVisible() {
+  // A hidden page waits with the new backend's search until it shows
+  if (searchBackend === null) return
   if (!isLoadingMore.value && needsMoreVisibleResults(0)) loadMoreResults(0)
 }
 

@@ -63,6 +63,7 @@ import PlatformRetryButton from '../PlatformRetryButton/PlatformRetryButton.vue'
 
 import store from '../../store/index'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 import { getLocalMissingVideoMetadata } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
@@ -73,6 +74,7 @@ import { createSearchSources } from '../../helpers/searchSources'
 import { platformBadgesKey } from '../../helpers/subscribedBadges'
 import { useTabContext } from '../../tabs/TabContext'
 import { createMergedSearch } from '../../../platforms/mergedSearch'
+import { YOUTUBE } from '../../../searchSettings.js'
 
 const props = defineProps({
   query: {
@@ -88,6 +90,7 @@ const props = defineProps({
 
 const { t, locale } = useI18n()
 const { isTabPresented } = useTabContext()
+const isOwnRoute = useOwnRoute()
 
 provide(platformBadgesKey, true)
 
@@ -106,8 +109,11 @@ const metadata = shallowRef(new Map())
 let search
 /** @type {AbortController | null} */
 let controller = null
+/** Whether YouTube's results come from the backend used before */
+let isOutdated = false
 
 function startSearch() {
+  isOutdated = false
   controller?.abort()
   controller = new AbortController()
   const { signal } = controller
@@ -148,6 +154,14 @@ watch(() => JSON.stringify([props.query, props.type, store.getters.getShowFamily
 // Searches open in other tabs keep their sources, as nobody asked to send them to another one
 watch(() => JSON.stringify([includedIds.value, store.getters.getPeerTubeSearchServer]), () => {
   if (isTabPresented?.value !== false) startSearch()
+})
+// A hidden search drops what it still loads, and starts again once it shows
+watch([() => store.getters.getBackendPreference, () => isTabPresented?.value !== false && isOwnRoute()], ([backend, shown], [previousBackend]) => {
+  if (backend !== previousBackend && searchedIds.value.includes(YOUTUBE)) {
+    controller?.abort()
+    isOutdated = true
+  }
+  if (shown && isOutdated) startSearch()
 })
 onBeforeUnmount(() => controller?.abort())
 

@@ -373,6 +373,11 @@ const sideEffectHandlers = {
     commit('setSessionSearchHistory', [])
   },
 
+  backendPreference: ({ commit }) => {
+    // Cached search results came from the previous backend
+    commit('setSessionSearchHistory', [])
+  },
+
   keyboardShortcuts: (_store, value) => {
     applyKeyboardShortcutOverrides(value)
   },

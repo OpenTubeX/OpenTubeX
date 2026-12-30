@@ -55,8 +55,9 @@ function updateFoundSubscriptions(results) {
 /**
  * @param {{ query: string, settings: any, spellCorrection: boolean, incognito: boolean }} input
  * @param {string} listId
+ * @param {import('vue').Ref<boolean>} shown
  */
-export function createYouTubeSearch({ query, settings, spellCorrection, incognito }, listId) {
+export function createYouTubeSearch({ query, settings, spellCorrection, incognito }, listId, shown) {
   const { getters } = store
   const results = shallowRef(/** @type {any[]} */ ([]))
   const status = shallowReactive({
@@ -80,6 +81,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   /** The sign-in that found the account's results, which their next pages need. @type {any} */
   let account = null
   const controller = new AbortController()
+  /** The preferred backend when the search started, or null once it changed. @type {string | null} */
+  let searchBackend = null
 
   const backend = () => ({ backend: getters.getBackendPreference, fallback: getters.getBackendFallback })
   const visible = computed(() => withoutLowViewSearchResults(withoutWatchedDiscoveryVideos(results.value, getters), getters.getSearchMinimumViews))
@@ -98,7 +101,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
 
   /** Regular searches are cached for the session, incognito ones leave no trace. @param {object} [extra] */
   function cache(extra = {}) {
-    if (incognito) return
+    // Results of the previous backend can arrive just before the page drops its requests.
+    if (incognito || getters.getBackendPreference !== searchBackend) return
     store.commit('addToSessionSearchHistory', {
       query,
       data: results.value,
@@ -299,6 +303,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     visible.value.length - before < MINIMUM_NEW_VISIBLE_RESULTS
 
   function loadMoreIfFewVisible() {
+    // A hidden page waits with the new backend's search until it shows.
+    if (searchBackend === null) return
     if (!status.loadingMore && needsMore(0)) loadMore(0)
   }
 
@@ -325,6 +331,7 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
 
   async function start() {
     requestId++
+    searchBackend = getters.getBackendPreference
     Object.assign(status, { loading: true, failed: false, moreFailed: false, loadingMore: false, notice: null, correction: null, retrying: null, failedRetry: null, hasMore: true })
     list.restart()
     results.value = []
@@ -359,8 +366,16 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   }
 
   watch(() => getters.getSearchMinimumViews, loadMoreIfFewVisible)
-  // The setting clears the cache first. Unrestricted results are replaced.
+  // These settings clear the cache first. Unrestricted results are replaced.
   watch(() => getters.getShowFamilyFriendlyOnly, enabled => { if (enabled) start() })
+  // A hidden page drops what it still loads, and searches again once it shows.
+  watch([() => getters.getBackendPreference, shown], ([backend, isShown], [previousBackend]) => {
+    if (backend !== previousBackend) {
+      requestId++
+      searchBackend = null
+    }
+    if (isShown && searchBackend === null) start()
+  })
   onScopeDispose(() => {
     requestId++
     controller.abort()
