@@ -1,6 +1,5 @@
 package org.opentubex.app.design
 
-import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -44,8 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -138,17 +135,16 @@ fun FtPromptDialog(
  * How a dialog looks and moves.
  *
  * @property scrim how dark it is behind
- * @property fadesIn whether that comes with the dialog, instead of with the first frame of its window
  * @property smallest the size that it grows from
  * @property rise the way that it comes up, and [sink] the one that it leaves by
  */
-internal enum class DialogLook(val scrim: Float, val fadesIn: Boolean, val smallest: Float, val rise: Dp, val sink: Dp) {
-    Compact(0.55f, fadesIn = false, 1f, 24.dp, 24.dp),
-    Prompt(0.7f, fadesIn = true, 0.9f, 16.dp, 8.dp),
+internal enum class DialogLook(val scrim: Float, val smallest: Float, val rise: Dp, val sink: Dp) {
+    Compact(0.55f, 1f, 24.dp, 24.dp),
+    Prompt(0.7f, 0.9f, 16.dp, 8.dp),
     /** Pictures that fill the window. */
-    Viewer(0.92f, fadesIn = true, 0.95f, 12.dp, 12.dp),
+    Viewer(0.92f, 0.95f, 12.dp, 12.dp),
     /** Leaves the interface behind it as it is. */
-    Bare(0f, fadesIn = false, 0.95f, 12.dp, 12.dp),
+    Bare(0f, 0.95f, 12.dp, 12.dp),
 }
 
 /**
@@ -184,23 +180,20 @@ internal fun FtDialogWindow(
     val density = LocalDensity.current
     // Its margin for TVs is in the insets of the main window only.
     val outer = WindowInsets.systemBars
-    Dialog(close, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    val takesFocus = takesFocusFromField()
+    // As SystemBars has them, except above another dialog, with its scrim.
+    val hasDarkIconsBehind = LocalView.current.parent !is DialogWindowProvider && Otx.colors.background.isBright()
+    FullWindowDialog(close, takesFocus) {
         val window = (LocalView.current.parent as DialogWindowProvider).window
-        SideEffect {
-            // The system would dim what is behind in an animation of its own, which starts late.
-            window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            window.setWindowAnimations(0)
-            // The scrim is dark behind the bars of light themes too.
-            window.setBarIcons(dark = false)
-        }
-        LaunchedEffect(window) { window.drawBehindCutout() }
-        val dim = remember { Animatable(if (look.fadesIn) 0f else 1f) }
+        // The scrim is dark behind the bars of light themes too, until it leaves.
+        SideEffect { window.setBarIcons(dark = hasDarkIconsBehind && (!isOpen || look.scrim == 0f)) }
+        val dim = remember { Animatable(0f) }
         val entered = remember { Animatable(0f) }
         var hasContent by remember { mutableStateOf(false) }
         LaunchedEffect(isOpen) {
             if (isOpen) {
                 launch { dim.animateTo(1f, OtxMotion.defaultEffects()) }
-                // The scrim shows at once, also where the content takes long to compose.
+                // The scrim starts at once, also where the content takes long to compose.
                 withFrameNanos {}
                 hasContent = true
                 withFrameNanos {}
