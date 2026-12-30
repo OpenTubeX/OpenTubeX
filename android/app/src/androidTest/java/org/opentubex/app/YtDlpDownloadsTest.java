@@ -402,11 +402,13 @@ public class YtDlpDownloadsTest {
         assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
         assertEquals(0, persisted.list().length());
         assertEquals(Set.of(), persistedUris(context, folder));
-        // An import can't replace it
-        long added = persisted.addLocalTwitchVod(media, "mp4", 5, chat, vod);
+        // An import can't replace it. Android 8 needs newly picked files, as it drops released grants.
+        Uri nextMedia = pick(context, folder.createFile("video/mp4", "next.mp4"));
+        Uri nextChat = pick(context, folder.createFile("application/json", "next.json"));
+        long added = persisted.addLocalTwitchVod(nextMedia, "mp4", 5, nextChat, vod);
         assertEquals(0, persisted.importDownloads(new JSONArray(), Map.of(), new JSONArray().put(added)).getJSONArray("removedIds").length());
         assertEquals(1, persisted.list().length());
-        assertEquals(Set.of(media, chat), persistedUris(context, folder));
+        assertEquals(Set.of(nextMedia, nextChat), persistedUris(context, folder));
         persisted.clear(new JSONArray().put(added));
         assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
     }
