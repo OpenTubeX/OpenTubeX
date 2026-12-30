@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -181,12 +180,10 @@ internal fun FtDialogWindow(
     // Its margin for TVs is in the insets of the main window only.
     val outer = WindowInsets.systemBars
     val takesFocus = takesFocusFromField()
-    // As SystemBars has them, except above another dialog, with its scrim.
-    val hasDarkIconsBehind = LocalView.current.parent !is DialogWindowProvider && Otx.colors.background.isBright()
     FullWindowDialog(close, takesFocus) {
-        val window = (LocalView.current.parent as DialogWindowProvider).window
-        // The scrim is dark behind the bars of light themes too, until it leaves.
-        SideEffect { window.setBarIcons(dark = hasDarkIconsBehind && (!isOpen || look.scrim == 0f)) }
+        val scrim = Color.Black.copy(alpha = if (isOpen) look.scrim else 0f)
+        BehindSystemBars(BarLevel.Dialog, scrim, scrim)
+        BarIcons((LocalView.current.parent as DialogWindowProvider).window, Otx.colors.background)
         val dim = remember { Animatable(0f) }
         val entered = remember { Animatable(0f) }
         var hasContent by remember { mutableStateOf(false) }

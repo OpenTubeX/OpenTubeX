@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -58,6 +60,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BarLevel
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.FittingColumn
 import org.opentubex.app.design.Otx
@@ -115,6 +119,7 @@ private class SheetDrag(private val density: Density, private val scope: Corouti
 }
 
 private val MAX_WIDTH = 640.dp
+private const val SHEET_SCRIM = 0.48f
 
 /** The bottom sheet of the app. Unlike in the WebView interface, wide windows keep it to a readable width. */
 @Composable
@@ -140,9 +145,13 @@ internal fun BottomSheet(
     val colors = Otx.colors
     val shape = Otx.shapes.sheet
     val beside = ((Otx.window.width - MAX_WIDTH) / 2).coerceAtLeast(0.dp)
+    val shade = Color.Black.copy(alpha = if (isClosing) 0f else SHEET_SCRIM)
+    // Beside the sheet of a wide window the bar is over the scrim, but its controls are in the middle.
+    val isBehindBar = !isClosing && WindowInsets.navigationBars.getBottom(density) > 0
+    BehindSystemBars(BarLevel.Layer, shade, if (isBehindBar) colors.card.compositeOver(shade) else shade)
 
     Box(Modifier.fillMaxSize()) {
-        Scrim(0.48f, motion, enabled = !isClosing, onDismiss = onClose)
+        Scrim(SHEET_SCRIM, motion, enabled = !isClosing, onDismiss = onClose)
         Column(
             Modifier
                 .align(Alignment.BottomCenter)

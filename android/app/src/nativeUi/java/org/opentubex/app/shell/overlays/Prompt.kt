@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,6 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.opentubex.app.design.BarLevel
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.FittingColumn
@@ -117,6 +120,8 @@ private fun PromptCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val motion = rememberLayerMotion(isClosing, onDismiss, onGone, LayerMove.Prompt)
+    val shade = Color.Black.copy(alpha = if (isClosing) 0f else PROMPT_SCRIM)
+    BehindSystemBars(BarLevel.Layer, shade, shade)
     Box(Modifier.fillMaxSize()) {
         Scrim(PROMPT_SCRIM, motion, enabled = !isClosing, onDismiss = onDismiss)
         FittingColumn(

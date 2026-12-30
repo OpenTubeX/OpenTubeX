@@ -65,6 +65,8 @@ import kotlinx.serialization.Serializable
 import org.opentubex.app.WindowHost
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BarLevel
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.ControlFillScope
 import org.opentubex.app.design.FtButton
@@ -237,12 +239,13 @@ private fun TutorialPlace(target: Rect?, title: String, card: @Composable () -> 
     // Moves from one control to the next, and appears around the first one.
     val highlight = target?.let { animateRectAsState(it, ShellMotion.defaultSpatial(), label = "highlight").value }
     val systemBar = WindowInsets.navigationBars.getBottom(LocalDensity.current)
+    val shade = Color.Black.copy(alpha = 0.72f)
+    BehindSystemBars(BarLevel.Tutorial, shade, shade)
     Box(
         Modifier
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures {} }
             .drawBehind {
-                val shade = Color.Black.copy(alpha = 0.72f)
                 if (highlight == null) return@drawBehind drawRect(shade)
                 val hole = Path().apply { addRoundRect(RoundRect(highlight.copy(bottom = highlight.bottom.coerceAtMost(size.height - systemBar)), CornerRadius(corner.toPx()))) }
                 drawPath(Path.combine(PathOperation.Difference, Path().apply { addRect(Rect(Offset.Zero, size)) }, hole), shade)

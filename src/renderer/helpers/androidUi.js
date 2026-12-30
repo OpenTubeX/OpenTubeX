@@ -1,4 +1,4 @@
-import { Capacitor, SystemBarType, SystemBars } from '@capacitor/core'
+import { Capacitor, SystemBarType, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { registerPluginOnce } from './capacitorPlugins.js'
 import { ScreenOrientation } from '@capawesome/capacitor-screen-orientation'
 import { runAppExitTasks } from './appExit.js'
@@ -321,6 +321,39 @@ function setAndroidSystemBarVisible(bar, visible) {
   return visible
     ? SystemBars.show({ bar })
     : SystemBars.hide({ bar })
+}
+
+let hasDarkIcons = { onPage: false, onHeader: false }
+let isVideoBehindStatusBar = false
+
+function updateSystemBarIcons() {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SystemBars')) return Promise.resolve()
+  const setIcons = (bar, dark) => SystemBars.setStyle({ bar, style: dark ? SystemBarsStyle.Light : SystemBarsStyle.Dark })
+  const { onPage, onHeader } = hasDarkIcons
+  // Older WebViews get padding in the page's color below the status bar instead
+  // of drawing behind it, see SystemBars.java of Capacitor.
+  const drawsBehindStatusBar = process.env.IS_IOS || Number(/Chrome\/(\d+)/.exec(navigator.userAgent)?.[1]) >= 140
+  const onStatusBar = drawsBehindStatusBar ? onHeader && !isVideoBehindStatusBar : onPage
+  return Promise.all([
+    setIcons(SystemBarType.StatusBar, onStatusBar),
+    // iOS has no other bar, and would apply its style to the status bar.
+    process.env.IS_IOS ? null : setIcons(SystemBarType.NavigationBar, onPage)
+  ])
+}
+
+/**
+ * Picks icons for the system bars that are readable on what the app draws behind them.
+ * @param {{ onPage: boolean, onHeader: boolean }} dark whether icons on the page and on the header are dark
+ */
+export function setSystemBarIcons(dark) {
+  hasDarkIcons = dark
+  return updateSystemBarIcons()
+}
+
+/** A video that fills the screen has light icons above it in every theme. */
+export function setVideoBehindStatusBar(isBehind) {
+  isVideoBehindStatusBar = isBehind
+  return updateSystemBarIcons()
 }
 
 export function setAndroidStatusBarVisible(visible) {

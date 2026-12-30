@@ -133,7 +133,7 @@ internal fun rememberLayerMotion(isClosing: Boolean, onBack: () -> Unit, onGone:
     return motion
 }
 
-/** Dims what is behind a layer and closes the layer on a tap. */
+/** Dims what is behind a layer and closes the layer on a tap. The layer tells [BehindSystemBars][org.opentubex.app.design.BehindSystemBars]. */
 @Composable
 internal fun Scrim(alpha: Float, motion: LayerMotion, enabled: Boolean, onDismiss: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
