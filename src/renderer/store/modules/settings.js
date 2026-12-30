@@ -256,6 +256,9 @@ const state = createDefaultSettings({
 // be compared with and restored to their original values.
 export const DEFAULT_SETTINGS = Object.freeze(structuredClone(state))
 
+/** @type {Record<string, string[]>} The settings that newer versions added, with the message keys of their labels */
+const NEW_SETTINGS = process.env.NEW_SETTINGS ?? {}
+
 const runLocaleChange = createSettingUpdateQueue()
 
 const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations', 'getEnableLiveChatTranslations']
@@ -1101,6 +1104,12 @@ const customGetters = {
   // that looks up its own entry updates only when that entry's mark changes.
   getSubscriptionSeenVideosById: (_state, getters) => getters.getSubscriptionSeenVideos.byId,
   getSubscriptionSeenPostsById: (_state, getters) => getters.getSubscriptionSeenPosts.byId,
+  /** The settings added by newer versions that the user hasn't interacted with yet */
+  getUnseenNewSettings: (state) => {
+    const unseen = new Set(Object.keys(NEW_SETTINGS))
+    state.seenNewSettings.forEach(settingId => unseen.delete(settingId))
+    return unseen
+  },
   getEnableDownloads: (state) => state.enableDownloads,
   getDisabledPlatforms: (state) => normalizeDisabledPlatforms(state.disabledPlatforms),
   // Its switch hides while Twitch isn't used, and the saved choice stays for when it is again.
@@ -1952,6 +1961,16 @@ const customActions = {
     })).then(ok => ok && saved)
   },
 
+  /** @param {Iterable<string>} settingIds settings that are not new are ignored */
+  markNewSettingsSeen: async ({ commit, dispatch, getters, state }, settingIds) => {
+    const seen = [...settingIds].filter(settingId => getters.getUnseenNewSettings.has(settingId))
+    if (seen.length === 0) return
+    const next = [...state.seenNewSettings, ...seen]
+    // Before it is saved, so another setting seen meanwhile adds to this one.
+    commit('setSeenNewSettings', next)
+    await dispatch('updateSeenNewSettings', next)
+  },
+
   resetSettingToDefault: ({ dispatch }, settingKey) => {
     if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, settingKey)) {
       return
@@ -1974,7 +1993,7 @@ const customActions = {
     }
   },
 
-  grabUserSettings: async ({ commit, dispatch, state }, { deferSeenMarks = false } = {}) => {
+  grabUserSettings: async ({ commit, dispatch, getters, state }, { deferSeenMarks = false } = {}) => {
     try {
       // Leaves out the sync server snapshot (and optionally large seen-mark
       // blobs on startup, which load in parallel with subscriptions).
@@ -2109,14 +2128,20 @@ const customActions = {
       }
 
       const hasLandingPage = userSettings.some(entry => entry._id === 'landingPage')
+      let isFreshInstallation = false
       if (!hasLandingPage) {
         const profiles = await DBProfileHandlers.find()
-        const isFreshInstallation = userSettings.length === 0 && profiles.length === 0
+        isFreshInstallation = userSettings.length === 0 && profiles.length === 0
         const resolvedLandingPage = resolveDefaultLandingPage(isFreshInstallation)
         commit('setLandingPage', resolvedLandingPage)
         landingPageToInitialize = isFreshInstallation
           ? resolvedLandingPage
           : null
+      }
+
+      // Nothing is new to a new user, or about settings that were already changed.
+      if (!settingsById.has('seenNewSettings')) {
+        await dispatch('markNewSettingsSeen', isFreshInstallation ? getters.getUnseenNewSettings : settingsById.keys())
       }
 
       const keyboardShortcutsEntry = userSettings.find(entry => entry._id === 'keyboardShortcuts')
@@ -2507,6 +2532,7 @@ for (const settingId of Object.keys(state)) {
 
   actions[updaterId] = (context, value) => {
     const { commit, dispatch } = context
+    if (Object.hasOwn(NEW_SETTINGS, settingId)) dispatch('markNewSettingsSeen', [settingId])
     const target = settingTarget(settingId)
     if (target !== null) return updateProfileSetting(commit, target, settingId, value)
     return saveSetting(context, settingId, value, shown => {

@@ -641,8 +641,8 @@ Settings:
     Label: Performanță
   Indicators: Indicatori
   New Settings:
-    Show New Settings: Marchează setările adăugate în cea mai recentă versiune
-    Description: Adăugată în cea mai recentă versiune
+    Show New Settings: Marchează setările noi cu un punct până când le folosești
+    Description: Setare nouă
   General Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'

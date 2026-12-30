@@ -641,8 +641,8 @@ Settings:
     Label: Suorituskyky
   Indicators: Merkinnät
   New Settings:
-    Show New Settings: Merkitse uusimmassa versiossa lisätyt asetukset
-    Description: Lisätty uusimmassa versiossa
+    Show New Settings: Merkitse uudet asetukset pisteellä, kunnes käytät niitä
+    Description: Uusi asetus
   General Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'

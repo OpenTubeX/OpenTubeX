@@ -513,8 +513,8 @@ Settings:
     Label: Jõudlus
   Indicators: Näidikud
   New Settings:
-    Show New Settings: Märgi uusimas versioonis lisatud seaded
-    Description: Lisatud uusimas versioonis
+    Show New Settings: Märgi uued seaded täpiga, kuni sa neid kasutad
+    Description: Uus seade
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'

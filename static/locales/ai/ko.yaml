@@ -735,8 +735,8 @@ Settings:
     Label: 성능
   Indicators: 표시기
   New Settings:
-    Show New Settings: 최신 버전에서 추가된 설정 표시
-    Description: 최신 버전에서 추가됨
+    Show New Settings: 새 설정을 사용할 때까지 점으로 표시
+    Description: 새 설정
   Restart Required: '다시 시작 필요'
   General Settings:
     Vim Navigation:

@@ -675,8 +675,8 @@ Settings:
     Label: Rendimiento
   Indicators: Indicadores
   New Settings:
-    Show New Settings: Marcar los ajustes agregados en la última versión
-    Description: Agregado en la última versión
+    Show New Settings: Marcar los ajustes nuevos con un punto hasta que los uses
+    Description: Ajuste nuevo
   General Settings:
     Vim Navigation:
       Label: 'Navegación al estilo Vim'

@@ -533,7 +533,7 @@ private fun HideChip(chip: SettingsTree.HideChip, actions: SettingsActions, enab
         val dimmed = if (enabled) Modifier else Modifier.alpha(0.38f)
         FtIcon(if (hidden) "eye-slash" else "eye", null, dimmed.size(21.6.dp), if (hidden) content else colors.textSecondary)
         Text(name, dimmed.weight(1f, fill = false), content, textDecoration = if (hidden) TextDecoration.LineThrough else null, style = Otx.type.supporting)
-        val marksNew by rememberSetting("showNewSettingIndicators", false)
+        val marksNew by rememberSetting("showNewSettingIndicators", true)
         if (proxy.isNew && marksNew) NewBadge()
         val tooltip = proxy.tooltip()
         val marks = rememberMarks(proxy)

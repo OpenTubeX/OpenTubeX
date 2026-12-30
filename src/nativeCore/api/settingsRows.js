@@ -707,6 +707,8 @@ export const settingRowSlices = {
       hasOwnData: getters.getActiveDataScope !== null,
     }
   },
+  /** The settings that newer versions added and the user has not seen yet. */
+  'settings.newSettings': () => [...getters.getUnseenNewSettings],
 }
 
 export const settingRowsApi = {
@@ -715,8 +717,8 @@ export const settingRowsApi = {
   /** @param {import('./settingsSearch.js').SearchOptions & { topic: string }} input */
   'settings.related': related,
   'settings.placeOf': placeOf,
-  /** The settings that the previous release does not have. */
-  'settings.newSettings': () => process.env.NEW_SETTINGS,
+  /** @param {{ settings: string[] | null }} input all of them without a list */
+  'settings.markNewSettingsSeen': ({ settings }) => store.dispatch('markNewSettingsSeen', settings ?? getters.getUnseenNewSettings),
   /** Where a setting is, such as one that the sync activity names. @param {{ setting: string }} input */
   'settings.locate': locate,
   /** Where an ID leads that links, notifications and older versions use. @param {{ section: string, subpage?: string }} input */

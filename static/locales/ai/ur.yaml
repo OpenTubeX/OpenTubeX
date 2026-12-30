@@ -753,8 +753,8 @@ Settings:
     Label: کارکردگی
   Indicators: اشارے
   New Settings:
-    Show New Settings: تازہ ترین ورژن میں شامل کی گئی ترتیبات کو نشان زد کریں
-    Description: تازہ ترین ورژن میں شامل کیا گیا
+    Show New Settings: نئی ترتیبات کو استعمال کرنے تک نقطے سے نشان زد کریں
+    Description: نئی ترتیب
   General Settings:
     Vim Navigation:
       Label: 'Vim طرز کی نیویگیشن'

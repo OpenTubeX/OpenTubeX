@@ -669,8 +669,8 @@ Settings:
     Label: کارایی
   Indicators: نشانگرها
   New Settings:
-    Show New Settings: علامت‌گذاری تنظیمات افزوده‌شده در آخرین نسخه
-    Description: افزوده‌شده در آخرین نسخه
+    Show New Settings: علامت‌گذاری تنظیمات جدید با یک نقطه تا زمانی که از آن‌ها استفاده کنید
+    Description: تنظیم جدید
   General Settings:
     Vim Navigation:
       Label: 'ناوبری به سبک Vim'

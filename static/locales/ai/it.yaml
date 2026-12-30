@@ -641,8 +641,8 @@ Settings:
     Label: Prestazioni
   Indicators: Indicatori
   New Settings:
-    Show New Settings: "Contrassegna le impostazioni aggiunte nell'ultima versione"
-    Description: "Aggiunta nell'ultima versione"
+    Show New Settings: Contrassegna le nuove impostazioni con un punto finché non le usi
+    Description: Nuova impostazione
   General Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'

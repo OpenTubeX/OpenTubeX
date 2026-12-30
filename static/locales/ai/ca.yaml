@@ -806,8 +806,8 @@ Settings:
     Label: Rendiment
   Indicators: Indicadors
   New Settings:
-    Show New Settings: Marca la configuració afegida a la darrera versió
-    Description: Afegit a la darrera versió
+    Show New Settings: Marca la configuració nova amb un punt fins que la facis servir
+    Description: Configuració nova
   Restart Required: 'Cal reiniciar'
   General Settings:
     Vim Navigation:

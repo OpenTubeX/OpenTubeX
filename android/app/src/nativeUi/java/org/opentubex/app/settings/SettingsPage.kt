@@ -126,7 +126,7 @@ internal class PageItems {
         card(row.id, row.control, divided, edges, inset = if (row.control == "storage-item") 0.dp else if (row.warningKey != null) 14.dp else CARD_PADDING) {
             // What follows the rows is a block of its own.
             val space = if (!followsRows) 0.dp else if (row.control == "button" && !divided) 2.dp + 16.dp * Otx.density else if (row.control.endsWith("tags")) 8.dp * Otx.density else if (row.control in FIELDS) 2.dp + 8.dp * Otx.density else 0.dp
-            Box(Modifier.padding(top = space)) { content() }
+            Box(Modifier.padding(top = space).marksSeen(row.settingId, row.isNew)) { content() }
         }
     }
 

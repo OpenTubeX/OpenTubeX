@@ -641,8 +641,8 @@ Settings:
     Label: Продуктивність
   Indicators: Індикатори
   New Settings:
-    Show New Settings: Позначати налаштування, додані в останній версії
-    Description: Додано в останній версії
+    Show New Settings: Позначати нові налаштування крапкою, доки ви ними не скористаєтеся
+    Description: Нове налаштування
   General Settings:
     Vim Navigation:
       Label: 'Навігація в стилі Vim'

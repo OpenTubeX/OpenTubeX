@@ -151,6 +151,8 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerTokenRotation: { transferable: false },
   syncServerSnapshot: { transferable: false },
   syncServerActivityClearedThrough: { transferable: false },
+  // Which new settings no longer show their dot on this device
+  seenNewSettings: { transferable: false },
   // Seen marks sync with the history.
   subscriptionSeenVideos: { transferable: false },
   subscriptionSeenPosts: { transferable: false },

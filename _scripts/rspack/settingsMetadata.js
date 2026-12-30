@@ -4,8 +4,9 @@ const { babelParse, parse } = require('vue/compiler-sfc')
 const { createDefaultSettings } = require('../../src/settingsDefaults.js')
 const { getSettingPerformanceImpact } = require('../../src/renderer/helpers/settingsPerformanceImpact.js')
 const { SETTINGS_SEARCH_SETTING_KEYS } = require('../../src/renderer/helpers/settings-search-config.js')
-const { version } = require('../../package.json')
-const releasedSettings = require('./releasedSettings.json')
+// The settings of 0.39.1, the last release before the app marked new ones. It stays as it is, so
+// settings keep their mark until the user has seen them, however many releases that takes.
+const baselineSettings = require('./baselineSettings.json')
 
 const root = path.join(__dirname, '../..')
 
@@ -24,18 +25,6 @@ const COMPONENT_MODULES = {
 const SETTING_KEY_NAMES = ['setting', 'setting-key', 'performance-impact-key', 'settingKey', 'key']
 
 /**
- * The settings that the previous release doesn't have. A nightly follows the
- * release that the Create Draft Release workflow recorded last, so it leaves
- * out the settings which that release added.
- * @returns {string[]}
- */
-function getNewSettings() {
-  const released = new Set(releasedSettings.previousRelease)
-  if (version.includes('-nightly-')) releasedSettings.added.forEach(key => released.add(key))
-  return Object.keys(createDefaultSettings({ supportsLocalApi: true, isElectron: true })).filter(key => !released.has(key))
-}
-
-/**
  * What the app shows about settings without rendering them.
  *
  * The icon of each setting by the message key of its label, so settings
@@ -45,11 +34,13 @@ function getNewSettings() {
  * the row or section around it. Settings search shows the category's icon
  * for the rest, such as settings whose label or icon is computed.
  *
- * The tags of each setting that has some, also by the message key of its label.
+ * The settings with a performance impact, also by the message key of their
+ * label, and the message keys of the labels of each setting that is newer than
+ * the baseline. Settings without a label are internal, so nothing marks them.
  * @returns {{
  *   icons: Record<string, [string, string]>,
- *   newSettings: string[],
- *   tags: Record<string, ('performance' | 'new')[]>
+ *   newSettings: Record<string, string[]>,
+ *   tags: Record<string, 'performance'[]>
  * }}
  */
 module.exports = function getSettingsMetadata() {
@@ -140,15 +131,15 @@ module.exports = function getSettingsMetadata() {
       walk(babelParse(source, { sourceType: 'module', plugins: ['typescript'] }).program)
     }
   }
-  const newSettings = getNewSettings()
-  /** @type {Record<string, ('performance' | 'new')[]>} */
+  const settings = new Set(Object.keys(createDefaultSettings({ supportsLocalApi: true, isElectron: true })))
+  baselineSettings.forEach(key => settings.delete(key))
+  /** @type {Record<string, string[]>} */
+  const newSettings = {}
+  /** @type {Record<string, 'performance'[]>} */
   const tags = {}
   for (const [key, settingKey] of Object.entries(settingKeys)) {
-    const settingTags = [
-      ...(getSettingPerformanceImpact(settingKey) ? ['performance'] : []),
-      ...(newSettings.includes(settingKey) ? ['new'] : [])
-    ]
-    if (settingTags.length > 0) tags[key] = settingTags
+    if (getSettingPerformanceImpact(settingKey)) tags[key] = ['performance']
+    if (settings.has(settingKey)) (newSettings[settingKey] ??= []).push(key)
   }
   return { icons: { ...containerIcons, ...icons }, newSettings, tags }
 }

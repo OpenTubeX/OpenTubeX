@@ -756,8 +756,8 @@ Settings:
     Label: Našumas
   Indicators: Indikatoriai
   New Settings:
-    Show New Settings: Žymėti naujausioje versijoje pridėtus nustatymus
-    Description: Pridėta naujausioje versijoje
+    Show New Settings: Žymėti naujus nustatymus tašku, kol juos panaudosite
+    Description: Naujas nustatymas
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:

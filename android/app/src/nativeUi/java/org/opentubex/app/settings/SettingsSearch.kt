@@ -166,7 +166,7 @@ internal fun SearchResults(modifier: Modifier) {
 @Composable
 private fun shownTags(query: String): Set<String> {
     val marksImpact by rememberSetting("showPerformanceImpactIndicators", false)
-    val marksNew by rememberSetting("showNewSettingIndicators", false)
+    val marksNew by rememberSetting("showNewSettingIndicators", true)
     val queryHasTag = remember(query) { QUERY_TAG.containsMatchIn(query) }
     return setOfNotNull("performance".takeIf { queryHasTag || marksImpact }, "new".takeIf { queryHasTag || marksNew })
 }

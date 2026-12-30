@@ -646,8 +646,8 @@ Settings:
     Label: Rendemento
   Indicators: Indicadores
   New Settings:
-    Show New Settings: Marcar os axustes engadidos na última versión
-    Description: Engadido na última versión
+    Show New Settings: Marcar os axustes novos cun punto ata que os uses
+    Description: Axuste novo
   General Settings:
     Vim Navigation:
       Label: 'Navegación ao estilo Vim'

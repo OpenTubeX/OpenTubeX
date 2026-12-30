@@ -1,18 +1,21 @@
 <template>
-  <span
+  <FtNewContentDot
     v-if="shown"
+    ref="dot"
     class="newSettingBadge"
-    :title="t('Settings.New Settings.Description')"
-  >{{ t('Global.New') }}</span>
+    :label="t('Settings.New Settings.Description')"
+  />
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import store from '../../store/index'
 
-const NEW_SETTINGS = new Set(process.env.NEW_SETTINGS)
+// The elements that hold a setting's control together with its badge
+const SETTING_ELEMENTS = '.settingChip, .switch-ctn, .select, .pure-material-slider, .ft-input-component, .pure-checkbox, .settingsRow'
 
 const props = defineProps({
   settingKey: {
@@ -23,23 +26,28 @@ const props = defineProps({
 
 const { t } = useI18n()
 
-const shown = computed(() => store.getters.getShowNewSettingIndicators && NEW_SETTINGS.has(props.settingKey))
+const shown = computed(() => store.getters.getShowNewSettingIndicators && store.getters.getUnseenNewSettings.has(props.settingKey))
+
+// Changing a setting marks it as seen in the store. This also covers looking
+// at it, such as opening a select or a subpage.
+const dot = useTemplateRef('dot')
+watch(dot, (dot, _previous, onCleanup) => {
+  const setting = dot?.$el.closest(SETTING_ELEMENTS)
+  if (!setting) return
+
+  const markSeen = () => { store.dispatch('markNewSettingsSeen', [props.settingKey]) }
+  setting.addEventListener('click', markSeen)
+  onCleanup(() => setting.removeEventListener('click', markSeen))
+}, { flush: 'post' })
 </script>
 
 <style scoped>
 .newSettingBadge {
-  background-color: var(--primary-color);
-  border-radius: var(--shape-corner-full);
-  color: var(--text-with-main-color);
+  block-size: 6px;
   cursor: help;
-  display: inline-block;
   flex-shrink: 0;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  margin-inline: 4px;
-  padding-inline: 7px;
+  inline-size: 6px;
+  margin-inline: 6px 4px;
   vertical-align: middle;
-  white-space: nowrap;
 }
 </style>

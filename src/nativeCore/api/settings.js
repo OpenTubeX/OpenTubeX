@@ -28,6 +28,7 @@ const SECRET_SETTINGS = new Set([
 const INTERNAL_SETTINGS = new Set([
   ...SCOPED_SEEN_MARK_SETTINGS,
   'profileSettingsState',
+  'seenNewSettings',
   'syncServerSettingUpdatedAt',
   'syncServerSnapshot',
   'youTubeAccountSyncState',

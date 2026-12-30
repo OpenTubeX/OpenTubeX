@@ -97,6 +97,9 @@ private class ResetInput(val settings: List<String>, val row: String? = null)
 private class SyncedInput(val settings: List<String>, val synced: Boolean)
 
 @Serializable
+private class SeenInput(val settings: List<String>?)
+
+@Serializable
 private class ShownInput(val shown: Boolean)
 
 /**
@@ -113,7 +116,7 @@ internal object SettingsPages {
         private set
     var defaults: Map<String, JsonElement> by mutableStateOf(emptyMap())
         private set
-    /** Those that the previous release does not have. */
+    /** Those that newer versions added and the user has not seen yet. */
     var newSettings: Set<String> by mutableStateOf(emptySet())
         private set
     private val texts = mutableStateMapOf<String, RowTexts>()
@@ -123,9 +126,9 @@ internal object SettingsPages {
     /** Keeps everything current for as long as the settings show. */
     suspend fun follow(input: StatesInput): Unit = coroutineScope {
         launch { if (defaults.isEmpty()) defaults = Core.call("settings.defaults") }
-        launch { if (newSettings.isEmpty()) newSettings = Core.call("settings.newSettings") }
         collect(Core.slice<StatesInput, RowStates?>("settings.states", input)) { states = it }
         collect(Core.slice<SettingMarks?>("settings.marks")) { marks = it }
+        collect(Core.slice<Set<String>?>("settings.newSettings")) { newSettings = it }
         collect(Core.slice<Map<String, String>?>("settings.presets")) { presets = it }
         collect(Core.slice<Map<String, RowTexts>?>("settings.texts")) { next ->
             texts.keys.retainAll(next.keys)
@@ -143,6 +146,9 @@ internal object SettingsPages {
     private fun <Value : Any> kotlinx.coroutines.CoroutineScope.collect(values: Flow<Value?>, use: (Value) -> Unit) {
         launch { values.collect { value -> if (value != null) withContext(Dispatchers.Main.immediate) { use(value) } } }
     }
+
+    /** @param settings all of them without a list */
+    fun markSeen(settings: List<String>? = null) = Core.launch("settings.markNewSettingsSeen", SeenInput(settings))
 
     fun isChanged(setting: String): Boolean {
         val default = defaults[setting] ?: return false

@@ -559,8 +559,8 @@ Settings:
     Label: الأداء
   Indicators: المؤشرات
   New Settings:
-    Show New Settings: تمييز الإعدادات المضافة في أحدث إصدار
-    Description: أُضيف في أحدث إصدار
+    Show New Settings: تمييز الإعدادات الجديدة بنقطة حتى تستخدمها
+    Description: إعداد جديد
   General Settings:
     Vim Navigation:
       Label: 'التنقل بأسلوب Vim'

@@ -663,8 +663,8 @@ Settings:
     Label: Performans
   Indicators: Göstəricilər
   New Settings:
-    Show New Settings: Ən son versiyada əlavə edilən ayarları işarələ
-    Description: Ən son versiyada əlavə edilib
+    Show New Settings: Yeni ayarları istifadə edənə qədər nöqtə ilə işarələ
+    Description: Yeni ayar
   General Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'

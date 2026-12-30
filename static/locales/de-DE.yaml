@@ -2536,8 +2536,8 @@ Settings:
       Disk: Festplatte
   Indicators: Hinweise
   New Settings:
-    Show New Settings: In der neuesten Version hinzugekommene Einstellungen markieren
-    Description: In der neuesten Version hinzugekommen
+    Show New Settings: Neue Einstellungen mit einem Punkt markieren, bis du sie verwendest
+    Description: Neue Einstellung
   Context Menu Search Settings:
     Context Menu Search Settings: "Markierten Text suchen"
     Description: >-

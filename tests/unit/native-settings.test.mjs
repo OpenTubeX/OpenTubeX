@@ -78,8 +78,24 @@ test('search results lead to rows and pages of the settings', async () => {
       else assert.ok(tree.categories.some(({ id }) => id === category), category)
     }
   }
-  const { results } = await core.call('settings.search', { query: '#new', limit: 500, ...LAYOUT })
-  assert.deepEqual(results.map(({ row, tags }) => ({ row, tags })), [{ row: 'showExactPublishDates', tags: ['new'] }])
+})
+
+test('a new setting is marked until the user has seen it', async () => {
+  const id = 'showExactPublishDates'
+  const findNew = async () => (await core.call('settings.search', { query: '#new', limit: 500, ...LAYOUT })).results.map(({ row, tags }) => ({ row, tags }))
+  // Nothing is new on a fresh installation.
+  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[], []])
+
+  const seeAgain = () => store.commit('setSeenNewSettings', [])
+  seeAgain()
+  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[{ row: id, tags: ['new'] }], [id]])
+  await core.call('settings.change', { row: id, setting: id, value: !store.state.settings[id] })
+  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[], []])
+
+  seeAgain()
+  await core.call('settings.markNewSettingsSeen', { settings: null })
+  assert.deepEqual(await read('settings.newSettings'), [])
+  assert.deepEqual((await settingsDatastore.findOneAsync({ _id: 'seenNewSettings' })).value, [id])
 })
 
 test('secrets stay in the core, and imported files cannot set them', async () => {

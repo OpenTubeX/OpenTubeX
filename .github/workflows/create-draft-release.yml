@@ -78,21 +78,6 @@ jobs:
         TARGET_BRANCH: ${{ inputs.target }}
       run: node _scripts/release/releaseNotes.mjs generate release-notes.md
 
-    # The release marks the settings that the previous release doesn't have as
-    # new, and nightlies built after it those that neither has. The next step
-    # commits both lists.
-    - name: Record the settings of the previous release
-      env:
-        GH_TOKEN: ${{ github.token }}
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
-        git worktree add --detach "$RUNNER_TEMP/previous-release" "refs/tags/$tag"
-        node _scripts/release/releasedSettings.mjs "$RUNNER_TEMP/previous-release"
-        git add _scripts/rspack/releasedSettings.json
-
     - name: Bump package version
       id: release
       env:

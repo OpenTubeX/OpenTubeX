@@ -641,8 +641,8 @@ Settings:
     Label: Performa
   Indicators: Indikator
   New Settings:
-    Show New Settings: Tandai pengaturan yang ditambahkan di versi terbaru
-    Description: Ditambahkan di versi terbaru
+    Show New Settings: Tandai pengaturan baru dengan titik sampai Anda menggunakannya
+    Description: Pengaturan baru
   General Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'

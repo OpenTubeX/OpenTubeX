@@ -641,8 +641,8 @@ Settings:
     Label: Ytelse
   Indicators: Indikatorer
   New Settings:
-    Show New Settings: Merk innstillinger som ble lagt til i den nyeste versjonen
-    Description: Lagt til i den nyeste versjonen
+    Show New Settings: Merk nye innstillinger med en prikk til du bruker dem
+    Description: Ny innstilling
   General Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'
