@@ -18,6 +18,8 @@ const ShareQueue = process.env.IS_CAPACITOR
  * @property {string} text
  * @property {string | null} [scope] The data scope of the profile the app
  *   showed when the action was queued, see `shareActionScope`.
+ * @property {string | null} [playlistId] The playlist that a notification's
+ *   button named, on Android.
  * @property {boolean} [fromNotification] true on Android when a button of a
  *   notification queued it.
  * @property {boolean} [runsHidden] false on Android once hidden renderers used
@@ -101,8 +103,8 @@ export async function onShareActionsQueued(callback) {
  * entry's label follows the chosen playlist, and downloads can be off. The
  * iOS share extension shows the playlist's name. Actions queued afterwards
  * run in `scope`, the active profile's data scope. Android also takes the
- * labels of the buttons on upload notifications, once the playlists loaded.
- * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null, notificationLabels?: ReturnType<typeof import('./systemNotificationActionLabels').systemNotificationActionLabels> }} configuration
+ * buttons of upload notifications, once the playlists loaded.
+ * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null, notificationButtons?: ReturnType<typeof import('./systemNotificationButtons').systemNotificationButtons> }} configuration
  */
 export function configureShareActions(configuration) {
   ShareQueue?.configureActions(configuration).catch(error => {

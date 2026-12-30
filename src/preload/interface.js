@@ -1288,17 +1288,16 @@ export default {
     record: (notification) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_RECORD, notification),
 
     /**
-     * Sets the labels of the buttons on system notifications about videos.
-     * @param {Partial<Record<import('../notificationHistory').NotificationAction, string>>} labels
-     * @param {string | null} scope the data scope the buttons act on
+     * Sets the buttons of system notifications about videos for this window's profile.
+     * @param {import('../main/notificationActions').NotificationButtons} buttons
      */
-    configureActions: (labels, scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, labels, scope),
+    configureActions: (buttons) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, buttons),
 
     /**
      * @param {string | null} scope the data scope this window shows
-     * @returns {Promise<import('../main/notificationActions').QueuedNotificationAction[]>} what the pressed buttons do, for this window to run
+     * @returns {Promise<import('../main/notificationActions').QueuedNotificationAction | null>} what a pressed button does, for this window to run
      */
-    takeActions: (scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTIONS_TAKE, scope),
+    takeAction: (scope) => ipcRenderer.invoke(IpcChannels.NOTIFICATION_ACTION_TAKE, scope),
 
     /**
      * @param {() => void} handler

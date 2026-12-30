@@ -12,6 +12,8 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.json.JSONException;
+
 import java.lang.ref.WeakReference;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -101,11 +103,17 @@ public class AndroidSharePlugin extends Plugin {
         boolean downloads = Boolean.TRUE.equals(call.getBoolean("downloads", true));
         String scope = call.getString("scope");
         // Missing until the playlists loaded, which keeps the last ones.
-        JSObject notificationLabels = call.getObject("notificationLabels");
+        JSObject notificationButtons = call.getObject("notificationButtons");
         Context context = getContext();
         CONFIGURATION.execute(() -> {
             ShareActions.setScope(context, scope);
-            if (notificationLabels != null) ShareActions.setNotificationLabels(context, notificationLabels);
+            if (notificationButtons != null) {
+                try {
+                    ShareActions.setNotificationButtons(context, notificationButtons, scope);
+                } catch (JSONException error) {
+                    android.util.Log.w("OpenTubeXShare", "Unable to save the notification buttons", error);
+                }
+            }
             ShareActions.configure(context, watchLater, downloads);
         });
         call.resolve();

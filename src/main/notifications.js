@@ -25,11 +25,18 @@ import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDo
  * @param {string} options.rootAppUrl the app page that in-app routes open in
  * @param {(url: string) => void} options.openUrl opens a clicked system notification's link
  * @param {(window: BrowserWindow) => void} options.showWindow brings a window to the front, also from the tray
+ * @param {() => BrowserWindow | null} options.getMainWindow the window that was used last
  * @param {() => Promise<BrowserWindow | null>} options.getBackgroundWindow opens a window for the buttons of system notifications when there is none
  */
-export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getBackgroundWindow }) {
-  const notificationActions = createNotificationActions(async () => {
-    if (await getBackgroundWindow()) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWindow, getMainWindow, getBackgroundWindow }) {
+  const notificationActions = createNotificationActions({
+    async notifyWindows() {
+      if (await getBackgroundWindow()) sendToAppWindows(IpcChannels.NOTIFICATION_ACTIONS_QUEUED)
+    },
+    getLastUsedWindow() {
+      const window = getMainWindow()
+      return window && !window.isDestroyed() ? window.webContents : null
+    }
   })
   const systemNotificationLinks = createSystemNotificationLinks(id => notificationHistory.markRead(id))
   const notificationHistory = createNotificationHistory({
@@ -110,8 +117,8 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     // Like system notifications, the bell only keeps them while it shows.
     if (notification && showsInAppNotifications(notificationMode)) return notificationHistory.record(notification)
   })
-  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (_event, labels, scope) => notificationActions.configure(labels, scope))
-  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_TAKE, (_event, scope) => notificationActions.take(scope), [])
+  handleTrusted(IpcChannels.NOTIFICATION_ACTIONS_CONFIGURE, (event, buttons) => notificationActions.configure(event.sender, buttons))
+  handleTrusted(IpcChannels.NOTIFICATION_ACTION_TAKE, (_event, scope) => notificationActions.take(scope), null)
   handleTrusted(IpcChannels.NOTIFICATION_COMMENT, (_event, notification) => {
     const target = getCommentNotificationTarget(notification?.kind, notification?.videoId, notification?.commentId, notification?.likes)
     if (!target || typeof notification.title !== 'string' || typeof notification.body !== 'string') return

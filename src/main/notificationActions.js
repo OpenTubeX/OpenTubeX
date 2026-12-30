@@ -3,44 +3,63 @@ import { getNotificationActions } from '../notificationHistory.js'
 
 /**
  * @typedef {import('../notificationHistory.js').NotificationAction} NotificationAction
- * @typedef {{ action: NotificationAction, text: string }} QueuedNotificationAction
+ * @typedef {{ action: NotificationAction, text: string, playlistId: string | null }} QueuedNotificationAction
+ * @typedef {{ labels: Partial<Record<NotificationAction, string>>, playlistId: string | null, scope: string | null }} NotificationButtons
+ *   the translated labels, the playlist that `playlist` saves to, and the data scope of the window's profile
  */
+
+/** @param {unknown} value */
+const stringOrNull = value => typeof value === 'string' ? value : null
 
 /**
  * The buttons of system notifications about videos. A window runs what they
  * do, as it loads the video's details, and takes the queued actions once it
  * listens, so one that is still starting misses none. Windows can show
  * profiles with separate data, so an action waits for a window that shows the
- * data its button was labeled for.
- * @param {() => Promise<void>} notifyWindows tells the windows that actions are queued, and opens one if there is none
+ * data its button was made for.
+ * @param {object} options
+ * @param {() => Promise<void>} options.notifyWindows tells the windows that actions are queued, and opens one if there is none
+ * @param {() => object | null | undefined} options.getLastUsedWindow the sender of the window whose buttons new notifications show
  */
-export function createNotificationActions(notifyWindows) {
-  /** @type {Partial<Record<NotificationAction, string>>} The translated labels, empty until a window told them */
-  let labels = {}
-  /** @type {string | null} The data scope of the window that told the labels */
-  let labeledScope = null
+export function createNotificationActions({ notifyWindows, getLastUsedWindow }) {
+  /** @type {WeakMap<object, NotificationButtons>} */
+  const buttonsByWindow = new WeakMap()
+  /** @type {NotificationButtons | null} Kept for notifications without a window */
+  let current = null
   /** @type {(QueuedNotificationAction & { scope: string | null })[]} */
-  let queued = []
+  const queued = []
+
+  function updateCurrent() {
+    const window = getLastUsedWindow()
+    current = (window && buttonsByWindow.get(window)) || current
+  }
 
   return {
     /**
-     * @param {unknown} value the labels by action, from the window used last
-     * @param {unknown} scope the data scope of its profile
+     * @param {object} window the sender
+     * @param {any} value
      */
-    configure(value, scope) {
-      const entries = Object.entries(value ?? {}).filter(([, label]) => typeof label === 'string' && label !== '')
-      labels = Object.fromEntries(entries.map(([action, label]) => [action, label.slice(0, 200)]))
-      labeledScope = typeof scope === 'string' ? scope : null
+    configure(window, value) {
+      const labels = Object.entries(value?.labels ?? {}).filter(([, label]) => typeof label === 'string' && label !== '')
+      const buttons = {
+        labels: Object.fromEntries(labels.map(([action, label]) => [action, label.slice(0, 200)])),
+        playlistId: stringOrNull(value?.playlistId),
+        scope: stringOrNull(value?.scope)
+      }
+      buttonsByWindow.set(window, buttons)
+      current ??= buttons
+      updateCurrent()
     },
 
     /**
      * @param {unknown} scope the data scope that the window shows
-     * @returns {QueuedNotificationAction[]} the actions for it to run, which no other window gets
+     * @returns {QueuedNotificationAction | null} the next action for it to run, which no other window gets
      */
     take(scope) {
-      const taken = queued.filter(entry => entry.scope === scope)
-      queued = queued.filter(entry => entry.scope !== scope)
-      return taken.map(({ action, text }) => ({ action, text }))
+      const index = queued.findIndex(entry => entry.scope === scope)
+      if (index === -1) return null
+      const [{ action, text, playlistId }] = queued.splice(index, 1)
+      return { action, text, playlistId }
     },
 
     /**
@@ -48,15 +67,17 @@ export function createNotificationActions(notifyWindows) {
      * @returns {{ label: string, run: () => void }[]}
      */
     getButtons(target) {
+      updateCurrent()
+      if (current === null) return []
+      const { labels, playlistId, scope } = current
       const { actions, text } = getNotificationActions(target)
-      const scope = labeledScope
       return actions.flatMap(action => {
         const label = labels[action]
         return label
           ? [{
               label,
               run() {
-                queued.push({ action, text, scope })
+                queued.push({ action, text, playlistId, scope })
                 notifyWindows().catch(error => console.error('Failed to run a notification action', error))
               }
             }]

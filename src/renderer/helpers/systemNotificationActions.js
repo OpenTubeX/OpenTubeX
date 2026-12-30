@@ -1,32 +1,36 @@
 import store from '../store/index'
+import i18n from '../i18n/index'
 import { getDataScope } from '../../datastores/handlers/index'
 import { ACTION_ICONS } from './shareActionIcons'
 import { runShareAction } from './shareActions'
-import { systemNotificationActionLabels } from './systemNotificationActionLabels'
 import { dataScopeLoading } from './sync-data-scope'
+import { systemNotificationButtons } from './systemNotificationButtons'
 import { showToast } from './utils'
 
 /**
  * Runs what the buttons of the desktop's system notifications do, now and
  * whenever the main process has more for this window's profile, and tells it
- * their labels.
- * Android runs them as shared actions, see `initializeAppShareActions`.
+ * the buttons. Android runs them as shared actions, see `initializeAppShareActions`.
  * @returns {() => void} stops it
  */
 export function startSystemNotificationActions() {
   const controller = new AbortController()
   const { notificationHistory } = window.ftElectron
 
-  /** @param {{ action: import('./shareActions').ShareAction, text: string }} entry */
-  async function runAction({ action, text }) {
-    const scope = getDataScope()
+  /**
+   * @param {import('../../main/notificationActions').QueuedNotificationAction} entry
+   * @param {string | null} scope the data scope it is for
+   */
+  async function runAction({ action, text, playlistId }, scope) {
     try {
-      // Dropped after a profile switch, so that it can't write into the other profile's data.
-      const { ok, message } = await runShareAction(action, text, controller.signal, () => scope === getDataScope())
+      const { ok, message } = await runShareAction(action, text, controller.signal, () => shownScope() === scope, playlistId)
       if (ok) showToast({ message, icon: ACTION_ICONS[action] })
       else showFailure(message)
     } catch (error) {
+      if (controller.signal.aborted) return
       if (error?.name !== 'AbortError') console.error('Unable to run a notification action', error)
+      // Also after a profile switch while the video loaded, as it must not write into the other profile's data
+      showFailure(i18n.global.t('Share.Video Information Failed'))
     }
   }
 
@@ -46,25 +50,24 @@ export function startSystemNotificationActions() {
   async function run() {
     // Runs the actions for the profile that a switch is loading.
     dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) start() }).catch(() => {})
-    const scope = shownScope()
-    if (scope === undefined) return
-    for (const entry of await notificationHistory.takeActions(scope)) await runAction(entry)
+    // One at a time, so the others stay queued for their profile when the user switches it.
+    for (let scope; (scope = shownScope()) !== undefined && !controller.signal.aborted;) {
+      const entry = await notificationHistory.takeAction(scope)
+      if (entry === null) return
+      await runAction(entry, scope)
+    }
   }
   const start = () => run().catch(error => console.error('Unable to run the notification actions', error))
 
-  /** Notifications act on the profile of the window used last. */
-  function configure() {
-    const { getPlaylistsReady, getActiveDataScope } = store.getters
-    // The labels include a playlist's name, so they wait for the playlists.
-    if (getPlaylistsReady) notificationHistory.configureActions(systemNotificationActionLabels(), getActiveDataScope)
-  }
-
   const stopListening = notificationHistory.onActionsQueued(start)
-  window.addEventListener('focus', configure, { signal: controller.signal })
+  // The buttons include a playlist's name, so they wait for the playlists.
   const stopWatching = store.watch(
-    () => JSON.stringify([store.getters.getPlaylistsReady, store.getters.getActiveDataScope, systemNotificationActionLabels()]),
-    () => {
-      configure()
+    () => store.getters.getPlaylistsReady
+      ? JSON.stringify({ ...systemNotificationButtons(), scope: store.getters.getActiveDataScope })
+      : null,
+    buttons => {
+      if (buttons === null) return
+      notificationHistory.configureActions(JSON.parse(buttons))
       start()
     },
     { immediate: true }

@@ -615,7 +615,7 @@ function runApp() {
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
   })
-  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl, getBackgroundWindow })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl, getMainWindow: () => mainWindow, getBackgroundWindow })
   const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
 
   /** @type {Promise<BrowserWindow> | null} */

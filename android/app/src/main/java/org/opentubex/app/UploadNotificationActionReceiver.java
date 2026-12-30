@@ -8,8 +8,7 @@ import android.content.Intent;
 public final class UploadNotificationActionReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         // The notification stays when the action could not be saved, so the user can try again.
-        if (!ShareActions.add(context, intent.getAction(), intent.getStringExtra(Intent.EXTRA_TEXT), true)) return;
+        if (!UploadNotifications.queueAction(context, intent)) return;
         ShareActionWorker.enqueue(context);
-        UploadNotifications.finishAction(context, intent);
     }
 }

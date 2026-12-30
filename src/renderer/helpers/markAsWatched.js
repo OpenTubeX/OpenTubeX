@@ -11,13 +11,18 @@ import { normalizeHttpUrl } from '../../sharedUtils'
  * @returns {Promise<boolean>} whether it was saved
  */
 export async function saveVideoAsWatched(videoId, video, fully = false) {
+  // Playback can have saved its progress while the details loaded.
+  const latestEntry = store.getters.getHistoryCacheById[videoId]
+  const lengthSeconds = video.lengthSeconds || latestEntry?.lengthSeconds
   const saved = await store.dispatch('updateHistory', {
     record: {
       ...video,
+      ...latestEntry,
       videoId,
-      watchProgress: fully ? video.lengthSeconds : video.watchProgress ?? 0,
+      lengthSeconds,
+      watchProgress: fully ? lengthSeconds : latestEntry?.watchProgress ?? 0,
       isWatched: true,
-      timeWatched: video.timeWatched ?? Date.now(),
+      timeWatched: latestEntry?.timeWatched ?? Date.now(),
       isLive: false,
       isStation: false,
       isUpcoming: false,

@@ -2,7 +2,7 @@
 category: improvement
 ---
 
-Notifications about new videos now have buttons such as Watch Later and Mark As Watched, in the app and in Android and desktop system notifications. On phones, hold a notification in the app to find them. Marking a video as watched also clears its notification.
+Notifications about new videos now have buttons such as Watch Later and Mark As Watched, in the app (on phones, by holding one) and in Android and desktop system notifications. Marking a video as watched also clears its notification.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/7b5f4063-e124-4ac5-b923-6f68a0734dcf">

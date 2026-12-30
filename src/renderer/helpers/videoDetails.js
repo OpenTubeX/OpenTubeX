@@ -1,4 +1,3 @@
-import { toRaw } from 'vue'
 import store from '../store/index'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { canMarkHistoryEntryAsWatched } from './history'
@@ -13,27 +12,22 @@ async function findFeedVideo(videoId) {
   // The hidden Android renderer has no feeds, and Android announces videos before the app adds them there.
   if (isAndroidBackgroundRenderer) return null
   await store.dispatch('ensureFullSubscriptionCacheLoaded').catch(error => console.error(error))
-  const { getVideoCache, getShortsCache, getLiveCache } = store.getters
-  for (const cache of [getVideoCache, getShortsCache, getLiveCache]) {
-    for (const { videos } of Object.values(toRaw(cache))) {
-      const video = toRaw(videos)?.find(video => video.videoId === videoId)
-      if (!video) continue
-      const { title, author, authorId, published, viewCount, lengthSeconds, liveNow, isLive, isUpcoming, isMusic } = video
-      if (liveNow || isLive || isUpcoming || !title || !author || !authorId || !(lengthSeconds > 0) || !Number.isFinite(published)) continue
-      return {
-        type: 'video',
-        videoId,
-        title,
-        author,
-        authorId,
-        published,
-        lengthSeconds,
-        description: '',
-        ...(viewCount != null ? { viewCount } : {}),
-        ...(isMusic === true ? { isMusic } : {}),
-        isLive: false,
-        isUpcoming: false,
-      }
+  for (const video of store.getters.getFeedVideos(videoId)) {
+    const { title, author, authorId, published, viewCount, lengthSeconds, liveNow, isLive, isUpcoming, isMusic } = video
+    if (liveNow || isLive || isUpcoming || !title || !author || !authorId || !(lengthSeconds > 0) || !Number.isFinite(published)) continue
+    return {
+      type: 'video',
+      videoId,
+      title,
+      author,
+      authorId,
+      published,
+      lengthSeconds,
+      description: '',
+      ...(viewCount != null ? { viewCount } : {}),
+      ...(isMusic === true ? { isMusic } : {}),
+      isLive: false,
+      isUpcoming: false,
     }
   }
   return null
@@ -58,7 +52,10 @@ export async function loadVideoDetails(videoId, forHistory, signal = new AbortCo
     console.error(error)
   }
   const entry = store.getters.getHistoryCacheById[videoId]
-  if (entry && (!forHistory || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
+  // Imports can lack them, and playlists would keep the gaps.
+  const hasTitle = Boolean(entry?.title) && entry.title !== videoId
+  const isComplete = hasTitle && Boolean(entry.author) && entry.lengthSeconds > 0
+  if (entry && (forHistory ? canMarkHistoryEntryAsWatched(entry) : isComplete)) return { ...entry, type: 'video' }
   let video = await findFeedVideo(videoId)
   if (!video) {
     // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
@@ -66,6 +63,16 @@ export async function loadVideoDetails(videoId, forHistory, signal = new AbortCo
     video = await loadVideoMetadata(videoId, signal)
   }
   if (!entry) return video
-  // Only the state, since these don't have every detail the entry has
-  return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
+  // Only the state and what is missing, since these don't have every detail the entry has
+  return {
+    ...entry,
+    type: 'video',
+    title: hasTitle ? entry.title : video.title,
+    author: entry.author || video.author,
+    authorId: entry.authorId || video.authorId,
+    published: entry.published ?? video.published,
+    isLive: video.isLive,
+    isUpcoming: video.isUpcoming,
+    lengthSeconds: video.lengthSeconds || entry.lengthSeconds
+  }
 }

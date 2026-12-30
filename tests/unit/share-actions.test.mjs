@@ -14,7 +14,7 @@ let download = async () => ({ result: { id: 1 }, options: {} })
 let nativeDownloads = []
 let profiles = []
 let history = {}
-let feeds = {}
+let feeds = []
 
 const store = {
   get getters() {
@@ -29,9 +29,7 @@ const store = {
       getYtDlpDownloadTemplates: '[]',
       getYtDlpDownloadCustomArgs: '',
       getHistoryCacheById: history,
-      getVideoCache: feeds,
-      getShortsCache: {},
-      getLiveCache: {},
+      getFeedVideos: () => feeds,
     }
   },
   commit: (mutation, payload) => calls.push([mutation, payload]),
@@ -220,16 +218,51 @@ test('videos take the details of the subscription feeds, unless their state can 
   const { loadVideoDetails } = await loadModule('src/renderer/helpers/videoDetails.js', { store, isAndroidBackgroundRenderer: false }, {
     modules: { 'src/renderer/helpers/videoMetadata.js': { loadVideoMetadata: (...args) => loadMetadata(...args) } },
   })
-  feeds = { 'UC-channel': { videos: [{ ...video, title: 'From the feed', hasSeen: false }] } }
+  feeds = [{ ...video, title: 'From the feed', hasSeen: false }]
   try {
     const details = await loadVideoDetails(id, true)
     assert.equal(details.title, 'From the feed')
     // The history keeps the details, which the feed's own marks don't belong to.
     assert.equal('hasSeen' in details, false)
-    feeds['UC-channel'].videos[0].liveNow = true
+    // An imported history record without a length or a title of its own
+    history = { [id]: { videoId: id, title: id, author: '', lengthSeconds: null, watchProgress: 40 } }
+    const { title, author, lengthSeconds, watchProgress } = await loadVideoDetails(id, false)
+    assert.deepEqual({ title, author, lengthSeconds, watchProgress }, { title: 'From the feed', author: 'Channel', lengthSeconds: 120, watchProgress: 40 })
+    history = {}
+    feeds[0].liveNow = true
     assert.equal((await loadVideoDetails(id, true)).title, video.title)
   } finally {
-    feeds = {}
+    feeds = []
+    history = {}
+  }
+})
+
+test('marking a video as watched keeps the progress that playback saved while its details loaded', async () => {
+  loadMetadata = async () => {
+    history = { [id]: { videoId: id, title: 'Playing', lengthSeconds: 120, watchProgress: 70, lastViewedPlaylistId: 'list', timeWatched: 9 } }
+    return video
+  }
+  calls.length = 0
+  try {
+    await runShareAction('watched', shared, signal)
+    const { watchProgress, lastViewedPlaylistId, isWatched } = calls.find(([action]) => action === 'updateHistory')[1].record
+    assert.deepEqual({ watchProgress, lastViewedPlaylistId, isWatched }, { watchProgress: 70, lastViewedPlaylistId: 'list', isWatched: true })
+  } finally {
+    loadMetadata = async () => video
+    history = {}
+  }
+})
+
+test('a notification saves to the playlist its button named, also after another was chosen', async () => {
+  playlists = [favorites, watchLater, custom]
+  settings = { sharePlaylistId: 'custom' }
+  calls.length = 0
+  try {
+    await runShareAction('playlist', shared, signal, undefined, 'watchLater')
+    assert.deepEqual(calls.map(([, payload]) => payload._id), ['watchLater'])
+    assert.deepEqual(await runShareAction('playlist', shared, signal, undefined, 'deleted'), { ok: false, message: 'Share.Playlist Not Found' })
+  } finally {
+    settings = {}
   }
 })
 

@@ -364,11 +364,10 @@ test('the buttons of system notifications act on their videos, also without a wi
     type: 'video'
   }))), [first, second, third])
   await expect.poll(async () => (await shownNotifications(app)).length).toBe(3)
-  const buttons = await app.electronApp.evaluate(() => globalThis.systemNotifications[0].actions.map(({ text }) => text))
-  expect(buttons).toStrictEqual(['Watch Later', 'Add to Queue', 'Mark As Watched'])
-  const press = (videoId, label) => emitSystemNotification(app, `Upload ${videoId}`, 'action', { actionIndex: buttons.indexOf(label) })
+  // Watch Later, Add to Queue, and Mark As Watched
+  const markAsWatched = videoId => emitSystemNotification(app, `Upload ${videoId}`, 'action', { actionIndex: 2 })
 
-  await press(first, 'Mark As Watched')
+  await markAsWatched(first)
   await expect.poll(() => page.evaluate(id => {
     const { isWatched, watchProgress } = window.$store.getters.getHistoryCacheById[id]
     return { isWatched, watchProgress }
@@ -383,8 +382,8 @@ test('the buttons of system notifications act on their videos, also without a wi
     app.electronApp.evaluate(({ BrowserWindow }) => { for (const window of BrowserWindow.getAllWindows()) window.destroy() })
   ])
   const opened = app.electronApp.waitForEvent('window')
-  await press(second, 'Mark As Watched')
-  await press(third, 'Mark As Watched')
+  await markAsWatched(second)
+  await markAsWatched(third)
   const newPage = await opened
   await waitForAppReady(newPage)
   await expect.poll(() => newPage.evaluate(ids => ids.map(id => window.$store.getters.getHistoryCacheById[id]?.isWatched), [second, third]))

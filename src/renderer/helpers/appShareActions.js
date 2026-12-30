@@ -7,7 +7,7 @@ import { configureShareActions, drainShareActions, onShareActionsQueued } from '
 import { ACTION_ICONS } from './shareActionIcons'
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
 import { getSharePlaylistId } from './sharePlaylist'
-import { systemNotificationActionLabels } from './systemNotificationActionLabels'
+import { systemNotificationButtons } from './systemNotificationButtons'
 
 // The actions that change a profile's data; downloads and opening a link run
 // in any profile.
@@ -45,7 +45,7 @@ export async function initializeAppShareActions(openSharedText) {
       return null
     }
     if (!SHARE_ACTIONS.has(entry.action)) return null
-    const { ok, message } = await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry))
+    const { ok, message } = await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry), entry.playlistId)
     // Android shows the message as a system toast, also over other apps.
     if (!process.env.IS_IOS) return message
     showToast({ message, icon: ok ? ACTION_ICONS[entry.action] : ['fas', 'circle-exclamation'] })
@@ -62,7 +62,7 @@ export async function initializeAppShareActions(openSharedText) {
     return {
       watchLater: playlistId === 'watchLater',
       playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '',
-      notificationLabels: systemNotificationActionLabels(),
+      notificationButtons: systemNotificationButtons(),
     }
   }
   const stopWatching = store.watch(() => {

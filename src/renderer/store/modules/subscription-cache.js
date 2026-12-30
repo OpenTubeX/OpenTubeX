@@ -203,6 +203,10 @@ const getters = {
 
   getLiveCache: (state, getters) => applySubscriptionSeenVideosToCache(state.liveCache, getters.getSubscriptionSeenVideos, getters.getActiveDataScope),
 
+  /** The entries that the feeds have of a video */
+  getFeedVideos: (state) => (videoId) => findVideoChannels(state, videoId)
+    .map(({ cacheKey, channelId }) => toRaw(state[cacheKey][channelId].videos).find(video => video.videoId === videoId)),
+
   getPostsCache: (state, getters) => applySubscriptionSeenPostsToCache(state.postsCache, getters.getSubscriptionSeenPosts, getters.getActiveDataScope),
 
   // Retain merged, sorted videos across route mounts and logical tabs.

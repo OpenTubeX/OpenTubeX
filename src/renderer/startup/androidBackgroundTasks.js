@@ -141,8 +141,8 @@ async function runShareActions(store) {
       // Marking a video as watched reads its record, and the history before it writes.
       store.commit('setHistoryDeferred', true)
       await drainShareActions(
-        async ({ id, action, text, fromNotification }) => {
-          const { ok, message } = await runShareAction(action, text, signal)
+        async ({ id, action, text, playlistId, fromNotification }) => {
+          const { ok, message } = await runShareAction(action, text, signal, undefined, playlistId)
           if (ok || !fromNotification) return message
           // The notification is gone and its open shade hides toasts, so the
           // app tries again, for example once it is online.

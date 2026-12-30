@@ -71,7 +71,7 @@ const IpcChannels = {
   NOTIFICATION_RECORD: 'notification-record',
   NOTIFICATION_ACTIONS_CONFIGURE: 'notification-actions-configure',
   NOTIFICATION_ACTIONS_QUEUED: 'notification-actions-queued',
-  NOTIFICATION_ACTIONS_TAKE: 'notification-actions-take',
+  NOTIFICATION_ACTION_TAKE: 'notification-action-take',
   VIDEO_METADATA_CACHE_UPDATE: 'video-metadata-cache-update',
   VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES: 'video-metadata-cache-record-original-titles',
   VIDEO_METADATA_CACHE_CLEAR: 'video-metadata-cache-clear',

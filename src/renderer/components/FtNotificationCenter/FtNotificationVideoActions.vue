@@ -9,7 +9,7 @@
       class="videoAction"
       :title="extraAction.label"
       :icon="extraAction.icon"
-      :disabled="pendingAction === 'extra'"
+      :disabled="pendingActions.has('extra')"
       :padding="5"
       :size="14"
       @click="run('extra', extraAction.run)"
@@ -37,7 +37,7 @@
       :icon="saving.quickBookmarkIcon.value"
       :class="{ bookmarked: saving.isQuickBookmarked.value }"
       :theme="saving.isQuickBookmarked.value ? 'base favorite' : 'base'"
-      :disabled="pendingAction === 'bookmark'"
+      :disabled="pendingActions.has('bookmark')"
       :padding="5"
       :size="14"
       @click="run('bookmark', saving.toggleQuickBookmark)"
@@ -46,7 +46,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
@@ -119,19 +119,19 @@ function openInBackgroundTab() {
   emit('opened-in-tab')
 }
 
-/** The action whose details are loading, which a second click must not repeat. */
-const pendingAction = ref('')
+/** The actions whose details are loading, which a second click must not repeat. */
+const pendingActions = reactive(new Set())
 
 /**
  * @param {string} name
  * @param {() => unknown} action
  */
 async function run(name, action) {
-  pendingAction.value = name
+  pendingActions.add(name)
   try {
     await action()
   } finally {
-    pendingAction.value = ''
+    pendingActions.delete(name)
   }
 }
 </script>

@@ -19,7 +19,7 @@ import { isVideoId } from '../../sharedUtils'
 /**
  * What the entries of the system share menu do with a shared video, besides
  * opening it in the app, and what the buttons of system notifications do with
- * the announced one, see `systemNotificationActionLabels`.
+ * the announced one, see `systemNotificationButtons`.
  * @typedef {'favorites' | 'playlist' | 'queue' | 'download' | 'watched'} ShareAction
  */
 
@@ -48,14 +48,16 @@ export function shareActionScope(scope) {
  * @param {() => boolean} [canWrite] Whether the app still shows the action's
  *   profile. Checked right before it writes, as the user can switch profiles
  *   while the video loads.
+ * @param {string | null} [playlistId] The playlist that `playlist` saves to,
+ *   instead of the share menu's.
  * @returns {Promise<{ ok: boolean, message: string }>} what to tell the user
  * @throws {DOMException} an `AbortError` when aborted or the profile changed,
  *   which leaves the action queued
  */
-export async function runShareAction(action, text, signal, canWrite = () => true) {
+export async function runShareAction(action, text, signal, canWrite = () => true, playlistId = null) {
   const { t, locale } = i18n.global
   const feedItem = getNotificationOpenFeedItem(text)
-  if (feedItem) return runExternalMediaShareAction(action, feedItem.query.url, signal, canWrite, { feedPages: true })
+  if (feedItem) return runExternalMediaShareAction(action, feedItem.query.url, signal, canWrite, playlistId, { feedPages: true })
   const url = extractSharedYoutubeLink(text)
   let info = null
   try {
@@ -68,7 +70,7 @@ export async function runShareAction(action, text, signal, canWrite = () => true
     const mediaUrl = !url && action !== 'download' && supportsYtDlp
       ? extractSharedMediaLink(text, store.getters.getCurrentInvidiousInstanceUrl)
       : null
-    if (mediaUrl) return runExternalMediaShareAction(action, mediaUrl, signal, canWrite)
+    if (mediaUrl) return runExternalMediaShareAction(action, mediaUrl, signal, canWrite, playlistId)
     return { ok: false, message: action !== 'download' && supportsYtDlp ? t('Share.No Media Link') : t('Share.No YouTube Video') }
   }
 
@@ -85,6 +87,8 @@ export async function runShareAction(action, text, signal, canWrite = () => true
     return { ok: false, message: t('Share.Video Information Failed') }
   }
 
+  // The details can come from the feeds or the history after the action was interrupted.
+  signal.throwIfAborted()
   if (action !== 'download' && !canWrite()) throw new DOMException('The profile changed', 'AbortError')
 
   if (action === 'queue') {
@@ -110,18 +114,19 @@ export async function runShareAction(action, text, signal, canWrite = () => true
     lengthSeconds: video.lengthSeconds,
     published: video.published,
     ...(video.viewCount != null ? { viewCount: video.viewCount } : {}),
-  })
+  }, playlistId)
 }
 
 /**
  * Saves a shared video, or other media, in Favorites or the share menu's playlist.
  * @param {'favorites' | 'playlist'} action
  * @param {{ videoId: string }} videoData
+ * @param {string | null} playlistId instead of the share menu's playlist
  * @returns {Promise<{ ok: boolean, message: string }>}
  */
-async function saveSharedVideo(action, videoData) {
+async function saveSharedVideo(action, videoData, playlistId) {
   const { t } = i18n.global
-  const playlist = store.getters.getPlaylist(action === 'favorites' ? 'favorites' : getSharePlaylistId())
+  const playlist = store.getters.getPlaylist(action === 'favorites' ? 'favorites' : playlistId ?? getSharePlaylistId())
   if (!playlist) {
     return { ok: false, message: t('Share.Playlist Not Found') }
   }
@@ -151,10 +156,11 @@ function watchedResult(saved) {
  * @param {string} url
  * @param {AbortSignal} signal
  * @param {() => boolean} canWrite
+ * @param {string | null} playlistId
  * @param {{ feedPages?: boolean }} [options] see `loadSharedMediaEntry`
  * @returns {Promise<{ ok: boolean, message: string }>}
  */
-async function runExternalMediaShareAction(action, url, signal, canWrite, options) {
+async function runExternalMediaShareAction(action, url, signal, canWrite, playlistId, options) {
   const { t } = i18n.global
   let entry
   try {
@@ -175,7 +181,7 @@ async function runExternalMediaShareAction(action, url, signal, canWrite, option
     return { ok: true, message: t('Video.Added to Queue') }
   }
   if (action === 'watched') return watchedResult(await saveMediaAsWatched(url, entry))
-  return saveSharedVideo(action, entry)
+  return saveSharedVideo(action, entry, playlistId)
 }
 
 /**
