@@ -121,6 +121,8 @@ test.describe('download of a video opened without it', () => {
     await video.evaluate(element => element.pause())
     await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('shown', 'true'))
     await expect(player.locator('.shaka-seek-bar')).toBeVisible()
+    // It arrives with the recommendations, and adding it rebuilds the controls, which closes an open menu.
+    await expect(player.locator('.autoplay-toggle')).toBeVisible()
     await openPlayerOptions(player)
     await expect(player.locator('.shaka-playbackrate-button')).toBeVisible()
   })
