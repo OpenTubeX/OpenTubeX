@@ -168,7 +168,7 @@ async function readUsedLocalFileIds(queue) {
 export async function rememberLocalFiles(ids, queue) {
   if (!localFiles?.remembers) return
   try {
-    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(ids, withSubtitles(await readUsedLocalFileIds(queue))))
+    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(withSubtitles(ids), withSubtitles(await readUsedLocalFileIds(queue))))
   } catch (error) {
     // Error messages can name paths, which logs must not
     console.error('Could not remember the opened files', error?.name)

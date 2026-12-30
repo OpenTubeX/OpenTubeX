@@ -36,6 +36,9 @@ import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
 
 const EXTENSIONS = [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS]
 
+/** @param {string} name */
+const isOpenable = name => isLocalMediaFileName(name) || isLocalSubtitleFileName(name)
+
 /** @returns {LocalFilesPlatform} */
 function createDesktopFiles() {
   const { localFiles } = /** @type {any} */ (window).ftElectron
@@ -63,7 +66,7 @@ const MAX_VISITED_ENTRIES = 200_000
 const readEntry = (read, unreadable) => new Promise(read).catch(() => unreadable)
 
 /**
- * The media files that the user dropped, and those in the folders.
+ * The media and subtitle files that the user dropped, and those in the folders.
  * @param {(FileSystemEntry | null)[]} dropped
  */
 async function readDroppedEntries(dropped) {
@@ -82,7 +85,7 @@ async function readDroppedEntries(dropped) {
         visited += children.length
         entries.push(...children)
       }
-    } else if (isLocalMediaFileName(entry.name)) {
+    } else if (isOpenable(entry.name)) {
       /** @type {File | null} */
       const file = await readEntry((resolve, reject) => /** @type {FileSystemFileEntry} */ (entry).file(resolve, reject), null)
       if (file && files.push({ file, folder: entry.fullPath.slice(0, -entry.name.length) }) === MAX_FOLDER_FILES) break
@@ -101,7 +104,7 @@ function createBrowserFiles() {
   const held = new Map()
 
   /** @param {{ file: File, folder: string }[]} files */
-  const add = files => files.filter(({ file }) => isLocalMediaFileName(file.name) || isLocalSubtitleFileName(file.name)).map(({ file, folder }) => {
+  const add = files => files.filter(({ file }) => isOpenable(file.name)).map(({ file, folder }) => {
     const id = crypto.randomUUID()
     held.set(id, file)
     return { id, name: file.name, size: file.size, folder }
