@@ -1,6 +1,7 @@
 import { DBWatchStatsHandlers } from '../../datastores/handlers/index.js'
 import { getCurrentSyncServerDeviceInfo } from './sync-server-sessions.js'
 import { channelWatchDaysFromRecords, combineChannelWatchDays, normalizeChannelWatchDays } from './watchStatsChannels.js'
+import { channelsWithoutSyncedImports, daysWithoutSyncedImports, findSyncedImports } from './watchStatsImports.js'
 
 function findWatchStatsDevice(device, deviceId) {
   if (device.deviceId === deviceId) return device
@@ -9,6 +10,34 @@ function findWatchStatsDevice(device, deviceId) {
 
 export function containsWatchStatsDevice(device, deviceId) {
   return Boolean(findWatchStatsDevice(device, deviceId))
+}
+
+/**
+ * What the other synced devices already count of the watch time that backups
+ * brought to this one. Devices that this one replaced with the larger total of
+ * each day are compared with all of its time instead.
+ * @param {{ date: string, imports?: import('./watchStatsImports.js').WatchStatsImport[] }[]} records
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ */
+export function syncedWatchStatsImports(records, devices, currentDeviceId) {
+  const sources = []
+  const collect = (device, inOwnGroup) => {
+    if (device.deviceId !== currentDeviceId) sources.push(device)
+    for (const replaced of device.replacedDevices ?? []) {
+      if (!inOwnGroup || replaced.overlap === 'sum') collect(replaced, inOwnGroup)
+    }
+  }
+  for (const device of devices) collect(device, containsWatchStatsDevice(device, currentDeviceId))
+  return findSyncedImports(records, sources)
+}
+
+/** This device's seconds per day, without imported ones that another synced device counts. */
+export function ownWatchStatsDays(records, devices, currentDeviceId) {
+  return daysWithoutSyncedImports(
+    Object.fromEntries(records.map(({ date, seconds }) => [date, seconds])),
+    syncedWatchStatsImports(records, devices, currentDeviceId)
+  )
 }
 
 export function combineWatchStatsDays(current, previous, overlap) {
@@ -189,9 +218,11 @@ function withoutChannels({ channels: _channels, ...device }) {
 }
 
 export function mergeWatchStats(remote, localRecords, deviceId, deviceName, platform, reset = null) {
-  const days = Object.fromEntries(localRecords.map(({ date, seconds }) => [date, seconds]))
-  const channels = channelWatchDaysFromRecords(localRecords)
-  reset = resolveWatchStatsReset(Array.isArray(remote) ? remote : [], deviceId, reset)
+  const remoteDevices = Array.isArray(remote) ? remote : []
+  const days = ownWatchStatsDays(localRecords, remoteDevices, deviceId)
+  const channels = channelsWithoutSyncedImports(channelWatchDaysFromRecords(localRecords),
+    syncedWatchStatsImports(localRecords, remoteDevices, deviceId))
+  reset = resolveWatchStatsReset(remoteDevices, deviceId, reset)
   const ownDevice = {
     deviceId,
     deviceName,
