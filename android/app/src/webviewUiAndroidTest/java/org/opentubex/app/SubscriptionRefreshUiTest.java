@@ -95,7 +95,8 @@ public class SubscriptionRefreshUiTest {
         String token = "retained-ui-throttle-test";
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             WebView view = webView(scenario);
-            await(view, "!!document.querySelector('.app') && " + STORE + ".getters.getSubscriptionCacheReady");
+            // After the snapshot it starts with, the app loads the whole cache, which must not count as a reload.
+            await(view, "!!document.querySelector('.app') && " + STORE + ".getters.getSubscriptionCacheReady && !" + STORE + ".getters.getSubscriptionCachePartial");
             evaluate(view, """
                 window.__refreshReloadTimes = [];
                 window.__stopRefreshReloadCount = %s.subscribeAction(action => {
