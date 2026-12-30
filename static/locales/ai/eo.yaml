@@ -3540,6 +3540,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Konservi la reludon de babilejo de Twitch-VOD-oj'
   Chat Not Saved: 'La babileja reludo ne konserviĝis.'
+  Import From App:
+    Title: 'Importi el Seal aŭ YTDLnis'
+    Description: 'Elektu la sekurkopion, kiun vi eksportis el la alia aplikaĵo. Por ludi ĝiajn elŝutojn ĉi tie, elektu ankaŭ la dosierujon, en kiu ili estas. La dosieroj restas en sia loko.'
+    Backup File: 'Sekurkopia dosiero'
+    Downloads Folder: 'Elŝuta dosierujo'
+    Saved In: 'Konservita en: {folder}'
+    Invalid Backup: 'Neniuj elŝutoj el Seal aŭ YTDLnis troviĝis en ĉi tiu dosiero.'
+    Files Found: 'Trovitaj dosieroj: {count}'
+    Files Not Found: 'Neniu dosiero trovita, listigitaj sub “Nuligitaj” por reelŝuti: {count}'
+    Already Listed: 'Jam en la listo: {count}'
+    Unsupported: 'Ne subtenataj: {count}'
+    Imported: 'Importitaj elŝutoj: {count}'
   Saved Twitch VOD:
     Add: 'Aldoni konservitan Twitch-VOD-on'
     Description: 'Elektu Twitch-VOD-on en ĉi tiu aparato kaj ĝian babilejon, konservitan kiel JSON per TwitchDownloader, por ludi ilin kune. La dosieroj restas en sia loko.'

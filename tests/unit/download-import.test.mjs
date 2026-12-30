@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { commonFolder, planDownloadImport } from '../../src/renderer/helpers/downloadImportPlan.js'
+import { parseDownloaderExport } from '../../src/renderer/helpers/import/downloaders.js'
+
+const FOLDER = '/storage/emulated/0/Download/YTDLnis'
+
+const ytdlnis = JSON.stringify({
+  app: 'YTDLnis_backup',
+  settings: [],
+  cookies: [{ id: 1, content: 'secret' }],
+  downloads: [
+    { url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', title: 'First', author: 'Example', duration: '1:02:03', type: 'video', time: 1700000000, downloadPath: [`${FOLDER}/Video/First.mp4`, `${FOLDER}/Video/First.en.srt`], website: 'Youtube' },
+    { url: 'https://media.example/clips/1', title: 'Clip', author: '', duration: '', type: 'audio', time: 1700000100, downloadPath: [`${FOLDER}/Audio/Clip.webm`], website: 'Example' },
+    { url: 'https://media.example/gallery', title: 'Pictures', type: 'gallery', time: 1700000200, downloadPath: [`${FOLDER}/Gallery/1.jpg`] },
+  ],
+  errored: [{ url: 'https://youtu.be/aaaaaaaaaaa', title: 'First', type: 'video', downloadPath: FOLDER }],
+  saved: [{ url: 'https://youtu.be/bbbbbbbbbbb', title: 'Later', type: 'audio', downloadPath: FOLDER }],
+})
+
+test('reads the backups of YTDLnis and the exports of Seal', () => {
+  const { records, skipped } = parseDownloaderExport(ytdlnis)
+  assert.equal(skipped, 1)
+  assert.deepEqual(records.map(({ videoId, externalUrl, mode, duration, completedAt, paths }) => [videoId || externalUrl, mode, duration, completedAt, paths.length]), [
+    ['bbbbbbbbbbb', 'audio', 0, null, 0],
+    ['aaaaaaaaaaa', 'video', 0, null, 0],
+    ['aaaaaaaaaaa', 'video', 3723, 1700000000000, 1],
+    ['https://media.example/clips/1', 'audio', 0, 1700000100000, 1],
+  ])
+  assert.equal(commonFolder(records), 'Download/YTDLnis')
+
+  const seal = parseDownloaderExport(JSON.stringify({
+    templates: null,
+    downloadHistory: [{ id: 1, videoTitle: 'Song', videoAuthor: 'Example', videoUrl: 'https://music.youtube.com/watch?v=ccccccccccc', thumbnailUrl: '', videoPath: '/storage/emulated/0/Download/Seal/Audio/Song.m4a', extractor: 'Youtube' }],
+  }))
+  assert.deepEqual(seal.records.map(({ videoId, title, author, mode }) => [videoId, title, author, mode]), [['ccccccccccc', 'Song', 'Example', 'audio']])
+  assert.deepEqual(parseDownloaderExport('https://youtu.be/ddddddddddd\n\nhttps://media.example/2\n').records.map(record => record.videoId || record.externalUrl), ['ddddddddddd', 'https://media.example/2'])
+  for (const other of ['', '{}', '[]', '{"templates":[]}', 'not an export']) assert.equal(parseDownloaderExport(other), null)
+})
+
+test('matches files in any copy of the folder, and never guesses between two of the same name', () => {
+  const entry = (videoId, path) => ({ videoId, externalUrl: '', title: videoId, author: '', mode: 'video', duration: 0, completedAt: null, paths: [path] })
+  const file = path => ({ path, size: 1, modified: 5 })
+  const entries = [
+    entry('aaaaaaaaaaa', '/storage/emulated/0/Download/Seal/Channel A/Intro.mp4'),
+    entry('bbbbbbbbbbb', '/storage/emulated/0/Download/Seal/Channel B/Intro.mp4'),
+    entry('ccccccccccc', '/storage/emulated/0/Download/Seal/Cafe\u0301.mp4'),
+    entry('ddddddddddd', '/storage/emulated/0/Download/Seal/Same.mp4'),
+  ]
+  const plan = planDownloadImport(entries, [
+    file('Channel B\\Intro.mp4'), file('Channel A\\Intro.mp4'), file('Caf\u00E9.mp4'), file('x/Same.mp4'), file('y/Same.mp4'),
+  ], {})
+  assert.deepEqual(plan.downloads.map(({ videoId, files }) => [videoId, ...files]), [
+    ['ddddddddddd'],
+    ['aaaaaaaaaaa', 'Channel A\\Intro.mp4'],
+    ['bbbbbbbbbbb', 'Channel B\\Intro.mp4'],
+    ['ccccccccccc', 'Caf\u00E9.mp4'],
+  ])
+  assert.equal(plan.downloads[1].completedAt, 5)
+})
+
+test('importing again adds nothing twice, and files found later replace the entries without one', () => {
+  const { records } = parseDownloaderExport(ytdlnis)
+  const list = (downloads, nextId) => Object.fromEntries(downloads.map(({ files, externalUrl, videoId, mode }, index) => [nextId + index, {
+    id: nextId + index, imported: true, mode, videoId, status: files.length > 0 ? 'completed' : 'cancelled', files: files.map(() => ({ videoId })), retryPayload: externalUrl ? { externalUrl } : { videoId }
+  }]))
+
+  const withoutFolder = planDownloadImport(records, [], {})
+  assert.deepEqual([withoutFolder.found, withoutFolder.missing], [0, 3])
+  const listed = list(withoutFolder.downloads, 1)
+  assert.deepEqual(planDownloadImport(records, [], listed).downloads, [])
+
+  const files = [{ path: 'Video/First.mp4', size: 1, modified: 1 }, { path: 'Audio/Clip.webm', size: 1, modified: 1 }]
+  const withFolder = planDownloadImport(records, files, listed)
+  assert.deepEqual([withFolder.found, withFolder.missing, withFolder.listed], [2, 0, 2])
+  assert.deepEqual(withFolder.replacedIds.map(id => listed[id].videoId || listed[id].retryPayload.externalUrl).sort(), ['aaaaaaaaaaa', 'https://media.example/clips/1'])
+
+  // A download of the app itself stays, whatever its state
+  const own = { 9: { id: 9, mode: 'video', videoId: 'aaaaaaaaaaa', status: 'cancelled', files: [], retryPayload: { videoId: 'aaaaaaaaaaa' } } }
+  assert.deepEqual(planDownloadImport(records, files, own).replacedIds, [])
+})

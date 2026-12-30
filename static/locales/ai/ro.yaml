@@ -3420,6 +3420,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Salvează reluarea chatului pentru VOD-urile Twitch'
   Chat Not Saved: 'Reluarea chatului nu a fost salvată.'
+  Import From App:
+    Title: 'Importă din Seal sau YTDLnis'
+    Description: 'Alege copia de rezervă exportată din cealaltă aplicație. Pentru a reda aici descărcările ei, alege și dosarul în care se află. Fișierele rămân unde sunt.'
+    Backup File: 'Fișier copie de rezervă'
+    Downloads Folder: 'Dosarul descărcărilor'
+    Saved In: 'Salvat în: {folder}'
+    Invalid Backup: 'Nu s-au găsit descărcări din Seal sau YTDLnis în acest fișier.'
+    Files Found: 'Fișiere găsite: {count}'
+    Files Not Found: 'Fără fișier, în „Anulat” pentru a le descărca din nou: {count}'
+    Already Listed: 'Deja în listă: {count}'
+    Unsupported: 'Neacceptate: {count}'
+    Imported: 'Descărcări importate: {count}'
   Saved Twitch VOD:
     Add: 'Adaugă un VOD Twitch salvat'
     Description: 'Alege un VOD Twitch de pe acest dispozitiv și chatul lui, salvat ca JSON cu TwitchDownloader, pentru a le reda împreună. Fișierele rămân unde sunt.'

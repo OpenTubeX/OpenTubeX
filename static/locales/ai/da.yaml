@@ -3507,6 +3507,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Gem genafspilning af chatten for Twitch-VOD''er'
   Chat Not Saved: 'Genafspilningen af chatten blev ikke gemt.'
+  Import From App:
+    Title: 'Importér fra Seal eller YTDLnis'
+    Description: 'Vælg den sikkerhedskopi, du eksporterede fra den anden app. Vælg også mappen med dens downloads for at afspille dem her. Filerne bliver, hvor de er.'
+    Backup File: 'Sikkerhedskopifil'
+    Downloads Folder: 'Downloadmappe'
+    Saved In: 'Gemt i: {folder}'
+    Invalid Backup: 'Der blev ikke fundet downloads fra Seal eller YTDLnis i denne fil.'
+    Files Found: 'Fundne filer: {count}'
+    Files Not Found: 'Ingen fil fundet, vist under “Annulleret” til ny download: {count}'
+    Already Listed: 'Allerede på listen: {count}'
+    Unsupported: 'Ikke understøttet: {count}'
+    Imported: 'Importerede downloads: {count}'
   Saved Twitch VOD:
     Add: 'Tilføj en gemt Twitch-VOD'
     Description: 'Vælg en Twitch-VOD på denne enhed og dens chat, gemt som JSON med TwitchDownloader, for at afspille dem sammen. Filerne bliver, hvor de er.'

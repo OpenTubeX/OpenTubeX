@@ -3446,6 +3446,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VOD-larının söhbət təkrarını saxla'
   Chat Not Saved: 'Söhbət təkrarı saxlanılmadı.'
+  Import From App:
+    Title: 'Seal və ya YTDLnis-dən idxal et'
+    Description: 'Digər tətbiqdən ixrac etdiyiniz ehtiyat nüsxəni seçin. Endirmələrini burada oxutmaq üçün onların olduğu qovluğu da seçin. Fayllar yerində qalır.'
+    Backup File: 'Ehtiyat nüsxə faylı'
+    Downloads Folder: 'Endirmələr qovluğu'
+    Saved In: 'Saxlanılıb: {folder}'
+    Invalid Backup: 'Bu faylda Seal və ya YTDLnis endirmələri tapılmadı.'
+    Files Found: 'Tapılan fayllar: {count}'
+    Files Not Found: 'Fayl tapılmadı, yenidən endirmək üçün “Ləğv edilib” altında göstərilir: {count}'
+    Already Listed: 'Artıq siyahıdadır: {count}'
+    Unsupported: 'Dəstəklənmir: {count}'
+    Imported: 'İdxal edilən endirmələr: {count}'
   Saved Twitch VOD:
     Add: 'Saxlanılmış Twitch VOD əlavə et'
     Description: 'Birlikdə oxutmaq üçün bu cihazdakı Twitch VOD-u və TwitchDownloader ilə JSON kimi saxlanılmış söhbətini seçin. Fayllar öz yerində qalır.'

@@ -3431,6 +3431,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Vista endurspilun spjalls Twitch VOD-a'
   Chat Not Saved: 'Endurspilun spjallsins var ekki vistuð.'
+  Import From App:
+    Title: 'Flytja inn úr Seal eða YTDLnis'
+    Description: 'Veldu öryggisafritið sem þú fluttir út úr hinu forritinu. Til að spila niðurhalið hér skaltu líka velja möppuna sem það er í. Skrárnar verða áfram á sínum stað.'
+    Backup File: 'Öryggisafritsskrá'
+    Downloads Folder: 'Niðurhalsmappa'
+    Saved In: 'Vistað í: {folder}'
+    Invalid Backup: 'Ekkert niðurhal úr Seal eða YTDLnis fannst í þessari skrá.'
+    Files Found: 'Skrár sem fundust: {count}'
+    Files Not Found: 'Engin skrá fannst, undir „Hætt við“ til að sækja aftur: {count}'
+    Already Listed: 'Þegar á listanum: {count}'
+    Unsupported: 'Ekki stutt: {count}'
+    Imported: 'Innflutt niðurhal: {count}'
   Saved Twitch VOD:
     Add: 'Bæta við vistuðu Twitch VOD-i'
     Description: 'Veldu Twitch VOD á þessu tæki og spjall þess, vistað sem JSON með TwitchDownloader, til að spila þau saman. Skrárnar verða áfram á sínum stað.'

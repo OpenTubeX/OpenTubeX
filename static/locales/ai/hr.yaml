@@ -3450,6 +3450,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Spremi reprodukciju razgovora Twitch VOD-ova'
   Chat Not Saved: 'Reprodukcija razgovora nije spremljena.'
+  Import From App:
+    Title: 'Uvezi iz Seala ili YTDLnisa'
+    Description: 'Odaberi sigurnosnu kopiju izvezenu iz druge aplikacije. Za reprodukciju njezinih preuzimanja ovdje odaberi i mapu u kojoj se nalaze. Datoteke ostaju gdje jesu.'
+    Backup File: 'Datoteka sigurnosne kopije'
+    Downloads Folder: 'Mapa preuzimanja'
+    Saved In: 'Spremljeno u: {folder}'
+    Invalid Backup: 'U ovoj datoteci nisu pronađena preuzimanja iz Seala ili YTDLnisa.'
+    Files Found: 'Pronađene datoteke: {count}'
+    Files Not Found: 'Bez datoteke, pod „Otkazano” za ponovno preuzimanje: {count}'
+    Already Listed: 'Već na popisu: {count}'
+    Unsupported: 'Nije podržano: {count}'
+    Imported: 'Uvezena preuzimanja: {count}'
   Saved Twitch VOD:
     Add: 'Dodaj spremljeni Twitch VOD'
     Description: 'Odaberi Twitch VOD na ovom uređaju i njegov razgovor, spremljen kao JSON pomoću TwitchDownloadera, za zajedničku reprodukciju. Datoteke ostaju gdje jesu.'

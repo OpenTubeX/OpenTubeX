@@ -3434,6 +3434,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Lưu bản phát lại trò chuyện của VOD Twitch'
   Chat Not Saved: 'Bản phát lại trò chuyện chưa được lưu.'
+  Import From App:
+    Title: 'Nhập từ Seal hoặc YTDLnis'
+    Description: 'Chọn bản sao lưu bạn đã xuất từ ứng dụng kia. Để phát các bản tải xuống của ứng dụng đó tại đây, hãy chọn cả thư mục chứa chúng. Các tệp vẫn ở nguyên vị trí.'
+    Backup File: 'Tệp sao lưu'
+    Downloads Folder: 'Thư mục tải xuống'
+    Saved In: 'Đã lưu trong: {folder}'
+    Invalid Backup: 'Không tìm thấy bản tải xuống nào của Seal hoặc YTDLnis trong tệp này.'
+    Files Found: 'Tệp tìm thấy: {count}'
+    Files Not Found: 'Không có tệp, nằm trong “Đã hủy” để tải lại: {count}'
+    Already Listed: 'Đã có trong danh sách: {count}'
+    Unsupported: 'Không được hỗ trợ: {count}'
+    Imported: 'Bản tải xuống đã nhập: {count}'
   Saved Twitch VOD:
     Add: 'Thêm VOD Twitch đã lưu'
     Description: 'Chọn một VOD Twitch trên thiết bị này và cuộc trò chuyện của nó, được lưu dưới dạng JSON bằng TwitchDownloader, để phát cùng nhau. Các tệp vẫn ở nguyên vị trí.'

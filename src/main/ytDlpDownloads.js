@@ -729,9 +729,11 @@ function saveDownloadRecords() {
     // Completed and unfinished downloads stay listed and playable. Records
     // without a file have their own limit, so recent failures stay retryable
     // however many downloads completed.
-    let excessRecords = records.filter(isFilelessDownload).length - MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
+    // Downloads imported from another app stay until the user clears them.
+    const isLimited = record => isFilelessDownload(record) && record.imported !== true
+    let excessRecords = records.filter(isLimited).length - MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
     const savedRecords = records.filter(record => {
-      if (excessRecords <= 0 || !isFilelessDownload(record)) return true
+      if (excessRecords <= 0 || !isLimited(record)) return true
       excessRecords--
       return false
     })
@@ -2445,55 +2447,24 @@ export async function getYtDlpDownloadChatFile(id) {
 export async function addLocalTwitchVod({ path, chatFile }, details) {
   if (typeof details?.videoId !== 'string' || !TWITCH_ID_PATTERN.test(details.videoId)) return { error: 'invalid-media-url' }
   await loadDownloadRecords()
-  const text = (value, length) => typeof value === 'string' ? value.slice(0, length) : ''
   const time = value => parseDownloadTimestamp(value) === null ? '' : value
-  const positive = (key, valid) => valid(details[key]) && details[key] > 0 ? { [key]: details[key] } : {}
-  const title = text(details.title, 255) || basename(path).replace(/\.[^.]+$/, '')
-  const mode = details.audioOnly === true ? 'audio' : 'video'
   // Adding the same file again updates it, such as with another chat
   const previous = [...downloadRecords.values()].find(record => record.imported === true && record.destination === path)
-  /** @type {YtDlpDownloadStatus} */
-  const record = {
-    id: previous?.id ?? ++downloadCounter,
-    videoId: '',
-    playlistId: '',
-    playlistKey: '',
-    title,
-    thumbnail: '',
-    mode,
-    template: '',
-    automatic: false,
-    imported: true,
-    retryPayload: {
-      videoId: '',
+  const record = importedRecord({
+    title: details.title,
+    author: details.author,
+    mode: details.audioOnly === true ? 'audio' : 'video',
+    paths: [path],
+    fileVideoId: details.videoId,
+    metadata: details,
+    source: {
       externalUrl: `https://www.twitch.tv/videos/${details.videoId}`,
-      title,
-      mode,
       // A part of the video, such as a clip, whose chat starts later
       startTime: time(details.startTime),
       endTime: time(details.endTime),
     },
-    status: 'completed',
-    started: true,
-    queuePosition: previous?.queuePosition ?? ++downloadQueuePositionCounter,
-    percent: 100,
-    speed: null,
-    eta: null,
-    destination: path,
-    destinations: [path],
-    files: [{
-      videoId: details.videoId,
-      path,
-      title,
-      author: text(details.author, 255),
-      ...positive('duration', Number.isFinite),
-      ...positive('width', Number.isInteger),
-      ...positive('height', Number.isInteger),
-    }],
-    chatFile,
-    completedAt: Date.now(),
-    errorMessage: null,
-  }
+  }, previous)
+  record.chatFile = chatFile
   downloadRecords.set(record.id, record)
   await saveDownloadRecords()
   const { size } = await stat(path).catch(() => ({ size: 0 }))
@@ -2506,6 +2477,87 @@ export async function addLocalTwitchVod({ path, chatFile }, details) {
     files: record.files.map(file => ({ ...file, available: true })),
   })
   return { id: record.id }
+}
+
+/**
+ * Lists the downloads of another app. Those without a file are canceled ones,
+ * so that the user can download them again.
+ * @param {any[]} downloads the renderer's, with the `paths` that the user gave access to
+ * @returns {Promise<{ ids: number[] }>}
+ */
+export async function addImportedDownloads(downloads) {
+  await loadDownloadRecords()
+  const records = downloads.flatMap(({ videoId, externalUrl, title, author, mode, thumbnail, completedAt, duration, paths }) => {
+    if (!isVideoId(videoId) && !isYtDlpMediaUrl(externalUrl)) return []
+    const youTubeId = isVideoId(videoId) ? videoId : ''
+    return importedRecord({
+      title,
+      author,
+      mode: mode === 'audio' ? 'audio' : 'video',
+      thumbnail,
+      completedAt,
+      paths,
+      fileVideoId: youTubeId,
+      metadata: { duration },
+      source: youTubeId === '' ? { externalUrl } : { videoId: youTubeId },
+    })
+  })
+  for (const record of records) downloadRecords.set(record.id, record)
+  await saveDownloadRecords()
+  for (const record of records) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, record)
+  return { ids: records.map(record => record.id) }
+}
+
+/**
+ * The record of a download whose files the app didn't save. They stay where they are.
+ * @param {object} download
+ * @param {unknown} download.title
+ * @param {unknown} download.author
+ * @param {'video' | 'audio'} download.mode
+ * @param {unknown} [download.thumbnail]
+ * @param {unknown} [download.completedAt]
+ * @param {string[]} download.paths its media files, none for a download that has to run first
+ * @param {string} download.fileVideoId
+ * @param {any} download.metadata the length and size of the media
+ * @param {Partial<YtDlpDownloadPayload>} download.source
+ * @param {YtDlpDownloadStatus} [previous] the record it replaces
+ * @returns {YtDlpDownloadStatus}
+ */
+function importedRecord({ title: rawTitle, author, mode, thumbnail, completedAt, paths, fileVideoId, metadata, source }, previous) {
+  const text = (value, length) => typeof value === 'string' ? value.slice(0, length) : ''
+  const positive = (key, valid) => valid(metadata[key]) && metadata[key] > 0 ? { [key]: metadata[key] } : {}
+  const title = text(rawTitle, 255) || (paths.length > 0 ? basename(paths[0]).replace(/\.[^.]+$/, '') : '')
+  const media = { videoId: source.videoId ?? '', title, thumbnail: text(thumbnail, 2048), mode }
+  const hasFiles = paths.length > 0
+  return {
+    id: previous?.id ?? ++downloadCounter,
+    ...media,
+    playlistId: '',
+    playlistKey: '',
+    template: '',
+    automatic: false,
+    imported: true,
+    retryPayload: { ...media, ...source },
+    status: hasFiles ? 'completed' : 'cancelled',
+    started: hasFiles,
+    queuePosition: previous?.queuePosition ?? ++downloadQueuePositionCounter,
+    percent: hasFiles ? 100 : 0,
+    speed: null,
+    eta: null,
+    destination: paths[0] ?? null,
+    destinations: paths,
+    files: paths.map(path => ({
+      videoId: fileVideoId,
+      path,
+      title,
+      author: text(author, 255),
+      ...positive('duration', Number.isFinite),
+      ...positive('width', Number.isInteger),
+      ...positive('height', Number.isInteger),
+    })),
+    ...hasFiles ? { completedAt: Number.isFinite(completedAt) && completedAt > 0 ? completedAt : Date.now() } : {},
+    errorMessage: null,
+  }
 }
 
 /**

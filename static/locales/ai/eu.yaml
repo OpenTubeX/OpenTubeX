@@ -3424,6 +3424,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Gorde Twitch VODen txataren errepikapena'
   Chat Not Saved: 'Txataren errepikapena ez da gorde.'
+  Import From App:
+    Title: 'Inportatu Seal edo YTDLnis-etik'
+    Description: 'Aukeratu beste aplikaziotik esportatu duzun babeskopia. Haren deskargak hemen erreproduzitzeko, aukeratu dauden karpeta ere. Fitxategiak dauden lekuan geratzen dira.'
+    Backup File: 'Babeskopia-fitxategia'
+    Downloads Folder: 'Deskargen karpeta'
+    Saved In: 'Hemen gordeta: {folder}'
+    Invalid Backup: 'Ez da Seal edo YTDLnis-en deskargarik aurkitu fitxategi honetan.'
+    Files Found: 'Aurkitutako fitxategiak: {count}'
+    Files Not Found: 'Fitxategirik gabe, “Bertan behera utzita” atalean berriro deskargatzeko: {count}'
+    Already Listed: 'Dagoeneko zerrendan: {count}'
+    Unsupported: 'Ez dira onartzen: {count}'
+    Imported: 'Inportatutako deskargak: {count}'
   Saved Twitch VOD:
     Add: 'Gehitu gordetako Twitch VOD bat'
     Description: 'Aukeratu gailu honetako Twitch VOD bat eta haren txata, TwitchDownloader-ekin JSON gisa gordea, elkarrekin erreproduzitzeko. Fitxategiak dauden lekuan geratzen dira.'

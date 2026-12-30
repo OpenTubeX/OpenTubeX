@@ -3499,6 +3499,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Сачувај снимак ћаскања за Twitch VOD-ове'
   Chat Not Saved: 'Снимак ћаскања није сачуван.'
+  Import From App:
+    Title: 'Увези из Seal-а или YTDLnis-а'
+    Description: 'Изаберите резервну копију коју сте извезли из друге апликације. Да бисте овде пуштали њена преузимања, изаберите и фасциклу у којој се налазе. Датотеке остају где јесу.'
+    Backup File: 'Датотека резервне копије'
+    Downloads Folder: 'Фасцикла преузимања'
+    Saved In: 'Сачувано у: {folder}'
+    Invalid Backup: 'У овој датотеци нису пронађена преузимања из Seal-а или YTDLnis-а.'
+    Files Found: 'Пронађене датотеке: {count}'
+    Files Not Found: 'Без датотеке, у одељку „Отказано“ за поновно преузимање: {count}'
+    Already Listed: 'Већ на листи: {count}'
+    Unsupported: 'Није подржано: {count}'
+    Imported: 'Увезена преузимања: {count}'
   Saved Twitch VOD:
     Add: 'Додај сачувани Twitch VOD'
     Description: 'Изаберите Twitch VOD на овом уређају и његово ћаскање, сачувано као JSON помоћу TwitchDownloader-а, да бисте их пуштали заједно. Датотеке остају где јесу.'

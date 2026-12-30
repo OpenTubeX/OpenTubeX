@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.Context;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
 import androidx.documentfile.provider.DocumentFile;
 import com.getcapacitor.*;
@@ -17,6 +18,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -255,6 +257,42 @@ public final class YtDlpPlugin extends Plugin {
             String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
             return new JSONObject().put("id", downloads().addLocalTwitchVod(Uri.parse(media), extension, document.length(), Uri.parse(chat), call.getData()));
         });
+    }
+    /** The files of the folder picked last for importDownloads, by their path in it */
+    private volatile Map<String, ImportedFile> importedFiles = Map.of();
+
+    @PluginMethod public void chooseImportedDownloadsFolder(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        // Android 11 and later don't offer the download folder itself, so start where the files were
+        String folder = call.getString("folder", "");
+        if (!folder.isEmpty() && !folder.startsWith("/")) {
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + folder));
+        }
+        startActivityForResult(call, intent, "importedDownloadsFolderChosen");
+    }
+    @ActivityCallback private void importedDownloadsFolderChosen(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        run(call, () -> {
+            Uri tree = result.getResultCode() != Activity.RESULT_OK || result.getData() == null ? null : result.getData().getData();
+            if (tree == null) return new JSONObject();
+            getContext().getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Set<String> names = new HashSet<>();
+            JSONArray wanted = call.getArray("names");
+            for (int i = 0; i < wanted.length(); i++) names.add(Normalizer.normalize(wanted.getString(i), Normalizer.Form.NFC));
+            Map<String, ImportedFile> found = ImportedFile.find(getContext().getContentResolver(), tree, names);
+            importedFiles = found;
+            JSONArray files = new JSONArray();
+            for (Map.Entry<String, ImportedFile> file : found.entrySet()) {
+                files.put(new JSONObject().put("path", file.getKey()).put("size", file.getValue().size).put("modified", file.getValue().modified));
+            }
+            DocumentFile folder = DocumentFile.fromTreeUri(getContext(), tree);
+            return new JSONObject().put("name", folder == null || folder.getName() == null ? "" : folder.getName()).put("files", files);
+        });
+    }
+    @PluginMethod public void importDownloads(PluginCall call) {
+        run(call, () -> new JSONObject().put("ids", downloads().importDownloads(call.getArray("downloads"), importedFiles)));
     }
     private DocumentFile document(Uri uri) throws IOException {
         DocumentFile document = DocumentFile.fromSingleUri(getContext(), uri);

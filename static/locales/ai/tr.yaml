@@ -3414,6 +3414,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VOD''larının sohbet tekrarını kaydet'
   Chat Not Saved: 'Sohbet tekrarı kaydedilmedi.'
+  Import From App:
+    Title: 'Seal veya YTDLnis’ten içe aktar'
+    Description: 'Diğer uygulamadan dışa aktardığınız yedeği seçin. İndirmelerini burada oynatmak için bulundukları klasörü de seçin. Dosyalar oldukları yerde kalır.'
+    Backup File: 'Yedek dosyası'
+    Downloads Folder: 'İndirme klasörü'
+    Saved In: 'Kaydedildiği yer: {folder}'
+    Invalid Backup: 'Bu dosyada Seal veya YTDLnis indirmesi bulunamadı.'
+    Files Found: 'Bulunan dosyalar: {count}'
+    Files Not Found: 'Dosyası bulunamadı, yeniden indirmek için “İptal Edildi” altında: {count}'
+    Already Listed: 'Zaten listede: {count}'
+    Unsupported: 'Desteklenmiyor: {count}'
+    Imported: 'İçe aktarılan indirmeler: {count}'
   Saved Twitch VOD:
     Add: 'Kayıtlı bir Twitch VOD''u ekle'
     Description: 'Birlikte oynatmak için bu cihazdaki bir Twitch VOD''unu ve TwitchDownloader ile JSON olarak kaydedilmiş sohbetini seçin. Dosyalar bulundukları yerde kalır.'

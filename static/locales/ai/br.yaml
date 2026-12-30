@@ -3423,6 +3423,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Enrollañ adlenn flapañ VODoù Twitch'
   Chat Not Saved: 'N''eo ket bet enrollet adlenn ar flapañ.'
+  Import From App:
+    Title: 'Enporzhiañ diouzh Seal pe YTDLnis'
+    Description: 'Dibabit ar warediñ ho peus ezporzhiet eus an arload all. Evit lenn e bellgargadennoù amañ, dibabit ivez an teuliad m’emaint. Chom a ra ar restroù el lec’h m’emaint.'
+    Backup File: 'Restr warediñ'
+    Downloads Folder: 'Teuliad ar pellgargadennoù'
+    Saved In: 'Enrollet e: {folder}'
+    Invalid Backup: 'N’eus bet kavet pellgargadenn ebet eus Seal pe YTDLnis er restr-mañ.'
+    Files Found: 'Restroù kavet: {count}'
+    Files Not Found: 'Restr ebet kavet, dindan “Nullet” evit pellgargañ adarre: {count}'
+    Already Listed: 'El listenn dija: {count}'
+    Unsupported: 'Anskor: {count}'
+    Imported: 'Pellgargadennoù enporzhiet: {count}'
   Saved Twitch VOD:
     Add: 'Ouzhpennañ ur VOD Twitch enrollet'
     Description: 'Dibabit ur VOD Twitch war an trevnad-mañ hag e flapañ, enrollet e JSON gant TwitchDownloader, evit o lenn a-gevret. Chom a ra ar restroù e-lec''h m''emaint.'

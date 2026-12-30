@@ -3608,6 +3608,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VODs کا چیٹ ری پلے محفوظ کریں'
   Chat Not Saved: 'چیٹ ری پلے محفوظ نہیں ہوا۔'
+  Import From App:
+    Title: 'Seal یا YTDLnis سے درآمد کریں'
+    Description: 'دوسری ایپ سے برآمد کیا ہوا بیک اپ منتخب کریں۔ اس کے ڈاؤن لوڈز یہاں چلانے کے لیے وہ فولڈر بھی منتخب کریں جس میں وہ ہیں۔ فائلیں اپنی جگہ پر رہتی ہیں۔'
+    Backup File: 'بیک اپ فائل'
+    Downloads Folder: 'ڈاؤن لوڈز کا فولڈر'
+    Saved In: 'محفوظ جگہ: {folder}'
+    Invalid Backup: 'اس فائل میں Seal یا YTDLnis کے کوئی ڈاؤن لوڈز نہیں ملے۔'
+    Files Found: 'ملنے والی فائلیں: {count}'
+    Files Not Found: 'فائل نہیں ملی، دوبارہ ڈاؤن لوڈ کے لیے ”منسوخ شدہ“ میں درج: {count}'
+    Already Listed: 'پہلے سے فہرست میں: {count}'
+    Unsupported: 'غیر معاون: {count}'
+    Imported: 'درآمد شدہ ڈاؤن لوڈز: {count}'
   Saved Twitch VOD:
     Add: 'محفوظ کردہ Twitch VOD شامل کریں'
     Description: 'اس آلے پر موجود Twitch VOD اور اس کی چیٹ، جو TwitchDownloader سے JSON کے طور پر محفوظ کی گئی ہو، منتخب کریں تاکہ دونوں ایک ساتھ چلیں۔ فائلیں اپنی جگہ پر رہتی ہیں۔'

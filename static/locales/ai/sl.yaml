@@ -4010,6 +4010,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Shrani ponovitev klepeta Twitchevih VOD-ov'
   Chat Not Saved: 'Ponovitev klepeta ni bila shranjena.'
+  Import From App:
+    Title: 'Uvozi iz Seal ali YTDLnis'
+    Description: 'Izberite varnostno kopijo, ki ste jo izvozili iz druge aplikacije. Za predvajanje njenih prenosov tukaj izberite tudi mapo, v kateri so. Datoteke ostanejo na svojem mestu.'
+    Backup File: 'Datoteka varnostne kopije'
+    Downloads Folder: 'Mapa s prenosi'
+    Saved In: 'Shranjeno v: {folder}'
+    Invalid Backup: 'V tej datoteki ni bilo najdenih prenosov iz Seal ali YTDLnis.'
+    Files Found: 'Najdene datoteke: {count}'
+    Files Not Found: 'Brez datoteke, pod »Preklicano« za vnovični prenos: {count}'
+    Already Listed: 'Že na seznamu: {count}'
+    Unsupported: 'Ni podprto: {count}'
+    Imported: 'Uvoženi prenosi: {count}'
   Saved Twitch VOD:
     Add: 'Dodaj shranjen Twitchev VOD'
     Description: 'Izberite Twitchev VOD v tej napravi in njegov klepet, shranjen kot JSON s programom TwitchDownloader, da ju predvajate skupaj. Datoteke ostanejo na svojem mestu.'

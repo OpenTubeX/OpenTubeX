@@ -3424,6 +3424,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Tallenna Twitch-VODien chat-tallenne'
   Chat Not Saved: 'Chat-tallennetta ei tallennettu.'
+  Import From App:
+    Title: 'Tuo Sealista tai YTDLnisistä'
+    Description: 'Valitse toisesta sovelluksesta viemäsi varmuuskopio. Jos haluat toistaa sen lataukset täällä, valitse myös kansio, jossa ne ovat. Tiedostot pysyvät paikoillaan.'
+    Backup File: 'Varmuuskopiotiedosto'
+    Downloads Folder: 'Latauskansio'
+    Saved In: 'Tallennettu kansioon: {folder}'
+    Invalid Backup: 'Tästä tiedostosta ei löytynyt Sealin tai YTDLnisin latauksia.'
+    Files Found: 'Löydetyt tiedostot: {count}'
+    Files Not Found: 'Tiedostoa ei löytynyt, ladattavissa uudelleen kohdassa ”Peruutettu”: {count}'
+    Already Listed: 'Jo luettelossa: {count}'
+    Unsupported: 'Ei tuettu: {count}'
+    Imported: 'Tuodut lataukset: {count}'
   Saved Twitch VOD:
     Add: 'Lisää tallennettu Twitch-VOD'
     Description: 'Valitse tältä laitteelta Twitch-VOD ja sen TwitchDownloaderilla JSON-muodossa tallennettu chat toistaaksesi ne yhdessä. Tiedostot pysyvät paikoillaan.'

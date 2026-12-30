@@ -3415,6 +3415,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Spara chattreprisen för Twitch-VOD:ar'
   Chat Not Saved: 'Chattreprisen sparades inte.'
+  Import From App:
+    Title: 'Importera från Seal eller YTDLnis'
+    Description: 'Välj säkerhetskopian som du exporterade från den andra appen. Välj också mappen som nedladdningarna ligger i för att spela upp dem här. Filerna ligger kvar där de är.'
+    Backup File: 'Säkerhetskopia'
+    Downloads Folder: 'Nedladdningsmapp'
+    Saved In: 'Sparat i: {folder}'
+    Invalid Backup: 'Inga nedladdningar från Seal eller YTDLnis hittades i den här filen.'
+    Files Found: 'Hittade filer: {count}'
+    Files Not Found: 'Ingen fil hittades, finns under ”Avbruten” för ny nedladdning: {count}'
+    Already Listed: 'Redan i listan: {count}'
+    Unsupported: 'Stöds inte: {count}'
+    Imported: 'Importerade nedladdningar: {count}'
   Saved Twitch VOD:
     Add: 'Lägg till en sparad Twitch-VOD'
     Description: 'Välj en Twitch-VOD på den här enheten och dess chatt, sparad som JSON med TwitchDownloader, för att spela upp dem tillsammans. Filerna ligger kvar där de är.'

@@ -3438,6 +3438,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Запазване на повторението на чата на Twitch VOD'
   Chat Not Saved: 'Повторението на чата не бе запазено.'
+  Import From App:
+    Title: 'Импортиране от Seal или YTDLnis'
+    Description: 'Изберете резервното копие, експортирано от другото приложение. За да възпроизвеждате изтеглянията му тук, изберете и папката, в която са. Файловете остават на мястото си.'
+    Backup File: 'Файл с резервно копие'
+    Downloads Folder: 'Папка с изтегляния'
+    Saved In: 'Запазено в: {folder}'
+    Invalid Backup: 'В този файл не са намерени изтегляния от Seal или YTDLnis.'
+    Files Found: 'Намерени файлове: {count}'
+    Files Not Found: 'Без намерен файл, в „Отказано“ за повторно изтегляне: {count}'
+    Already Listed: 'Вече в списъка: {count}'
+    Unsupported: 'Не се поддържат: {count}'
+    Imported: 'Импортирани изтегляния: {count}'
   Saved Twitch VOD:
     Add: 'Добавяне на запазен Twitch VOD'
     Description: 'Изберете Twitch VOD на това устройство и чата му, запазен като JSON с TwitchDownloader, за да ги възпроизведете заедно. Файловете остават на мястото си.'

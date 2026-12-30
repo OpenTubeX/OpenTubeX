@@ -296,6 +296,8 @@ final class YtDlpDownloads {
         record.put("errorMessage", JSONObject.NULL).put("started", false);
         if (retriedByUser) record.remove("failureNotified");
         else if (previous == null && failureNotified) record.put("failureNotified", true);
+        // The app saves the files of a retried download itself
+        record.remove("imported");
         clearCurrentVideo(record);
         record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
@@ -730,6 +732,65 @@ final class YtDlpDownloads {
         if (previous != null) releaseImportedFiles(importedFiles(previous));
         publish(record);
         return id;
+    }
+
+    /**
+     * Lists the downloads of another app, like addImportedDownloads in src/main/ytDlpDownloads.js.
+     * Those without a file are canceled ones, so that the user can download them again.
+     * @param files the ones in the folders that the user picked, by their path there
+     */
+    synchronized JSONArray importDownloads(JSONArray downloads, Map<String, ImportedFile> files) throws Exception {
+        List<JSONObject> added = new ArrayList<>();
+        for (int i = 0; i < downloads.length(); i++) {
+            JSONObject download = downloads.getJSONObject(i);
+            String videoId = download.optString("videoId");
+            String mode = "audio".equals(download.optString("mode")) ? "audio" : "video";
+            long id = ++counter;
+            JSONObject payload = new JSONObject();
+            JSONObject record = new JSONObject();
+            for (String key : asList("videoId", "title", "thumbnail")) {
+                payload.put(key, download.optString(key));
+                record.put(key, download.optString(key));
+            }
+            if (videoId.isEmpty()) payload.put("externalUrl", download.getString("externalUrl"));
+            JSONArray destinations = new JSONArray();
+            JSONArray media = new JSONArray();
+            long size = 0;
+            JSONArray paths = download.getJSONArray("files");
+            for (int n = 0; n < paths.length(); n++) {
+                ImportedFile file = files.get(paths.getString(n));
+                if (file == null) continue;
+                destinations.put(file.uri.toString());
+                size += file.size;
+                JSONObject item = new JSONObject().put("videoId", videoId).put("path", file.uri.toString()).put("title", download.optString("title"))
+                    .put("author", download.optString("author")).put("extension", file.extension).put("available", true);
+                if (download.optDouble("duration") > 0) item.put("duration", download.get("duration"));
+                media.put(item);
+            }
+            boolean hasFiles = media.length() > 0;
+            for (String key : asList("playlistId", "playlistKey", "template")) record.put(key, "");
+            record.put("id", id).put("imported", true).put("retryPayload", payload.put("mode", mode)).put("mode", mode)
+                .put("status", hasFiles ? "completed" : "cancelled").put("started", hasFiles).put("percent", hasFiles ? 100 : 0)
+                .put("queuePosition", id).put("destinations", destinations).put("files", media).put("errorMessage", JSONObject.NULL);
+            if (hasFiles) {
+                long completedAt = download.optLong("completedAt");
+                record.put("destination", destinations.getString(0)).put("sizeBytes", size)
+                    .put("completedAt", completedAt > 0 ? completedAt : System.currentTimeMillis());
+            }
+            added.add(record);
+        }
+        for (JSONObject record : added) records.put(record.getLong("id"), record);
+        try { save(); }
+        catch (IllegalStateException error) {
+            for (JSONObject record : added) records.remove(record.getLong("id"));
+            throw error;
+        }
+        JSONArray ids = new JSONArray();
+        for (JSONObject record : added) {
+            ids.put(record.getLong("id"));
+            publish(record);
+        }
+        return ids;
     }
 
     /** The files of a record that the user added, which the app keeps a permission for. */

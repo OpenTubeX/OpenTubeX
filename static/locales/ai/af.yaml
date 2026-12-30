@@ -3742,6 +3742,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Stoor die kletsherspeel van Twitch-VOD''s'
   Chat Not Saved: 'Die kletsherspeel is nie gestoor nie.'
+  Import From App:
+    Title: 'Voer in vanaf Seal of YTDLnis'
+    Description: 'Kies die rugsteun wat jy uit die ander program uitgevoer het. Om die aflaaie hier te speel, kies ook die vouer waarin hulle is. Die lêers bly waar hulle is.'
+    Backup File: 'Rugsteunlêer'
+    Downloads Folder: 'Aflaaivouer'
+    Saved In: 'Gestoor in: {folder}'
+    Invalid Backup: 'Geen aflaaie van Seal of YTDLnis is in hierdie lêer gevind nie.'
+    Files Found: 'Lêers gevind: {count}'
+    Files Not Found: 'Geen lêer gevind nie, onder “Gekanselleer” gelys om weer af te laai: {count}'
+    Already Listed: 'Reeds in die lys: {count}'
+    Unsupported: 'Nie ondersteun nie: {count}'
+    Imported: 'Ingevoerde aflaaie: {count}'
   Saved Twitch VOD:
     Add: 'Voeg ''n gestoorde Twitch-VOD by'
     Description: 'Kies ''n Twitch-VOD op hierdie toestel en sy klets, met TwitchDownloader as JSON gestoor, om hulle saam te speel. Die lêers bly waar hulle is.'

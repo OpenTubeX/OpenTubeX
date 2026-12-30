@@ -4095,6 +4095,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Desa la repetició del xat dels VOD de Twitch'
   Chat Not Saved: 'La repetició del xat no s''ha desat.'
+  Import From App:
+    Title: 'Importa des de Seal o YTDLnis'
+    Description: 'Trieu la còpia de seguretat que heu exportat de l’altra aplicació. Per reproduir-ne les baixades aquí, trieu també la carpeta on es troben. Els fitxers es queden on són.'
+    Backup File: 'Fitxer de còpia de seguretat'
+    Downloads Folder: 'Carpeta de baixades'
+    Saved In: 'Desat a: {folder}'
+    Invalid Backup: 'No s’ha trobat cap baixada de Seal o YTDLnis en aquest fitxer.'
+    Files Found: 'Fitxers trobats: {count}'
+    Files Not Found: 'Sense fitxer, a «Cancel·lat» per tornar-les a baixar: {count}'
+    Already Listed: 'Ja són a la llista: {count}'
+    Unsupported: 'No compatibles: {count}'
+    Imported: 'Baixades importades: {count}'
   Saved Twitch VOD:
     Add: 'Afegeix un VOD de Twitch desat'
     Description: 'Trieu un VOD de Twitch d''aquest dispositiu i el seu xat, desat com a JSON amb TwitchDownloader, per reproduir-los junts. Els fitxers es queden on són.'

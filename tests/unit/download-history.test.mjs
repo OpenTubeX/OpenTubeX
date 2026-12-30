@@ -127,6 +127,31 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   assert.equal(existsSync(path) && existsSync(chatFile), true)
 })
 
+test('lists the downloads of another app, keeps their files, and saves all entries without one', async () => {
+  const path = join(userData, 'from-seal.m4a')
+  await writeFile(path, 'audio')
+  const unfinished = Array.from({ length: 250 }, (_, index) => ({ videoId: '', externalUrl: `https://media.example/${index}`, title: `Saved ${index}`, mode: 'video', paths: [] }))
+  const { ids } = await downloads.addImportedDownloads([
+    { videoId: 'aaaaaaaaaaa', title: 'A song', author: 'Example', mode: 'audio', duration: 61, completedAt: 1700000000000, paths: [path] },
+    { videoId: '../1', externalUrl: 'file:///etc/passwd', title: 'Invalid', mode: 'video', paths: [] },
+    ...unfinished,
+  ])
+  assert.equal(ids.length, 251)
+  const [song, saved] = await downloads.handleYtDlpListDownloads(appEvent, ids.slice(0, 2))
+  assert.deepEqual([song.status, song.availability, song.completedAt, song.sizeBytes], ['completed', 'available', 1700000000000, 5])
+  assert.deepEqual(song.files, [{ videoId: 'aaaaaaaaaaa', path, title: 'A song', author: 'Example', duration: 61, available: true }])
+  assert.equal((await downloads.getYtDlpDownloadFile(ids[0], 'aaaaaaaaaaa'))?.path, path)
+  assert.deepEqual([saved.status, saved.retryPayload.externalUrl, saved.destinations], ['cancelled', 'https://media.example/0', []])
+
+  await downloads.flushYtDlpDownloadRecords()
+  const stored = JSON.parse(await readFile(join(userData, 'downloads.json'), 'utf8'))
+  assert.equal(stored.filter(record => record.imported).length, 251)
+
+  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, ids[0], true), false)
+  await downloads.handleYtDlpClearDownloads(appEvent, ids)
+  assert.equal(existsSync(path), true)
+})
+
 test('trims only the oldest failed, canceled, and skipped records from the saved history', async () => {
   await downloads.handleYtDlpClearDownloads(appEvent, [402])
   await downloads.flushYtDlpDownloadRecords()

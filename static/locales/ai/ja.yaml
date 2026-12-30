@@ -3414,6 +3414,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VODのチャットリプレイを保存'
   Chat Not Saved: 'チャットリプレイは保存されませんでした。'
+  Import From App:
+    Title: 'Seal または YTDLnis からインポート'
+    Description: 'もう一方のアプリからエクスポートしたバックアップを選択してください。そのダウンロードをここで再生するには、保存先のフォルダーも選択してください。ファイルは元の場所に残ります。'
+    Backup File: 'バックアップファイル'
+    Downloads Folder: 'ダウンロードフォルダー'
+    Saved In: '保存先: {folder}'
+    Invalid Backup: 'このファイルには Seal または YTDLnis のダウンロードが見つかりませんでした。'
+    Files Found: '見つかったファイル: {count}'
+    Files Not Found: 'ファイルなし（「キャンセル済み」から再ダウンロードできます）: {count}'
+    Already Listed: 'すでにリストにあるもの: {count}'
+    Unsupported: '非対応: {count}'
+    Imported: 'インポートしたダウンロード: {count}'
   Saved Twitch VOD:
     Add: '保存済みのTwitch VODを追加'
     Description: 'このデバイスにあるTwitch VODと、TwitchDownloaderでJSONとして保存したチャットを選択すると、一緒に再生できます。ファイルは元の場所に残ります。'

@@ -34,6 +34,7 @@ import {
   handleYtDlpRegisterStreamRequests,
   handleYtDlpSearch,
 } from './ytDlpPlayback'
+import { handleChooseImportedDownloadsFolder, handleImportDownloads } from './importedDownloads'
 import { getPickedFilePath, handleAddLocalTwitchVod, handleChooseLocalTwitchVodFile } from './localTwitchVods'
 import {
   handleYtDlpPlaybackCacheClear,
@@ -164,6 +165,8 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     [IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads, []],
     [IpcChannels.CHOOSE_LOCAL_TWITCH_VOD_FILE, handleChooseLocalTwitchVodFile, null, true],
     [IpcChannels.ADD_LOCAL_TWITCH_VOD, handleAddLocalTwitchVod, null, true],
+    [IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, handleChooseImportedDownloadsFolder, null, true],
+    [IpcChannels.IMPORT_DOWNLOADS, handleImportDownloads, null, true],
     [IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads, false, true],
     [IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog, null],
     [IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload, false, true],

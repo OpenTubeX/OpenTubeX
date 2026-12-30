@@ -3477,6 +3477,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'שמירת השידור החוזר של הצ׳אט ב-VOD של Twitch'
   Chat Not Saved: 'השידור החוזר של הצ׳אט לא נשמר.'
+  Import From App:
+    Title: 'ייבוא מ-Seal או מ-YTDLnis'
+    Description: 'בחרו את הגיבוי שייצאתם מהאפליקציה השנייה. כדי לנגן כאן את ההורדות שלה, בחרו גם את התיקייה שבה הן נמצאות. הקבצים נשארים במקומם.'
+    Backup File: 'קובץ גיבוי'
+    Downloads Folder: 'תיקיית ההורדות'
+    Saved In: 'נשמר ב: {folder}'
+    Invalid Backup: 'לא נמצאו בקובץ הזה הורדות מ-Seal או מ-YTDLnis.'
+    Files Found: 'קבצים שנמצאו: {count}'
+    Files Not Found: 'ללא קובץ, מופיעות תחת „בוטלו” להורדה מחדש: {count}'
+    Already Listed: 'כבר ברשימה: {count}'
+    Unsupported: 'לא נתמכות: {count}'
+    Imported: 'הורדות שיובאו: {count}'
   Saved Twitch VOD:
     Add: 'הוספת VOD שמור של Twitch'
     Description: 'בחרו VOD של Twitch במכשיר הזה ואת הצ׳אט שלו, שנשמר כ-JSON עם TwitchDownloader, כדי לנגן אותם יחד. הקבצים נשארים במקומם.'
