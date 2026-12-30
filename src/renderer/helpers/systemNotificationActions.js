@@ -20,13 +20,14 @@ export function startSystemNotificationActions() {
   /**
    * @param {import('../../main/notificationActions').QueuedNotificationAction} entry
    * @param {string | null} scope the data scope it is for
-   * @returns {Promise<boolean>} false when the window went away before it saved, which leaves the action to another one
+   * @returns {Promise<boolean>} false when the window went away before it finished, which leaves the action to another one
    */
   async function runAction({ action, text, playlistId }, scope) {
     const canWrite = () => {
       if (shownScope() !== scope) return false
-      // Tells that it ran right before it saves, as another window would save it twice if this one closed afterwards.
-      notificationHistory.takeAction(undefined)
+      // Tells that it ran right before it adds to the queue, which happens at once. If this window closed afterwards,
+      // another one would add it twice. The others can repeat, so they stay recoverable until they saved.
+      if (action === 'queue') notificationHistory.takeAction(undefined)
       return true
     }
     try {
