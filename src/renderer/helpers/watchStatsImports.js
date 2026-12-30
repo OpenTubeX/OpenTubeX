@@ -35,18 +35,13 @@ const TOLERANCE_SECONDS = 0.001
  */
 
 /**
- * @typedef {object} Charge What an import took of a day of a device
- * @property {number} later the seconds that the device recorded after the import's backup
- * @property {number} seconds
- */
-
-/**
  * @typedef {object} ImportSource Another synced device
  * @property {string} deviceId
  * @property {string | null} resetId
  * @property {Record<string, number>} days what it recorded
  * @property {Record<string, number>} counted what the statistics count of it, as a reset can have cleared a part
- * @property {Record<string, Charge[]>} charges what imports already took of that
+ * @property {Record<string, [number, number][]>} free what no import took of that yet, as spans from the last
+ *   recorded second at 0 to the first one
  * @property {CountedDays} group the same for all devices that are combined with it
  */
 
@@ -182,17 +177,35 @@ function hasDaysOfImport(days, distance, deviceDays) {
 }
 
 /**
- * How much of a day an import can still take. The time after a backup is not
- * in it, so what imports with the same or older backups take has to fit into
- * the rest, in whichever order the imports come.
- * @param {number} counted
- * @param {Charge[]} charges
- * @param {number} later
+ * Takes seconds of a day for an import. The time after its backup is not in
+ * it, so it takes the last ones before that and leaves the earlier ones, which
+ * older backups can have too.
+ * @param {[number, number][]} free the spans to take from, in order
+ * @param {number} later the seconds that the device recorded after the backup
+ * @param {number} wanted
+ * @returns {number} how many there were to take
  */
-function availableSeconds(counted, charges, later) {
-  const limits = [later, 0, ...charges.map(charge => charge.later).filter(value => value < later)]
-  return Math.min(...limits.map(limit => counted - limit -
-    charges.reduce((total, charge) => charge.later >= limit ? total + charge.seconds : total, 0)))
+function takeSeconds(free, later, wanted) {
+  let first = 0
+  for (let end = free.length; first < end;) {
+    const middle = (first + end) >> 1
+    if (free[middle][1] > later) end = middle
+    else first = middle + 1
+  }
+  let taken = 0
+  let next = first
+  /** @type {[number, number][]} */
+  const rest = []
+  for (; next < free.length && taken < wanted; next++) {
+    const [start, end] = free[next]
+    const from = Math.max(start, later)
+    const to = Math.min(end, from + wanted - taken)
+    taken += to - from
+    if (from > start) rest.push([start, from])
+    if (end > to) rest.push([to, end])
+  }
+  free.splice(first, next - first, ...rest)
+  return taken
 }
 
 /**
@@ -227,16 +240,15 @@ export function findSyncedImports(records, sources) {
         ? hasDaysOfImport(days, distance, candidate.days)
         : candidate.deviceId === device.id && candidate.resetId === device.resetId)
       if (!source) continue
-      const { counted, charges, group } = source
+      const { counted, free, group } = source
       for (const [date, { devices, added, channels }] of days) {
         // A reset clears the older time first.
         const later = Math.max(0, (source.days[date] ?? 0) - (devices[distance]?.seconds ?? 0))
-        const seconds = Math.min(remaining.get(date) ?? 0,
-          availableSeconds(counted[date] ?? 0, charges[date] ?? [], later),
-          (group.days[date] ?? 0) - (group.used[date] ?? 0))
+        free[date] ??= [[0, counted[date] ?? 0]]
+        const seconds = takeSeconds(free[date], later,
+          Math.min(remaining.get(date) ?? 0, (group.days[date] ?? 0) - (group.used[date] ?? 0)))
         if (seconds <= 0) continue
         remaining.set(date, (remaining.get(date) ?? 0) - seconds)
-        charges[date] = [...charges[date] ?? [], { later, seconds }]
         addTo(group.used, { [date]: seconds })
         const day = synced.get(date) ?? { seconds: 0, channels: {} }
         synced.set(date, day)

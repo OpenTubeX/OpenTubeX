@@ -30,7 +30,7 @@ export function syncedWatchStatsImports(records, devices, currentDeviceId, local
     if (device.deviceId !== currentDeviceId) {
       const own = countedDays({ ...device, replacedDevices: [] },
         groupReset && Object.hasOwn(groupReset.baselines, device.deviceId) ? groupReset : null)
-      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: device.days ?? {}, counted: own, charges: {}, group: group ?? { days: own, used: {} } })
+      sources.push({ deviceId: device.deviceId, resetId: device.reset?.id ?? null, days: device.days ?? {}, counted: own, free: {}, group: group ?? { days: own, used: {} } })
     }
     for (const replaced of device.replacedDevices ?? []) {
       if (group || replaced.overlap === 'sum') collect(replaced, groupReset, group)
@@ -275,6 +275,8 @@ export function replaceWatchStatsDevice(devices, currentDeviceId, sourceDeviceId
  */
 export function replacedWatchStatsDays(devices, currentDeviceId, sourceDeviceId, overlap, { days, imports, reset }) {
   const contains = device => containsWatchStatsDevice(device, currentDeviceId)
+  // An offline reset clears only what was combined before the replacement.
+  reset = resolveWatchStatsReset(devices, currentDeviceId, reset)
   const synced = devices.some(contains) ? devices : [...devices, { deviceId: currentDeviceId, days: {} }]
   const replaced = replaceWatchStatsDevice(synced, currentDeviceId, sourceDeviceId, overlap, 0)
   const own = daysWithoutSyncedImports(days, syncedWatchStatsImports(imports, replaced, currentDeviceId, reset))

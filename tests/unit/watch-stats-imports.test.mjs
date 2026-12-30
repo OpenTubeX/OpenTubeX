@@ -274,6 +274,20 @@ test('the preview of replacing a device shows the days that it leads to', async 
   assert.deepEqual(await current.total(), { '2026-05-01': 150 })
 })
 
+test('the preview of replacing a device keeps its time after an offline reset', async () => {
+  const { createWatchStatsReset, mergeWatchStats, replaceWatchStatsDevice, replacedWatchStatsDays, watchStatsDeviceDays } =
+    await loadModule('src/renderer/helpers/sync-watch-stats.js')
+  const day = '2026-05-01'
+  const devices = [{ deviceId: 'old', days: { [day]: 100 } }, { deviceId: 'current', days: { [day]: 70 } }]
+  const reset = createWatchStatsReset([], 'current', 1)
+  const records = [{ date: day, seconds: 50 }]
+  for (const [overlap, seconds] of [['max', 100], ['sum', 150]]) {
+    const saved = replaceWatchStatsDevice(mergeWatchStats(devices, records, 'current', 'Current', 'android', reset), 'current', 'old', overlap, 1)
+    assert.deepEqual({ ...watchStatsDeviceDays(saved[0], 'current', { [day]: 50 }, reset) }, { [day]: seconds })
+    assert.deepEqual({ ...replacedWatchStatsDays(devices, 'current', 'old', overlap, { days: { [day]: 50 }, imports: records, reset }) }, { [day]: seconds })
+  }
+})
+
 test('adjusting an imported estimate keeps the time that this device watched', async t => {
   const connect = createAccount(t)
   const day = { date: '2026-05-01', seconds: 3600, historyEstimateApplied: true, historyEstimateSeconds: 3600, historyAdjustedSeconds: 3600, historyEstimateByChannel: { a: 3600 } }
