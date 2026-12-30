@@ -114,6 +114,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenshotPlugin.class);
         registerPlugin(PullToRefreshPlugin.class);
         registerPlugin(AndroidStoragePlugin.class);
+        registerPlugin(LocalFilesPlugin.class);
         registerPlugin(LibraryDatabasePlugin.class);
         registerPlugin(AndroidMediaSessionPlugin.class);
         registerPlugin(SubscriptionRefreshPlugin.class);

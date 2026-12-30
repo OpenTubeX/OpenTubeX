@@ -59,6 +59,7 @@ import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.settings.SettingsFiles
 import org.opentubex.app.shell.CoreRequests
 import org.opentubex.app.shell.HostedOverlays
+import org.opentubex.app.shell.Incoming
 import org.opentubex.app.shell.IncomingIntents
 import org.opentubex.app.shell.NoInput
 import org.opentubex.app.shell.PageSheetSlot
@@ -357,7 +358,7 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         UploadNotifications.recordDismissed(this, intent)
         if (intent.action == PEERTUBE_REDIRECT_ACTION) intent.action = Intent.ACTION_VIEW
         if (intent.hasExtra(LOCAL_NOTIFICATION_EXTRA)) CoreHost.deliver(intent)
-        else IncomingIntents.receive(intent)
+        else LocalFiles.getOpenedFile(this, intent)?.let { IncomingIntents.enqueue(Incoming.LocalFile(applicationContext, it)) } ?: IncomingIntents.receive(intent)
     }
 
     override fun startForResult(intent: Intent, onResult: (resultCode: Int, data: Intent?) -> Unit) {

@@ -64,7 +64,7 @@
                 </p>
                 <!-- The access to a file can end, and files can move -->
                 <FtButton
-                  v-if="localFileGone"
+                  v-if="localFileGone && canChooseLocalFiles"
                   class="externalMediaRetry"
                   :label="t('Local Files.Choose File')"
                   :icon="['fas', 'folder-open']"
@@ -841,11 +841,11 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
-import { getLocalFileId, getLocalMediaMimeType } from '../../../localFiles'
+import { getLocalFileId } from '../../../localFiles'
 import { isLiteBuild, supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, openLocalFile, requestLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
-import { localFiles } from '../../platform/localFiles'
-import { probeMedia } from '../../helpers/mediaProbe'
+import { canChooseLocalFiles, localFiles } from '../../platform/localFiles'
+import { probeLocalFile } from '../../helpers/localFileProbe'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
 import { isListedInPlaylist } from '../../helpers/playlistVideos'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
@@ -2853,7 +2853,7 @@ async function loadLocalFile(id, generation) {
     // An error below still names the file
     info.value = { title: getLocalFileTitle(file.name), webpageUrl: null, liveStatus: 'not_live', externalMetadata: mapExternalPlaybackMetadata({}) }
     setTabTitle(info.value.title)
-    const { duration, width, height } = await probeMedia(file.url)
+    const { duration, ...media } = await probeLocalFile(file)
     if (generation !== loadGeneration) return
     info.value = { ...info.value, duration, externalMetadata: mapExternalPlaybackMetadata({ duration }) }
     applyChannelPreferences()
@@ -2865,7 +2865,7 @@ async function loadLocalFile(id, generation) {
     startTime.value = getStartPosition(duration)
     lastSavedPosition = startTime.value ?? 0
     appliedQueryTimestamp = route.query.timestamp
-    source.value = createFileSource(file.url, { mimeType: getLocalMediaMimeType(file.name), audioOnly: width === 0, width, height })
+    source.value = createFileSource(file.url, media)
   } catch (error) {
     if (generation === loadGeneration) failLocalFile(error)
   }

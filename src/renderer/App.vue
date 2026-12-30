@@ -335,10 +335,10 @@
       v-if="showCreatePlaylistPrompt"
     />
     <OpenFilePrompt
-      v-if="localFiles && store.getters.getShowOpenFilePrompt"
+      v-if="canChooseLocalFiles && store.getters.getShowOpenFilePrompt"
       @close="store.commit('setShowOpenFilePrompt', false)"
     />
-    <FileDropTarget v-if="localFiles && !isCapacitor" />
+    <FileDropTarget v-if="localFiles?.drop" />
     <FtContextMenu v-if="contextMenuMounted" />
     <FtMobileContextMenu
       ref="mobileContextMenu"
@@ -406,7 +406,7 @@ import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConf
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
 import { openLocalFiles } from './helpers/localFiles'
-import { localFiles } from './platform/localFiles'
+import { canChooseLocalFiles, localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
@@ -1806,7 +1806,7 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (localFiles && matchesKeyboardShortcut(event, shortcuts.OPEN_FILE)) {
+  if (canChooseLocalFiles.value && matchesKeyboardShortcut(event, shortcuts.OPEN_FILE)) {
     event.preventDefault()
     store.commit('setShowOpenFilePrompt', true)
     return
@@ -2905,6 +2905,7 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
       handleYoutubeLink,
       handleExternalLink,
       openExternalMedia,
+      openLocalFiles,
       handleSharedText,
       handleAndroidBack,
       getAndroidBackPreview,

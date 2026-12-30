@@ -214,6 +214,17 @@
                 <data android:scheme="opentubex" android:host="oidc" />
             </intent-filter>
 
+            <!-- Media files that a file manager opens. Web pages can't, as it isn't browsable. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-matroska" />
+            </intent-filter>
+
         </activity>
 
         <!-- Popular sites with a dedicated extractor in the bundled yt-dlp.
@@ -646,6 +657,11 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="market" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
         </intent>
     </queries>
 

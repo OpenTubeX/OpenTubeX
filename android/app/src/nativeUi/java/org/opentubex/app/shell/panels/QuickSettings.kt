@@ -162,12 +162,18 @@ private fun Shortcuts(tab: Tab, overflows: Boolean, close: () -> Unit) {
         openCommandPalette(tab)
     }, size = size, iconSize = iconSize)
     if (status.manualSync != null && (overflows || !Settings.get("moveSyncToAppHeader", false))) SyncButton(status, size, iconSize)
-    if (BuildConfig.BUNDLES_YT_DLP && Settings.get("enableDownloads", true) && (overflows || !Settings.get("moveDownloadsToAppHeader", false))) {
+    val hasDownloads = BuildConfig.BUNDLES_YT_DLP && Settings.get("enableDownloads", true)
+    if (hasDownloads && (overflows || !Settings.get("moveDownloadsToAppHeader", false))) {
         ShellIconButton("download", t("Settings.Download Settings.Download Settings"), {
             close()
             SettingsWindow.open(SettingsTarget("downloads"))
         }, size = size, iconSize = iconSize)
     }
+    // Elsewhere, the downloads have a button for it.
+    if (!hasDownloads && rememberSlice("shell.canOpenFiles", false)) ShellIconButton("folder-open", t("Local Files.Open File"), {
+        close()
+        Core.launch("shell.openFile", NoInput())
+    }, size = size, iconSize = iconSize)
     if (overflows || !Settings.get("moveSettingsToAppHeader", true)) ShellIconButton("gear", t("Settings.Quick Settings.All Settings"), {
         close()
         SettingsWindow.open()

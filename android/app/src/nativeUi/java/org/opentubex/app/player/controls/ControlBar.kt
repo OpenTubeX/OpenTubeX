@@ -110,11 +110,10 @@ internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Bo
     val buttons = rememberBarButtons()
     val showsQuickSpeeds by rememberSetting("useQuickPlaybackSpeedBar", false)
     val showsRotate by rememberSetting("showRotateScreenButton", false)
-    val takesNotes by rememberSetting("enableTimestampNotes", false)
     val actions = PlayerActions(model)
     val shown = buttons.filter { id ->
         id in BAR_BUTTONS && when (id) {
-            "timestampMarker" -> takesNotes && !state.isLive
+            "timestampMarker" -> model.takesNotes(state)
             "rotateScreen" -> showsRotate && isFullscreen
             "pictureInPicture" -> PipWindow.isSupported && !model.isAudioOnly(state)
             "captions" -> model.captions.choices.isNotEmpty()

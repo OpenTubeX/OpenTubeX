@@ -78,6 +78,8 @@ export const mediaActions = {
     const page = getPage(session)
     page.retryMedia(page.mediaUrl, useCookies === true ? true : undefined)
   },
+  /** Opens a file in place of one that is gone. */
+  chooseFile: session => getPage(session).chooseLocalFileAgain(),
   /** Shows the card of a channel the stream streams together with in the chat, or its page without a chat. */
   openCollaborator(session, { id }) {
     const page = getPage(session)

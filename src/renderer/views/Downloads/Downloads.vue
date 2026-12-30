@@ -16,7 +16,7 @@
           theme="primary"
           @click="showUrlPrompt = true"
         />
-        <template v-if="localFiles">
+        <template v-if="canChooseLocalFiles">
           <FtButton
             class="openFileButton"
             :label="t('Local Files.Open File')"
@@ -204,7 +204,7 @@
         @click="showUrlPrompt = true"
       />
       <FtButton
-        v-if="localFiles"
+        v-if="canChooseLocalFiles"
         :label="t('Local Files.Open File')"
         :icon="['fas', 'folder-open']"
         variant="tonal"
@@ -306,7 +306,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
-import { localFiles } from '../../platform/localFiles'
+import { canChooseLocalFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'

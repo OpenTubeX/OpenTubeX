@@ -9,7 +9,7 @@ import org.opentubex.app.shell.tabs.TabStore
 
 /**
  * Prompts of other areas that shared code opens by name: `addToPlaylist`,
- * `createPlaylist` and `searchFilters`. Each area registers the composable that
+ * `createPlaylist`, `openFile` and `searchFilters`. Each area registers the composable that
  * draws its prompt, which calls the given function once it has closed.
  */
 object HostedOverlays {

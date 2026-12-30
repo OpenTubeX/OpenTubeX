@@ -6,6 +6,7 @@ import { proxyRefs } from 'vue'
 import store from '../../renderer/store/index'
 import { formatDurationAsTimestamp } from '../../renderer/helpers/durationFormat'
 import { getAudioTrackName } from '../../renderer/helpers/channel-preferences'
+import { canChooseLocalFiles } from '../../renderer/platform/localFiles'
 import { mayBeBlockedProxy } from '../../renderer/helpers/proxyBlockHint'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { getPlatformChannelRoute } from '../../platforms/routes.js'
@@ -120,11 +121,12 @@ function errorCard(page) {
   if (!page.errorMessage) return null
   const { getters } = store
   return {
-    title: page.info?.title || page.hostname || page.mediaUrl || t('Change Format.Stream Source'),
+    title: page.info?.title || page.hostname || page.mediaLabel || t('Change Format.Stream Source'),
     origin: page.info?.title && page.hostname ? page.hostname : null,
     message: page.errorMessage,
     hint: mayBeBlockedProxy(page.errorMessage, getters.getUseProxy) ? t('Settings.Proxy Settings.Proxy May Be Blocked') : null,
     retry: isYtDlpMediaUrl(page.mediaUrl) ? t("User Playlists.SinglePlaylistView['Retry']") : null,
+    chooseFile: page.localFileGone && canChooseLocalFiles.value ? t('Local Files.Choose File') : null,
     retryWithCookies: page.canRetryWithCookies ? t('Video.Try With Configured Cookies') : null,
   }
 }
@@ -151,7 +153,7 @@ export function mediaPage(session) {
   if (page.showsMediaState) {
     return {
       url: page.mediaUrl,
-      loading: page.loading ? { title: t('Video.Fetching Streams'), origin: page.hostname || null } : null,
+      loading: page.loading ? { origin: page.hostname || null } : null,
       error: page.loading ? null : errorCard(page),
       chat,
       panels: panels(page),

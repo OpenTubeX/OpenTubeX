@@ -16,6 +16,7 @@ import { holdPageGesture } from '../../renderer/helpers/pageGestures'
 import { markTutorialCompleted } from '../../renderer/helpers/tutorialState.js'
 import { setEnabledPlatforms } from '../../renderer/helpers/enabledPlatforms'
 import { profileMenuDescription } from '../../renderer/helpers/profileSwitching'
+import { canChooseLocalFiles } from '../../renderer/platform/localFiles'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import { reportOutdatedWebViewStart, scheduleDonationNotice } from '../../renderer/startup/startupNotices'
 import i18n from '../../renderer/i18n/index'
@@ -49,12 +50,14 @@ const SETTINGS_WINDOW_ACTIONS = new Set([
 const STORE_OVERLAYS = {
   addToPlaylist: 'getShowAddToPlaylistPrompt',
   createPlaylist: 'getShowCreatePlaylistPrompt',
+  openFile: 'getShowOpenFilePrompt',
   searchFilters: 'getShowSearchFilters',
 }
 /** @type {Record<string, () => unknown>} */
 const CLOSE_OVERLAY = {
   addToPlaylist: () => store.dispatch('hideAddToPlaylistPrompt'),
   createPlaylist: () => store.commit('setShowCreatePlaylistPrompt', false),
+  openFile: () => store.commit('setShowOpenFilePrompt', false),
   searchFilters: () => store.dispatch('hideSearchFilters'),
 }
 
@@ -154,6 +157,8 @@ defineSlices({
     return keyboardShortcuts && Object.fromEntries(Object.entries(KeyboardShortcuts.APP).flatMap(([group, shortcuts]) =>
       Object.entries(shortcuts).map(([name, shortcut]) => [`${group}.${name}`, shortcut])))
   },
+  /** Whether an app on the device lets the user choose files. */
+  'shell.canOpenFiles': () => canChooseLocalFiles.value,
   /** The wellbeing prompt, and the grayscale filter of the whole app or its media. */
   'shell.wellbeing': () => {
     const active = wellbeing.value
@@ -241,6 +246,7 @@ export const shellApi = {
     store.commit('setSettingsWindowMinimized', false)
     store.commit('setSettingsWindowOpen', isOpen)
   },
+  'shell.openFile': () => store.commit('setShowOpenFilePrompt', true),
   /** @param {{ name: string }} input a prompt that the user closed */
   'shell.closeOverlay': ({ name }) => CLOSE_OVERLAY[name]?.(),
   /** @param {{ value: string | null }} input */

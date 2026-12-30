@@ -366,7 +366,7 @@
 <script setup>
 import { CAPACITOR_UI_SCALE_MIN, CAPACITOR_UI_SCALE_MAX } from '../../helpers/capacitorUiScale'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { localFiles } from '../../platform/localFiles'
+import { canChooseLocalFiles } from '../../platform/localFiles'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -551,7 +551,7 @@ const proxyUrl = computed(() => (
 ))
 // Elsewhere, the downloads have a button for it
 const showOpenFileShortcut = computed(() => (
-  localFiles !== null && !(supportsYtDlp && store.getters.getEnableDownloads)
+  canChooseLocalFiles.value && !(supportsYtDlp && store.getters.getEnableDownloads)
 ))
 const showDownloadsShortcut = computed(() => (
   supportsYtDlp &&

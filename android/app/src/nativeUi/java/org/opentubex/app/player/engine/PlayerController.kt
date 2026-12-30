@@ -74,6 +74,7 @@ import org.opentubex.app.player.engine.tracks.QualityChoice
 import org.opentubex.app.player.engine.tracks.TrackPolicy
 import org.opentubex.app.player.engine.tracks.VideoFormats
 import org.opentubex.app.player.engine.tracks.VideoStream
+import org.opentubex.app.shell.LOCAL_FILE_PREFIX
 
 /**
  * The player of the app. There is one, as starting a video in one tab pauses
@@ -1037,7 +1038,7 @@ class PlayerController private constructor(private val application: Application)
     private fun publish() {
         val next = stateReader.read(video, PlayerStateReader.Progress(hasLoaded, hasFirstFrame, wait, error, isUnseen()))
         mutableState.value = next
-        mediaActions.value = shownExpected?.takeIf { it.video != null }?.let { stateReader.skips(it.info) } ?: stateReader.actions(next, settings.takesNotes)
+        mediaActions.value = shownExpected?.takeIf { it.video != null }?.let { stateReader.skips(it.info) } ?: stateReader.actions(next, settings.takesNotes && video?.videoId?.startsWith(LOCAL_FILE_PREFIX) != true)
     }
 
     companion object {

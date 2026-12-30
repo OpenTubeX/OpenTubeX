@@ -37,9 +37,9 @@ import org.opentubex.app.design.cardBackground
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.design.userText
 
-/** Takes the player's place while yt-dlp looks for the streams. */
+/** Takes the player's place while yt-dlp looks for the streams, or a file of this device opens. */
 @Composable
-internal fun LoadingBox(loading: MediaLoading?, modifier: Modifier = Modifier) = BoxWithConstraints(modifier.background(Otx.colors.card).border(lineWidth(1.dp), Otx.colors.divider).padding(8.dp), Alignment.Center) {
+internal fun LoadingBox(origin: String?, isLocalFile: Boolean, modifier: Modifier = Modifier) = BoxWithConstraints(modifier.background(Otx.colors.card).border(lineWidth(1.dp), Otx.colors.divider).padding(8.dp), Alignment.Center) {
     // The place of the player is low on phones.
     val isCompact = maxWidth <= 440.dp
     Column(
@@ -54,8 +54,8 @@ internal fun LoadingBox(loading: MediaLoading?, modifier: Modifier = Modifier) =
         Alignment.CenterHorizontally,
     ) {
         FtLoader(if (isCompact) LoaderSize.Inline else LoaderSize.Plain)
-        Text(loading?.title ?: t("Video.Fetching Streams"), textAlign = TextAlign.Center, style = (if (isCompact) Otx.type.plain else Otx.type.plain.copy(fontSize = 18.sp, lineHeight = 23.4.sp)).copy(fontWeight = FontWeight.SemiBold))
-        loading?.origin?.let { Text(it, color = Otx.colors.textSecondary, textAlign = TextAlign.Center, style = Otx.type.plain) }
+        if (!isLocalFile) Text(t("Video.Fetching Streams"), textAlign = TextAlign.Center, style = (if (isCompact) Otx.type.plain else Otx.type.plain.copy(fontSize = 18.sp, lineHeight = 23.4.sp)).copy(fontWeight = FontWeight.SemiBold))
+        origin?.let { Text(it, color = Otx.colors.textSecondary, textAlign = TextAlign.Center, style = Otx.type.plain) }
     }
 }
 
@@ -86,6 +86,7 @@ internal fun ErrorPage(error: MediaError, ui: MediaUi, modifier: Modifier = Modi
         )
         error.hint?.let { Text(it, textAlign = TextAlign.Center, style = Otx.type.body) }
         error.retry?.let { FtButton(it, { ui.call("media.retry") }, RETRY, icon = "arrows-rotate") }
+        error.chooseFile?.let { FtButton(it, { ui.call("media.chooseFile") }, RETRY, icon = "folder-open") }
         error.retryWithCookies?.let { FtButton(it, { ui.call("media.retry") { put("useCookies", true) } }, RETRY, icon = "cookie") }
     }
 }

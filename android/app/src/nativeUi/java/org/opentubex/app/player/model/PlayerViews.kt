@@ -3,6 +3,7 @@ package org.opentubex.app.player.model
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 import org.opentubex.app.player.engine.control.Chapter
+import org.opentubex.app.shell.LOCAL_FILE_PREFIX
 
 // What the core tells about an open watch page, see src/nativeCore/watch/views.
 
@@ -75,6 +76,7 @@ data class PlayerPage(
     data class Countdown(val endsAt: Long, val video: ListVideo)
 
     val isExternal get() = externalUrl.isNotEmpty()
+    val isLocalFile get() = externalUrl.startsWith(LOCAL_FILE_PREFIX)
 
     /** A track of YouTube Music whose video is only its cover. */
     val isMusicTrack get() = musicMediaType == "audioTrack"

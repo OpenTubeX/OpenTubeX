@@ -67,7 +67,7 @@ internal object CoreRequests {
             CoreTransport.ENDED -> {
                 ShellOverlays.toasts.removeAll { it.coreId != null }
                 answers.coroutineContext.cancelChildren()
-                for (name in listOf("addToPlaylist", "createPlaylist")) HostedOverlays.show(name, isOpen = false)
+                for (name in listOf("addToPlaylist", "createPlaylist", "openFile")) HostedOverlays.show(name, isOpen = false)
             }
         }
     }
