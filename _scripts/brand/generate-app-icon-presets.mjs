@@ -7,6 +7,8 @@ const write = (path, content) => {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
 }
+const bannerName = id => id === 'default' ? 'tv_banner' : `tv_banner_${id.toLowerCase()}`
+
 export function generateAppIconPresets(outputRoot) {
   const namespace = 'http://schemas.android.com/apk/res/android'
   const master = readFileSync(join(root, '_scripts/brand/icon-master.svg'), 'utf8')
@@ -54,7 +56,14 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
 </resources>
 `)
 
-  write(join(outputRoot, 'android/main/res/drawable/tv_banner.xml'), tvBanner(master))
+  const [backgroundStart, backgroundEnd] = master
+    .match(/<linearGradient\b[\s\S]*?stop-color="#(\w{6})"[\s\S]*?stop-color="#(\w{6})"/)
+    .slice(1)
+    .map(color => `#${color.toUpperCase()}`)
+  for (const { id, foreground = '#FFFFFF', background } of APP_ICON_PRESETS) {
+    write(join(outputRoot, `android/main/res/drawable/${bannerName(id)}.xml`),
+      tvBanner(master, { foreground, backgroundStart: background ?? backgroundStart, backgroundEnd: background ?? backgroundEnd }))
+  }
 
   const manifestPath = join(root, 'android/app/src/main/AndroidManifest.xml')
   const aliases = APP_ICON_PRESETS.map(({ id }) => {
@@ -65,7 +74,8 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
             android:enabled="${id === 'default'}"
             android:exported="true"
             android:label="@string/app_name"
-            android:icon="@mipmap/${icon}">
+            android:icon="@mipmap/${icon}"
+            android:banner="@drawable/${bannerName(id)}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -80,15 +90,12 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
 
 /**
  * The Android TV launcher shows a 320 × 180 dp banner instead of the icon: the
- * mark and wordmark in white on the icon's background.
+ * mark and wordmark on the icon's background.
  * @param {string} master The launcher icon, whose group holds the mark in its own coordinates
+ * @param {{ foreground: string, backgroundStart: string, backgroundEnd: string }} colors
  */
-function tvBanner(master) {
+function tvBanner(master, { foreground, backgroundStart, backgroundEnd }) {
   const round = value => Number(value.toFixed(4))
-  const [backgroundStart, backgroundEnd] = master
-    .match(/<linearGradient\b[\s\S]*?stop-color="#(\w{6})"[\s\S]*?stop-color="#(\w{6})"/)
-    .slice(1)
-    .map(color => `#FF${color.toUpperCase()}`)
   const markPaths = [...master.matchAll(/<path d="([^"]+)" fill="#ffffff"\/>/g)].map(([, d]) => d)
   const wordmark = readFileSync(join(root, '_scripts/brand/wordmark-paths.svg'), 'utf8').match(/\bd="([^"]+)"/)[1]
   // The mark's own square and the wordmark's glyph bounds (see generate-brand-masters.mjs)
@@ -100,7 +107,7 @@ function tvBanner(master) {
   const markScale = markHeight / markSize
   const wordScale = wordHeight / word.height
   const start = (320 - markHeight - gap - word.width * wordScale) / 2
-  const path = d => `        <path\n            android:fillColor="#FFFFFFFF"\n            android:pathData="${d}" />`
+  const path = d => `        <path\n            android:fillColor="${foreground}"\n            android:pathData="${d}" />`
   return `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
