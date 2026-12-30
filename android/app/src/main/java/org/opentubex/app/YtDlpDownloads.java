@@ -1233,19 +1233,20 @@ final class YtDlpDownloads {
     private synchronized void updateStatus(long id, String status, String error) {
         setStatus(id, status, error);
         JSONObject record = records.get(id);
+        JSONObject notifications = configuration.optJSONObject("notifications");
+        boolean enabled = notifications != null && !notifications.optString("mode", "off").equals("off");
         boolean notify = false;
         if (status.equals("completed")) {
-            notify = true;
+            notify = enabled;
             record.remove("failureNotified");
-        } else if (status.equals("failed")) {
+        } else if (status.equals("failed") && enabled) {
             // Feed refreshes keep retrying a failed automatic download, which is no news each time.
             notify = !record.optBoolean("failureNotified");
             try { record.put("failureNotified", true); }
             catch (org.json.JSONException exception) { throw new IllegalStateException(exception); }
         }
         save();
-        JSONObject notifications = configuration.optJSONObject("notifications");
-        if (notify && notifications != null) UploadNotifications.deliverDownload(context, record, notifications);
+        if (notify) UploadNotifications.deliverDownload(context, record, notifications);
     }
 
     /** The caller saves, so that one write can cover several downloads. */
