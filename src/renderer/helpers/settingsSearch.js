@@ -599,6 +599,9 @@ const VISIBILITY_RULES = {
   'return-youtube-dislike': {
     'Return YouTube Dislike Url': ({ getters }) => getters.getUseReturnYouTubeDislikes
   },
+  'ai-slop-list': {
+    'Label AI Slop Channels': ({ getters }) => getters.getUseAiSlopList
+  },
   proxy: {
     'IP Block Recovery Script Path': onDesktop,
     ...each(['Proxy Settings', 'Enable Tor / Proxy'], always),
