@@ -20,11 +20,13 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -68,6 +70,9 @@ final class UploadNotifications {
     private static final long[] THUMBNAIL_RETRY_DELAYS_MILLIS = { 2000, 5000 };
     // Loads notification thumbnails one at a time; the thread ends when idle.
     private static final ThreadPoolExecutor THUMBNAILS = new ThreadPoolExecutor(0, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+    // The notifications whose thumbnail still loads, by their tag and ID. The system keeps listing a canceled one
+    // for a moment, so its thumbnail would bring it back.
+    private static final Map<String, Notification> AWAITING_THUMBNAILS = new HashMap<>();
     private static final String TAG = "new-upload";
     // Apart from the uploads, as reading all news on another device leaves this device's downloads alone.
     private static final String DOWNLOAD_TAG = "download";
@@ -296,7 +301,7 @@ final class UploadNotifications {
                 // `when` stays the first delivery's time when a thumbnail is added later.
                 if (TAG.equals(notification.getTag()) && (ids.contains(notification.getId()) ||
                     notification.getNotification().when <= suppressed.optLong("dismissedThrough"))) {
-                    manager.cancel(TAG, notification.getId());
+                    cancel(manager, TAG, notification.getId());
                 }
             }
         } catch (Exception error) {
@@ -408,7 +413,12 @@ final class UploadNotifications {
 
     /** Removes the notifications of uploads and downloads the user read or removed in the app. */
     static void cancel(Context context, String feedType, String id) {
-        context.getSystemService(NotificationManager.class).cancel(tag(feedType), notificationId(feedType, id));
+        cancel(context.getSystemService(NotificationManager.class), tag(feedType), notificationId(feedType, id));
+    }
+
+    private static synchronized void cancel(NotificationManager manager, String tag, int id) {
+        AWAITING_THUMBNAILS.remove(tag + id);
+        manager.cancel(tag, id);
     }
 
     static JSONArray takeShown(File file) throws Exception {
@@ -839,6 +849,9 @@ final class UploadNotifications {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         String tag = tag(feedType);
         Notification shown = builder.build();
+        // A later notification with the same ID replaces this one, such as a completed retry its failure.
+        if (thumbnail == null) AWAITING_THUMBNAILS.remove(tag + notificationId);
+        else AWAITING_THUMBNAILS.put(tag + notificationId, shown);
         manager.notify(tag, notificationId, shown);
         if (thumbnail == null) return;
         // Show the notification right away and add the thumbnail once it loads.
@@ -854,13 +867,12 @@ final class UploadNotifications {
                 }
                 image = AndroidMediaArtwork.loadBlocking(thumbnail);
             }
-            if (image == null) return;
-            builder.setLargeIcon(image)
-                .setStyle(new Notification.BigPictureStyle().bigPicture(image).bigLargeIcon((Icon) null).setSummaryText(body))
-                .setOnlyAlertOnce(true);
-            // Shares the monitor of suppress, so a notification it removes meanwhile stays removed.
+            // Shares the monitor of suppress and cancel, so a notification they remove meanwhile stays removed.
             synchronized (UploadNotifications.class) {
-                if (!isActive(manager, tag, notificationId, shown.when)) return;
+                if (!AWAITING_THUMBNAILS.remove(tag + notificationId, shown) || image == null || !isActive(manager, tag, notificationId)) return;
+                builder.setLargeIcon(image)
+                    .setStyle(new Notification.BigPictureStyle().bigPicture(image).bigLargeIcon((Icon) null).setSummaryText(body))
+                    .setOnlyAlertOnce(true);
                 try {
                     manager.notify(tag, notificationId, builder.build());
                 } catch (RuntimeException error) {
@@ -936,13 +948,10 @@ final class UploadNotifications {
         return intent.putExtra(EXTRA_FEED_TYPE, feedType).putExtra(EXTRA_ID, id).putExtra(EXTRA_LIVE, live);
     }
 
-    /**
-     * Whether a notification is still shown, so adding its thumbnail does not bring back a dismissed
-     * one, or one that a later notification with its ID replaced, such as a failure once a retry completed.
-     */
-    private static boolean isActive(NotificationManager manager, String tag, int id, long when) {
+    /** Whether a notification is still shown, so adding its thumbnail does not bring back a dismissed one. */
+    private static boolean isActive(NotificationManager manager, String tag, int id) {
         for (StatusBarNotification notification : manager.getActiveNotifications()) {
-            if (notification.getId() == id && tag.equals(notification.getTag()) && notification.getNotification().when == when) return true;
+            if (notification.getId() == id && tag.equals(notification.getTag())) return true;
         }
         return false;
     }

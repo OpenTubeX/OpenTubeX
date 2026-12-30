@@ -262,6 +262,7 @@ final class YtDlpDownloads {
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
         boolean retriedByUser = retryId >= 0;
+        boolean failureNotified = false;
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
             if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
@@ -273,6 +274,7 @@ final class YtDlpDownloads {
                 // Every feed refresh can try a failed one again, which would add a record each time. One with files
                 // keeps its record, as removing it deletes those files and must not include the ones of the retry.
                 long id = record.getLong("id");
+                if (record.optBoolean("automatic")) failureNotified = record.optBoolean("failureNotified");
                 if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id) &&
                     record.getJSONArray("destinations").length() == 0) retryId = id;
             }
@@ -293,6 +295,7 @@ final class YtDlpDownloads {
         record.put("queuePosition", position).put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
         record.put("errorMessage", JSONObject.NULL).put("started", false);
         if (retriedByUser) record.remove("failureNotified");
+        else if (previous == null && failureNotified) record.put("failureNotified", true);
         clearCurrentVideo(record);
         record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
