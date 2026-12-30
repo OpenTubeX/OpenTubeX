@@ -177,7 +177,7 @@ private fun BoxScope.Lines(ui: WatchUi, state: TranscriptState, query: String, p
     val isNarrow = Otx.window.width <= 600.dp
     val fill = if (place == PanelPlace.Card) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
     val isDock = place == PanelPlace.Dock
-    LazyColumn((if (isDock) fill else fill.padding(top = 16.dp)).ftScrollbar(list) { if (it) follow.leave() }, list, contentPadding = if (isDock) PaddingValues(8.dp) else PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    LazyColumn((if (isDock) fill else fill.padding(top = 16.dp)).ftScrollbar(list) { if (it) follow.leave() }, list, contentPadding = (if (isDock) 8.dp else 16.dp).let { PaddingValues(it, if (isDock) it else 0.dp, it, maxOf(it, follow.syncSpace)) }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items(lines.count, key = { it }) { index ->
             // The lines that are here stay, and the list keeps its place.
             if (index == failedAt) return@items Box(Modifier.segment(index == 0, index == lines.count - 1), Alignment.Center) { retry() }
@@ -196,5 +196,5 @@ private fun BoxScope.Lines(ui: WatchUi, state: TranscriptState, query: String, p
             }
         }
     }
-    Box(Modifier.matchParentSize()) { SyncButton(!follow.isFollowing && searched.isEmpty(), { follow.isFollowing = true }) }
+    Box(Modifier.matchParentSize()) { SyncButton(follow, isShown = !follow.isFollowing && searched.isEmpty()) }
 }

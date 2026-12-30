@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -29,6 +31,10 @@ internal class PlaybackFollow(val list: LazyListState) {
     var index by mutableIntStateOf(-1)
     /** Not while the list shows something else, such as what a search found. */
     internal var isEnabled by mutableStateOf(true)
+    /** Follows the font size. */
+    internal var syncButtonHeight by mutableStateOf(SYNC_BUTTON_MIN_HEIGHT)
+    /** For the end of the list, so that its last entry can scroll up past the [SyncButton]. */
+    val syncSpace: Dp get() = if (isFollowing || !isEnabled) 0.dp else syncButtonHeight + SYNC_BUTTON_INSET * 2
     private var hasAligned = false
 
     /** Shows the entry that plays from now on, wherever it moves to. */
@@ -137,9 +143,9 @@ private fun LazyListState.isNear(index: Int): Boolean {
 /** Scrolls an entry into the middle of the list. */
 internal suspend fun LazyListState.center(index: Int, animated: Boolean) {
     if (index >= layoutInfo.totalItemsCount) snapshotFlow { layoutInfo.totalItemsCount }.first { it > index }
-    val viewport = layoutInfo.viewportSize.height - layoutInfo.beforeContentPadding - layoutInfo.afterContentPadding
     val size = layoutInfo.visibleItemsInfo.find { it.index == index }?.size ?: layoutInfo.visibleItemsInfo.maxOfOrNull { it.size } ?: 0
-    val offset = -((viewport - size) / 2).coerceAtLeast(0)
+    // Not between the paddings, as the last layout can still have the room for the sync button, which goes when the list follows again.
+    val offset = -((layoutInfo.viewportSize.height - size) / 2 - layoutInfo.beforeContentPadding).coerceAtLeast(0)
     try {
         if (animated) animateScrollToItem(index, offset) else scrollToItem(index, offset)
     } catch (interrupted: CancellationException) {

@@ -44,6 +44,7 @@ import org.opentubex.app.design.iconSizeFor
 import org.opentubex.app.design.rememberListFocus
 import org.opentubex.app.design.tabular
 import org.opentubex.app.design.userText
+import org.opentubex.app.items.ScrollsClearOfBars
 import org.opentubex.app.items.cards.ItemImage
 import org.opentubex.app.items.sheets.copyLink
 import org.opentubex.app.player.WatchSessions
@@ -81,37 +82,40 @@ internal fun ChaptersPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Unit, 
         val isDock = place == PanelPlace.Dock
         val pictureWidth = if (Otx.window.width > 680.dp) 100.dp else 82.dp
         Box(panelBody(place)) {
-            LazyColumn(Modifier.fillMaxWidth().ftScrollbar(list) { if (it) follow.leave() }.rowArrows(rows, chapters.items.size, follow::leave), list, contentPadding = PaddingValues(if (isDock) 0.dp else 8.dp), verticalArrangement = Arrangement.spacedBy(if (isDock) 0.dp else 2.dp)) {
-                itemsIndexed(chapters.items, key = { index, _ -> index }) { index, chapter ->
-                    val isCurrent = index == current
-                    val isFirst = index == 0
-                    val isLast = index == chapters.items.lastIndex
-                    Row(rows.entry(index).then(if (isDock) Modifier.dockRow(isCurrent) else Modifier.segment(isFirst, isLast, isCurrent)).heightIn(min = 74.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            Modifier.weight(1f).rowButton({ follow.isFollowing = true; ui.seek(chapter.startSeconds) }, if (isDock) RectangleShape else segmentShape(isFirst, isLast, reachesEnd = false)).heightIn(min = 74.dp).padding(start = if (pictureWidth > 90.dp) 14.dp else 10.dp, top = 8.dp, bottom = 8.dp),
-                            Arrangement.spacedBy(if (pictureWidth > 90.dp) 14.dp else 10.dp),
-                            Alignment.CenterVertically,
-                        ) {
-                            if (hasPictures) ChapterPicture(chapter, video?.thumbnail, storyboard, sheets, Modifier.width(pictureWidth).aspectRatio(16f / 9).clip(Otx.shapes.small))
-                            Column(Modifier.weight(1f).padding(end = 8.dp), Arrangement.spacedBy(8.dp)) {
-                                Text(chapter.title, style = Otx.type.label.copy(lineHeight = 18.2.sp, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium).userText())
-                                Timestamp(chapter.timestamp, isCurrent, isOnVideo = isDock)
+            // Arrow keys also lead below the button.
+            ScrollsClearOfBars(follow.syncSpace) {
+                LazyColumn(Modifier.fillMaxWidth().ftScrollbar(list) { if (it) follow.leave() }.rowArrows(rows, chapters.items.size, follow::leave), list, contentPadding = (if (isDock) 0.dp else 8.dp).let { PaddingValues(it, it, it, maxOf(it, follow.syncSpace)) }, verticalArrangement = Arrangement.spacedBy(if (isDock) 0.dp else 2.dp)) {
+                    itemsIndexed(chapters.items, key = { index, _ -> index }) { index, chapter ->
+                        val isCurrent = index == current
+                        val isFirst = index == 0
+                        val isLast = index == chapters.items.lastIndex
+                        Row(rows.entry(index).then(if (isDock) Modifier.dockRow(isCurrent) else Modifier.segment(isFirst, isLast, isCurrent)).heightIn(min = 74.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.weight(1f).rowButton({ follow.isFollowing = true; ui.seek(chapter.startSeconds) }, if (isDock) RectangleShape else segmentShape(isFirst, isLast, reachesEnd = false)).heightIn(min = 74.dp).padding(start = if (pictureWidth > 90.dp) 14.dp else 10.dp, top = 8.dp, bottom = 8.dp),
+                                Arrangement.spacedBy(if (pictureWidth > 90.dp) 14.dp else 10.dp),
+                                Alignment.CenterVertically,
+                            ) {
+                                if (hasPictures) ChapterPicture(chapter, video?.thumbnail, storyboard, sheets, Modifier.width(pictureWidth).aspectRatio(16f / 9).clip(Otx.shapes.small))
+                                Column(Modifier.weight(1f).padding(end = 8.dp), Arrangement.spacedBy(8.dp)) {
+                                    Text(chapter.title, style = Otx.type.label.copy(lineHeight = 18.2.sp, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium).userText())
+                                    Timestamp(chapter.timestamp, isCurrent, isOnVideo = isDock)
+                                }
                             }
+                            if (chapters.items.size > 1) {
+                                val isLooped = looped == index
+                                FtIconButton(
+                                    "retweet", t("Chapters.Loop Chapter", "chapter" to chapter.title), { ui.run("watch.loopChapter") { put("index", index) } },
+                                    iconSize = iconSizeFor(20.sp), tint = if (isLooped) (if (isDock) VIDEO_BLUE else Otx.colors.accent) else Color.Unspecified, selected = if (isLooped) true else null,
+                                )
+                            }
+                            FtIconButton("share-nodes", t("Chapters.Copy Timestamp Link", "timestamp" to chapter.timestamp), {
+                                WatchSessions.handle(ui.tabId)?.model?.let { TimestampNotes.copyLink(it, chapter.startSeconds) }
+                            }, Modifier.padding(end = 4.dp), iconSize = iconSizeFor(20.sp))
                         }
-                        if (chapters.items.size > 1) {
-                            val isLooped = looped == index
-                            FtIconButton(
-                                "retweet", t("Chapters.Loop Chapter", "chapter" to chapter.title), { ui.run("watch.loopChapter") { put("index", index) } },
-                                iconSize = iconSizeFor(20.sp), tint = if (isLooped) (if (isDock) VIDEO_BLUE else Otx.colors.accent) else Color.Unspecified, selected = if (isLooped) true else null,
-                            )
-                        }
-                        FtIconButton("share-nodes", t("Chapters.Copy Timestamp Link", "timestamp" to chapter.timestamp), {
-                            WatchSessions.handle(ui.tabId)?.model?.let { TimestampNotes.copyLink(it, chapter.startSeconds) }
-                        }, Modifier.padding(end = 4.dp), iconSize = iconSizeFor(20.sp))
                     }
                 }
             }
-            SyncButton(!follow.isFollowing, { follow.isFollowing = true })
+            SyncButton(follow)
         }
     }
 }
