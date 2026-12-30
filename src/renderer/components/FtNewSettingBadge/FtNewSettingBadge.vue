@@ -36,8 +36,16 @@ watch(dot, (dot, _previous, onCleanup) => {
   if (!setting) return
 
   const markSeen = () => { store.dispatch('markNewSettingsSeen', [props.settingKey]) }
+  // Selects open with these keys without a click.
+  const markSeenByKey = (event) => {
+    if (event.key === 'Enter' || event.key === ' ' || (event.altKey && ['ArrowDown', 'ArrowUp'].includes(event.key))) markSeen()
+  }
   setting.addEventListener('click', markSeen)
-  onCleanup(() => setting.removeEventListener('click', markSeen))
+  setting.addEventListener('keydown', markSeenByKey)
+  onCleanup(() => {
+    setting.removeEventListener('click', markSeen)
+    setting.removeEventListener('keydown', markSeenByKey)
+  })
 }, { flush: 'post' })
 </script>
 

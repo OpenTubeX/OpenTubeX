@@ -1493,7 +1493,7 @@ const SHARED_LIST_SETTINGS = [
   'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
   'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
-  'channelVolumeBoosts',
+  'channelVolumeBoosts', 'seenNewSettings',
 ]
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()
@@ -1962,13 +1962,9 @@ const customActions = {
   },
 
   /** @param {Iterable<string>} settingIds settings that are not new are ignored */
-  markNewSettingsSeen: async ({ commit, dispatch, getters, state }, settingIds) => {
+  markNewSettingsSeen: async ({ dispatch, getters }, settingIds) => {
     const seen = [...settingIds].filter(settingId => getters.getUnseenNewSettings.has(settingId))
-    if (seen.length === 0) return
-    const next = [...state.seenNewSettings, ...seen]
-    // Before it is saved, so another setting seen meanwhile adds to this one.
-    commit('setSeenNewSettings', next)
-    await dispatch('updateSeenNewSettings', next)
+    if (seen.length > 0) await dispatch('updateSeenNewSettings', saved => [...new Set([...saved, ...seen])])
   },
 
   resetSettingToDefault: ({ dispatch }, settingKey) => {
@@ -2532,7 +2528,6 @@ for (const settingId of Object.keys(state)) {
 
   actions[updaterId] = (context, value) => {
     const { commit, dispatch } = context
-    if (Object.hasOwn(NEW_SETTINGS, settingId)) dispatch('markNewSettingsSeen', [settingId])
     const target = settingTarget(settingId)
     if (target !== null) return updateProfileSetting(commit, target, settingId, value)
     return saveSetting(context, settingId, value, shown => {
@@ -2565,6 +2560,15 @@ Object.assign(state, customState)
 Object.assign(getters, customGetters)
 Object.assign(mutations, customMutations)
 Object.assign(actions, customActions)
+
+for (const settingId of Object.keys(NEW_SETTINGS)) {
+  const updaterId = defaultUpdaterId(settingId)
+  const update = actions[updaterId]
+  actions[updaterId] = (context, value) => {
+    context.dispatch('markNewSettingsSeen', [settingId])
+    return update(context, value)
+  }
+}
 
 export default {
   state,

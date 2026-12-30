@@ -33,7 +33,10 @@ const DEFINES = {
   SETTINGS_SEARCH_TAGS: {
     'Global.Ambient Mode': ['performance'],
   },
-  NEW_SETTINGS: { showExactPublishDates: ['Settings.General Settings.Exact Publish Dates.Label'] },
+  NEW_SETTINGS: {
+    showExactPublishDates: ['Settings.General Settings.Exact Publish Dates.Label'],
+    watchPageLayout: ['Settings.Watch Page Layout.Customize'],
+  },
 }
 
 const ALIASES = {

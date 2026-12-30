@@ -82,20 +82,34 @@ test('search results lead to rows and pages of the settings', async () => {
 
 test('a new setting is marked until the user has seen it', async () => {
   const id = 'showExactPublishDates'
-  const findNew = async () => (await core.call('settings.search', { query: '#new', limit: 500, ...LAYOUT })).results.map(({ row, tags }) => ({ row, tags }))
+  const layout = 'watchPageLayout'
+  const search = async () => (await core.call('settings.search', { query: '#new', limit: 500, ...LAYOUT })).results.map(({ row }) => row)
+  const saved = async () => (await settingsDatastore.findOneAsync({ _id: 'seenNewSettings' })).value
+  const see = async seen => {
+    await store.dispatch('updateSeenNewSettings', seen)
+    return read('settings.newSettings')
+  }
   // Nothing is new on a fresh installation.
-  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[], []])
+  assert.deepEqual([await search(), await read('settings.newSettings')], [[], []])
 
-  const seeAgain = () => store.commit('setSeenNewSettings', [])
-  seeAgain()
-  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[{ row: id, tags: ['new'] }], [id]])
+  assert.deepEqual(await see([]), [id, layout])
+  assert.ok((await search()).includes(id))
   await core.call('settings.change', { row: id, setting: id, value: !store.state.settings[id] })
-  assert.deepEqual([await findNew(), await read('settings.newSettings')], [[], []])
-
-  seeAgain()
-  await core.call('settings.markNewSettingsSeen', { settings: null })
+  assert.deepEqual(await read('settings.newSettings'), [layout])
+  assert.ok(!(await search()).includes(id))
+  // This one has an updater of its own.
+  await store.dispatch('updateWatchPageLayout', store.state.settings.watchPageLayout)
   assert.deepEqual(await read('settings.newSettings'), [])
-  assert.deepEqual((await settingsDatastore.findOneAsync({ _id: 'seenNewSettings' })).value, [id])
+
+  await see([])
+  // Another window can have saved a mark that this one doesn't show yet.
+  await settingsDatastore.updateAsync({ _id: 'seenNewSettings' }, { _id: 'seenNewSettings', value: [layout] }, { upsert: true })
+  await core.call('settings.markNewSettingsSeen', { settings: [id] })
+  assert.deepEqual(await saved(), [layout, id])
+
+  await see([])
+  await core.call('settings.markNewSettingsSeen', { settings: null })
+  assert.deepEqual([await read('settings.newSettings'), await saved()], [[], [id, layout]])
 })
 
 test('secrets stay in the core, and imported files cannot set them', async () => {
