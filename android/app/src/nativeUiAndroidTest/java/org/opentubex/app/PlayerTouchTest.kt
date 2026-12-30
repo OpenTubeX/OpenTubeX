@@ -149,6 +149,8 @@ class PlayerTouchTest {
         app.set("fullscreenLandscapeRotation", "never")
         app.open("/watch/panorama001")
         app.player.awaitPlaying()
+        // A slow device needs longer than the video lasts, and its end screen would cover the panorama.
+        onMain { WatchSessions.player.setLooping(true) }
 
         for (place in listOf(Place.Inline, Place.Fullscreen, Place.Inline)) {
             if (place != app.player.place) app.player.click(label("Settings.Interface Customizer.Fullscreen"))
