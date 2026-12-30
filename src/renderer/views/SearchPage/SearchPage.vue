@@ -374,7 +374,7 @@ async function removeFilter({ name, value }, index) {
   target?.focus({ preventScroll: true })
 }
 
-const { tabId } = useTabContext()
+const { tabId, isTabPresented } = useTabContext()
 const setTabTitle = useTabTitle()
 
 const isLoading = ref(false)
@@ -522,7 +522,14 @@ function restartSearch() {
 watch(showFamilyFriendlyOnly, (enabled) => {
   if (enabled) restartSearch()
 })
-watch(backendPreference, restartSearch)
+
+// The preferred backend when the search started
+let searchBackend = null
+
+// A hidden page searches again once it shows, if the backend is still another one
+watch(() => (isTabPresented?.value ?? true) && isOwnRoute() ? backendPreference.value : null, (backend) => {
+  if (backend !== null && backend !== searchBackend) restartSearch()
+})
 
 onMounted(() => {
   query.value = route.params.query
@@ -560,6 +567,7 @@ function updateSearchHistoryEntry(searchSettings) {
 
 function checkSearchCache(payload) {
   searchRequestId++
+  searchBackend = backendPreference.value
   abortSearchRequest()
   // Other platforms search on their own
   if (searchPlatform.value !== YOUTUBE) {
@@ -630,7 +638,8 @@ function checkSearchCache(payload) {
  * @param {object} payload
  */
 function cacheSearch(payload) {
-  if (!isIncognitoTab.value) store.commit('addToSessionSearchHistory', payload)
+  // A hidden page can still load results of the backend used before
+  if (!isIncognitoTab.value && backendPreference.value === searchBackend) store.commit('addToSessionSearchHistory', payload)
 }
 
 // Cancels the local search that a newer one or leaving the page replaced.

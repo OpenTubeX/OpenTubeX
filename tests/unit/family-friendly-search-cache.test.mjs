@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nextTick, reactive } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 
 import { loadModule } from '../helpers/load-module.mjs'
 import { mountComponent } from '../helpers/mount-component.mjs'
@@ -14,10 +14,10 @@ test('changing the backend or family friendly results drops searches cached unde
   }
 })
 
-test('enabling family friendly results or changing the backend searches again instead of keeping outdated results', async () => {
+test('enabling family friendly results searches again instead of keeping unrestricted results', async () => {
   for (const apiUsed of ['local', 'invidious', 'yt-dlp']) {
     const searches = []
-    const getters = reactive({ getShowFamilyFriendlyOnly: true, getBackendPreference: 'local' })
+    const getters = reactive({ getShowFamilyFriendlyOnly: true })
     const { bindings } = await mountComponent('src/renderer/views/SearchPage/SearchPage.vue', {
       stand: {
         checkSearchCache: ({ query }) => searches.push(query),
@@ -36,10 +36,32 @@ test('enabling family friendly results or changing the backend searches again in
     getters.getShowFamilyFriendlyOnly = true
     await nextTick()
     assert.deepEqual(searches, ['query'], apiUsed)
-    bindings.shownResults.value = [{ videoId: 'outdated' }]
-    getters.getBackendPreference = 'invidious'
-    await nextTick()
-    assert.deepEqual(searches, ['query', 'query'], apiUsed)
-    assert.deepEqual([...bindings.shownResults.value], [], apiUsed)
   }
+})
+
+test('an open search moves to a new backend, but a hidden one only once it shows', async () => {
+  const searches = []
+  const isTabPresented = ref(true)
+  const getters = reactive({ getBackendPreference: 'local' })
+  await mountComponent('src/renderer/views/SearchPage/SearchPage.vue', {
+    stand: {
+      store: { getters, commit() {} },
+      useOwnRoute: () => () => true,
+      useRouter() {},
+      useRoute: () => ({ query: { platform: 'youtube' }, params: { query: 'query' } }),
+      useTabContext: () => ({ tabId: 'tab', isTabPresented }),
+      search: () => searches.push(getters.getBackendPreference),
+    },
+  })
+  getters.getBackendPreference = 'invidious'
+  await nextTick()
+  assert.deepEqual(searches, ['local', 'invidious'])
+
+  isTabPresented.value = false
+  getters.getBackendPreference = 'yattee'
+  await nextTick()
+  assert.equal(searches.length, 2)
+  isTabPresented.value = true
+  await nextTick()
+  assert.deepEqual(searches, ['local', 'invidious', 'yattee'])
 })

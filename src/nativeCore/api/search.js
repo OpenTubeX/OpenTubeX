@@ -70,7 +70,7 @@ const resultsPage = definePage({
     }
     const { platform } = settings
     const results = /** @type {any} */ (platform === YOUTUBE
-      ? createYouTubeSearch({ query, settings, spellCorrection, incognito }, listId)
+      ? createYouTubeSearch({ query, settings, spellCorrection, incognito }, listId, page.shown)
       : platform === ALL_PLATFORMS
         ? createEverywhereSearch({ query, type: settings.type, incognito }, listId)
         : createPlatformSearch({ platform, query, type: settings.type, filters: settings, incognito }, listId))
