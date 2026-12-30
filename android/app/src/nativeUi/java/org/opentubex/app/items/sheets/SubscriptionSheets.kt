@@ -85,10 +85,10 @@ import org.opentubex.app.items.ItemIcon
 import org.opentubex.app.items.act
 import org.opentubex.app.items.showSheet
 import org.opentubex.app.model.ChannelIds
+import org.opentubex.app.model.ChannelPlatform
 import org.opentubex.app.model.DailyLimit
-import org.opentubex.app.model.FollowButton
+import org.opentubex.app.model.FollowNotification
 import org.opentubex.app.model.GroupState
-import org.opentubex.app.model.PlatformChannelId
 import org.opentubex.app.model.ProfileChip
 import org.opentubex.app.model.SubscribeInput
 import org.opentubex.app.model.SubscriptionOptions
@@ -111,7 +111,7 @@ private data class SetMembersOnly(val ids: List<String>, val shown: Boolean)
 private data class SetMembers(val kind: String, val id: String, val memberIds: List<String>, val included: Boolean)
 
 @Serializable
-private data class ToggleNotification(val platform: String, val id: String, val type: String)
+private data class ToggleNotification(val ids: List<String>, val type: String)
 
 /**
  * The settings of a subscription: what shows in the feeds, what notifies, the
@@ -145,7 +145,15 @@ internal fun showSubscriptionSettings(ids: List<String>, description: String) {
         val options = rememberSlice<ChannelIds, SubscriptionOptions?>("subscription.options", ChannelIds(ids), null) ?: return@showSheet
         Column(Modifier.weight(1f, fill = false).scrollsWithBar().fillMaxWidth().padding(horizontal = promptInset)) {
             PromptNote(description)
-            options.preferences?.let { Preferences(ids, it) }
+            val hasBoth = options.preferences != null && options.follow != null
+            options.preferences?.let {
+                if (hasBoth) PlatformHeading(listOf(YouTube))
+                Preferences(ids, it)
+            }
+            options.follow?.let {
+                if (hasBoth) PlatformHeading(it.platforms)
+                FollowForm(ids, it.notifications, it.dailyLimit)
+            }
         }
         CloseButton(close)
     }
@@ -193,10 +201,7 @@ internal fun PreferencesForm(
             ChipButton(type.label, state, { onToggle(type.id, true) }, icon = type.icon, isEnabled = type.shown != "off")
         }
     }
-    Column(Modifier.padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 8.dp)) {
-        SectionLabel("calendar-day", t("Channel.Videos per day"), isCentered)
-        DailyLimitControl(preferences.dailyLimit, onLimit)
-    }
+    DailyLimitSection(preferences.dailyLimit, isCentered, onLimit)
     preferences.membersOnly?.let { state ->
         HorizontalDivider(Modifier.padding(top = 4.dp, bottom = 4.dp), thickness = lineWidth(), color = Otx.colors.divider)
         FtSwitch(t("Channel.Show members-only videos"), state == "on", onMembersOnly, Modifier.fillMaxWidth(), icon = "users", trailing = true)
@@ -297,6 +302,12 @@ internal fun GroupChips(groups: List<GroupState>, ids: List<String>, close: () -
     )
 }
 
+@Composable
+private fun DailyLimitSection(limit: DailyLimit, isCentered: Boolean, onChange: (JsonPrimitive) -> Unit) = Column(Modifier.padding(start = 6.dp, top = 2.dp, end = 6.dp, bottom = 8.dp)) {
+    SectionLabel("calendar-day", t("Channel.Videos per day"), isCentered)
+    DailyLimitControl(limit, onChange)
+}
+
 /** The global limit, none, or a number of its own. */
 @Composable
 private fun DailyLimitControl(limit: DailyLimit, onChange: (JsonPrimitive) -> Unit) {
@@ -372,15 +383,36 @@ private fun LimitPart(label: String, modifier: Modifier, isOn: Boolean = false, 
     ) { content() }
 }
 
-/** What a followed channel of another site notifies about, and its groups. */
-internal fun showFollowOptions(platform: String, id: String, key: String) {
+/** What followed channels of other sites notify about, and how much of them shows per day. [ids] are their keys in the groups. */
+@Composable
+internal fun FollowForm(ids: List<String>, notifications: List<FollowNotification>, limit: DailyLimit, isCentered: Boolean = false) {
+    if (notifications.isNotEmpty()) Section("bell", t("Channel.Notify about new uploads"), isCentered = isCentered) {
+        for (type in notifications) ChipButton(type.label, type.state, { act("follow.toggleNotification", ToggleNotification(ids, type.id)) }, icon = type.icon)
+    }
+    DailyLimitSection(limit, isCentered) { act("follow.setDailyLimit", SetLimit(ids, it)) }
+}
+
+internal val YouTube = ChannelPlatform("YouTube", "fab:youtube")
+
+/** Tells which channels the settings under it change, where those of YouTube and of other sites show together. */
+@Composable
+internal fun PlatformHeading(platforms: List<ChannelPlatform>, isCentered: Boolean = false) = FlowRow(
+    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp).semantics { heading() },
+    Arrangement.spacedBy(12.dp, if (isCentered) Alignment.CenterHorizontally else Alignment.Start),
+) {
+    for (platform in platforms) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        platform.icon?.let { FtIcon(it, null, Modifier.size(16.8.dp)) }
+        Text(platform.name, style = Otx.type.plain.copy(fontWeight = FontWeight.SemiBold))
+    }
+}
+
+/** The settings of a followed channel of another site, and its groups. [key] is its key in those. */
+internal fun showFollowOptions(key: String) {
     showSheet(t("Subscriptions.Platforms.Follow Settings")) { close ->
-        val button = rememberSlice("follow.button", PlatformChannelId(platform, id), FollowButton())
+        val options = rememberSlice<ChannelIds, SubscriptionOptions?>("subscription.options", ChannelIds(listOf(key)), null) ?: return@showSheet
         val groups = rememberSlice("subscription.groups", ChannelIds(listOf(key)), emptyList<GroupState>())
         Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(horizontal = 12.dp)) {
-            if (button.notifications.isNotEmpty()) Section("bell", t("Channel.Notify about new uploads")) {
-                for (type in button.notifications) ChipButton(type.label, if (type.on) "on" else "off", { act("follow.toggleNotification", ToggleNotification(platform, id, type.id)) }, icon = type.icon)
-            }
+            options.follow?.let { FollowForm(listOf(key), it.notifications, it.dailyLimit) }
             Section("layer-group", t("Subscription Groups.Groups")) { GroupChips(groups, listOf(key), close) }
         }
     }

@@ -52,6 +52,19 @@ export function hasSubscriptionNotifications(settings) {
 }
 
 /**
+ * Whether a setting is on for all, none or a `mixed` part of some channels.
+ * @template T
+ * @param {T[]} channels
+ * @param {(channel: T) => boolean} isEnabled
+ * @returns {boolean | 'mixed'}
+ */
+export function getSelectedState(channels, isEnabled) {
+  const enabledCount = channels.filter(isEnabled).length
+  if (enabledCount === 0) return false
+  return enabledCount === channels.length || 'mixed'
+}
+
+/**
  * Copies saved preferences without replacing refreshed channel metadata.
  * Missing fields in the saved channel reset their corresponding overrides.
  * @param {object} channel
@@ -268,31 +281,37 @@ export function applySubscriptionVideoLimit(
   ))) return videos
 
   const subscriptionsById = new Map(validSubscriptions.map(channel => [channel.id, channel]))
+
+  return limitVideosByGroup(videos, (video) => {
+    if (!video?.videoId || !video.authorId || video.videoId === currentVideoId) return []
+
+    return getLimitedChannelIds(video, subscriptionsById).flatMap((channelId) => {
+      const dailyLimit = subscriptionsById.get(channelId)?.dailyVideoLimit
+      if (Number.isInteger(dailyLimit) && dailyLimit > 0) {
+        return [{ group: `${channelId}\0${getLocalPublicationDay(video)}`, limit: dailyLimit }]
+      }
+      return dailyLimit === null || globalLimit === null ? [] : [{ group: channelId, limit: globalLimit }]
+    })
+  })
+}
+
+/**
+ * Keeps the first videos of each group, up to its limit. The first one kept of
+ * a group counts the hidden ones, on a copy that leaves cached entries untouched.
+ * @template T
+ * @param {T[]} videos
+ * @param {(video: T) => { group: string, limit: number }[]} getGroups the
+ * groups the video counts toward, none for those that always show
+ * @returns {(T & { subscriptionHiddenVideoCount?: number })[]}
+ */
+export function limitVideosByGroup(videos, getGroups) {
   const counts = new Map()
   const firstKeptIndexByGroup = new Map()
   const hiddenCountsByKeptIndex = new Map()
   const keptVideos = []
 
   for (const video of videos) {
-    if (!video?.videoId || !video.authorId || video.videoId === currentVideoId) {
-      keptVideos.push(video)
-      continue
-    }
-
-    const groups = []
-    for (const channelId of getLimitedChannelIds(video, subscriptionsById)) {
-      const dailyLimit = subscriptionsById.get(channelId)?.dailyVideoLimit
-      const hasDailyLimit = Number.isInteger(dailyLimit) && dailyLimit > 0
-      const limit = hasDailyLimit
-        ? dailyLimit
-        : dailyLimit === null ? null : globalLimit
-      if (limit === null) continue
-
-      const group = hasDailyLimit
-        ? `${channelId}\0${getLocalPublicationDay(video)}`
-        : channelId
-      groups.push({ group, limit, count: counts.get(group) ?? 0 })
-    }
+    const groups = getGroups(video).map(({ group, limit }) => ({ group, limit, count: counts.get(group) ?? 0 }))
 
     const fullGroup = groups.find(({ count, limit }) => count >= limit)
     if (fullGroup === undefined) {
@@ -345,7 +364,7 @@ function getLimitedChannelIds(video, subscriptionsById) {
 /**
  * @param {object} video
  */
-function getLocalPublicationDay(video) {
+export function getLocalPublicationDay(video) {
   const timestamp = video.published ?? video.publishedTime
   const date = new Date(timestamp)
 

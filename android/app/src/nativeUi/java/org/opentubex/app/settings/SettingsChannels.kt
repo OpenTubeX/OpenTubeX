@@ -54,9 +54,14 @@ import org.opentubex.app.core.t
 import org.opentubex.app.design.*
 import org.opentubex.app.items.cards.pressLink
 import org.opentubex.app.items.pageLink
+import org.opentubex.app.items.sheets.FollowForm
+import org.opentubex.app.items.sheets.PlatformHeading
 import org.opentubex.app.items.sheets.PreferencesForm
+import org.opentubex.app.items.sheets.YouTube
+import org.opentubex.app.model.ChannelPlatform
 import org.opentubex.app.model.DailyLimit
 import org.opentubex.app.model.FeedTypeState
+import org.opentubex.app.model.FollowNotification
 import org.opentubex.app.model.SubscriptionPreferences
 import org.opentubex.app.player.controls.formatZoom
 import org.opentubex.app.shell.MenuEntry
@@ -89,10 +94,6 @@ private class SavedChannel(
     val preferences: List<ChannelPreference> = emptyList(),
     val missing: List<ChannelPreference> = emptyList(),
 )
-
-@Immutable
-@Serializable
-private class ChannelPlatform(val name: String, val icon: String? = null)
 
 @Immutable
 @Serializable
@@ -175,12 +176,13 @@ private fun SearchChannels(query: String, modifier: Modifier = Modifier, onChang
 private fun ChannelName(channel: SavedChannel, modifier: Modifier = Modifier, isHeading: Boolean = false) = Column(modifier) {
     Text(channel.name, style = if (isHeading) Otx.type.plain.copy(fontWeight = FontWeight.Medium) else Otx.type.plain)
     channel.handle?.let { Text(it, color = Otx.colors.textSecondary, style = Otx.type.plainSmall) }
-    channel.platform?.let { platform ->
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-            platform.icon?.let { FtIcon(it, null, Modifier.size(16.8.dp), Otx.colors.textSecondary) }
-            Text(platform.name, color = Otx.colors.textSecondary, style = Otx.type.plainSmall)
-        }
-    }
+    channel.platform?.let { PlatformName(it) }
+}
+
+@Composable
+private fun PlatformName(platform: ChannelPlatform) = Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+    platform.icon?.let { FtIcon(it, null, Modifier.size(16.8.dp), Otx.colors.textSecondary) }
+    Text(platform.name, color = Otx.colors.textSecondary, style = Otx.type.plainSmall)
 }
 
 @Composable
@@ -280,10 +282,13 @@ private data class SubscriptionChannel(
     val thumbnail: String? = null,
     val feedTypes: List<String> = emptyList(),
     val notificationFeedTypes: List<String> = emptyList(),
-    /** `global`, `unlimited`, or a number of videos */
-    val limit: JsonPrimitive,
+    /** `global`, `unlimited`, or a number of videos. */
+    val limit: JsonPrimitive? = null,
     val showMembersOnly: Boolean = false,
     val hidesRefreshErrors: Boolean = false,
+    /** The other site that it is followed on, whose channels only have a [limit] and [notifications]. */
+    val platform: ChannelPlatform? = null,
+    val notifications: List<FollowNotification> = emptyList(),
 )
 
 @Serializable
@@ -329,7 +334,14 @@ internal fun SubscriptionChannelsPage() {
                     }
                     if (chosen.isNotEmpty()) {
                         HorizontalDivider(thickness = lineWidth(), color = Otx.colors.divider)
-                        ChannelPreferences(chosen, state, Modifier.widthIn(max = 600.dp).align(Alignment.CenterHorizontally), isCentered = true) { update(it.forChannels(selected.toList())) }
+                        val (followed, subscribed) = chosen.partition { it.platform != null }
+                        val hasBoth = followed.isNotEmpty() && subscribed.isNotEmpty()
+                        Column(Modifier.widthIn(max = 600.dp).align(Alignment.CenterHorizontally)) {
+                            if (hasBoth) PlatformHeading(listOf(YouTube), isCentered = true)
+                            if (subscribed.isNotEmpty()) ChannelPreferences(subscribed, state, isCentered = true) { change -> update(change.forChannels(subscribed.map { it.id })) }
+                            if (hasBoth) PlatformHeading(followed.mapNotNull { it.platform }.distinctBy { it.name }, isCentered = true)
+                            if (followed.isNotEmpty()) FollowForm(followed.map { it.id }, sharedNotifications(followed), sharedLimit(followed), isCentered = true)
+                        }
                     }
                 }
             }
@@ -344,16 +356,33 @@ internal fun SubscriptionChannelsPage() {
                     val interactions = remember { MutableInteractionSource() }
                     Box(
                         Modifier.size(44.dp).toggleable(isSelected, interactions, indication = null, role = Role.Checkbox) { if (it) selected += channel.id else selected -= channel.id }
-                            .semantics { contentDescription = channel.name },
+                            .semantics { contentDescription = channel.platform?.let { "${channel.name} (${it.name})" } ?: channel.name },
                         Alignment.Center,
                     ) { FtCheckboxMark(ToggleableState(isSelected), interactions) }
                     FtAvatar(channel.thumbnail, 40.dp)
-                    Text(channel.name, Modifier.weight(1f), style = Otx.type.plain.copy(fontWeight = FontWeight.Medium))
+                    Column(Modifier.weight(1f)) {
+                        Text(channel.name, style = Otx.type.plain.copy(fontWeight = FontWeight.Medium))
+                        channel.platform?.let { PlatformName(it) }
+                    }
                 }
-                ChannelPreferences(listOf(channel), state) { update(it.forChannels(listOf(channel.id))) }
+                if (channel.platform == null) ChannelPreferences(listOf(channel), state) { update(it.forChannels(listOf(channel.id))) }
+                else FollowForm(listOf(channel.id), channel.notifications, sharedLimit(listOf(channel)))
             }
         }
     }
+}
+
+/** What followed channels can notify about, and `mixed` where only some do. Not every site has all of it. */
+private fun sharedNotifications(channels: List<SubscriptionChannel>) = channels.flatMap { it.notifications }.groupBy { it.id }.values.map { same ->
+    if (same.all { it.state == same[0].state }) same[0] else same[0].copy(state = "mixed")
+}.sortedBy { NOTIFICATION_ORDER.indexOf(it.id) }
+
+private val NOTIFICATION_ORDER = listOf("live", "videos", "clips")
+
+private fun sharedLimit(channels: List<SubscriptionChannel>): DailyLimit {
+    val limit = channels.map { it.limit }.distinct().singleOrNull()
+    val number = limit?.number?.toInt()
+    return DailyLimit(if (number != null) "count" else limit?.text ?: "mixed", number, MAX_DAILY_VIDEOS)
 }
 
 /** The icon is at the end, where the button has room for it. */
@@ -374,12 +403,9 @@ private fun ChannelPreferences(channels: List<SubscriptionChannel>, state: Subsc
     val types = FEED_TYPES.map { (type, name, icon) ->
         FeedTypeState(type, t(name), icon, stateOf { type in it.feedTypes }, if (state.showsNotifications) stateOf { type in it.notificationFeedTypes } else null)
     }
-    val limits = channels.map { it.limit }.distinct()
-    val limit = limits.singleOrNull()
-    val number = limit?.number?.toInt()
     PreferencesForm(
         SubscriptionPreferences(
-            types, dailyLimit = DailyLimit(if (number != null) "count" else limit?.text ?: "mixed", number, MAX_DAILY_VIDEOS),
+            types, dailyLimit = sharedLimit(channels),
             membersOnly = if (state.showsMembersOnly) stateOf { it.showMembersOnly } else null,
         ),
         { type, notifies ->

@@ -7,17 +7,9 @@
     <p class="description">
       {{ description }}
     </p>
-    <FtSubscriptionPreferences
+    <FtSelectedChannelPreferences
       class="preferences"
-      :feed-type-states="selectedFeedTypeStates"
-      :notification-feed-type-states="uploadNotificationsAvailable ? selectedNotificationFeedTypeStates : null"
-      :daily-video-limit="selectedDailyVideoLimit"
-      :show-members-only="restrictedPlaybackConfigured ? selectedMembersOnlyState : null"
-      :track-removed-videos="removedVideoTrackingEnabled ? selectedTrackRemovedVideosState : null"
-      @toggle-feed-type="updateSelectedFeedType"
-      @update-daily-video-limit="updateSelectedChannelLimit"
-      @update-show-members-only="updateSelectedShowMembersOnly"
-      @update-track-removed-videos="updateSelectedTrackRemovedVideos"
+      :channel-ids="channelIds"
     />
     <FtFlexBox>
       <FtButton
@@ -30,21 +22,18 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
-import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
+import FtSelectedChannelPreferences from '../FtSelectedChannelPreferences/FtSelectedChannelPreferences.vue'
 
-import store from '../../store/index'
-import { useSubscriptionChannelSettings } from '../../composables/useSubscriptionChannelSettings'
-
-const props = defineProps({
-  /** @type {import('vue').PropType<string[]>} */
+defineProps({
+  /** The keys that the channels have in subscription groups */
   channelIds: {
-    type: Array,
+    /** @type {import('vue').PropType<Set<string>>} */
+    type: Set,
     required: true
   },
   /** How many channels the settings change */
@@ -57,27 +46,6 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const { t } = useI18n()
-
-// The settings are saved with the subscriptions of All Channels or a separate profile
-const channels = computed(() => {
-  const channelIds = new Set(props.channelIds)
-  return store.getters.getSubscriptionRootProfile.subscriptions.filter(channel => channelIds.has(channel.id))
-})
-
-const {
-  uploadNotificationsAvailable,
-  restrictedPlaybackConfigured,
-  removedVideoTrackingEnabled,
-  selectedFeedTypeStates,
-  selectedNotificationFeedTypeStates,
-  selectedMembersOnlyState,
-  selectedTrackRemovedVideosState,
-  selectedDailyVideoLimit,
-  updateSelectedFeedType,
-  updateSelectedShowMembersOnly,
-  updateSelectedTrackRemovedVideos,
-  updateSelectedChannelLimit,
-} = useSubscriptionChannelSettings(channels)
 </script>
 
 <style scoped>

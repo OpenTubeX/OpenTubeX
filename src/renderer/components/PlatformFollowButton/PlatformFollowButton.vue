@@ -90,58 +90,11 @@
               class="feedTypePreferences"
             >
               <div>
-                <!-- Like the notification chips of YouTube channels -->
-                <div
-                  v-if="notificationsShown"
-                  role="group"
-                  class="preferenceSection"
-                  :class="{ notificationsOff: !notificationsOn }"
-                  :aria-labelledby="`${id}-notifications`"
-                >
-                  <p
-                    :id="`${id}-notifications`"
-                    class="preferenceLabel"
-                  >
-                    <FtIcon
-                      :icon="['fas', 'bell']"
-                    />
-                    {{ t('Channel.Notify about new uploads') }}
-                  </p>
-                  <div class="preferenceChips">
-                    <button
-                      v-for="type in notificationTypes"
-                      :key="type.id"
-                      type="button"
-                      class="preferenceChip"
-                      role="checkbox"
-                      :aria-checked="notifications.includes(type.id)"
-                      @click="toggleNotification(type.id)"
-                    >
-                      <FtIcon
-                        :icon="notifications.includes(type.id) ? ['fas', 'check'] : type.icon"
-                      />
-                      {{ type.label }}
-                    </button>
-                  </div>
-                </div>
-                <div
-                  v-if="autoplayShown"
-                  class="togglePreference"
-                >
-                  <FtIcon
-                    class="togglePreferenceIcon"
-                    :icon="['fas', 'circle-play']"
-                  />
-                  <FtToggleSwitch
-                    :label="t('Subscriptions.Platforms.Play Live Streams Automatically')"
-                    :description="t('Subscriptions.Platforms.Play Live Streams Automatically Description')"
-                    :default-value="autoplaysLive"
-                    compact
-                    trailing
-                    controlled
-                    @change="updateAutoplayLive"
-                  />
-                </div>
+                <PlatformFollowPreferences
+                  :channels="[followed]"
+                  :notifications-off="!notificationsOn"
+                  @toggle-notification="dropBellConfirmation"
+                />
                 <div
                   role="group"
                   class="preferenceSection"
@@ -183,23 +136,23 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../FtButton/FtButton.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
-import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
+import PlatformFollowPreferences from '../PlatformFollowPreferences/PlatformFollowPreferences.vue'
 
 import store from '../../store/index'
 import { offerGroupsForFollowed } from '../../helpers/addToGroupToast'
 import { confirmUnsubscription } from '../../helpers/contextMenuPrompts'
-import { supportsNotificationHistory } from '../../helpers/notificationHistory'
 import {
   findFollowedChannel,
   followPlatformChannel,
+  getMainNotificationType,
   getPlatformChannelNotifications,
-  PLATFORM_NOTIFICATION_TYPES,
   unfollowPlatformChannel,
   updatePlatformChannelNotifications
 } from '../../helpers/platformFeed'
 import { showToast } from '../../helpers/utils'
+import { platformNotificationsAvailable } from '../../composables/usePlatformFollowSettings'
 import { useOptionsDropdown } from '../../composables/useOptionsDropdown'
-import { findPlatformMetadata, getPlatformChannelKey } from '../../../platforms/routes'
+import { getPlatformChannelKey } from '../../../platforms/routes'
 
 const FtSubscriptionGroupEditor = defineAsyncComponent(() => import('../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'))
 
@@ -249,61 +202,29 @@ async function toggle() {
   }
 }
 
-/**
- * Only the desktop app plays the live streams of followed Twitch channels on
- * its own, see main/twitchLiveAutoplay.js, as the mobile apps don't run in the
- * background.
- */
-// The streams play in background tabs
-const autoplayShown = computed(() => !!process.env.IS_ELECTRON && store.getters.getTabsEnabled && props.platform === 'twitch' && !!followed.value)
-const platformMetadata = computed(() => findPlatformMetadata(props.platform))
-const notificationsShown = computed(() => supportsNotificationHistory && platformMetadata.value?.liveNotifications === true && !!followed.value &&
-  store.getters.getNotificationMode !== 'off')
-
-const notifications = computed(() => followed.value ? getPlatformChannelNotifications(followed.value) : [])
-const notificationsOn = computed(() => notifications.value.length > 0)
-const NOTIFICATION_ICONS = { live: ['fas', 'tower-broadcast'], videos: ['fas', 'video'], clips: ['fas', 'film'] }
-const notificationTypes = computed(() => {
-  const labels = { live: t('Global.Live'), videos: t('Global.Videos'), clips: t('Subscriptions.Platforms.Clips') }
-  return PLATFORM_NOTIFICATION_TYPES
-    .filter(type => type !== 'clips' || platformMetadata.value?.feedClips === true)
-    .map(type => ({ id: type, label: labels[type], icon: NOTIFICATION_ICONS[type] }))
-})
+const notificationsShown = computed(() => !!followed.value && platformNotificationsAvailable())
+const notificationsOn = computed(() => !!followed.value && getPlatformChannelNotifications(followed.value).length > 0)
 
 let latestBellClick = 0
 /** @type {AbortController | null} */
 let notificationsToastController = null
 
-/**
- * @param {readonly import('../../helpers/platformFeed').PlatformNotificationType[]} types
- */
-function saveNotifications(types) {
-  const channel = followed.value
-  return channel ? updatePlatformChannelNotifications(channel, types) : Promise.resolve(false)
-}
-
-/**
- * @param {import('../../helpers/platformFeed').PlatformNotificationType} type
- */
-function toggleNotification(type) {
-  const current = notifications.value
-  // The selection is no longer what the bell confirmed
+/** The selection is no longer what the bell confirmed */
+function dropBellConfirmation() {
   latestBellClick++
   notificationsToastController?.abort()
-  saveNotifications(current.includes(type) ? current.filter(item => item !== type) : [...current, type])
 }
 
-/**
- * Turning notifications on starts with the live streams, which also show
- * without a refresh of the feed.
- * @param {boolean} enabled
- */
+/** @param {boolean} enabled */
 async function updateBell(enabled) {
   // Only the latest click confirms
   const click = ++latestBellClick
-  const channelName = followed.value?.name
-  const saved = await saveNotifications(enabled ? ['live'] : [])
-  if (!saved || click !== latestBellClick || !channelName) return
+  const channel = followed.value
+  if (!channel) return
+  const channelName = channel.name
+  const type = getMainNotificationType(channel.platform)
+  const saved = await updatePlatformChannelNotifications([channel], () => enabled ? [type] : [])
+  if (!saved || click !== latestBellClick) return
 
   // The bell only changes its icon, so confirm what it did and point out when
   // the global setting keeps notifications from showing
@@ -312,6 +233,8 @@ async function updateBell(enabled) {
   const abortSignal = notificationsToastController.signal
   if (!enabled) {
     showToast({ message: t('Channel.Upload Notifications Off', { channelName }), icon: ['fas', 'bell-slash'], abortSignal })
+  } else if (type === 'videos') {
+    showToast({ message: t('Channel.Upload Notifications On', { channelName }), icon: ['fas', 'bell'], abortSignal })
   } else if (store.getters.getTwitchLiveNotifications) {
     showToast({ message: t('Subscriptions.Platforms.Live Notifications On', { channel: channelName }), icon: ['fas', 'bell'], abortSignal })
   } else {
@@ -328,17 +251,6 @@ async function updateBell(enabled) {
       }]
     })
   }
-}
-
-const autoplaysLive = computed(() => !!followed.value && store.getters.getTwitchAutoplayLiveChannels.includes(followed.value.id))
-
-/** @param {boolean} enabled */
-function updateAutoplayLive(enabled) {
-  const id = followed.value?.id
-  if (!id) return
-  store.dispatch('updateTwitchAutoplayLiveChannels', ids => enabled
-    ? [...ids.filter(item => item !== id), id]
-    : ids.filter(item => item !== id))
 }
 
 const id = useId()
@@ -384,26 +296,9 @@ function openGroupEditor() {
 
 onBeforeUnmount(() => {
   // A bell save that settles later confirms nothing
-  latestBellClick++
-  notificationsToastController?.abort()
+  dropBellConfirmation()
 })
 </script>
 
 <style scoped src="../FtSubscribeButton/FtSubscribeButton.css" />
-<style scoped src="../FtSubscriptionPreferences/FtSubscriptionPreferences.css" />
-
 <style scoped src="../FtSubscriptionPreferences/preferenceChips.css" />
-
-<style scoped>
-/* Without notifications, nothing above it to divide from */
-.togglePreference:first-child {
-  border-block-start: none;
-  margin-block-start: 0;
-}
-
-/* Its description wraps instead of widening the popover past the chips. */
-.togglePreference :deep(.switch-ctn) {
-  contain: inline-size;
-  flex: 1 1 auto;
-}
-</style>

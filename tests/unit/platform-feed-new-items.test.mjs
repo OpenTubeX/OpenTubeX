@@ -31,3 +31,12 @@ test('a channel announces the clips it never listed, but at most a few', () => {
   const many = ['a', 'b', 'c', 'd', 'e'].map((id, index) => item(id, NOW - (index + 1) * HOUR))
   assert.deepEqual(ids(findAnnouncedPlatformItems(many, [], new Set(), { now: NOW })), ['a', 'b', 'c'])
 })
+
+test('a scheduled video is announced once it is out, and holds back no others until then', () => {
+  const options = { newerOnly: true, now: NOW }
+  const older = item('older', NOW - 3 * DAY)
+  const scheduled = { ...item('scheduled', NOW + DAY), isUpcoming: true }
+  assert.deepEqual(ids(findAnnouncedPlatformItems([scheduled, item('new'), older], [older], new Set(), options)), ['new'])
+  assert.deepEqual(ids(findAnnouncedPlatformItems([scheduled, item('new'), older], [scheduled, older], new Set(), options)), ['new'])
+  assert.deepEqual(ids(findAnnouncedPlatformItems([item('scheduled'), older], [scheduled, older], new Set(), options)), ['scheduled'])
+})

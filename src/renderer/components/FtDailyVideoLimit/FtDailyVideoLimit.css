@@ -1,0 +1,94 @@
+.dailyVideoLimit {
+  display: flex;
+  min-block-size: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--shape-corner-medium);
+  overflow: hidden;
+}
+
+.dailyVideoLimit button {
+  border: 0;
+  background: transparent;
+  color: var(--secondary-text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dailyVideoLimitOption {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+
+.dailyVideoLimitOption + .dailyVideoLimitOption,
+.dailyVideoLimitStepper {
+  border-inline-start: 1px solid var(--border-color);
+}
+
+.dailyVideoLimitStepper {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+
+.dailyVideoLimitStepper button {
+  min-inline-size: 30px;
+  padding-inline: 4px;
+}
+
+/* Unlike disabled buttons, these keep focus at the limit, which keeps the popover open. */
+.dailyVideoLimitStepper button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.dailyVideoLimitCount {
+  min-inline-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dailyVideoLimitOption[aria-pressed='true'],
+.dailyVideoLimitStepper.active {
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
+}
+
+.dailyVideoLimitOption[aria-pressed='true'],
+.dailyVideoLimitStepper.active .dailyVideoLimitCount {
+  color: var(--primary-text-color);
+  font-weight: 600;
+}
+
+.dailyVideoLimit button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.dailyVideoLimit button:not([aria-disabled='true']):is(:hover, :focus-visible) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .dailyVideoLimitOption {
+    min-block-size: 40px;
+  }
+
+  /* Touch-sized stepper buttons need their own row. */
+  .dailyVideoLimit {
+    flex-wrap: wrap;
+  }
+
+  .dailyVideoLimitStepper {
+    flex: 1 0 100%;
+    border-block-start: 1px solid var(--border-color);
+    border-inline-start: 0;
+  }
+
+  .dailyVideoLimitStepper button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .dailyVideoLimitStepper .dailyVideoLimitCount {
+    flex: 1;
+  }
+}

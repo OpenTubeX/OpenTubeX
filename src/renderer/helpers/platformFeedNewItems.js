@@ -9,8 +9,9 @@ const LIMIT_PER_CHANNEL = 3
 /**
  * The videos or clips of a freshly loaded channel to announce: those that
  * appeared since its previous load. A channel that never loaded them has
- * nothing to compare to, so it announces nothing.
- * @template {{ id: string, published?: number | null }} T
+ * nothing to compare to, so it announces nothing. Scheduled videos are only
+ * announced by the first load after their release.
+ * @template {{ id: string, published?: number | null, isUpcoming?: boolean }} T
  * @param {T[]} items the loaded videos or clips of the channel
  * @param {T[]} previousItems the cached ones of its previous load
  * @param {ReadonlySet<string> | null} knownIds the IDs of the ones it listed
@@ -26,10 +27,11 @@ const LIMIT_PER_CHANNEL = 3
  */
 export function findAnnouncedPlatformItems(items, previousItems, knownIds, { newerOnly = false, isMarked = () => false, now = Date.now() } = {}) {
   if (knownIds === null) return []
-  const previousIds = new Set(previousItems.map(item => item.id))
-  const newestBefore = newerOnly ? Math.max(-Infinity, ...previousItems.map(item => item.published ?? -Infinity)) : -Infinity
+  const released = previousItems.filter(item => !item.isUpcoming)
+  const previousIds = new Set(released.map(item => item.id))
+  const newestBefore = newerOnly ? Math.max(-Infinity, ...released.map(item => item.published ?? -Infinity)) : -Infinity
   return items
-    .filter(item => !previousIds.has(item.id) && !knownIds.has(item.id) && !isMarked(item) &&
+    .filter(item => !item.isUpcoming && !previousIds.has(item.id) && !knownIds.has(item.id) && !isMarked(item) &&
       item.published != null && item.published > newestBefore && now - item.published <= MAXIMUM_AGE_MS)
     .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
     .slice(0, LIMIT_PER_CHANNEL)
