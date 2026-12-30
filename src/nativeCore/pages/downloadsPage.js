@@ -3,6 +3,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { downloadFormats, filterCompletedDownloads } from '../../renderer/helpers/downloadFilters'
+import { downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
 import { formatBytes } from '../../renderer/helpers/fileSize'
@@ -211,7 +212,11 @@ function swipeItem(download, direction) {
       remove: () => /** @type {any} */ (removeDownloadQuestion(download)),
     })
   }
-  if (!canPlayDownload(download)) return null
+  const linkAction = downloadLinkSwipeAction(action, download, /** @type {any} */ (t), videos => videos.length === 1
+    // Like the cards of videos
+    ? openSheet('saveToPlaylist', { video: videos[0] })
+    : store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
+  if (linkAction || !canPlayDownload(download)) return linkAction
   if (action === 'addToQueue' || action === 'playNext') {
     return queueSwipeAction(action, downloadQueueVideos(download), getters.getWatchQueue, {
       t: /** @type {any} */ (t),

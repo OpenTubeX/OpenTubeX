@@ -435,6 +435,7 @@ import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from 
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
+import { downloadLinkSwipeAction } from '../../helpers/downloadLinkSwipes'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
@@ -523,7 +524,9 @@ function getThumbnailSwipeAction(direction) {
       t, cancel: cancelDownload, remove: () => emit('remove'),
     })
   }
-  if (!canPlay.value) return null
+  const linkAction = downloadLinkSwipeAction(actionId, props.download, t,
+    videos => store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
+  if (linkAction || !canPlay.value) return linkAction
   const videos = downloadQueueVideos(props.download)
   if (['addToQueue', 'playNext'].includes(actionId) && !IS_IOS) {
     return queueSwipeAction(actionId, videos, store.getters.getWatchQueue, {
@@ -599,6 +602,9 @@ const {
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
+  // Like video cards, long lists only resolve the action once a swipe starts.
+  isEnabled: () => store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
+    store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: () => {},
   suppressClick: () => {},
 })

@@ -24,7 +24,8 @@ Capacitor.nativePromise = async (plugin, method, options) => {
 const { default: store } = await import('../../src/renderer/store/index.js')
 const { downloadsApi, downloadSlices } = await import('../../src/nativeCore/api/downloads.js')
 const { playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
-const core = await connectNativeCore(downloadsApi)
+const { menuApi } = await import('../../src/nativeCore/actions/menus.js')
+const core = await connectNativeCore({ ...downloadsApi, ...menuApi })
 
 test('a template never replaces another one with the name it is saved under', async () => {
   const saved = JSON.stringify([{ name: 'Mine', options: { mode: 'audio' } }])
@@ -168,4 +169,63 @@ test('chapters that only the feed of an episode lists are cut out, as yt-dlp can
   assert.equal(await core.call('downloads.prompt.start', input), true)
   // The feed can state a shorter length than the file has.
   assert.deepEqual(requests, [['Episode - Welcome', '0:00:00', '0:10:00'], ['Episode - Main topic', '0:10:00', '']])
+})
+
+test('swipes save and link what a download is of, also without its files', async () => {
+  await store.dispatch('grabAllProfiles', 'All Channels')
+  await store.dispatch('grabAllPlaylists')
+  await store.dispatch('addPlaylist', { _id: 'bookmarks', playlistName: 'Bookmarks', videos: [] })
+  await store.dispatch('updateQuickBookmarkTargetPlaylistId', 'bookmarks')
+  const file = videoId => ({ videoId, path: `/${videoId}.mp4`, title: videoId, author: 'Channel', authorId: 'channel', duration: 60 })
+  const record = { status: 'completed', mode: 'video', title: 'Download', videoId: '', playlistId: '', playlistKey: '', files: [] }
+  const downloads = {
+    video: { ...record, id: 101, videoId: 'swipevideo1', availability: 'missing', files: [{ ...file('swipevideo1'), title: 'Video', available: false }] },
+    playlist: { ...record, id: 102, playlistId: 'PLswipe', files: ['swipevideo2', 'swipevideo3', 'swipevideo3'].map(file) },
+    own: { ...record, id: 103, playlistKey: 'mine', files: ['swipevideo4', 'swipevideo5'].map(file) },
+    media: { ...record, id: 104, title: 'Episode', retryPayload: { externalUrl: 'https://media.example/episode.mp3?utm_source=feed' }, files: [{ ...file('episode'), path: '/episode.mp3' }] },
+    running: { ...record, id: 105, status: 'downloading', playlistId: 'PLswipe', files: [file('swipevideo2')] },
+  }
+  for (const download of Object.values(downloads)) store.commit('upsertYtDlpDownload', download)
+  const input = { page: 'swipes' }
+  downloadSlices['downloads.page'].open(input)
+  const swipe = async (action, { id }) => {
+    store.commit('setThumbnailLeftSwipeAction', action)
+    return await core.call('downloads.swipe', { ...input, id, direction: 'left' })
+  }
+  const run = async (action, download) => {
+    const { menu, item } = await swipe(action, download)
+    return await core.call('menu.run', { menu, item: item.id })
+  }
+  const bookmarked = () => store.getters.getPlaylist('bookmarks').videos.map(({ videoId, title, lengthSeconds }) => [videoId, title, lengthSeconds])
+
+  // Imported history can lack the title.
+  await store.dispatch('updateHistory', { videoId: 'swipevideo1', title: 'swipevideo1', lengthSeconds: 0, watchProgress: 0, timeWatched: 1 })
+  await run('quickBookmark', downloads.video)
+  await run('quickBookmark', downloads.media)
+  assert.deepEqual(bookmarked(), [['swipevideo1', 'Video', 60], ['https://media.example/episode.mp3?utm_source=feed', 'Episode', 60]])
+  // A playlist is saved as a whole, and swiping again takes only its videos out.
+  await run('quickBookmark', downloads.playlist)
+  assert.deepEqual(bookmarked().slice(2).map(([id]) => id), ['swipevideo2', 'swipevideo3'])
+  assert.equal((await swipe('quickBookmark', downloads.playlist)).item.undo, true)
+  await run('quickBookmark', downloads.playlist)
+  assert.equal(bookmarked().length, 2)
+
+  assert.equal((await run('addToPlaylist', downloads.video)).input.video.videoId, 'swipevideo1')
+  await run('addToPlaylist', downloads.playlist)
+  assert.deepEqual(store.getters.getToBeAddedToPlaylistVideoList.map(({ videoId }) => videoId), ['swipevideo2', 'swipevideo3'])
+  await store.dispatch('hideAddToPlaylistPrompt')
+
+  const copied = []
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { copied.push(text) } }, configurable: true })
+  for (const name of ['video', 'playlist', 'media', 'running']) await run('copyYoutube', downloads[name])
+  assert.deepEqual(copied, [
+    'https://youtu.be/swipevideo1',
+    'https://www.youtube.com/playlist?list=PLswipe',
+    'https://media.example/episode.mp3',
+    'https://www.youtube.com/playlist?list=PLswipe',
+  ])
+  assert.notEqual(await swipe('share', downloads.video), null)
+  // A user playlist has no address, and a running one lacks some of its videos.
+  assert.equal(await swipe('share', downloads.own), null)
+  assert.equal(await swipe('addToPlaylist', downloads.running), null)
 })
