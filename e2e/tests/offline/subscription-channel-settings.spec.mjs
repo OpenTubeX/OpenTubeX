@@ -450,8 +450,8 @@ test.describe('with followed channels on other platforms', () => {
     await expect.poll(() => {
       const saved = readDatastore(app.userDataDir, 'settings').find(({ _id }) => _id === 'followedChannels').value
       const root = readDatastore(app.userDataDir, 'profiles').find(({ _id }) => _id === 'allChannels')
-      return [...saved.map(channel => [channel.notifications, channel.dailyVideoLimit]), root.subscriptions.find(({ id }) => id === CHANNEL_ID).notificationFeedTypes]
-    }).toEqual([[['live', 'videos', 'clips'], 1], [['live', 'videos'], 1], [['videos'], 2], ['videos']])
+      return [...saved.map(channel => [channel.notifications, channel.dailyVideoLimit]), root.subscriptions.filter(channel => channel.notificationFeedTypes).map(channel => [channel.id, channel.notificationFeedTypes])]
+    }).toEqual([[['live', 'videos', 'clips'], 1], [['live', 'videos'], 1], [['videos'], 2], [[CHANNEL_ID, ['videos']]]])
   })
 })
 
