@@ -261,13 +261,17 @@ public final class YtDlpPlugin extends Plugin {
     /** The files of the folder picked last for importDownloads, by their path in it */
     private volatile Map<String, ImportedFile> importedFiles = Map.of();
     private int importedFolderPicks;
+    /** Not the plugin itself, whose monitor a lookup of yt-dlp can hold while a picker returns */
+    private final Object importedFilesLock = new Object();
 
-    private synchronized int startImportedFolderSearch() {
-        return ++importedFolderPicks;
+    private int startImportedFolderSearch() {
+        synchronized (importedFilesLock) { return ++importedFolderPicks; }
     }
     /** The search of a folder picked earlier can end later. */
-    private synchronized void endImportedFolderSearch(int pick, Map<String, ImportedFile> found) {
-        if (pick == importedFolderPicks) importedFiles = found;
+    private void endImportedFolderSearch(int pick, Map<String, ImportedFile> found) {
+        synchronized (importedFilesLock) {
+            if (pick == importedFolderPicks) importedFiles = found;
+        }
     }
 
     @PluginMethod public void chooseImportedDownloadsFolder(PluginCall call) {

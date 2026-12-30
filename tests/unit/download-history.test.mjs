@@ -217,3 +217,40 @@ test('downloads only save to other folders that the user picked', async () => {
   assert.deepEqual([status.status, status.destinations], ['completed', [saved]])
   await downloads.flushYtDlpDownloadRecords()
 })
+
+test('a failed import neither brings back what another one replaces nor removes a VOD that took over its entry', async () => {
+  const writes = []
+  const tick = () => new Promise(resolve => setTimeout(resolve, 20))
+  const { downloads } = await loadDownloads(userData, {
+    stand: {
+      readJsonState: async () => [],
+      writeFileAtomic: () => new Promise((resolve, reject) => writes.push({ resolve, reject })),
+    }
+  })
+  /** Ends the writes in turn, once each has started */
+  const endWrites = async (...results) => {
+    for (const result of results) {
+      await tick()
+      writes.shift()[result](new Error('The disk is full'))
+    }
+  }
+  const listedIds = async () => (await downloads.handleYtDlpListDownloads(appEvent)).map(record => record.id)
+  const path = join(userData, 'stream.mp4')
+  const clip = { videoId: '', externalUrl: 'https://media.example/clip', title: 'Clip', mode: 'video', paths: [path] }
+
+  const [first] = await Promise.all([downloads.addImportedDownloads([clip], []), endWrites('resolve')])
+  const [failed, replacing] = await Promise.allSettled([
+    downloads.addImportedDownloads([clip], first.ids), downloads.addImportedDownloads([clip], first.ids), endWrites('reject', 'resolve')
+  ])
+  assert.equal(failed.status, 'rejected')
+  assert.deepEqual(await listedIds(), replacing.value.ids)
+
+  await Promise.all([downloads.handleYtDlpClearDownloads(appEvent, replacing.value.ids), endWrites('resolve')])
+  const [failedAgain, vod] = await Promise.allSettled([
+    downloads.addImportedDownloads([clip], []),
+    tick().then(() => downloads.addLocalTwitchVod({ path, chatFile: join(userData, 'stream.json') }, { videoId: '123', title: 'A stream' })),
+    tick().then(() => endWrites('reject', 'resolve')),
+  ])
+  assert.equal(failedAgain.status, 'rejected')
+  assert.deepEqual(await listedIds(), [vod.value.id])
+})

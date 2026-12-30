@@ -99,11 +99,13 @@ export function planDownloadImport(entries, files, downloads) {
     const listedFiles = download.files ?? []
     const ids = [mediaId({ videoId: download.videoId, externalUrl }), ...externalUrl ? [] : listedFiles.map((/** @type {any} */ file) => file.videoId)].filter(Boolean)
     const isGone = download.status === 'cancelled' || download.availability === 'missing'
+    // Not a saved Twitch VOD, whose chat would be lost
+    const isImported = download.imported === true && !download.chatFile
     for (const key of new Set(ids.map(id => keyOf(download.mode, id)))) {
       listed.add(key)
       if (isGone) {
-        if (download.imported === true) replaceable.set(key, [...replaceable.get(key) ?? [], download.id])
-      } else if (download.imported === true && !download.chatFile) {
+        if (isImported) replaceable.set(key, [...replaceable.get(key) ?? [], download.id])
+      } else if (isImported) {
         const names = listedFiles.filter((/** @type {any} */ file) => file.available !== false).map(listedFileName)
         imported.set(key, [...imported.get(key) ?? [], { id: download.id, names }])
       } else if (download.status !== 'failed') {

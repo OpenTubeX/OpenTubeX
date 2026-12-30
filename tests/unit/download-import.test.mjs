@@ -97,6 +97,10 @@ test('importing again adds nothing twice, and files found later replace the entr
   const secondPart = planDownloadImport(parts, [file('a/Part 2.mp4')], firstPart)
   assert.deepEqual([secondPart.downloads.map(download => download.files), secondPart.replacedIds], [[['a/Part 2.mp4']], []])
 
+  // A saved Twitch VOD keeps its chat, even while its file is missing
+  const vod = { 5: { ...firstPart[1], id: 5, availability: 'missing', chatFile: 'chat.json' } }
+  assert.deepEqual(planDownloadImport(parts, [file('a/Part 1.mp4')], vod).replacedIds, [])
+
   // The video and the audio of the same media are separate downloads
   const formats = [entry('video', '/a/Video.mp4'), entry('audio', '/a/Audio.m4a')]
   const bothFormats = planDownloadImport(formats, [], {})
