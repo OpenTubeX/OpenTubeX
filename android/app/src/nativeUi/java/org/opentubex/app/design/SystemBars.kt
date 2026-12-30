@@ -9,18 +9,58 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 
 /** The brightness that decides between dark and light content on a color, as `calculateColorLuminance()` does. */
 internal fun Color.isBright(): Boolean = 0.299f * red + 0.587f * green + 0.114f * blue > 0.5f
 
+/** What a part of the interface has behind the status bar and the navigation bar. */
+private class BarSurface {
+    var top by mutableStateOf(Color.Transparent)
+    var bottom by mutableStateOf(Color.Transparent)
+}
+
+/** From the bottom up, all above the background of the page. */
+private val surfaces = mutableStateListOf<BarSurface>()
+
 /**
- * Icons of the system's bars that are readable on the page, which reaches behind
- * them, and the window's own color for the moments before a page has drawn.
+ * Tells what the caller draws behind the bars of the system, for icons that are
+ * readable on it. It lies over everything that told so before, which shows
+ * through where a color is translucent.
  */
+@Composable
+internal fun BehindSystemBars(top: Color = Color.Transparent, bottom: Color = Color.Transparent) {
+    val surface = remember { BarSurface() }
+    SideEffect {
+        surface.top = top
+        surface.bottom = bottom
+    }
+    DisposableEffect(surface) {
+        surfaces += surface
+        onDispose { surfaces -= surface }
+    }
+}
+
+/** Icons for the bars over [window]. Those of dialogs have icons of their own. */
+@Composable
+internal fun BarIcons(window: Window, page: Color) {
+    val top = surfaces.fold(page) { below, surface -> surface.top.compositeOver(below) }
+    val bottom = surfaces.fold(page) { below, surface -> surface.bottom.compositeOver(below) }
+    SideEffect { window.setBarIcons(top, bottom) }
+}
+
+/** The icons of the system's bars, and the window's own color for the moments before a page has drawn. */
 @Composable
 internal fun SystemBars(colors: OtxColors) {
     val activity = LocalActivity.current ?: return
@@ -28,18 +68,18 @@ internal fun SystemBars(colors: OtxColors) {
     val followsSystem = Themes.followsSystem
     // A preview only lasts as long as a color is being picked, which the system need not hear of.
     val previews = Themes.isPreviewing
+    BarIcons(activity.window, background)
     LaunchedEffect(activity, background, followsSystem, previews) {
-        activity.window.setBarIcons(dark = background.isBright())
         activity.window.setBackgroundDrawable(ColorDrawable(background.toArgb()))
         if (!previews) setNightMode(activity, followsSystem, isDark = !background.isBright())
     }
 }
 
-/** Also for the windows of dialogs, whose bars have icons of their own. */
-internal fun Window.setBarIcons(dark: Boolean) {
+/** Picks icons that are readable on what is behind the status bar and the navigation bar. */
+internal fun Window.setBarIcons(top: Color, bottom: Color) {
     WindowCompat.getInsetsController(this, decorView).run {
-        isAppearanceLightStatusBars = dark
-        isAppearanceLightNavigationBars = dark
+        isAppearanceLightStatusBars = top.isBright()
+        isAppearanceLightNavigationBars = bottom.isBright()
     }
 }
 

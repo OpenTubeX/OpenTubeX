@@ -63,6 +63,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.OtxMotion
@@ -205,6 +206,7 @@ internal fun BoxScope.PhoneSheet(
 
     val colors = Otx.colors
     val shape = Otx.shapes.sheet
+    if (panel != null && navigationBar > 0f) BehindSystemBars(bottom = colors.card)
     val pull = remember(state, density) { SheetPull(state, density) { close() } }
     val drag = Modifier.draggable(
         rememberDraggableState { state.drag(it) }, Orientation.Vertical, enabled = panel != null,

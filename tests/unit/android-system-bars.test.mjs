@@ -5,28 +5,27 @@ import { reactive } from 'vue'
 import { loadModule } from '../helpers/load-module.mjs'
 import { mountComposable } from '../helpers/mount-component.mjs'
 
-test('status bar contrast uses the theme color while native video makes the WebView transparent', async () => {
+test('system bar icons follow the page and the header while native video makes the WebView transparent', async () => {
   const calls = []
   const backgrounds = []
   const getters = reactive({ getBaseTheme: 'system', getCustomThemes: [] })
-  let theme = '#f1f1f1'
+  let theme = { '--bg-color': '#f1f1f1', '--card-bg-color': '#111111' }
   const { useAppTheme } = await loadModule('src/renderer/composables/useAppTheme.js', {
     Capacitor: { isNativePlatform: () => true, isPluginAvailable: () => true },
     document: { addEventListener() {}, body: {}, documentElement: {} },
     window: { matchMedia: () => ({ addEventListener() {} }) },
     watch() {},
-    getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => name === '--bg-color' ? theme : '' }),
+    getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => theme[name] }),
     calculateColorLuminance: color => color === '#f1f1f1' ? '#000000' : '#FFFFFF',
     setAndroidSystemBarsBackground: (color, followSystem) => { backgrounds.push([color, followSystem]); return Promise.resolve() },
-    SystemBars: { setStyle: options => { calls.push(options.style); return Promise.resolve() } },
-    SystemBarsStyle: { Light: 'light', Dark: 'dark' }
+    setSystemBarIcons: dark => { calls.push(dark); return Promise.resolve() }
   })
   const { bindings: { updateSystemBarsStyle: update } } = mountComposable(() => useAppTheme({ store: { state: { settings: { profileSettingsState: {} } }, getters } }))
   update()
-  theme = '#111111'
+  theme = { '--bg-color': '#111111', '--card-bg-color': '#f1f1f1' }
   getters.getBaseTheme = 'dark'
   update()
-  assert.deepEqual(calls, ['light', 'dark'])
+  assert.deepEqual(calls, [{ onPage: true, onHeader: false }, { onPage: false, onHeader: true }])
   assert.deepEqual(backgrounds, [['#f1f1f1', true], ['#111111', false]])
 })
 

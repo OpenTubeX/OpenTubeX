@@ -84,6 +84,7 @@ import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.Backdrop
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.LeavesFieldBehind
 import org.opentubex.app.design.LocalBackdrop
 import org.opentubex.app.design.LocalOtxWindow
@@ -147,6 +148,7 @@ import org.opentubex.app.watch.rememberScreenColumns
 
 /** Between the margin of a TV and its pages. */
 private val TV_PAGE_GAP = 16.dp
+private const val DRAWER_SCRIM = 0.6f
 
 /** Everything the app draws. [onRetry] loads the core again after it failed. */
 @Composable
@@ -238,6 +240,7 @@ private fun BoxScope.Shell(session: TabSession, layout: ShellLayout, video: Back
     // The rail also covers what the system or a cutout takes there.
     val railEnd = if (start == 0.dp) start else start + WindowInsets.safeDrawing.asPaddingValues().calculateStartPadding(LocalLayoutDirection.current)
 
+    BehindSystemBars(top = if (PlayerSlot.coversBars) Color.Black else Otx.colors.card)
     // Bars above and beside the page. The organizer lies over them, and the page
     // over the organizer while it moves into its card.
     if (!layout.isTv) Column(Modifier.fillMaxWidth().zIndex(1f).then(inert).aboveHeader(Otx.colors.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
@@ -379,10 +382,11 @@ private fun RailArea(tab: Tab, navigation: NavigationState, isDrawer: Boolean, t
     val open by animateFloatAsState(if (NavigationRailState.isDrawerOpen) 1f else 0f, ShellMotion.settle(200), label = "drawer")
     if (open <= 0f) return
     val leaving = rememberBackPreview(NavigationRailState.isDrawerOpen) { NavigationRailState.isDrawerOpen = false }
+    BehindSystemBars(bottom = Color.Black.copy(alpha = if (NavigationRailState.isDrawerOpen) DRAWER_SCRIM else 0f))
     val outwards = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
     Box(modifier.fillMaxSize().padding(top = top)) {
         Box(
-            Modifier.fillMaxSize().graphicsLayer { alpha = open * (1f - leaving()) }.background(Color.Black.copy(alpha = 0.6f))
+            Modifier.fillMaxSize().graphicsLayer { alpha = open * (1f - leaving()) }.background(Color.Black.copy(alpha = DRAWER_SCRIM))
                 .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = t("Close")) { NavigationRailState.isDrawerOpen = false },
         )
         NavigationRail(tab, navigation, Modifier.graphicsLayer { translationX = outwards * size.width * (1f - open * (1f - leaving())) })
@@ -407,12 +411,24 @@ private fun BoxScope.BottomArea(
     val hides = layout.hasBottomBar && scroll.hidesBars && !alwaysShown
     val hidden by animateFloatAsState(if (hides) 1f else 0f, if (hides) ShellMotion.fastEffects() else ShellMotion.defaultEffects(), label = "bar")
     val barHeight = bottomBarHeight()
-    val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + layout.tvMargin.calculateBottomPadding()
+    val systemBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val inset = systemBar + layout.tvMargin.calculateBottomPadding()
     val above = (if (progress != null) 10.dp else 0.dp) + if (status.connection != "online") 48.dp else 0.dp
     val edge = remember(start, barHeight, inset, above, isFloating, layout.hasBottomBar) {
         BottomEdge(start, inset + if (layout.hasBottomBar) barHeight + if (isFloating) 12.dp else 0.dp else 0.dp, above, layout.hasBottomBar && isFloating) { if (layout.hasBottomBar) hidden else 0f }
     }
     SideEffect { PlayerSlot.bottomEdge = edge }
+    BehindSystemBars(
+        bottom = when {
+            PlayerSlot.coversBars -> Color.Black
+            // At the side of the window, it is over the page.
+            systemBar == 0.dp || isTyping || edge.isFloating -> Color.Transparent
+            layout.hasBottomBar && !hides -> Otx.colors.navigation
+            // The mini player takes the place of the navigation.
+            PlayerSlot.dockedHeight > 0.dp || !layout.hasBottomBar && progress != null -> Otx.colors.card
+            else -> Color.Transparent
+        },
+    )
     // The bar goes with the keyboard at once, and what is above it stays above the keyboard.
     Column(
         modifier.align(Alignment.BottomCenter).padding(start = start, end = layout.tvMargin.calculateEndPadding(LocalLayoutDirection.current)).fillMaxWidth().entersPageAbove().onFocusChanged { if (it.hasFocus) scroll.showBars() }.graphicsLayer {

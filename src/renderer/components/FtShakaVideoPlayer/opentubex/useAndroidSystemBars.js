@@ -4,6 +4,7 @@ import {
   setAndroidNavigationBarVisible,
   setAndroidStatusBarVisible,
   setAndroidTransientSystemBars,
+  setVideoBehindStatusBar,
   shouldShowAndroidStatusBar,
 } from '../../../helpers/androidUi'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
@@ -31,6 +32,7 @@ export function useAndroidSystemBars({
   let androidStatusBarVisible = true
   let androidTransientSystemBars = false
   let androidNavigationBarHiddenForFullscreen = false
+  let videoBehindStatusBar = false
 
   function handleSubMenuOpen() {
     playerInterface.isSubMenuOpened.value = true
@@ -55,6 +57,7 @@ export function useAndroidSystemBars({
     const fullscreen = presentation.isNativeFullscreenActive() || getAndroidRotationFullscreen()
     const keepHidden = !process.env.IS_IOS && store.getters.getKeepStatusBarHiddenInFullscreen
     syncAndroidTransientSystemBars(active && fullscreen && keepHidden)
+    syncVideoBehindStatusBar(active && fullscreen)
     const visible = shouldShowAndroidStatusBar({
       active,
       fullscreen,
@@ -70,6 +73,12 @@ export function useAndroidSystemBars({
       androidStatusBarVisible = !visible
       console.error('Failed to update Android status bar visibility:', error)
     })
+  }
+
+  function syncVideoBehindStatusBar(isBehind) {
+    if (isBehind === videoBehindStatusBar) return
+    videoBehindStatusBar = isBehind
+    setVideoBehindStatusBar(isBehind).catch(error => console.error('Failed to update the status bar icons:', error))
   }
 
   // The bar behavior belongs to the window, so only the fullscreen player sets it.
@@ -116,6 +125,7 @@ export function useAndroidSystemBars({
 
   function releaseAndroidSystemBars() {
     fullscreenControlsVisibilityObserver?.disconnect()
+    syncVideoBehindStatusBar(false)
     if (!androidStatusBarVisible) {
       androidStatusBarVisible = true
       setAndroidStatusBarVisible(true).catch(() => {})

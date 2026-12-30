@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
@@ -52,6 +53,7 @@ import org.opentubex.app.design.KeyUse
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.Themes
 import org.opentubex.app.design.drawBehindCutout
+import org.opentubex.app.design.setBarIcons
 import org.opentubex.app.design.setOtxContent
 import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.settings.SettingsFiles
@@ -121,12 +123,19 @@ class MainActivity : AppCompatActivity(), ShownActivity {
             launch.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (isReplayed) intent = Intent(Intent.ACTION_MAIN)
 
-        enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT))
+        // It would pick the icons of the bars again whenever the display turns, for the color scheme of the system instead of the theme.
+        fun bars() = WindowCompat.getInsetsController(window, window.decorView)
+        enableEdgeToEdge(
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { !bars().isAppearanceLightStatusBars },
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { !bars().isAppearanceLightNavigationBars },
+        )
         super.onCreate(savedInstanceState)
         // The interface makes room for the keyboard itself. Otherwise Android would move the whole window up as well.
         @Suppress("DEPRECATION") window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         window.drawBehindCutout()
-        StartupBackground.apply(window, StartupBackground.getColor(this))
+        val background = StartupBackground.getColor(this)
+        StartupBackground.apply(window, background)
+        window.setBarIcons(ComposeColor(background), ComposeColor(background))
         setTransientSystemBars(false)
         startProcess()
         if (wasClosed) startOver()

@@ -6,7 +6,6 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.graphics.Color
 import org.opentubex.app.design.coverScreen
-import org.opentubex.app.design.isBright
 import org.opentubex.app.design.setBarIcons
 import org.opentubex.app.shell.PlayerSlot
 
@@ -31,7 +30,8 @@ internal fun createAppLock(activity: AppCompatActivity, page: () -> View?): AppL
             setContentView(root)
             window?.run {
                 coverScreen()
-                setBarIcons(dark = Color(StartupBackground.getColor(activity)).isBright())
+                val background = Color(StartupBackground.getColor(activity))
+                setBarIcons(background, background)
             }
         }
     }

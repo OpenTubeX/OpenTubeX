@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
 
 import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
@@ -12,7 +12,7 @@ import {
   isMaterialThemeLoaded,
   onAndroidDynamicColorsChanged
 } from '../helpers/dynamicColors'
-import { setAndroidSystemBarsBackground } from '../helpers/androidUi'
+import { setAndroidSystemBarsBackground, setSystemBarIcons } from '../helpers/androidUi'
 import {
   applyThemeToDocument,
   getThemeBackground,
@@ -252,12 +252,12 @@ export function useAppTheme({ store }) {
     // Native video needs a transparent WebView; use the theme backdrop behind it.
     const bodyStyle = getComputedStyle(document.body)
     const backgroundColor = bodyStyle.getPropertyValue('--bg-color').trim() || bodyStyle.backgroundColor
-    const usesDarkIcons = calculateColorLuminance(backgroundColor) === '#000000'
+    const headerColor = bodyStyle.getPropertyValue('--card-bg-color').trim() || backgroundColor
+    /** @param {string} color */
+    const takesDarkIcons = color => calculateColorLuminance(color) === '#000000'
     Promise.all([
       setAndroidSystemBarsBackground(backgroundColor, followsSystemScheme(baseTheme.value)),
-      SystemBars.setStyle({
-        style: usesDarkIcons ? SystemBarsStyle.Light : SystemBarsStyle.Dark
-      })
+      setSystemBarIcons({ onPage: takesDarkIcons(backgroundColor), onHeader: takesDarkIcons(headerColor) })
     ]).catch((error) => {
       console.error('Failed to update system bar style:', error)
     })

@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.paneTitle
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
 import org.opentubex.app.design.Backdrop
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.LocalBackdrop
 import org.opentubex.app.design.LocalOtxPalette
 import org.opentubex.app.design.Otx
@@ -81,6 +83,9 @@ internal fun SettingsWindowHost(backdrop: Backdrop?) {
         SettingsWindow.coversTabs = { isOpaque && visible.value >= 1f && back() == 0f }
         onDispose { SettingsWindow.coversTabs = { false } }
     }
+    val background = settingsColor()
+    // The settings begin with a bar of their own.
+    if (target != null) BehindSystemBars(top = Otx.colors.navigation.compositeOver(background), bottom = background)
     val title = t("Settings.Settings")
     val origin = SettingsWindow.buttons[current.view]
     Box(

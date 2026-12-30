@@ -58,6 +58,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.FittingColumn
 import org.opentubex.app.design.Otx
@@ -143,6 +144,7 @@ internal fun BottomSheet(
 
     Box(Modifier.fillMaxSize()) {
         Scrim(0.48f, motion, enabled = !isClosing, onDismiss = onClose)
+        if (!isClosing && beside == 0.dp && WindowInsets.navigationBars.getBottom(density) > 0) BehindSystemBars(bottom = colors.card)
         Column(
             Modifier
                 .align(Alignment.BottomCenter)

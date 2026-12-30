@@ -26,6 +26,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.FullscreenDockTheme
 import org.opentubex.app.design.LeavesFieldBehind
 import org.opentubex.app.design.Otx
@@ -137,11 +138,13 @@ internal fun rememberLayerMotion(isClosing: Boolean, onBack: () -> Unit, onGone:
 @Composable
 internal fun Scrim(alpha: Float, motion: LayerMotion, enabled: Boolean, onDismiss: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
+    val shade = Color.Black.copy(alpha = alpha)
+    if (enabled) BehindSystemBars(shade, shade)
     Box(
         Modifier
             .fillMaxSize()
             .graphicsLayer { this.alpha = motion.dim }
-            .background(Color.Black.copy(alpha = alpha))
+            .background(shade)
             .clickable(interaction, indication = null, enabled = enabled, onClickLabel = t("Close"), onClick = onDismiss)
             // Layers have a Close button of their own, or answer to Back.
             .clearAndSetSemantics {},

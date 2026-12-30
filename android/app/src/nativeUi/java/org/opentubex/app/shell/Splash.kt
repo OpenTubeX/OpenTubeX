@@ -43,6 +43,7 @@ import kotlin.math.sin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.opentubex.app.R
+import org.opentubex.app.design.BehindSystemBars
 import org.opentubex.app.design.COOKIE_INNER_RADIUS
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.OtxMotion
@@ -81,6 +82,7 @@ internal fun Splash(isReady: Boolean, isBlank: Boolean, onGone: () -> Unit, modi
         onGone()
     }
     val colors = Otx.colors
+    if (!isReady) BehindSystemBars(colors.background, colors.background)
     val container = colors.primary.copy(alpha = 0.24f).compositeOver(colors.background)
     val content = colors.primary.copy(alpha = 0.4f).compositeOver(if (colors.isDark) Color(0xFFEEEEEE) else Color(0xFF212121))
     val turn = if (reduced || isBlank) null else {
