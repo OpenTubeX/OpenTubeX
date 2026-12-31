@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, expectOverlayScrollRange, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
 import { sendTouch } from '../../helpers/touch.mjs'
 
@@ -758,10 +758,7 @@ test.describe('quick settings menu', () => {
     await expect(menu).toBeVisible()
     await expect(baseTheme).toBeVisible()
     await expect(mainColor).toHaveCount(0)
-    await expect.poll(() => scrollViewport.evaluate(element => {
-      const content = element.querySelector('.quickSettingsContent')
-      return element.scrollTop <= Math.max(0, content.offsetTop + content.offsetHeight - element.clientHeight) + 1
-    })).toBe(true)
+    await expectOverlayScrollRange(scrollViewport, '.quickSettingsContent')
   })
 
   test('keeps view headers outside their scrollports and resets switched views', async ({ page }) => {
