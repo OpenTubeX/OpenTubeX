@@ -3756,6 +3756,7 @@ Tooltips:
     Navigation Keys Follow Focus: Les fletxes i altres tecles de navegació controlen el reproductor, o desplacen la pàgina després de fer clic fora.
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
     Remember Playback Speed: "En triar una velocitat també canvia la velocitat de reproducció predeterminada. Els canals amb una velocitat desada mantenen la seva, i les velocitats triades per a música o directes no es recorden."
+    Scroll Playback Rate While Remembering Speed: "Mentre «{setting}» està activat, el clic torna a 1x."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
     Normalize Loudness: 'Abaixa el volum dels vídeos que sonen més fort que la majoria perquè el volum no faci salts entre vídeos. Els vídeos fluixos mantenen el seu volum. Només funciona amb els vídeos carregats amb l''API local.'

@@ -3276,6 +3276,7 @@ Tooltips:
     Navigation Keys Follow Focus: Piletaster og andre navigationstaster styrer afspilleren eller ruller siden, når du har klikket uden for den.
     Video Volume Interval: "Hvor meget lydstyrken skrues op eller ned, hver gang du trykker på pil op eller pil ned eller scroller for at ændre den."
     Remember Playback Speed: "Når du vælger en hastighed, ændres standardafspilningshastigheden også. Kanaler med en gemt hastighed beholder deres, og hastigheder valgt til musik eller livestreams huskes ikke."
+    Scroll Playback Rate While Remembering Speed: "Når “{setting}” er slået til, vender klikket i stedet tilbage til 1x."
     Rewind on Resume: "Springer så mange sekunder tilbage, når du genoptager en video, der er sat på pause, så du kan se de sidste øjeblikke igen. Sæt til 0 for at slå det fra."
     Minimum Pause Before Rewinding: "Spoler kun tilbage, når videoen har været sat på pause i mindst så lang tid. Sæt til 0 for at spole tilbage efter hver pause."
     Normalize Loudness: 'Skruer ned for videoer, der er højere end de fleste, så lydstyrken ikke springer mellem videoer. Stille videoer beholder deres lydstyrke. Virker kun for videoer, der er indlæst med den lokale API.'

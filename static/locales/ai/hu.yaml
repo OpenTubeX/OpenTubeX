@@ -3190,6 +3190,7 @@ Tooltips:
     Navigation Keys Follow Focus: A nyilak és más navigációs billentyűk a lejátszót vezérlik, vagy az oldalt görgetik, miután a lejátszón kívülre kattintott.
     Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Remember Playback Speed: "Sebesség kiválasztásakor az alapértelmezett lejátszási sebesség is megváltozik. A mentett sebességgel rendelkező csatornák megtartják a sajátjukat, a zenéhez vagy élő közvetítésekhez választott sebességeket pedig nem jegyzi meg."
+    Scroll Playback Rate While Remembering Speed: "Ha a(z) „{setting}” be van kapcsolva, a kattintás ehelyett 1x sebességre állít vissza."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."
     Normalize Loudness: 'Lehalkítja a legtöbbnél hangosabb videókat, hogy a hangerő ne ugráljon a videók között. A halk videók megtartják a hangerejüket. Csak a helyi API-val betöltött videóknál működik.'

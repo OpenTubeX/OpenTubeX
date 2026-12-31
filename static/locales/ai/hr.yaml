@@ -3224,6 +3224,7 @@ Tooltips:
     Navigation Keys Follow Focus: Strelice i druge navigacijske tipke upravljaju playerom ili pomiču stranicu nakon što kliknete izvan njega.
     Video Volume Interval: "Koliko se glasnoća povećava ili smanjuje svaki put kad pritisnete tipku sa strelicom gore ili dolje ili se pomičete da biste je promijenili."
     Remember Playback Speed: "Odabir brzine mijenja i standardnu brzinu reprodukcije. Kanali sa spremljenom brzinom zadržavaju svoju, a brzine odabrane za glazbu ili prijenose uživo ne pamte se."
+    Scroll Playback Rate While Remembering Speed: "Dok je „{setting}“ uključeno, klik umjesto toga vraća brzinu na 1x."
     Rewind on Resume: "Vraća se toliko sekundi unatrag kad nastavite pauzirani videozapis, kako biste ponovno vidjeli posljednje trenutke. Postavite na 0 za isključivanje."
     Minimum Pause Before Rewinding: "Premotava unatrag samo ako je videozapis bio pauziran barem toliko dugo. Postavite na 0 za premotavanje nakon svake pauze."
     Normalize Loudness: 'Utišava videozapise koji su glasniji od većine, kako glasnoća ne bi skakala između videozapisa. Tihi videozapisi zadržavaju svoju glasnoću. Radi samo za videozapise učitane putem lokalnog sučelja.'

@@ -4405,6 +4405,7 @@ Tooltips:
     Pause When Muted: Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume.
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Remember Playback Speed: "Picking a speed also changes the default playback speed. Channels with a saved speed keep theirs, and speeds picked for music or live streams aren't remembered."
+    Scroll Playback Rate While Remembering Speed: "While “{setting}” is on, the click returns to 1x instead."
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.

@@ -3191,6 +3191,7 @@ Tooltips:
     Navigation Keys Follow Focus: Pil- och andra navigeringstangenter styr spelaren, eller rullar sidan när du har klickat utanför den.
     Video Volume Interval: "Hur mycket volymen höjs eller sänks varje gång du trycker på uppåt- eller nedåtpilen eller scrollar för att ändra den."
     Remember Playback Speed: "När du väljer en hastighet ändras även den förvalda uppspelningshastigheten. Kanaler med en sparad hastighet behåller sin, och hastigheter som väljs för musik eller livestreamar sparas inte."
+    Scroll Playback Rate While Remembering Speed: "När ”{setting}” är på återgår klicket till 1x i stället."
     Rewind on Resume: "Hoppar tillbaka så många sekunder när du återupptar en pausad video, så att du kan se de sista ögonblicken igen. Ställ in på 0 för att stänga av."
     Minimum Pause Before Rewinding: "Spolar bara tillbaka om videon har varit pausad minst så länge. Ställ in på 0 för att spola tillbaka efter varje paus."
     Normalize Loudness: 'Sänker volymen på videor som är högre än de flesta, så att volymen inte hoppar mellan videor. Tysta videor behåller sin volym. Fungerar bara för videor som har lästs in med det lokala API:et.'

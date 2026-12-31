@@ -3540,6 +3540,7 @@ Tooltips:
     Navigation Keys Follow Focus: Las flechas y otras teclas de navegación controlan el reproductor, o desplazan la página después de hacer clic fuera de él.
     Video Volume Interval: "Cuánto sube o baja el volumen cada vez que presionas la tecla de flecha arriba o abajo o te desplazas para cambiarlo."
     Remember Playback Speed: "Al elegir una velocidad también cambia la velocidad de reproducción predeterminada. Los canales con una velocidad guardada conservan la suya, y las velocidades elegidas para música o transmisiones en vivo no se recuerdan."
+    Scroll Playback Rate While Remembering Speed: "Mientras “{setting}” esté activado, el clic vuelve a 1x."
     Rewind on Resume: "Retrocede esta cantidad de segundos al reanudar un video en pausa, para que puedas volver a ver los últimos momentos. Configúralo en 0 para desactivarlo."
     Minimum Pause Before Rewinding: "Solo retrocede cuando el video estuvo en pausa al menos este tiempo. Configúralo en 0 para retroceder después de cada pausa."
     Normalize Loudness: 'Baja el volumen de los videos que suenan más fuerte que la mayoría para que el volumen no salte entre videos. Los videos silenciosos mantienen su volumen. Solo funciona con videos cargados con la API Local.'

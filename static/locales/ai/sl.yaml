@@ -3683,6 +3683,7 @@ Tooltips:
     Navigation Keys Follow Focus: Puščice in druge navigacijske tipke upravljajo predvajalnik ali pomikajo stran, potem ko kliknete zunaj njega.
     Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
     Remember Playback Speed: "Izbira hitrosti spremeni tudi privzeto hitrost predvajanja. Kanali s shranjeno hitrostjo obdržijo svojo, hitrosti, izbrane za glasbo ali prenose v živo, pa se ne zapomnijo."
+    Scroll Playback Rate While Remembering Speed: "Ko je vklopljeno »{setting}«, klik namesto tega povrne hitrost na 1x."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
     Normalize Loudness: 'Utiša videoposnetke, ki so glasnejši od večine, da glasnost med videoposnetki ne skače. Tihi videoposnetki ohranijo svojo glasnost. Deluje samo za videoposnetke, naložene prek lokalnega APV.'

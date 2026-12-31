@@ -3207,6 +3207,7 @@ Tooltips:
     Navigation Keys Follow Focus: Tombol panah dan tombol navigasi lainnya mengendalikan pemutar, atau menggulir halaman setelah Anda mengeklik di luarnya.
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Remember Playback Speed: "Memilih kecepatan juga mengubah kecepatan pemutaran bawaan. Channel dengan kecepatan tersimpan tetap memakai miliknya, dan kecepatan yang dipilih untuk musik atau siaran langsung tidak diingat."
+    Scroll Playback Rate While Remembering Speed: "Saat “{setting}” aktif, klik akan mengembalikan kecepatan ke 1x."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'

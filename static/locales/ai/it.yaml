@@ -3190,6 +3190,7 @@ Tooltips:
     Navigation Keys Follow Focus: Le frecce e gli altri tasti di navigazione controllano il lettore, o scorrono la pagina dopo un clic fuori da esso.
     Video Volume Interval: "Di quanto aumenta o diminuisce il volume ogni volta che premi il tasto freccia su o giù o scorri per modificarlo."
     Remember Playback Speed: "Scegliere una velocità cambia anche la velocità di riproduzione predefinita. I canali con una velocità salvata mantengono la propria e le velocità scelte per musica o dirette non vengono ricordate."
+    Scroll Playback Rate While Remembering Speed: "Quando “{setting}” è attivo, il clic riporta invece la velocità a 1x."
     Rewind on Resume: "Torna indietro di questo numero di secondi quando riprendi un video in pausa, così puoi rivedere gli ultimi istanti. Imposta 0 per disattivarlo."
     Minimum Pause Before Rewinding: "Riavvolge solo se il video è rimasto in pausa almeno per questo tempo. Imposta 0 per riavvolgere dopo ogni pausa."
     Normalize Loudness: 'Abbassa il volume dei video più forti della maggior parte, così il volume non cambia bruscamente tra un video e l''altro. I video più bassi mantengono il loro volume. Funziona solo con i video caricati tramite le API locali.'

@@ -3200,6 +3200,7 @@ Tooltips:
     Navigation Keys Follow Focus: Nuolet ja muut siirtymisnäppäimet ohjaavat soitinta tai vierittävät sivua, kun olet napsauttanut soittimen ulkopuolelle.
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
     Remember Playback Speed: "Nopeuden valitseminen muuttaa myös toiston oletusnopeutta. Kanavat, joille on tallennettu nopeus, säilyttävät omansa, eikä musiikille tai suorille lähetyksille valittuja nopeuksia muisteta."
+    Scroll Playback Rate While Remembering Speed: "Kun ”{setting}” on käytössä, napsautus palauttaa sen sijaan nopeuden 1x."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
     Normalize Loudness: 'Hiljentää videoita, jotka ovat useimpia kovempia, jotta äänenvoimakkuus ei hyppää videoiden välillä. Hiljaiset videot säilyttävät äänenvoimakkuutensa. Toimii vain paikallisella API:lla ladatuissa videoissa.'

@@ -3064,6 +3064,7 @@ Tooltips:
     Navigation Keys Follow Focus: Nooleklahvid ja muud navigeerimisklahvid juhivad mängijat või kerivad lehte, kui oled klõpsanud mängijast väljapoole.
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Remember Playback Speed: "Kiiruse valimine muudab ka vaikimisi esituskiirust. Salvestatud kiirusega kanalid säilitavad oma kiiruse ning muusika või otseülekannete jaoks valitud kiirusi meelde ei jäeta."
+    Scroll Playback Rate While Remembering Speed: "Kui „{setting}“ on sisse lülitatud, taastab klõps selle asemel kiiruse 1x."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'

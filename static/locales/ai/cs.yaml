@@ -3190,6 +3190,7 @@ Tooltips:
     Navigation Keys Follow Focus: Šipky a další navigační klávesy ovládají přehrávač, nebo posouvají stránku poté, co kliknete mimo něj.
     Video Volume Interval: "O kolik se hlasitost zvýší nebo sníží při každém stisknutí šipky nahoru nebo dolů nebo při posouvání pro její změnu."
     Remember Playback Speed: "Volba rychlosti změní i výchozí rychlost přehrávání. Kanály s uloženou rychlostí si ponechají svou a rychlosti zvolené pro hudbu nebo živé přenosy se nepamatují."
+    Scroll Playback Rate While Remembering Speed: "Když je zapnuto „{setting}“, kliknutí místo toho vrátí rychlost na 1x."
     Rewind on Resume: "Při obnovení pozastaveného videa se vrátí o tolik sekund zpět, abyste znovu viděli poslední okamžiky. Nastavením na 0 funkci vypnete."
     Minimum Pause Before Rewinding: "Přetočí zpět, jen pokud bylo video pozastaveno alespoň takto dlouho. Nastavením na 0 se přetočí po každé pauze."
     Normalize Loudness: 'Ztiší videa, která jsou hlasitější než většina, aby hlasitost mezi videi neskákala. Tichá videa si zachovají svou hlasitost. Funguje jen u videí načtených přes lokální API.'

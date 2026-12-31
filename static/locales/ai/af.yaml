@@ -3501,6 +3501,7 @@ Tooltips:
     Navigation Keys Follow Focus: Pyltjies en ander navigasiesleutels beheer die speler, of rol die bladsy nadat jy buite die speler geklik het.
     Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Remember Playback Speed: "Wanneer jy 'n spoed kies, verander die verstekafspeelspoed ook. Kanale met 'n gestoorde spoed behou hulle s'n, en spoed wat vir musiek of regstreekse strome gekies word, word nie onthou nie."
+    Scroll Playback Rate While Remembering Speed: "Terwyl “{setting}” aan is, stel die klik die spoed eerder na 1x terug."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
     Auto-select Translated Captions: Wanneer geaktiveer, word ’n outomaties vertaalde snit in die voorkeuronderskriftaal verkies wanneer jy onderskrifte aanskakel en die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.

@@ -3190,6 +3190,7 @@ Tooltips:
     Navigation Keys Follow Focus: Ok tuşları ve diğer gezinme tuşları oynatıcıyı kontrol eder; oynatıcının dışına tıkladıktan sonra sayfayı kaydırır.
     Video Volume Interval: "Yukarı veya aşağı ok tuşuna her bastığınızda ya da değiştirmek için kaydırdığınızda ses düzeyinin ne kadar artacağı veya azalacağı."
     Remember Playback Speed: "Bir hız seçtiğinizde öntanımlı oynatma hızı da değişir. Kayıtlı hızı olan kanallar kendi hızını korur; müzik veya canlı yayınlar için seçilen hızlar hatırlanmaz."
+    Scroll Playback Rate While Remembering Speed: "“{setting}” açıkken tıklama bunun yerine 1x hızına döner."
     Rewind on Resume: "Duraklatılmış bir videoya devam ettiğinizde son anları tekrar görebilmeniz için bu kadar saniye geri gider. Kapatmak için 0 olarak ayarlayın."
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'
