@@ -10,7 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -56,6 +55,7 @@ import kotlinx.coroutines.withContext
 import org.opentubex.app.SettingsSystem
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ftScrollbar
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.shell.PromptButton

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.serialization.Serializable
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtAvatar
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
@@ -218,7 +219,7 @@ private data class VotePost(val list: String, val key: String, val shared: Boole
 
 /** A video or playlist as a card of the grid. It is in no list, so it has the menu of its page. */
 @Composable
-private fun AttachedItem(item: ListItem, actions: ItemActions) = androidx.compose.foundation.layout.BoxWithConstraints {
+private fun AttachedItem(item: ListItem, actions: ItemActions) = BoxWithConstraints {
     val layout = rememberItemMetrics(maxWidth).layout(ItemKind.Videos, ItemView.FullWidth)
     var isRevealed by remember { mutableStateOf(false) }
     val card = @Composable { ItemCard(item.copy(blocked = false), layout, null, actions) }

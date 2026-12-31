@@ -2,7 +2,6 @@ package org.opentubex.app.items
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.floor
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.Otx
 import org.opentubex.app.model.ListItem

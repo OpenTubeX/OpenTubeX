@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +51,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.items.cards.pressLink
 import org.opentubex.app.items.pageLink
 import org.opentubex.app.items.sheets.FollowForm

@@ -1,7 +1,6 @@
 package org.opentubex.app.browse
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.IconButtonVariant

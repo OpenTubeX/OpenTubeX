@@ -11,7 +11,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -65,6 +64,7 @@ import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.shell.LocalOverlays
 import org.opentubex.app.shell.Overlays
 import org.opentubex.app.shell.ui.rememberBackTransition

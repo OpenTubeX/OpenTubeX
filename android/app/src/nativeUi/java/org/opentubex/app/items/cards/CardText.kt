@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtAvatar
 import org.opentubex.app.design.FtChannelName
 import org.opentubex.app.design.FtClampedText
@@ -289,7 +290,7 @@ private fun TagFrame(padding: Modifier, gap: Dp, content: @Composable RowScope.(
 @Composable
 internal fun MediaTags(item: ListItem, onChapters: () -> Unit, modifier: Modifier = Modifier) {
     if (item.chapters.isEmpty() && item.expires == null && item.muted == null) return
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier) {
         val isNarrow = maxWidth < 440.dp
         val style = Otx.type.caption.copy(lineHeight = 14.sp)
         WrapRow(6.dp, rowGap = 6.dp) {

@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.opentubex.app.core.t
 import org.opentubex.app.core.tCount
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtChannelName
 import org.opentubex.app.design.FtClampedText
 import org.opentubex.app.design.FtIcon

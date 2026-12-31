@@ -3,7 +3,6 @@ package org.opentubex.app.platforms
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +24,7 @@ import kotlinx.serialization.Serializable
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FieldAction
 import org.opentubex.app.design.FieldVariant
 import org.opentubex.app.design.FtInlineButton

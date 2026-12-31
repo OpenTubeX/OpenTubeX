@@ -3,7 +3,6 @@ package org.opentubex.app.platforms.media
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -45,6 +44,7 @@ import kotlinx.serialization.json.put
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.CoreTransport
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FtCard
 import org.opentubex.app.design.FtStatusMessage
 import org.opentubex.app.design.Otx
