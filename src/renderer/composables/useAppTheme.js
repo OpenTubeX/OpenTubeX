@@ -55,6 +55,8 @@ export function useAppTheme({ store }) {
       const theme = getShownTheme()
       if (MATERIAL_THEME_VALUES.includes(theme) ||
         (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
+      // The theme of the other color scheme can follow the wallpaper as well.
+      else cacheNextStartupAppearance()
     }
     onMounted(() => {
       whenStartupSplashHidden(async () => {
