@@ -2879,7 +2879,7 @@ function failLocalFile(error) {
 }
 
 async function chooseLocalFileAgain() {
-  const route = queueLocalFiles(await localFiles.choose({ multiple: false }) ?? [], isIncognitoTab.value)
+  const route = queueLocalFiles(await localFiles?.choose({ multiple: false }) ?? [], isIncognitoTab.value)
   if (route !== null) router.replace(route)
 }
 

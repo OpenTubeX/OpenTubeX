@@ -76,10 +76,15 @@ export function createLocalFileRegistry(file) {
         const stats = await stat(path).catch(() => null)
         if (stats?.isDirectory()) {
           let count = 0
-          for await (const entry of walkFolder(path)) {
-            if (!isLocalMediaFileName(entry.name)) continue
-            files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length).replaceAll(sep, '/')))
-            if (++count === MAX_FOLDER_FILES) break
+          try {
+            for await (const entry of walkFolder(path)) {
+              if (!isLocalMediaFileName(entry.name)) continue
+              files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length).replaceAll(sep, '/')))
+              if (++count === MAX_FOLDER_FILES) break
+            }
+          } catch (error) {
+            // The other files still open
+            console.error('Could not read an opened folder', error.code)
           }
         } else if (isLocalMediaFileName(path)) {
           files.push(await register(path))

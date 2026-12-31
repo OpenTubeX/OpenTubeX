@@ -1227,11 +1227,15 @@ export default {
   }),
 
   /**
-   * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
+   * @param {() => void} handler
    * @returns {() => void}
    */
   handleShowOpenFilePrompt: handler => subscribe(IpcChannels.SHOW_OPEN_FILE_PROMPT, handler),
 
+  /**
+   * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
+   * @returns {() => void}
+   */
   handleShowSettingsWindow: handler => subscribe(IpcChannels.SHOW_SETTINGS_WINDOW, payload => {
     handler(payload?.view ?? null, payload?.toggle === true)
   }),
