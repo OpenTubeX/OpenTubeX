@@ -60,6 +60,7 @@
             v-show="protectedSettingsVisible"
             :id="subpageBreadcrumbTargetId"
             class="settingsBreadcrumbAction"
+            :inert="store.getters.isAnyPromptOpen"
           >
             <FtSyncedSettingIndicator
               v-if="isKeyboardShortcutPromptOpen"
