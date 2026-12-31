@@ -1545,7 +1545,8 @@ export default defineComponent({
         this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
-      if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
+      if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = requestedVideoId
+      else if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
       // Opening anything but the route the queue opened, even the same video from
       // another playlist, leaves the interrupted playlist behind. Before the first
       // await, so a skip during the load cannot go back to it.

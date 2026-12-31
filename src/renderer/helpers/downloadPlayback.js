@@ -2,6 +2,7 @@ import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
 import { hasDownloadSectionsArgument, parseDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
+import { requestQueuedPlayback } from './queuedPlayback.js'
 import { withTabTitle } from './tabTitles.js'
 
 const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4v', 'm4a', 'mp3', 'mov', 'aac'])
@@ -287,10 +288,11 @@ function queuedFileKey({ route }) {
  * @param {object} options
  * @param {import('vuex').Store} options.store
  * @param {(ids: number[]) => Promise<object[]>} options.refreshDownloads
- * @param {(route: object, video: object) => unknown} options.navigate
+ * @param {(route: object) => string} options.toFullPath the address that the page of the first file opens with
+ * @param {(route: object, video: object) => unknown} options.navigate opens the first file
  * @param {() => void} options.fileNotFound
  */
-export async function playDownloadsInOrder(downloadIds, { store, refreshDownloads, navigate, fileNotFound }) {
+export async function playDownloadsInOrder(downloadIds, { store, refreshDownloads, toFullPath, navigate, fileNotFound }) {
   const records = new Map((await refreshDownloads(downloadIds)).map(record => [record.id, record]))
   const videos = downloadIds.flatMap(id => {
     const download = records.get(id)
@@ -312,6 +314,8 @@ export async function playDownloadsInOrder(downloadIds, { store, refreshDownload
   }
   // Keeps another download of the same video that follows it
   store.commit('setPlayedQueueVideo', first)
+  // Like the rest of the queue, it starts even where videos don't start automatically
+  requestQueuedPlayback(store.getters.getPresentedTabId ?? store.getters.getActiveTabId, toFullPath(first.route))
   return navigate(withTabTitle(first.route, first.title), first)
 }
 

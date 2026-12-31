@@ -552,7 +552,11 @@ async function playDownload(download) {
 }
 /** Plays the list as it is filtered and sorted. @param {number} index the first download to play */
 async function playDownloadsFrom(index) {
-  return playDownloadsInOrder(visibleFinishedDownloads.value.slice(index).map(({ id }) => id), { ...playbackActions, store })
+  return playDownloadsInOrder(visibleFinishedDownloads.value.slice(index).map(({ id }) => id), {
+    ...playbackActions,
+    store,
+    toFullPath: route => router.resolve(route).fullPath,
+  })
 }
 async function retryDownload(download) {
   if (retryingDownloadIds.value.includes(download.id)) return

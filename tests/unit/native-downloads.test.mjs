@@ -25,6 +25,8 @@ const { default: store } = await import('../../src/renderer/store/index.js')
 const { downloadsApi, downloadSlices } = await import('../../src/nativeCore/api/downloads.js')
 const { playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
 const { menuApi } = await import('../../src/nativeCore/actions/menus.js')
+const { resolveRoute } = await import('../../src/nativeCore/watch/router.js')
+const { takeQueuedPlayback } = await import('../../src/renderer/helpers/queuedPlayback.js')
 const core = await connectNativeCore({ ...downloadsApi, ...menuApi })
 
 test('a template never replaces another one with the name it is saved under', async () => {
@@ -249,14 +251,17 @@ test('plays the list as it is filtered and sorted, all of it or from one downloa
   for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
   store.commit('clearWatchQueue')
   for (const [id, title] of [[101, 'Song B'], [102, 'Song A'], [103, 'Talk'], [104, 'Song C']]) {
-    store.commit('upsertYtDlpDownload', { id, title, videoId: `orderly${id}`, status: 'completed', mode: 'video', sizeBytes: 1, files: [{ videoId: `orderly${id}`, path: `/${id}.mp4`, extension: 'mp4' }] })
+    store.commit('upsertYtDlpDownload', { id, title, videoId: `orderly${id}`, status: 'completed', mode: 'video', sizeBytes: 1, files: [{ videoId: `orderly${id}`, path: `content://documents/tree/root%2F${id}.mp4`, extension: 'mp4' }] })
   }
   const input = { page: 'playAll' }
   const page = downloadSlices['downloads.page'].open(input)
   await core.call('downloads.setFilter', { ...input, query: 'song', sort: 'title-asc' })
   assert.equal(page.read().playAll, 'Play all')
   const queued = () => store.getters.getWatchQueue.map(({ title }) => title)
-  assert.match((await core.call('downloads.playAll', input)).route, /^\/watch\/orderly102\?/)
+  const { route } = await core.call('downloads.playAll', input)
+  assert.match(route, /^\/watch\/orderly102\?/)
+  // Its Watch page starts for the address it is opened with, whose file has characters that addresses encode
+  assert.equal(takeQueuedPlayback(store.getters.getPresentedTabId ?? store.getters.getActiveTabId, resolveRoute(route).fullPath), true)
   assert.deepEqual(queued(), ['Song B', 'Song C'])
   const menu = await core.call('downloads.menu', { ...input, id: 101 })
   const item = menu.items.find(({ label }) => label === 'Play from here')

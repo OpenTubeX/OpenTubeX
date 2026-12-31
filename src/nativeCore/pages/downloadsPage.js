@@ -23,6 +23,7 @@ import {
   isUnfinished,
   isWaiting,
 } from '../format/downloads.js'
+import { routeText } from '../format/routes.js'
 import { locale, t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 
@@ -106,6 +107,7 @@ async function playDownloads(downloads) {
   await playDownloadsInOrder(downloads.map(({ id }) => id), {
     store,
     refreshDownloads,
+    toFullPath: (/** @type {any} */ route) => /** @type {string} */ (routeText(route)),
     navigate: (/** @type {any} */ route, /** @type {any} */ video) => {
       effect = openPage(route, { title: video.title, thumbnail: video.thumbnail ?? null })
     },
