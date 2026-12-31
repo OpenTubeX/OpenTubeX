@@ -12,6 +12,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
@@ -31,6 +32,8 @@ public final class RumbleChallengeActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Also picks status bar icons that are readable on the page background
+        EdgeToEdge.enable(this);
         String url = getIntent().getStringExtra("url");
         if (!RumblePages.isRumblePage(url)) {
             finish();
@@ -93,14 +96,18 @@ public final class RumbleChallengeActivity extends AppCompatActivity {
         content.addView(browser, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() |
+                WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { finish(); }
         });
-        browser.loadUrl(url);
+        // Not yet when Android restarts the app with this browser open
+        AndroidProxy.ready().whenComplete((ready, error) -> {
+            if (!isDestroyed()) browser.loadUrl(url);
+        });
     }
 
     @Override public boolean onSupportNavigateUp() { finish(); return true; }
