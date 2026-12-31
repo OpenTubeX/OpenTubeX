@@ -571,6 +571,12 @@ export default defineComponent({
       videoMetadataIncomplete: false,
       /** @type {Set<string>} videos whose watched mark is still being written */
       watchedMarkPendingVideoIds: new Set(),
+      /**
+       * The data scopes whose history this playback marked the video watched in.
+       * Each playback marks it once, so unmarking it stays.
+       * @type {Set<string | null>}
+       */
+      watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
     }
@@ -1589,6 +1595,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
+          this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
           this.playbackRecovery.resetForVideo()
@@ -3261,8 +3268,7 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        // Like the watched mark still on its way, which this record must not undo
-        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
+        this.addToHistory(currentTime)
         return
       }
       const payload = {
