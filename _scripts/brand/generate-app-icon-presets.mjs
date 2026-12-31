@@ -7,6 +7,9 @@ const write = (path, content) => {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
 }
+// Icons of removed presets. Android keeps every launcher but the selected one
+// disabled, so without its alias an updated app would vanish from the launcher.
+const RETIRED_PRESETS = ['hotPink']
 const bannerName = id => id === 'default' ? 'tv_banner' : `tv_banner_${id.toLowerCase()}`
 
 export function generateAppIconPresets(outputRoot) {
@@ -66,8 +69,9 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
   }
 
   const manifestPath = join(root, 'android/app/src/main/AndroidManifest.xml')
-  const aliases = APP_ICON_PRESETS.map(({ id }) => {
-    const icon = id === 'default' ? 'ic_launcher' : `ic_preset_${id.toLowerCase()}`
+  const aliases = [...APP_ICON_PRESETS.map(({ id }) => id), ...RETIRED_PRESETS].map(id => {
+    const artwork = RETIRED_PRESETS.includes(id) ? 'default' : id
+    const icon = artwork === 'default' ? 'ic_launcher' : `ic_preset_${artwork.toLowerCase()}`
     return `        <activity-alias
             android:name="org.opentubex.app.launcher.${id}"
             android:targetActivity=".LauncherActivity"
@@ -75,7 +79,7 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
             android:exported="true"
             android:label="@string/app_name"
             android:icon="@mipmap/${icon}"
-            android:banner="@drawable/${bannerName(id)}">
+            android:banner="@drawable/${bannerName(artwork)}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

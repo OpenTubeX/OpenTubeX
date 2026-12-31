@@ -11,7 +11,7 @@ import {
   normalizeCustomTheme,
   normalizeCustomThemes,
 } from '../customTheme'
-import { resolveSystemTheme, resolveSystemThemeSettings } from '../appearanceSettings'
+import { resolveBaseTheme, resolveSystemTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { createSerialQueue } from '../serialQueue.js'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSettings } from './settings'
@@ -168,7 +168,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
         if (baseTheme === deletedThemeValue) {
           await updateSettingFromMain('mainColor', deletedTheme.mainColor)
           await updateSettingFromMain('secColor', deletedTheme.secondaryColor)
-          await updateSettingFromMain('baseTheme', deletedTheme.basedOn)
+          await updateSettingFromMain('baseTheme', resolveBaseTheme(deletedTheme.basedOn, 'system'))
         }
       }
       await repairSystemThemeSettingsFromMain(themes)

@@ -35,6 +35,7 @@ import { canHaveOwnSettings, isFormerSettingOfReset, isProfileSettingsId, ownSet
 import { deepCopy } from './utils'
 import { replaceCustomThemes } from './customTheme'
 import { repairSystemThemeSettings } from './customThemeSync'
+import { resolveBaseTheme } from '../../appearanceSettings.js'
 import { generateRandomUniqueId, isPlaylistSortOrder } from './playlists'
 import { isExternalMediaHistoryId, isValidExternalMediaId } from './externalMediaHistory.js'
 import { normalizePlaylistThumbnail } from './playlist-thumbnails'
@@ -2011,7 +2012,7 @@ async function repairCustomThemeReferences(store, previousThemes, themes) {
       await store.dispatch('repairShownSetting', { settingId: 'secColor', value: deletedTheme.secondaryColor })
     }
     if (!stillNamed()) continue
-    await store.dispatch('repairShownSetting', { settingId: key, value: deletedTheme?.basedOn ?? defaultTheme })
+    await store.dispatch('repairShownSetting', { settingId: key, value: resolveBaseTheme(deletedTheme?.basedOn, defaultTheme) })
   }
 
   await repairSystemThemeSettings(store, themes)

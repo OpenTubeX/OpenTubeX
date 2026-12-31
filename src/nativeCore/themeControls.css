@@ -18,7 +18,7 @@ body,
   --button-elevated: var(--card-bg-color);
   --button-elevated-label: var(--primary-text-color);
   --button-destructive-label: var(--destructive-label-color);
-  --button-destructive-icon: var(--destructive-icon-color, var(--destructive-tinted-icon-color));
+  --button-destructive-icon: var(--destructive-tinted-icon-color);
 
   /* FtIconButton */
   --icon-button-base: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
@@ -62,7 +62,7 @@ body,
   --switch-border-off: var(--md-sys-color-outline, var(--secondary-text-color));
   --switch-thumb-off: var(--toggle-thumb-color, var(--secondary-text-color));
   --switch-thumb-on: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
-  --switch-icon-off: var(--toggle-thumb-icon-color, var(--toggle-thumb-outline-color, var(--card-bg-color)));
+  --switch-icon-off: var(--toggle-thumb-icon-color, var(--card-bg-color));
   --slider-track: var(--slider-track-color, color-mix(in srgb, var(--primary-text-color) 16%, var(--card-bg-color)));
   --chip-outline: color-mix(in srgb, var(--secondary-text-color) 65%, transparent);
 

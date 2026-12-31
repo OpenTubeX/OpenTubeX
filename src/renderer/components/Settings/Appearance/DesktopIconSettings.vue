@@ -102,7 +102,11 @@ function presetLabel(preset) {
     default: return themeNames.value[preset.translationKey] ?? preset.translationKey
   }
 }
-const selected = computed(() => props.kind === 'tray' ? store.getters.getTrayIconPreset : store.getters.getAppIconPreset)
+const selected = computed(() => {
+  const preset = props.kind === 'tray' ? store.getters.getTrayIconPreset : store.getters.getAppIconPreset
+  // Removed presets show the default icon.
+  return presets.some(({ id }) => id === preset) ? preset : 'default'
+})
 
 function select(presetId) {
   store.dispatch(props.kind === 'tray' ? 'updateTrayIconPreset' : 'updateAppIconPreset', presetId)

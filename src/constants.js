@@ -908,7 +908,6 @@ const BUILTIN_BASE_THEMES = [
   { value: 'materialDark', translationKey: 'Material Dark', classification: 'dark', fixedColors: true },
   { value: 'materialBlack', translationKey: 'Material Black', classification: 'dark', fixedColors: true },
   { value: 'nordic', translationKey: 'Nordic', classification: 'dark', background: '#2b2f3a' },
-  { value: 'hotPink', translationKey: 'Hot Pink', classification: 'dark', background: '#ff008a', fixedColors: true },
   { value: 'pastelPink', translationKey: 'Pastel Pink', classification: 'light', background: '#ffeadd' },
   { value: 'catppuccinFrappe', translationKey: 'Catppuccin Frappe', classification: 'dark', background: '#303446' },
   { value: 'catppuccinLatte', translationKey: 'Catppuccin Latte', classification: 'light', background: '#eff1f5' },

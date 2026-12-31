@@ -441,15 +441,6 @@
   }
 }
 
-/* Any lighter tint of Hot Pink's card drops its white text below 4.5:1, and
-   its black main color makes no accent, so icons stay white and states darken. */
-.hotPink .contextMenu {
-  --menu-accent: var(--primary-text-color);
-  --menu-container-color: var(--card-bg-color);
-  --menu-state-layer: rgb(0 0 0 / 8%);
-  --menu-pressed-layer: rgb(0 0 0 / 12%);
-}
-
 /* Read from across the room, and moved through with a remote. */
 :root.appTvLayout .contextMenu {
   max-inline-size: min(420px, calc(100vi - 16px));

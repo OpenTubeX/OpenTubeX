@@ -1,5 +1,5 @@
 import { BUILTIN_BASE_THEME_VALUES, DARK_BASE_THEMES, DEFAULT_SYSTEM_THEMES, FIXED_COLOR_BASE_THEMES, LIGHT_BASE_THEMES } from './constants.js'
-import { isCustomThemeValue } from './customTheme.js'
+import { isCustomThemeValue, normalizeCustomTheme } from './customTheme.js'
 
 const BUILTIN_BASE_THEMES = new Set(BUILTIN_BASE_THEME_VALUES)
 
@@ -24,6 +24,12 @@ function resolveBaseTheme(value, fallback, customThemes = []) {
   return fallback
 }
 
+/** A copy for the editors, which can't start from a built-in theme that was removed since. */
+function toEditableCustomTheme(value) {
+  const theme = normalizeCustomTheme(value)
+  return { ...theme, basedOn: resolveBaseTheme(theme.basedOn, theme.isDark ? 'dark' : 'light') }
+}
+
 function resolveSystemTheme(value, classification, customThemes = []) {
   return getThemeClassification(value, customThemes) === classification
     ? value
@@ -43,4 +49,5 @@ export {
   resolveBaseTheme,
   resolveSystemTheme,
   resolveSystemThemeSettings,
+  toEditableCustomTheme,
 }

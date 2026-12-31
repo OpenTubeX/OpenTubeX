@@ -170,7 +170,7 @@ test.describe('selected tab label contrast', () => {
 
     // Hover adds a fill, so recheck the combinations closest to the limit at rest.
     const hoverCombos = combos.filter(({ theme, color }) =>
-      ['gruvboxDark', 'gruvboxLight', 'pastelPink', 'hotPink'].includes(theme) || (['light', 'dark'].includes(theme) && color === 'Yellow'))
+      ['gruvboxDark', 'gruvboxLight', 'pastelPink'].includes(theme) || (['light', 'dark'].includes(theme) && color === 'Yellow'))
     const failures = []
     for (const [state, stateCombos] of [['rest', combos], ['hover', hoverCombos]]) {
       if (state === 'hover') await tab.hover()
