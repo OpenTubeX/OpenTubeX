@@ -57,7 +57,7 @@ export function createPlaybackState() {
     resumeAutoplayAfterSeek: false,
 
     initialAutoplayCanceled: false,
-    /** Whether the video was meant to play when the media element failed, which also pauses it. */
+    /** Whether the video is meant to play although the media element failed, which also pauses it. */
     playingAtMediaError: false,
     /**
      * When the viewer paused playback, consumed by the next play.

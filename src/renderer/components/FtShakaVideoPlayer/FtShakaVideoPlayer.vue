@@ -1159,10 +1159,7 @@ const sleepTimer = useSleepTimer({
   isPaused: () => video.value?.paused ?? true,
   isSeeking: () => video.value?.seeking ?? false,
   onExpired: () => showToast({ message: t('Video.Player.Sleep Timer.Timer ended'), icon: ['fas', 'clock'], important: true }),
-  pausePlayback: () => {
-    pauseWhenMuted.cancelResume()
-    video.value?.pause()
-  },
+  pausePlayback: () => playbackIntent.pause(),
   seekTo: seconds => { if (video.value) seeking.setCurrentTime(seconds) },
   tabId,
 })

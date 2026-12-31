@@ -59,7 +59,7 @@ export function useMediaSession({
       play: (details = {}) => {
         const videoElement = video.value
         if (!videoElement) return
-        playbackIntent.setFormatSwitchPaused(false)
+        playbackIntent.setPauseRequested(false)
         playbackState.backgroundPlayRequested = details.allowBackground === true
         const playPromise = videoElement.play()
         playPromise.catch(() => {
@@ -84,7 +84,7 @@ export function useMediaSession({
         playbackState.mediaSessionStopped = true
         pauseWhenMuted.cancelResume()
         playbackState.initialAutoplayCanceled = true
-        playbackIntent.setFormatSwitchPaused(true)
+        playbackIntent.setPauseRequested(true)
         if (wasPaused) videoElement.autoplay = false
         videoElement.pause()
         // Android stops the session when its paused notification is dismissed,
