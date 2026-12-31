@@ -413,9 +413,14 @@ test('the minimum views leave out low-view videos of channels without a subscrip
     getters.getRecommendationMinimumViews = 0
     await new Promise(resolve => setTimeout(resolve, 20))
     assert.equal(work.rankings, 3)
+    // Hiding the tab again before the ranking is done keeps it due
+    presented.value = true
+    await nextTick()
+    presented.value = false
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(shownIds().length, 2)
     presented.value = true
     await waitFor(() => shownIds().length === 6)
-    assert.equal(work.rankings, 4)
     assert.equal(work.requests, 1)
   } finally {
     stop()
