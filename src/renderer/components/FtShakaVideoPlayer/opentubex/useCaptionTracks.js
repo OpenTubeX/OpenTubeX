@@ -92,7 +92,7 @@ function loadNativeTrackWhenShown(element, getSource, errorMessage) {
  *   shortsControls: import('./useShortsControls').ShortsControls,
  *   handleError: (error: shaka.util.Error, context: string, details: object | null) => void,
  *   getLoadGeneration: () => number,
- *   setRestoreCaptionIndex: (value: number | null) => void,
+ *   forgetCaptionToRestore: () => void,
  *   showOverlayControls: () => void,
  * }} options
  */
@@ -108,7 +108,7 @@ export function useCaptionTracks({
   shortsControls,
   handleError,
   getLoadGeneration,
-  setRestoreCaptionIndex,
+  forgetCaptionToRestore,
   showOverlayControls,
 }) {
   // Retained Shorts players share the page's value with the other players
@@ -165,7 +165,7 @@ export function useCaptionTracks({
       if (isUserAction) {
         // A caption chosen while the tracks are still being added must not be replaced by the restored one,
         // nor by an auto-translation picked earlier that is still translating.
-        setRestoreCaptionIndex(null)
+        forgetCaptionToRestore()
         captionTranslationSelectionGeneration++
 
         // For videos played from a URL, Shaka applies the preferred captions only after the first frame
@@ -461,7 +461,7 @@ export function useCaptionTracks({
   return {
     preferredCaptionLocale,
     getCaptionToEnable,
-    captionSources,
+    captionOfTrack,
     localCaptions,
     wrapTextTrackSelection,
     loadLocalCaption,

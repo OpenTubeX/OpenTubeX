@@ -1090,7 +1090,7 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
     view.isUpcoming = false
     view.rememberHistory = true
     view.oneTimeTimestamp = 73
-    view.playerHandoffState = { captionIndex: 2, playbackRate: 1.5 }
+    view.playerHandoffState = { captionTimingOffset: 2, playbackRate: 1.5 }
     view.addToHistory = () => { historyCalls++ }
     view.handlePlaylistPersisting = () => { playlistCalls++ }
     view.updateLocalPlaylistLastPlayedAtSometimes = () => { localPlaylistCalls++ }
@@ -1116,7 +1116,7 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
 
   expect(result).toEqual({
     oneTimeTimestamp: 73,
-    playerHandoffState: { captionIndex: 2, playbackRate: 1.5 },
+    playerHandoffState: { captionTimingOffset: 2, playbackRate: 1.5 },
     videoPlayerLoaded: false,
     historyCalls: 0,
     playlistCalls: 0,

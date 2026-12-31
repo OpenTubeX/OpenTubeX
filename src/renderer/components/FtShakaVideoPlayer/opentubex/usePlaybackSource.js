@@ -95,27 +95,38 @@ export function usePlaybackSource({
     return typeof value === 'boolean' ? value : null
   }
 
-  /** @type {number|null} */
-  let restoreCaptionIndex = props.playerHandoffState?.captionIndex ?? null
-  // An auto-translation picked in the menu, which isn't in props.captions and has to be added again
-  let restoreCaptionTranslation = null
+  /**
+   * The caption to show once the source loaded, or the text track of one that isn't in props.captions.
+   * Caption tracks are added in parallel, so the position of its track can change with each load.
+   * @type {{ id?: string | number, language: string, label: string | null } | null}
+   */
+  let restoreCaption = props.playerHandoffState?.caption ?? null
+
+  /** @returns {typeof restoreCaption} */
+  function getShownCaption() {
+    const activeTrack = getPlayer()?.getTextTracks().find(track => track.active)
+    return activeTrack ? captionTracks.captionOfTrack(activeTrack) ?? activeTrack : null
+  }
+
+  /** The shown caption, or the one that a source which hasn't loaded yet will show */
+  function getCaptionToRestore() {
+    return getShownCaption() ?? restoreCaption
+  }
+
+  function forgetCaptionToRestore() {
+    restoreCaption = null
+  }
 
   /**
    * Hides the active caption before a source reload, as Shaka and the browser keep showing it, and
-   * remembers it, including a translation that the reload removes, for once the new source loaded.
+   * remembers it for once the new source loaded.
    * @returns {boolean} whether a caption was active
    */
   function holdActiveCaption() {
-    const textTracks = getPlayer().getTextTracks()
-    const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
-    if (activeCaptionIndex < 0) return false
+    const shownCaption = getShownCaption()
+    if (shownCaption === null) return false
 
-    const activeCaption = captionTracks.captionSources.get(getPlayer())?.get(textTracks[activeCaptionIndex].id)
-    restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
-      props.captionTranslations.some(caption => caption.id === activeCaption.id)
-      ? activeCaption
-      : null
-    restoreCaptionIndex = activeCaptionIndex
+    restoreCaption = shownCaption
     getPlayer().selectTextTrack(null, false)
     return true
   }
@@ -123,15 +134,11 @@ export function usePlaybackSource({
   // The channel's subtitles state is more specific than the global default, so it wins
   const enableSubtitlesInitially = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
 
-  // Caption tracks are added in parallel, so Shaka's track order can differ from props.captions.
-  // Remember the caption itself to find its track once they are loaded.
-  let initialCaption = null
   // Downloads can mount before their metadata brings the captions
   let mountedWithoutCaptions = props.captions.length === 0
 
-  if (restoreCaptionIndex === null && enableSubtitlesInitially && props.captions.length > 0) {
-    initialCaption = captionTracks.getCaptionToEnable()
-    restoreCaptionIndex = initialCaption ? props.captions.indexOf(initialCaption) : 0
+  if (restoreCaption === null && enableSubtitlesInitially && props.captions.length > 0) {
+    restoreCaption = captionTracks.getCaptionToEnable() ?? props.captions[0]
   }
 
   // The legacy formats that the player registers itself for iOS, and the streams
@@ -473,7 +480,6 @@ export function usePlaybackSource({
       }
     }
 
-    // After the video's own captions, so that a restored caption index still matches the same track
     if (!isLive.value) {
       for (const caption of reloadedLocalCaptions) {
         try {
@@ -489,12 +495,15 @@ export function usePlaybackSource({
     }
 
     // Kept until restored, so a reload that replaces this one restores it instead
-    const translation = restoreCaptionTranslation
+    const captionId = restoreCaption?.id
+    // An auto-translation picked in the menu isn't in props.captions and has to be added again
+    const translation = captionId === undefined || props.captions.some(caption => caption.id === captionId)
+      ? undefined
+      : props.captionTranslations.find(caption => caption.id === captionId)
     let translationTrack = null
-    if (translation !== null && restoreCaptionIndex !== null && !isLive.value) {
+    if (translation && !isLive.value) {
       try {
-        // The source's captions can come with fresh URLs, such as after expired streams
-        translationTrack = await captionTracks.addCaptionTrack(props.captionTranslations.find(caption => caption.id === translation.id) ?? translation, loadedPlayer)
+        translationTrack = await captionTracks.addCaptionTrack(translation, loadedPlayer)
       } catch (error) {
         errors.handleError(error, 'addTextTrackAsync', translation)
       }
@@ -503,18 +512,20 @@ export function usePlaybackSource({
         return
       }
     }
-    restoreCaptionTranslation = null
 
     thumbnails.loadChapterThumbnails()
 
-    if (restoreCaptionIndex !== null) {
-      const index = restoreCaptionIndex
-      restoreCaptionIndex = null
+    if (restoreCaption !== null) {
+      const caption = restoreCaption
+      restoreCaption = null
 
       const textTracks = getPlayer().getTextTracks()
-      // A translation that could not be added again must not fall back to the index of another track
-      const textTrack = translation !== null ? translationTrack : findMatchingTextTrack(textTracks, initialCaption) ?? textTracks[index]
-      initialCaption = null
+      // A translation that could not be added again must not fall back to another track
+      const textTrack = translation
+        ? translationTrack
+        : findMatchingTextTrack(textTracks, caption) ??
+          findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ??
+          textTracks[0]
 
       if (textTrack) {
         getPlayer().selectTextTrack(textTrack, false)
@@ -741,8 +752,7 @@ export function usePlaybackSource({
         }
 
         if (!holdActiveCaption()) {
-          restoreCaptionTranslation = null
-          restoreCaptionIndex = null
+          forgetCaptionToRestore()
         }
 
         // Shaka clears its manifest before unload() finishes. A timeupdate can
@@ -886,8 +896,9 @@ export function usePlaybackSource({
   )
 
   return {
-    getRestoreCaptionIndex: () => restoreCaptionIndex,
-    setRestoreCaptionIndex: value => { restoreCaptionIndex = value },
+    getCaptionToRestore,
+    hasCaptionToRestore: () => restoreCaption !== null,
+    forgetCaptionToRestore,
     holdActiveCaption,
     abortForegroundLoad: () => foregroundLoadAbortController?.abort(),
     loadPlaybackSource,

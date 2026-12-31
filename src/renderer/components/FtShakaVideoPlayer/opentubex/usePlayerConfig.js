@@ -41,7 +41,7 @@ const BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS = 15_000
  *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
  *   playerVisible: import('vue').ComputedRef<any>,
- *   getRestoreCaptionIndex: () => number | null,
+ *   hasCaptionToRestore: () => boolean,
  * }} options
  */
 export function usePlayerConfig({
@@ -53,7 +53,7 @@ export function usePlayerConfig({
   captionTracks,
   networkQuality,
   playerVisible,
-  getRestoreCaptionIndex,
+  hasCaptionToRestore,
 }) {
   /** The video streams that automatic quality chooses from, see AutoQualityAbrManager */
   let autoQualityVideoIds = new Set()
@@ -181,14 +181,14 @@ export function usePlayerConfig({
 
       // Shaka automatically shows a matching preferred text track on load.
       // Only give it a preference when captions should be enabled or restored.
-      preferredText: getRestoreCaptionIndex() === null
-        ? []
-        : [{
+      preferredText: hasCaptionToRestore()
+        ? [{
             language: captionTracks.getCaptionToEnable()?.language ?? captionTracks.preferredCaptionLocale.value,
             role: '',
             format: '',
             forced: false,
-          }],
+          }]
+        : [],
 
       textDisplayer: {
         ...getCaptionTextDisplayerConfig(captionDisplay.captionSettings.value),

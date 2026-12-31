@@ -542,7 +542,7 @@ import { useQualitySelection } from './opentubex/useQualitySelection'
 import { usePlayerStats } from './opentubex/usePlayerStats'
 import { useScreenshots } from './opentubex/useScreenshots'
 import { useTimestampNotes } from './opentubex/useTimestampNotes'
-import { findMatchingTextTrack, useCaptionTracks } from './opentubex/useCaptionTracks'
+import { useCaptionTracks } from './opentubex/useCaptionTracks'
 import { useCaptionDisplay } from './opentubex/useCaptionDisplay'
 import { useShortsControls } from './opentubex/useShortsControls'
 import { isFullscreenDockTarget, useControlsKeptForNavigation } from './opentubex/useControlsKeptForNavigation'
@@ -1608,7 +1608,7 @@ const captionTracks = useCaptionTracks({
   shortsControls,
   handleError: (...args) => errors.handleError(...args),
   getLoadGeneration: () => playbackSource.getLoadGeneration(),
-  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
+  forgetCaptionToRestore: () => playbackSource.forgetCaptionToRestore(),
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
 
@@ -1637,7 +1637,7 @@ const playerConfig = usePlayerConfig({
   captionTracks,
   networkQuality,
   playerVisible,
-  getRestoreCaptionIndex: () => playbackSource.getRestoreCaptionIndex(),
+  hasCaptionToRestore: () => playbackSource.hasCaptionToRestore(),
 })
 const { useVrMode } = playerConfig
 
@@ -2910,9 +2910,7 @@ function isRepeating() {
 
 function getActiveCaption() {
   const active = player?.getTextTracks().find(track => track.active)
-  if (!active) return null
-  return captionTracks.captionSources.get(player)?.get(active.id) ??
-    props.captions.find(caption => findMatchingTextTrack([active], caption)) ?? null
+  return active ? captionTracks.captionOfTrack(active) ?? null : null
 }
 
 /** @returns {string | null} the SABR server URL, which redirects can change */
@@ -2926,13 +2924,11 @@ function getPlayerHandoffState() {
   // autoplay through recovery unless the user canceled it.
   const pendingAutoplay = video.value?.autoplay === true &&
     video.value.played.length === 0 && !playbackState.initialAutoplayCanceled
-  const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
   return {
     // A source switch pauses the element while it loads, also one that then fails
     wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
-    // A source that failed before it loaded still has its caption to restore
-    captionIndex: captionIndex >= 0 ? captionIndex : playbackSource.getRestoreCaptionIndex(),
+    caption: playbackSource.getCaptionToRestore(),
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),
