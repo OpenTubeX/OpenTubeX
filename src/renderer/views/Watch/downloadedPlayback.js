@@ -339,11 +339,16 @@ export const downloadedPlaybackMethods = {
     if (!this.localFilePlayback) return
 
     this.onlinePlaybackChosen = true
-    const playbackPosition = this.getTimestamp()
+    const playbackPosition = this.getTimestamp() || this.oneTimeTimestamp
     if (this.restoreOnlinePlaybackSource()) {
       await this.replacePlaybackSourceRoute()
       return
     }
+
+    const state = this.$refs.player?.getPlayerHandoffState()
+    // The download's quality says nothing about the one to stream
+    if (state) this.setPlayerHandoffState({ ...state, videoQuality: this.currentVideoQuality })
+    this.preserveTitleOnNextReload = true
 
     const query = { ...this.tabRoute.query }
     delete query.downloadId

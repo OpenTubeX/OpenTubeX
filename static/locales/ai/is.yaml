@@ -3822,6 +3822,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Búa til flýtileið á skjáborði
+  Play File: 'Spila með {appName}'
+  Queue File: 'Bæta í biðröð {appName}'
 Older Version Changes:
   Title: "Breytingar úr eldri útgáfu"
   Message: "Breytingar sem þú gerðir í eldri útgáfu af OpenTubeX hafa verið færðar inn í safnið þitt."

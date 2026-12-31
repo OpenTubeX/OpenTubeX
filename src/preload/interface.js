@@ -892,8 +892,8 @@ export default {
     /** @param {string[]} ids the only files to still find then */
     keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
 
-    /** @returns {Promise<string[]>} the files in the queues of all profiles */
-    readQueued: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_QUEUED),
+    /** @returns {Promise<string[]>} the files in the queues of all profiles and the tabs of all windows */
+    readNeeded: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_NEEDED),
   },
 
   /**
@@ -1247,7 +1247,7 @@ export default {
   handleSyncServerOidcCallback: handler => subscribe(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, handler),
 
   /**
-   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string) => void} handler files instead of a URL when the system opens the app with them
+   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string | null) => void} handler files instead of a URL when the system opens the app with them
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {

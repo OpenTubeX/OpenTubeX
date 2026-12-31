@@ -4093,6 +4093,8 @@ Mobile Navigation:
   notes: "Notas"
 Installer:
   Create Desktop Shortcut: Skep ’n kortpad op die lessenaar
+  Play File: 'Speel met {appName}'
+  Queue File: 'Voeg by {appName}-tou'
 Invidious Fallback Warning: Hierdie versoek omseil u opgestelde Invidious-instansie en koppel direk aan YouTube, wat u IP-adres blootstel.
 Yattee Fallback Warning: Hierdie versoek omseil u opgestelde Yattee-bediener en koppel direk aan YouTube, wat u IP-adres blootstel.
 Automatically unloaded to free memory: Outomaties ontlaai om geheue vry te maak

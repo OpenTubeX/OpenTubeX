@@ -31,7 +31,7 @@ import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
  * @property {(id: string) => Promise<OpenLocalFile | null>} open null when the file is gone
  * @property {(ids: string[], kept: string[]) => Promise<void>} remember saves which files these are, for after a restart, without giving up those in `kept` for them
  * @property {(ids: string[]) => Promise<void>} keepOnly forgets all other saved files
- * @property {() => Promise<string[]>} [readQueued] the files in the queues of all profiles and the tabs of all windows, where this page doesn't know them
+ * @property {() => Promise<string[]>} [readNeeded] the files in the queues of all profiles and the tabs of all windows, where this page doesn't know them
  */
 
 const EXTENSIONS = [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS]
@@ -54,7 +54,7 @@ function createDesktopFiles() {
     },
     remember: localFiles.remember,
     keepOnly: localFiles.keepOnly,
-    readQueued: localFiles.readQueued,
+    readNeeded: localFiles.readNeeded,
   }
 }
 

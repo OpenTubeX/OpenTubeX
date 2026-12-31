@@ -3891,6 +3891,8 @@ Mobile Navigation:
   notes: "Notoj"
 Installer:
   Create Desktop Shortcut: Krei labortablan ligilon
+  Play File: 'Ludi per {appName}'
+  Queue File: 'Aldoni al la vico de {appName}'
 Invidious Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Invidious-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.
 Yattee Fallback Warning: Ĉi tiu peto preterpasas vian agorditan Yattee-servilon kaj konektiĝas rekte al YouTube, malkaŝante vian IP-adreson.
 Automatically unloaded to free memory: Aŭtomate malŝargita por liberigi memoron

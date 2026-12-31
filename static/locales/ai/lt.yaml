@@ -4290,6 +4290,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Sukurti darbalaukio nuorodą
+  Play File: 'Leisti su {appName}'
+  Queue File: 'Pridėti į {appName} eilę'
 Older Version Changes:
   Title: "Pakeitimai iš senesnės versijos"
   Message: "Senesnėje OpenTubeX versijoje atlikti pakeitimai pritaikyti jūsų bibliotekai."

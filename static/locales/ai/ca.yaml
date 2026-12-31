@@ -4433,6 +4433,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Crea una drecera a l’escriptori
+  Play File: 'Reprodueix amb {appName}'
+  Queue File: 'Afegeix a la cua de {appName}'
 Older Version Changes:
   Title: "Canvis d'una versió anterior"
   Message: "Els canvis que vau fer en una versió anterior d'OpenTubeX s'han aplicat a la vostra biblioteca."

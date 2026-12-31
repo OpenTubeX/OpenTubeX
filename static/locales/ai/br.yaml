@@ -3814,6 +3814,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Krouiñ ur verradenn war ar burev
+  Play File: 'Lenn gant {appName}'
+  Queue File: 'Ouzhpennañ da lost {appName}'
 Older Version Changes:
   Title: "Kemmoù eus ur stumm koshoc'h"
   Message: "Ar c'hemmoù graet ganeoc'h en ur stumm koshoc'h eus OpenTubeX a zo bet lakaet en ho levraoueg."

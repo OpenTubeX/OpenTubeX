@@ -3805,6 +3805,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Vytvoriť odkaz na pracovnej ploche
+  Play File: 'Prehrať pomocou {appName}'
+  Queue File: 'Pridať do poradia {appName}'
 Older Version Changes:
   Title: "Zmeny zo staršej verzie"
   Message: "Zmeny, ktoré ste urobili v staršej verzii OpenTubeX, boli použité vo vašej knižnici."

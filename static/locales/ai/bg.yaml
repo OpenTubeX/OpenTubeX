@@ -3830,6 +3830,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Създаване на пряк път на работния плот
+  Play File: 'Пускане с {appName}'
+  Queue File: 'Добавяне към опашката на {appName}'
 Older Version Changes:
   Title: "Промени от по-стара версия"
   Message: "Промените, които направихте в по-стара версия на OpenTubeX, бяха приложени към библиотеката ви."

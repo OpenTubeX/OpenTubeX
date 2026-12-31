@@ -4234,6 +4234,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Crear un acceso directo en el escritorio
+  Play File: 'Reproducir con {appName}'
+  Queue File: 'Agregar a la cola de {appName}'
 Older Version Changes:
   Title: "Cambios de una versión anterior"
   Message: "Los cambios que hiciste en una versión anterior de OpenTubeX se aplicaron a tu biblioteca."

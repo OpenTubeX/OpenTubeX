@@ -36,9 +36,9 @@
 !macroend
 
 !macro customHeader
+  !include "${BUILD_RESOURCES_DIR}\installer-file-types.nsh"
   !ifndef BUILD_UNINSTALLER
     !include "${BUILD_RESOURCES_DIR}\installer-translations.nsh"
-    !include "${BUILD_RESOURCES_DIR}\installer-file-types.nsh"
 
     # With a changeable installation directory, electron-builder keeps the
     # existing shortcuts only for runs with --updated, which only
@@ -123,12 +123,37 @@
 # Lists the app under "Open with", without taking over any file type.
 !define APPLICATION_REGISTRY_KEY "Software\Classes\Applications\${APP_EXECUTABLE_FILENAME}"
 
+# Entries in the file manager's context menu, which Windows shows for the file
+# type whichever app opens it. Windows 11 lists them under "Show more options".
+!macro WriteFileMenuEntry extension verb label arguments
+  !define /redef FILE_MENU_KEY "Software\Classes\SystemFileAssociations\.${extension}\shell\${PRODUCT_FILENAME}.${verb}"
+  WriteRegStr SHELL_CONTEXT "${FILE_MENU_KEY}" "MUIVerb" "${label}"
+  WriteRegStr SHELL_CONTEXT "${FILE_MENU_KEY}" "Icon" "$appExe,0"
+  WriteRegStr SHELL_CONTEXT "${FILE_MENU_KEY}" "MultiSelectModel" "Player"
+  WriteRegStr SHELL_CONTEXT "${FILE_MENU_KEY}\command" "" '"$appExe" ${arguments}"%1"'
+!macroend
+
+!macro WriteFileMenu extension
+  !insertmacro WriteFileMenuEntry "${extension}" "Play" "$(opentubexPlayFile)" ""
+  !insertmacro WriteFileMenuEntry "${extension}" "Queue" "$(opentubexQueueFile)" "--add-to-queue "
+!macroend
+
+!macro DeleteFileMenu extension
+  !define /redef FILE_MENU_KEY "Software\Classes\SystemFileAssociations\.${extension}"
+  DeleteRegKey SHELL_CONTEXT "${FILE_MENU_KEY}\shell\${PRODUCT_FILENAME}.Play"
+  DeleteRegKey SHELL_CONTEXT "${FILE_MENU_KEY}\shell\${PRODUCT_FILENAME}.Queue"
+  # Other apps can have entries there too.
+  DeleteRegKey /ifempty SHELL_CONTEXT "${FILE_MENU_KEY}\shell"
+  DeleteRegKey /ifempty SHELL_CONTEXT "${FILE_MENU_KEY}"
+!macroend
+
 !macro customInstall
   WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}" "FriendlyAppName" "${PRODUCT_NAME}"
   # Windows otherwise refuses to open more than 15 files at once.
   WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}\shell\open" "MultiSelectModel" "Player"
   WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}\shell\open\command" "" '"$appExe" "%1"'
   !insertmacro WriteSupportedFileTypes
+  !insertmacro ForEachFileType WriteFileMenu
   System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
 
   ${if} $preserveDesktopShortcut == "true"
@@ -138,6 +163,7 @@
 
 !macro customUnInstall
   DeleteRegKey SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}"
+  !insertmacro ForEachFileType DeleteFileMenu
   ${ifNot} ${isKeepShortcuts}
     !insertmacro CheckDesktopShortcut "$oldDesktopLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" $0
     ${if} $0 == "true"
