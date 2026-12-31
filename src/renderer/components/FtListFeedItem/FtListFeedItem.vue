@@ -1397,7 +1397,13 @@ const card = useTemplateRef('card')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
   openContextMenu, openOptionsMenu: openCardOptionsMenu, handleMenuKeydown,
-} = useCardContextMenu({ items: menuItems, title: () => props.data.title, thumbnailActions, beforeOpen: () => cancelThumbnailSwipe() })
+} = useCardContextMenu({
+  items: menuItems,
+  title: () => props.data.title,
+  thumbnailActions,
+  thumbnailButtonsHidden: useMobileThumbnailActions,
+  beforeOpen: () => cancelThumbnailSwipe(),
+})
 
 function openOptionsMenu() {
   openCardOptionsMenu(menuButton.value.$el.querySelector('button'))

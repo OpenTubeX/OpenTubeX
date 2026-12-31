@@ -1667,6 +1667,7 @@ const {
   sheetItems: sheetVideoContextMenuItems,
   title: () => displayTitle.value,
   thumbnailActions: mobileThumbnailActions,
+  thumbnailButtonsHidden: useMobileThumbnailActions,
   beforeOpen: () => cancelThumbnailSwipe(),
 })
 
