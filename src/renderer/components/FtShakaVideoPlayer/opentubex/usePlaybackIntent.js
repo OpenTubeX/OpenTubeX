@@ -17,6 +17,7 @@ const AUTOPLAY_PENDING_EVENTS = ['loadstart', 'emptied', 'loadedmetadata', 'load
 export function usePlaybackIntent({
   props,
   video,
+  playerPaused,
   shortsNavigationSuspended,
   playbackState,
   handlePause,
@@ -32,11 +33,19 @@ export function usePlaybackIntent({
       !playbackState.initialAutoplayCanceled && mediaElement.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA
   }
 
+  /** Has to run in the error event, as playerPaused learns of the pause by the media element right after it */
+  function handleMediaError() {
+    const mediaElement = video.value
+    playbackState.playingAtMediaError = !playerPaused.value ||
+      (mediaElement.autoplay && mediaElement.played.length === 0 && !playbackState.initialAutoplayCanceled)
+  }
+
   /**
-   * A video still waiting for autoplay counts as playing.
+   * A video still waiting for autoplay counts as playing, and so does one that only an error paused.
    * @param {HTMLVideoElement} mediaElement
    */
   function isPausedByUser(mediaElement) {
+    if (mediaElement.error && playbackState.playingAtMediaError) return false
     return mediaElement.paused && !isAwaitingAutoplay(mediaElement)
   }
 
@@ -66,14 +75,14 @@ export function usePlaybackIntent({
     if (isPlaybackIntended()) {
       pause()
     } else {
-      setFormatSwitchPaused(false)
+      setPauseRequested(false)
       playMedia(video.value)
     }
   }
 
   function pause() {
     playbackState.initialAutoplayCanceled = true
-    setFormatSwitchPaused(true)
+    setPauseRequested(true)
     // Pause When Muted pauses through here too, and only then takes over resuming.
     pauseWhenMuted.cancelResume()
     const videoElement = video.value
@@ -86,11 +95,13 @@ export function usePlaybackIntent({
   }
 
   /**
-   * Records a play or pause request while a format switch or a legacy quality
-   * selection loads, as they otherwise restore the state from before they started.
+   * Records a play or pause request that the media element can't follow. While a format switch
+   * or a legacy quality selection loads, they otherwise restore the state from before they started,
+   * and a failed element is already paused.
    * @param {boolean} paused
    */
-  function setFormatSwitchPaused(paused) {
+  function setPauseRequested(paused) {
+    playbackState.playingAtMediaError = !paused
     if (playbackState.selectionPlaybackState !== null) playbackState.selectionPlaybackState.wasPaused = paused
     if (playbackState.pendingFormatSwitchState === null) return
     playbackState.pendingFormatSwitchState.wasPaused = paused
@@ -113,17 +124,18 @@ export function usePlaybackIntent({
   }
 
   function play() {
-    setFormatSwitchPaused(false)
+    setPauseRequested(false)
     return video.value.play()
   }
 
   return {
+    handleMediaError,
     isPausedByUser,
     autoplayPending,
     updateAutoplayPending,
     togglePlayback,
     pause,
-    setFormatSwitchPaused,
+    setPauseRequested,
     formatSwitchEndsPaused,
     isPlaybackIntended,
     play,

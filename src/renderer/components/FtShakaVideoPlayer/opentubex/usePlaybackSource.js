@@ -55,7 +55,6 @@ export function usePlaybackSource({
   isLive,
   hasLoaded,
   hasPlaybackPosition,
-  playerPaused,
   showPoster,
   videoLayoutReady,
   getPlayer,
@@ -95,43 +94,62 @@ export function usePlaybackSource({
     return typeof value === 'boolean' ? value : null
   }
 
-  /** @type {number|null} */
-  let restoreCaptionIndex = props.playerHandoffState?.captionIndex ?? null
-  // An auto-translation picked in the menu, which isn't in props.captions and has to be added again
-  let restoreCaptionTranslation = null
+  /**
+   * The caption to show once the source loaded, or the text track of one that isn't in props.captions.
+   * Caption tracks are added in parallel, so the position of its track can change with each load.
+   * @type {{ id?: string | number, language: string, label: string | null } | null}
+   */
+  let restoreCaption = props.playerHandoffState?.caption ?? null
+
+  /** @returns {typeof restoreCaption} */
+  function getShownCaption() {
+    const activeTrack = getPlayer()?.getTextTracks().find(track => track.active)
+    return activeTrack ? captionTracks.captionOfTrack(activeTrack) ?? activeTrack : null
+  }
+
+  /** The shown caption, or the one that a source which hasn't loaded yet will show */
+  function getCaptionToRestore() {
+    return getShownCaption() ?? restoreCaption
+  }
+
+  /** Whether the viewer turned the captions off, which wins over the subtitle default, also in a replacement player */
+  let captionsTurnedOff = props.playerHandoffState?.captionsTurnedOff === true
+
+  function enablesCaptionsByDefault() {
+    // The channel's subtitles state is more specific than the global default, so it wins
+    return !captionsTurnedOff && (getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault)
+  }
+
+  /** @param {boolean} shown whether the viewer picked captions or turned them off */
+  function handleCaptionsPicked(shown) {
+    // The caption to restore must not replace the pick
+    forgetCaptionToRestore()
+    captionsTurnedOff = !shown
+  }
+
+  function forgetCaptionToRestore() {
+    restoreCaption = null
+  }
 
   /**
    * Hides the active caption before a source reload, as Shaka and the browser keep showing it, and
-   * remembers it, including a translation that the reload removes, for once the new source loaded.
+   * remembers it for once the new source loaded.
    * @returns {boolean} whether a caption was active
    */
   function holdActiveCaption() {
-    const textTracks = getPlayer().getTextTracks()
-    const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
-    if (activeCaptionIndex < 0) return false
+    const shownCaption = getShownCaption()
+    if (shownCaption === null) return false
 
-    const activeCaption = captionTracks.captionSources.get(getPlayer())?.get(textTracks[activeCaptionIndex].id)
-    restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
-      props.captionTranslations.some(caption => caption.id === activeCaption.id)
-      ? activeCaption
-      : null
-    restoreCaptionIndex = activeCaptionIndex
+    restoreCaption = shownCaption
     getPlayer().selectTextTrack(null, false)
     return true
   }
 
-  // The channel's subtitles state is more specific than the global default, so it wins
-  const enableSubtitlesInitially = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
-
-  // Caption tracks are added in parallel, so Shaka's track order can differ from props.captions.
-  // Remember the caption itself to find its track once they are loaded.
-  let initialCaption = null
   // Downloads can mount before their metadata brings the captions
   let mountedWithoutCaptions = props.captions.length === 0
 
-  if (restoreCaptionIndex === null && enableSubtitlesInitially && props.captions.length > 0) {
-    initialCaption = captionTracks.getCaptionToEnable()
-    restoreCaptionIndex = initialCaption ? props.captions.indexOf(initialCaption) : 0
+  if (restoreCaption === null && enablesCaptionsByDefault() && props.captions.length > 0) {
+    restoreCaption = captionTracks.getCaptionToEnable() ?? props.captions[0]
   }
 
   // The legacy formats that the player registers itself for iOS, and the streams
@@ -343,8 +361,7 @@ export function usePlaybackSource({
     // Later loads of this player, such as format switches, keep the viewer's choice.
     mountedWithoutCaptions = false
     const textTracks = getPlayer().getTextTracks()
-    const enableSubtitles = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
-    if (enableSubtitles && !textTracks.some(track => track.active)) {
+    if (enablesCaptionsByDefault() && !textTracks.some(track => track.active)) {
       const textTrack = findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ?? textTracks[0]
       if (textTrack) getPlayer().selectTextTrack(textTrack, false)
     }
@@ -473,7 +490,6 @@ export function usePlaybackSource({
       }
     }
 
-    // After the video's own captions, so that a restored caption index still matches the same track
     if (!isLive.value) {
       for (const caption of reloadedLocalCaptions) {
         try {
@@ -489,12 +505,15 @@ export function usePlaybackSource({
     }
 
     // Kept until restored, so a reload that replaces this one restores it instead
-    const translation = restoreCaptionTranslation
+    const captionId = restoreCaption?.id
+    // An auto-translation picked in the menu isn't in props.captions and has to be added again
+    const translation = captionId === undefined || props.captions.some(caption => caption.id === captionId)
+      ? undefined
+      : props.captionTranslations.find(caption => caption.id === captionId)
     let translationTrack = null
-    if (translation !== null && restoreCaptionIndex !== null && !isLive.value) {
+    if (translation && !isLive.value) {
       try {
-        // The source's captions can come with fresh URLs, such as after expired streams
-        translationTrack = await captionTracks.addCaptionTrack(props.captionTranslations.find(caption => caption.id === translation.id) ?? translation, loadedPlayer)
+        translationTrack = await captionTracks.addCaptionTrack(translation, loadedPlayer)
       } catch (error) {
         errors.handleError(error, 'addTextTrackAsync', translation)
       }
@@ -503,18 +522,20 @@ export function usePlaybackSource({
         return
       }
     }
-    restoreCaptionTranslation = null
 
     thumbnails.loadChapterThumbnails()
 
-    if (restoreCaptionIndex !== null) {
-      const index = restoreCaptionIndex
-      restoreCaptionIndex = null
+    if (restoreCaption !== null) {
+      const caption = restoreCaption
+      restoreCaption = null
 
       const textTracks = getPlayer().getTextTracks()
-      // A translation that could not be added again must not fall back to the index of another track
-      const textTrack = translation !== null ? translationTrack : findMatchingTextTrack(textTracks, initialCaption) ?? textTracks[index]
-      initialCaption = null
+      // A translation that could not be added again must not fall back to another track
+      const textTrack = translation
+        ? translationTrack
+        : findMatchingTextTrack(textTracks, caption) ??
+          findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ??
+          textTracks[0]
 
       if (textTrack) {
         getPlayer().selectTextTrack(textTrack, false)
@@ -524,7 +545,7 @@ export function usePlaybackSource({
       // but the subtitle default was decided while there were none.
       mountedWithoutCaptions = false
       const textTracks = getPlayer().getTextTracks()
-      if ((getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault) && !textTracks.some(track => track.active)) {
+      if (enablesCaptionsByDefault() && !textTracks.some(track => track.active)) {
         const textTrack = findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ?? textTracks[0]
         if (textTrack) getPlayer().selectTextTrack(textTrack, false)
       }
@@ -587,11 +608,19 @@ export function usePlaybackSource({
    */
   let undecodablePacketSkip = null
   /**
-   * Where the source reloads after the decoder rejected a packet, and whether it plays.
-   * @type {{ position: number, resume: boolean } | null}
+   * Where the source reloads after the decoder rejected a packet.
+   * @type {number | null}
    */
   let undecodablePacketRestart = null
   const undecodablePacketRestarts = ref(0)
+
+  /** @param {Event} event */
+  function handleMediaError(event) {
+    // Caption track elements fail inside the media element
+    if (event.target !== video.value) return
+    playbackIntent.handleMediaError()
+    skipUndecodablePacket(event)
+  }
 
   /**
    * A media element can't continue after its decoder rejects a packet, such as
@@ -604,8 +633,7 @@ export function usePlaybackSource({
    */
   function skipUndecodablePacket(event) {
     const mediaElement = video.value
-    if (event.target !== mediaElement || undecodablePacketRestart !== null ||
-      !isRejectedPacketError(mediaElement.error)) return
+    if (undecodablePacketRestart !== null || !isRejectedPacketError(mediaElement.error)) return
     event.stopImmediatePropagation()
     // The first load and format switches report the error, as their position
     // isn't where the packet failed
@@ -620,9 +648,7 @@ export function usePlaybackSource({
     }
 
     undecodablePacketSkip = skip
-    // The media element pauses before this event, which playerPaused only learns afterwards
-    const awaitingAutoplay = mediaElement.autoplay && mediaElement.played.length === 0 && !playbackState.initialAutoplayCanceled
-    undecodablePacketRestart = { position: skip.position, resume: !playerPaused.value || awaitingAutoplay }
+    undecodablePacketRestart = skip.position
     console.warn(`Restarting playback at ${skip.position.toFixed(2)}s after ${mediaElement.error.message}`)
     undecodablePacketRestarts.value++
   }
@@ -661,7 +687,7 @@ export function usePlaybackSource({
       // as there are no previous player settings to restore, we should treat it like this was the original format
       if (!hasLoaded.value && playbackState.pendingFormatSwitchState === null) {
         // A source that failed to load keeps the position it was loading from
-        const startTime = packetRestart?.position ??
+        const startTime = packetRestart ??
           (queuedSourceSwitch ? 0 : playbackState.sourceStartTime === undefined ? props.startTime : getCurrentTime())
         await unloadForFormatSwitch()
         if (!isCurrentFormatSwitch()) return
@@ -686,7 +712,7 @@ export function usePlaybackSource({
 
       const video_ = video.value
       const twitchSwitchStartTime = twitchLiveRewind.takeSwitchStartTime()
-      const switchStartTime = packetRestart?.position ?? twitchSwitchStartTime
+      const switchStartTime = packetRestart ?? twitchSwitchStartTime
       if (switchStartTime !== undefined) {
         // Seeks queued before the switch use the previous source's timeline
         playbackState.pendingMetadataSeek = null
@@ -708,13 +734,13 @@ export function usePlaybackSource({
         // replace it instead of being overwritten by a pre-switch snapshot.
         playbackSpeed.queuePlaybackRateRestore()
         // A new source, such as refreshed streams, can arrive before autoplay starts
-        // The media element paused for the rejected packet
-        const pausedByUser = packetRestart ? !packetRestart.resume : playbackIntent.isPausedByUser(video_)
+        const pausedByUser = playbackIntent.isPausedByUser(video_)
         playbackState.pendingFormatSwitchState = {
           oldFormat,
           wasPaused: pausedByUser,
-          // Pausing it during the switch only cancels autoplay, as the element is already paused
-          awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
+          // Pausing it during the switch only cancels autoplay, as the element is already paused.
+          // The pause of a failed element cancels it as well, without the viewer
+          awaitingAutoplay: !video_.error && video_.paused && !pausedByUser,
           // Twitch's live playlist and the broadcast's recording have different timelines
           playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
           // Only a DASH source has an ABR configuration to carry over, and not while nobody sees
@@ -741,8 +767,7 @@ export function usePlaybackSource({
         }
 
         if (!holdActiveCaption()) {
-          restoreCaptionTranslation = null
-          restoreCaptionIndex = null
+          forgetCaptionToRestore()
         }
 
         // Shaka clears its manifest before unload() finishes. A timeupdate can
@@ -886,8 +911,10 @@ export function usePlaybackSource({
   )
 
   return {
-    getRestoreCaptionIndex: () => restoreCaptionIndex,
-    setRestoreCaptionIndex: value => { restoreCaptionIndex = value },
+    getCaptionToRestore,
+    hasCaptionToRestore: () => restoreCaption !== null,
+    getCaptionsTurnedOff: () => captionsTurnedOff,
+    handleCaptionsPicked,
     holdActiveCaption,
     abortForegroundLoad: () => foregroundLoadAbortController?.abort(),
     loadPlaybackSource,
@@ -896,7 +923,7 @@ export function usePlaybackSource({
     handleLoaded,
     getFormatSwitchGeneration: () => formatSwitchGeneration,
     setRecoverySourceSwitch: value => { recoverySourceSwitch = value },
-    skipUndecodablePacket,
+    handleMediaError,
   }
 }
 
