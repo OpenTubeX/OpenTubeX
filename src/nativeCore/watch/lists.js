@@ -3,7 +3,6 @@
 // their cards look and act like those of every other list.
 import { effectScope, watch } from 'vue'
 import { formatEntry } from '../format/items.js'
-import store from '../../renderer/store/index'
 import { createList } from '../lists.js'
 import { resolveRoute } from './router.js'
 import { playlistListId } from './views/playlist.js'
@@ -49,7 +48,7 @@ export function createWatchLists(session) {
                 type: list.isUserPlaylist ? 'user' : '',
                 canReorder: list.canMoveVideos,
                 canRemove: list.isUserPlaylist,
-                rowActions: list.isUserPlaylist && !store.getters.getShowWatchPlaylistMenuButtons,
+                rowActions: true,
                 move(video, to) {
                   const moves = { up: list.moveVideoUp, down: list.moveVideoDown, top: list.moveVideoToTheTop, bottom: list.moveVideoToTheBottom }
                   moves[to](video.videoId, video.playlistItemId)

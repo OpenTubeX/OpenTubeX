@@ -1652,12 +1652,11 @@ const mobileThumbnailActions = computed(() => {
   return actions
 })
 
-// The bottom sheet leads with the thumbnail actions, so it leaves out list
-// actions that repeat them, such as moving a video in a user playlist.
-const sheetVideoContextMenuItems = computed(() => {
-  const thumbnailLabels = new Set(mobileThumbnailActions.value.map(action => action.label))
-  return videoContextMenuItems.value.filter(item => !props.rowMenuItems.includes(item) || !thumbnailLabels.has(item.label))
-})
+// The bottom sheet leads with the thumbnail actions, which already include
+// the row actions of user playlists that are available.
+const sheetVideoContextMenuItems = computed(() => props.playlistRowMenu
+  ? videoContextMenuItems.value.filter(item => !props.rowMenuItems.includes(item))
+  : videoContextMenuItems.value)
 
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
@@ -1726,7 +1725,8 @@ const {
 
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
-const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
+// Rows of the queue and playlist panels have their own button for this menu.
+const showVideoMenuButton = computed(() => props.appearance !== 'watchPlaylistItem' && store.getters.getShowVideoMenuButton)
 
 const videoMenuButton = useTemplateRef('videoMenuButton')
 
@@ -2786,7 +2786,7 @@ function openAddToPlaylistPrompt() {
   }
 }
 
-defineExpose({ openAddToPlaylistPrompt })
+defineExpose({ openAddToPlaylistPrompt, openOptionsMenu })
 
 // Descriptions are omitted from saved playlist entries.
 const addToPlaylistVideoData = computed(() => ({

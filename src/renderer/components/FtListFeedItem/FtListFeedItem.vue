@@ -389,7 +389,7 @@
         </div>
         <div class="buttonStack">
           <FtActionIconButton
-            v-if="store.getters.getShowVideoMenuButton"
+            v-if="showMenuButton"
             ref="menuButton"
             class="optionsButton"
             :title="t('Video.More Options')"
@@ -397,7 +397,7 @@
             theme="base-no-default"
             :size="16"
             :aria-expanded="false"
-            @click="openOptionsMenu"
+            @click="openOptionsMenu(menuButton.$el.querySelector('button'))"
           />
         </div>
       </div>
@@ -619,7 +619,7 @@ const props = defineProps({
     type: Number,
     default: null
   },
-  // Actions of the list that holds the item, such as the queue, which lead its menu.
+  // Actions of the playlist row that holds the item, which lead its menu.
   rowMenuItems: {
     type: Array,
     default: () => []
@@ -1121,8 +1121,6 @@ function openAddToPlaylistPrompt() {
   addToPlaylistItem.value?.run()
 }
 
-defineExpose({ openAddToPlaylistPrompt })
-
 /** @param {'move-video-up' | 'move-video-down' | 'move-video-to-the-top' | 'move-video-to-the-bottom' | 'remove-from-playlist'} event */
 function emitPlaylistEvent(event) {
   // The playlist saves the entry by the same address as the history.
@@ -1297,10 +1295,9 @@ const hideVideoItem = computed(() => {
 })
 
 const menuItems = computed(() => {
-  // The bottom sheet leads with the thumbnail actions, so it leaves out list
-  // actions that repeat them, such as moving the item in a user playlist.
-  const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
-  const items = props.rowMenuItems.filter(item => !thumbnailLabels.has(item.label))
+  // The bottom sheet leads with the thumbnail actions, which already include
+  // the row actions of user playlists that are available.
+  const items = useMobileThumbnailActions.value ? [] : [...props.rowMenuItems]
   if (items.length > 0) items.push({ type: 'separator' })
   items.push(...openElsewhereMenuItems(t, openElsewhere))
   if (canOpenInExternalPlayer.value) items.push({ ...externalPlayerItem.value, actionId: 'externalPlayer' })
@@ -1392,11 +1389,13 @@ const thumbnailActions = computed(() => {
   return actions
 })
 
+// Rows of the playlist panel have their own button for this menu.
+const showMenuButton = computed(() => props.appearance !== 'watchPlaylistItem' && store.getters.getShowVideoMenuButton)
 const menuButton = useTemplateRef('menuButton')
 const card = useTemplateRef('card')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
-  openContextMenu, openOptionsMenu: openCardOptionsMenu, handleMenuKeydown,
+  openContextMenu, openOptionsMenu, handleMenuKeydown,
 } = useCardContextMenu({
   items: menuItems,
   title: () => props.data.title,
@@ -1405,9 +1404,7 @@ const {
   beforeOpen: () => cancelThumbnailSwipe(),
 })
 
-function openOptionsMenu() {
-  openCardOptionsMenu(menuButton.value.$el.querySelector('button'))
-}
+defineExpose({ openAddToPlaylistPrompt, openOptionsMenu })
 
 /**
  * The swipe actions from the settings, like on YouTube videos. Live streams

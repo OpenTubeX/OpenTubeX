@@ -191,8 +191,7 @@ private fun Videos(ui: WatchUi, state: PlaylistState, list: ItemList, scroll: La
                 PanelVideoRow(
                     ui, list, item?.copy(position = index + 1), isFirst = index == 0 || isDragged, isLast = index == list.count - 1 || isDragged,
                     Modifier.then(if (isDragged) Modifier.shadow(8.dp, Otx.shapes.largeIncreased).background(Otx.colors.card, Otx.shapes.largeIncreased) else Modifier), isCurrent = isCurrent, thumbnailWidth = panelThumbnailWidth(isShort), look = if (isShort) CompactLook.Panel else CompactLook.Playlist,
-                    // Videos of the user's own playlists have more to do than others.
-                    showsMenu = showsMenus && item?.playlistItemId != null,
+                    showsMenu = showsMenus,
                     handle = {
                         if (!state.canReorder) return@PanelVideoRow RowMark(isCurrent, canMove = false)
                         val title = item?.title.orEmpty()

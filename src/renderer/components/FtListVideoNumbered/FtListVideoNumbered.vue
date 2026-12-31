@@ -57,7 +57,7 @@
         :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
         :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
         :playlist-row-menu="playlistRowMenu"
-        :row-menu-items="playlistItemContextMenuItems"
+        :row-menu-items="rowMenuItems"
         :can-move-video-up="canMoveVideoUp"
         :can-move-video-down="canMoveVideoDown"
         :can-remove-from-playlist="canRemoveFromPlaylist"
@@ -87,7 +87,7 @@
         :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
         :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
         :playlist-row-menu="playlistRowMenu"
-        :row-menu-items="playlistItemContextMenuItems"
+        :row-menu-items="rowMenuItems"
         :can-move-video-up="canMoveVideoUp"
         :can-move-video-down="canMoveVideoDown"
         :can-remove-from-playlist="canRemoveFromPlaylist"
@@ -99,15 +99,15 @@
         @remove-from-playlist="removeFromPlaylist"
       />
       <FtIconButton
-        v-if="showPlaylistItemMenu"
-        ref="playlistItemMenuButton"
+        v-if="showMenuButton"
+        ref="menuButton"
         class="playlistItemMenu"
         :title="t('Video.More Options')"
         theme="base-no-default"
         :size="18"
         :padding="touchLayout ? 15 : 6"
         :aria-expanded="false"
-        @click="openPlaylistItemMenu"
+        @click="listVideo.openOptionsMenu(menuButton.$el.querySelector('button'))"
       />
     </template>
   </div>
@@ -124,7 +124,6 @@ import { hasOpenPopup, observeNestedWindowedListItem, observeWindowedListItem } 
 import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { openButtonMenu } from '../../helpers/buttonMenu'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { getThumbnailListSizes } from '../../constants/thumbnailSize'
@@ -245,37 +244,22 @@ const downloadAvailable = computed(() => {
 
 const externalMediaItem = computed(() => isExternalMediaHistoryId(props.data.videoId) ? externalMediaHistoryItem(props.data) : null)
 const inUserPlaylist = props.playlistType === 'user'
-// Watch page rows keep their actions in a row menu instead of more thumbnail shortcuts.
+// Watch page rows keep their actions in the video's menu instead of more thumbnail shortcuts.
 const playlistRowMenu = inUserPlaylist && props.appearance === 'watchPlaylistItem'
-const showPlaylistItemMenu = computed(() => playlistRowMenu && store.getters.getShowWatchPlaylistMenuButtons)
+const showMenuButton = computed(() => props.appearance === 'watchPlaylistItem' && store.getters.getShowWatchPlaylistMenuButtons)
 const touchLayout = usePhoneLayout('(width <= 600px), (pointer: coarse)')
-const playlistItemMenuButton = useTemplateRef('playlistItemMenuButton')
+const menuButton = useTemplateRef('menuButton')
 const listVideo = useTemplateRef('listVideo')
-const playlistItemMenuItems = computed(() => [
-  ...(store.getters.getHidePlaylists
-    ? []
-    : [{ label: t('User Playlists.Add to Playlist'), icon: ['fac', 'playlist-add'], enabled: true, run: () => listVideo.value.openAddToPlaylistPrompt() }]),
-  { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: props.canMoveVideoUp, run: () => moveVideoUp(props.data.videoId, props.playlistItemId) },
-  { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: props.canMoveVideoDown, run: () => moveVideoDown(props.data.videoId, props.playlistItemId) },
-  { label: t('User Playlists.Remove from Playlist'), icon: ['fas', 'trash'], enabled: props.canRemoveFromPlaylist, run: () => removeFromPlaylist(props.data.videoId, props.playlistItemId) },
-])
-
-// Without the button, the video's own menu takes these actions.
-const playlistItemContextMenuItems = computed(() =>
-  playlistRowMenu && !showPlaylistItemMenu.value ? playlistItemMenuItems.value : [])
-
-function openPlaylistItemMenu() {
-  openButtonMenu(playlistItemMenuButton.value.$el.querySelector('button'), playlistItemMenuItems, props.data.title)
-}
-
-function closePlaylistItemMenu() {
-  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: playlistItemMenuItems }))
-}
-
-watch(visible, isVisible => {
-  if (!isVisible) closePlaylistItemMenu()
-})
-onBeforeUnmount(closePlaylistItemMenu)
+const rowMenuItems = computed(() => !playlistRowMenu
+  ? []
+  : [
+      ...(store.getters.getHidePlaylists
+        ? []
+        : [{ label: t('User Playlists.Add to Playlist'), icon: ['fac', 'playlist-add'], enabled: true, run: () => listVideo.value.openAddToPlaylistPrompt() }]),
+      { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: props.canMoveVideoUp, run: () => moveVideoUp(props.data.videoId, props.playlistItemId) },
+      { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: props.canMoveVideoDown, run: () => moveVideoDown(props.data.videoId, props.playlistItemId) },
+      { label: t('User Playlists.Remove from Playlist'), icon: ['fas', 'trash'], enabled: props.canRemoveFromPlaylist, run: () => removeFromPlaylist(props.data.videoId, props.playlistItemId) },
+    ])
 
 // The list drags its rows with useGridReorder; rows only take keyboard moves here.
 const canBecomeDraggable = computed(() => inUserPlaylist && props.isSortOrderCustom && (props.canMoveVideoUp || props.canMoveVideoDown))
