@@ -103,7 +103,10 @@
             role="group"
             :aria-label="t('Stats.Period chart aria', { period: rangeLabel })"
           >
-            <div class="lineChartPlot">
+            <div
+              class="lineChartPlot"
+              data-arrow-key-group
+            >
               <svg
                 viewBox="0 0 700 220"
                 preserveAspectRatio="none"

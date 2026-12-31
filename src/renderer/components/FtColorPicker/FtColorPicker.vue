@@ -242,6 +242,7 @@ import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewport
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { clipboard } from '../../platform/clipboard'
+import store from '../../store/index'
 
 const props = defineProps({
   modelValue: {
@@ -474,6 +475,8 @@ function cancelSaturationValue() {
 }
 
 function adjustSaturationValue(event) {
+  // A TV remote moves past the area until it is selected, see gamepadNavigation.js.
+  if (event.isTrusted && store.getters.getTelevision) return
   const step = event.shiftKey ? 10 : 1
   if (event.key === 'ArrowLeft') saturation.value = clamp(saturation.value - step, 0, 100)
   else if (event.key === 'ArrowRight') saturation.value = clamp(saturation.value + step, 0, 100)
@@ -905,12 +908,25 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+/* A gamepad or TV remote moves what it selected until it lets go of it again. */
+.saturationValue[data-gamepad-active='true'] .saturationValueThumb {
+  inline-size: 20px;
+  block-size: 20px;
+  box-shadow: 0 0 0 1px #000, 0 0 0 4px var(--primary-color);
+}
+
 .sliderField {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 8px;
   font-size: 0.82rem;
+}
+
+.sliderField:has(input[data-gamepad-active='true']) {
+  border-radius: var(--shape-corner-extra-small);
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
 }
 
 .sliderField input[type='range'] {

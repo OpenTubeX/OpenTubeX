@@ -153,6 +153,7 @@
             v-else
             class="calendarGrid"
             role="grid"
+            data-arrow-key-group
             :aria-labelledby="`${id}-title`"
             @keydown="handleGridKeydown"
           >
@@ -233,6 +234,8 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
+import { gamepadInputLast } from '../../helpers/gamepadInput'
+import store from '../../store/index'
 import { firstDayOfWeek } from './calendar'
 import { parseHistoryDate as parseDateKey } from '../../helpers/historyBrowse'
 
@@ -503,6 +506,10 @@ function handleGridKeydown(event) {
     next = moveInMonth(date, new Date(date.getFullYear(), date.getMonth() + offset, 1))
   }
   if (next === null) return
+  // A TV remote or gamepad has no Tab key to leave the days with, so up and
+  // down move on to the buttons around them at the ends of the month.
+  if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && (store.getters.getTelevision || gamepadInputLast.value) &&
+    (next.getMonth() !== date.getMonth() || isOutOfRange(toDateKey(next)))) return
   event.preventDefault()
   showMonth(next)
 }

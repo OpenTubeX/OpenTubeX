@@ -854,6 +854,8 @@ async function positionSubmenu(eventOrContainer) {
     ? eventOrContainer
     : eventOrContainer.currentTarget
   const submenu = container.querySelector(':scope > .submenu')
+  // Narrow windows show it below its entry instead, where its rows keep their order.
+  if (getComputedStyle(submenu).position === 'static') return
   const request = openRequest
   const opensAtStart = submenusOpenStart.value
   // Fly-outs follow the pointer's side, physically in both text directions.
@@ -909,6 +911,7 @@ function positionOpenSubmenu() {
 /**
  * Entries with their own action run it, like the download entry opening the
  * download prompt. Touch has no hover, so a tap opens their submenu instead.
+ * Keys and gamepads, whose clicks have no count, move into the submenu.
  * @param {object} item
  * @param {MouseEvent} event
  */
@@ -917,7 +920,15 @@ function openSubmenuOrRun(item, event) {
     execute(item)
     return
   }
-  event.currentTarget.focus()
+  if (event.detail === 0) focusSubmenu(event.currentTarget)
+  else event.currentTarget.focus()
+}
+
+/** @param {HTMLElement} opener The entry that shows the submenu */
+function focusSubmenu(opener) {
+  const submenu = opener.parentElement.querySelector(':scope > .submenu')
+  const target = submenu.querySelector('button[data-near-anchor]:enabled') ?? submenu.querySelector('button:enabled')
+  target?.focus()
 }
 
 async function execute(item) {
@@ -1011,9 +1022,7 @@ function handleKeydown(event) {
     return
   }
   if (forward && menuRef.value?.contains(focused) && focused.getAttribute('aria-haspopup') === 'menu') {
-    const submenuEl = focused.parentElement.querySelector('.submenu')
-    const targetButton = submenuEl?.querySelector('button[data-near-anchor]:enabled')
-    ;(targetButton ?? submenuEl?.querySelector('button:enabled'))?.focus()
+    focusSubmenu(focused)
     return
   }
   const row = focused?.closest('.tabQuickActions, .tabColorPalette')
