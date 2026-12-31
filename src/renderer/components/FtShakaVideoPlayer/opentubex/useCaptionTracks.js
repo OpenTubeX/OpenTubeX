@@ -60,6 +60,18 @@ function revokeTrackUrlOnceRead(element, url) {
 }
 
 /**
+ * Waits for what a track element is loading, whose event would otherwise
+ * look like the one of the address that replaces it, and revoke that too early.
+ * @param {HTMLTrackElement} element
+ */
+async function finishLoading(element) {
+  if (element.readyState !== HTMLTrackElement.LOADING) return
+  await new Promise(resolve => {
+    for (const type of ['load', 'error']) element.addEventListener(type, resolve, { once: true })
+  })
+}
+
+/**
  * Loads the captions of a native track once it is shown, again after an
  * attempt failed, until the track is removed.
  * @param {HTMLTrackElement} element
@@ -86,6 +98,7 @@ function loadNativeTrackWhenShown(element, getText, errorMessage) {
     changedWhileLoading = false
     try {
       const text = await getText()
+      await finishLoading(element)
       // Another source loaded meanwhile. A removed track never reads the address, which would then stay.
       if (!element.isConnected) {
         textTracks.removeEventListener('change', load)
