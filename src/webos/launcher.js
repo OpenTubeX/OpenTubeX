@@ -4,6 +4,12 @@
 import { callService } from './serviceBus.js'
 
 const START_TIMEOUT_MS = 20000
+const BACK = 461
+
+// webOS leaves Back to the app (disableBackHistoryAPI in _scripts/webos/package.mjs).
+addEventListener('keydown', event => {
+  if (event.keyCode === BACK) window.webOSSystem.platformBack()
+})
 
 function fail(reason) {
   clearTimeout(timeout)

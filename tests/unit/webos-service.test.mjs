@@ -122,6 +122,7 @@ test('the service only serves the app\'s own files', async () => {
 test('the service refuses other websites', async () => {
   // A website that points its own name at 127.0.0.1
   assert.equal((await ask('/', { headers: { host: `example.com:${port}` } })).status, 403)
+  assert.equal((await ask('/')).headers['content-security-policy'], "frame-ancestors 'self'")
   assert.equal((await ask('/youtube/www.youtube.com/', { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403)
   assert.equal((await ask('/youtube/www.youtube.com/', { method: 'DELETE' })).status, 405)
   assert.equal(received.length, 0)

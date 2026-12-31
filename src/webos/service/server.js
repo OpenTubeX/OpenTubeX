@@ -55,6 +55,8 @@ export function createAppServer(root) {
       'Content-Length': info.size,
       'Cache-Control': HASHED_NAME.test(file) ? 'max-age=31536000, immutable' : 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      // Only frame.html may put the app in a frame.
+      'Content-Security-Policy': "frame-ancestors 'self'",
     })
     if (request.method === 'HEAD') response.end()
     else createReadStream(file).on('error', () => response.destroy()).pipe(response)

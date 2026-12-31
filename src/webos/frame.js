@@ -1,7 +1,8 @@
 // Shows the web app enlarged. At the TV's 1920 × 1080 its text is too small to
 // read from a sofa, and webOS stretches the finished picture of its own
-// 1280 × 720 mode, which blurs it. Zooming the frame lays the app out at that
-// size and still draws every pixel of the screen.
+// 1280 × 720 mode, which blurs it. Scaling the frame lays the app out at that
+// size and still draws every pixel of the screen. CSS zoom wouldn't do, because
+// Chromium 120 on webOS 25 doesn't apply a frame's zoom to the page inside it.
 import { callService } from './serviceBus.js'
 
 const LAYOUT_WIDTH = 1280
@@ -9,10 +10,10 @@ const LAYOUT_WIDTH = 1280
 const frame = document.querySelector('iframe')
 
 function fit() {
-  const zoom = innerWidth / LAYOUT_WIDTH
-  frame.style.zoom = String(zoom)
+  const scale = innerWidth / LAYOUT_WIDTH
+  frame.style.transform = `scale(${scale})`
   frame.style.width = `${LAYOUT_WIDTH}px`
-  frame.style.height = `${innerHeight / zoom}px`
+  frame.style.height = `${innerHeight / scale}px`
 }
 fit()
 addEventListener('resize', fit)
