@@ -60,10 +60,18 @@ export function useHomeYouTubeRecommendations(active) {
       : hasTooFewViews(video, store.getters.getRecommendationMinimumViews)
   }
 
+  /** The channels whose members-only videos are shown, matched by name too for the tiles without a channel ID. */
+  const membersOnlyChannels = computed(() => {
+    const ids = store.getters.getMembersOnlyChannelIdSet
+    const channels = store.getters.getSubscribedChannelsById
+    return { ids, names: new Set([...ids].map(id => channels.get(id)?.name).filter(Boolean)) }
+  })
+
   // Shorts have their own feeds; this grid keeps to regular videos.
   const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
     !(hideMusic.value && (video.isMusic || liveMusicIds.value.has(video.videoId))) &&
     !isHiddenBySubscriptionOrViews(video) &&
+    !(video.isMembersOnly && !isFromSubscribedChannel(video, membersOnlyChannels.value)) &&
     (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,
