@@ -150,7 +150,11 @@ test('playlist row menu adds, moves and removes videos while thumbnail shortcuts
   await expectContainedActions()
   // One-tap removal takes the place of Add to Playlist, which moves to the row menu.
   await expect(item.locator('.addToPlaylistIcon, .upArrowIcon, .downArrowIcon')).toHaveCount(0)
+  // The row has a single menu button, which opens the video's own menu with the row actions.
+  await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', true))
+  await expect(item.getByRole('button', { name: 'More options', exact: true })).toHaveCount(1)
   await item.locator('.playlistItemMenu button').click()
+  await expect(page.getByRole('menuitem', { name: 'Play Next', exact: true })).toBeVisible()
   await page.getByRole('menuitem', { name: /^Add to playlist$/i }).click()
   const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your video to', exact: true })
   await expect(prompt.locator('.videoSummaryTitle')).toHaveText('Playlist video 2')

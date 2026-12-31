@@ -41,7 +41,7 @@
  * @property {string} [sortOrder]
  * @property {boolean} [canReorder]
  * @property {boolean} [canRemove]
- * @property {boolean} [rowActions] whether the menu that a mouse opens has the actions of the row, which has no button for them
+ * @property {boolean} [rowActions] whether the menu that a mouse opens leads with the actions of the row
  * @property {(entry: any, to: 'up' | 'down' | 'top' | 'bottom') => void} [move]
  * @property {(entry: any) => void} [remove]
  */

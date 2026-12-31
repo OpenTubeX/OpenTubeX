@@ -193,6 +193,14 @@ function playlistRowItems(data, context, { index, count }) {
   }
 }
 
+/**
+ * What leads the menu that a mouse opens in lists that ask for it. The sheet has these as buttons already.
+ * @param {ItemContext} context @param {MenuItem[]} saving @param {MenuItem[]} actions @returns {MenuItem[]}
+ */
+function leadingRowActions({ playlist }, saving, actions) {
+  return playlist?.type === 'user' && playlist.rowActions ? [...saving.filter(item => item.id === 'addToPlaylist'), ...actions] : []
+}
+
 /** One entry stays as it is, several share a submenu. @param {string} label @param {any} icon @param {MenuItem[]} items @returns {MenuItem[]} */
 function grouped(label, icon, items) {
   return items.length > 1 ? [{ label, icon, submenu: items }] : items
@@ -230,7 +238,7 @@ function videoMenu(video, context, place) {
   /** @type {MenuItem[]} */
   const items = [
     ...context.rowMenu?.(video) ?? [],
-    ...(context.playlist?.rowActions ? [...saving.filter(item => item.id === 'addToPlaylist'), ...row.actions] : []),
+    ...leadingRowActions(context, saving, row.actions),
     SEPARATOR, ...openItems(route, page), SEPARATOR,
   ]
   if (!upcoming && video.isShort !== true) {
@@ -388,10 +396,15 @@ function mediaMenu(item, data, context, place) {
   const history = historyId === null ? undefined : getters.getHistoryCacheById[historyId]
   const watched = !item.isLive && isWatched(historyId)
   const row = playlistRowItems(data, context, place)
+  const saving = savingItems(mediaPlaylistEntry(item, avatar), image)
   const queueVideo = supportsYtDlp && historyId !== null ? { ...mediaQueueVideo(item), ...queuedFrom(context.playlist, data.playlistItemId) } : null
 
   /** @type {MenuItem[]} */
-  const items = [...context.rowMenu?.(data) ?? [], SEPARATOR, ...openItems(route, page), SEPARATOR]
+  const items = [
+    ...context.rowMenu?.(data) ?? [],
+    ...leadingRowActions(context, saving, row.actions),
+    SEPARATOR, ...openItems(route, page), SEPARATOR,
+  ]
   if (queueVideo) {
     items.push(
       { id: 'playNext', label: t('Video.Play Next'), icon: ['fas', 'play-next'], quickAction: true, run: () => addToQueue(queueVideo, true, image) },
@@ -485,7 +498,7 @@ function mediaMenu(item, data, context, place) {
   return {
     title: item.title,
     thumbnail: image,
-    actions: [...backgroundTabItem(route, page), ...savingItems(mediaPlaylistEntry(item, avatar), image), ...row.actions],
+    actions: [...backgroundTabItem(route, page), ...saving, ...row.actions],
     items,
   }
 }

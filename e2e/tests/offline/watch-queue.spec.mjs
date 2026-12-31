@@ -170,8 +170,10 @@ test('manages the queue from video menus and the watch sidebar', { tag: '@scale'
   await expect(thirdReorderButton).toBeFocused()
   await expect(moveStatus).toHaveText('Moved Queue video three to position 3 of 3.')
 
-  // The item menu offers the same moves without dragging.
+  // The item's single menu button offers the same moves without dragging, along with the video's own actions.
+  await page.evaluate(() => window.$store.dispatch('updateShowVideoMenuButton', true))
   await queueItem('Queue video three').getByRole('button', { name: 'More options', exact: true }).click()
+  await expect(page.getByRole('menuitem', { name: 'Play Next', exact: true })).toBeVisible()
   await expect(page.getByRole('menuitem', { name: /^Move video down$/i })).toBeDisabled()
   await page.getByRole('menuitem', { name: /^Move video up$/i }).click()
   await expect(queue.locator('.queueItem h3')).toHaveText([
