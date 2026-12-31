@@ -48,9 +48,15 @@ test('the window Android shows before the app starts follows a fixed theme and t
       await browser.close()
     }
   }
-  // The theme that StartupBackground saved for the next launch
+  // The theme that StartupBackground saved for the next launch, or null while
+  // Android is still writing the file, which a fresh install doesn't have yet.
   const savedTheme = () => {
-    const preferences = adb('shell', 'run-as', app, 'cat', 'shared_prefs/startup-background.xml')
+    let preferences
+    try {
+      preferences = adb('shell', 'run-as', app, 'cat', 'shared_prefs/startup-background.xml')
+    } catch {
+      return null
+    }
     if (preferences.includes('name="followSystem" value="true"')) return 'system'
     return (preferences.match(/name="fixed" value="(-?\d+)"/)[1] & 0xff) < 0x80 ? 'dark' : 'light'
   }
