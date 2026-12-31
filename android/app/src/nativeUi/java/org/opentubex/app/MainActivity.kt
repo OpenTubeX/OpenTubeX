@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity(), ShownActivity {
                 Core.awaitReady()
                 withContext(Dispatchers.Default) { updateShortcuts(this@MainActivity) }
             }
-            SaveStartupBackground()
+            SaveThemeColors()
             TvScreenMargin(isTelevision)
             PrivateInput { ShellRoot(onRetry = { CoreHost.retry(this@MainActivity) }) }
         }
@@ -172,13 +172,16 @@ class MainActivity : AppCompatActivity(), ShownActivity {
 
     /** The next start shows the theme's background before anything can draw, also when the system has changed its color scheme until then. */
     @Composable
-    private fun SaveStartupBackground() {
+    private fun SaveThemeColors() {
         val color = Otx.colors.background.toArgb()
         val backgrounds = Themes.backgrounds
+        val accents = Themes.accents
         val followsSystem = Themes.followsSystem
         val state by Core.state.collectAsState()
         if (state !is Core.State.Ready) return
         LaunchedEffect(color) { StartupBackground.apply(window, color) }
+        // For notifications, which also show while no interface runs
+        if (accents != null) LaunchedEffect(accents) { ThemeAccent.save(this@MainActivity, accents.first.toArgb(), accents.second.toArgb()) }
         if (backgrounds != null) LaunchedEffect(backgrounds, followsSystem) {
             val (light, dark) = backgrounds
             if (!followsSystem) return@LaunchedEffect StartupBackground.save(this@MainActivity, light.toArgb(), false)

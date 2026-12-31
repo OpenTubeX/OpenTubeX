@@ -348,6 +348,7 @@ dependencies {
     implementation "androidx.biometric:biometric:1.4.0"
     implementation "androidx.coordinatorlayout:coordinatorlayout:${rootProject.ext.androidxCoordinatorLayoutVersion}"
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
+    implementation "androidx.core:core:${rootProject.ext.androidxCoreVersion}"
     implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
     implementation "androidx.webkit:webkit:${rootProject.ext.androidxWebkitVersion}"
     implementation "androidx.work:work-runtime:${rootProject.ext.androidxWorkVersion}"

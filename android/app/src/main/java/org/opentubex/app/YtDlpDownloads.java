@@ -65,8 +65,9 @@ final class YtDlpDownloads {
     private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
+    static final String TWITCH_CHAT_STEP = "OpenTubeXTwitchChat";
     /** The post-processors that ask servers for chats, captions and segments */
-    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation", "SponsorBlock");
+    private static final List<String> NETWORK_STEPS = asList(TWITCH_CHAT_STEP, "OpenTubeXCaptionTranslation", "SponsorBlock");
     static final long STOP_UNANSWERED_MS = 10_000;
     private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
@@ -94,6 +95,8 @@ final class YtDlpDownloads {
     private final LinkedHashMap<Long, ArrayDeque<String>> logs = new LinkedHashMap<>();
     // Downloads whose throttled progress waits for a delayed publish
     private final Set<Long> pendingPublishes = new HashSet<>();
+    /** The active downloads when the user swiped their notification away, guarded by this lock. Later ones show it again. */
+    final Set<Long> dismissed = new HashSet<>();
     private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
         java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private long counter;
@@ -305,6 +308,8 @@ final class YtDlpDownloads {
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
         records.put(id, record);
         publish(record);
+        // The worker can have noticed a dismissal only now, which was before this download
+        dismissed.remove(id);
         save();
         refreshWaiting();
         wake();
@@ -1101,7 +1106,7 @@ final class YtDlpDownloads {
         return effectiveEnd - effectiveStart;
     }
 
-    private static Object formatDownloadEta(double seconds) {
+    static Object formatDownloadEta(double seconds) {
         if (!Double.isFinite(seconds) || seconds < 0) return JSONObject.NULL;
         long total = Math.round(seconds);
         long hours = total / 3600;
@@ -1398,7 +1403,7 @@ final class YtDlpDownloads {
         if (discarded != null) STAGING_CLEANUP.execute(() -> YtDlpFiles.deleteTree(discarded));
     }
 
-    private List<Long> activeIds() {
+    synchronized List<Long> activeIds() {
         List<Long> ids = new ArrayList<>();
         for (Map.Entry<Long, JSONObject> entry : records.entrySet()) {
             if (ACTIVE.contains(entry.getValue().optString("status"))) ids.add(entry.getKey());
@@ -1643,6 +1648,8 @@ final class YtDlpDownloads {
     }
 
     private void publish(JSONObject record) throws Exception {
+        // Trying it again counts as a later download
+        if (!ACTIVE.contains(record.optString("status"))) dismissed.remove(record.optLong("id"));
         if (listeners.isEmpty()) return;
         JSONObject copy = snapshot(record);
         for (Consumer<JSONObject> listener : listeners) listener.accept(copy);

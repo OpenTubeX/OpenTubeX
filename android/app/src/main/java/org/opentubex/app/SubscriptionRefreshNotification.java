@@ -4,10 +4,7 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Build;
-
-import androidx.annotation.RequiresApi;
 
 final class SubscriptionRefreshNotification {
     static final String CHANNEL_ID = OpenTubeXNotificationChannels.SUBSCRIPTION_REFRESH_ID;
@@ -23,6 +20,7 @@ final class SubscriptionRefreshNotification {
             OpenTubeXNotificationChannels.createAll(context);
             channelsCreated = true;
         }
+        int accent = ThemeAccent.get(context);
         Notification.Builder builder = new Notification.Builder(context, CHANNEL_ID);
 
         Intent openApp = new Intent(context, MainActivity.class)
@@ -45,6 +43,7 @@ final class SubscriptionRefreshNotification {
 
         builder
             .setSmallIcon(R.drawable.ic_stat_opentubex)
+            .setColor(accent)
             .setContentTitle(title)
             .setContentText(progress + "%")
             .setCategory(Notification.CATEGORY_PROGRESS)
@@ -55,21 +54,13 @@ final class SubscriptionRefreshNotification {
             .setShowWhen(false);
 
         if (Build.VERSION.SDK_INT >= 36) {
-            applyProgressStyle(builder, progress);
+            // Android draws the bar in the system's color unless its segment has one
+            builder.setStyle(new Notification.ProgressStyle().setProgress(progress)
+                .addProgressSegment(new Notification.ProgressStyle.Segment(100).setColor(accent)));
         } else {
             builder.setProgress(100, progress, false);
         }
 
         return builder.build();
-    }
-
-    @RequiresApi(36)
-    private static void applyProgressStyle(Notification.Builder builder, int progress) {
-        Notification.ProgressStyle style = new Notification.ProgressStyle()
-            .setProgress(progress)
-            .addProgressSegment(
-                new Notification.ProgressStyle.Segment(100).setColor(Color.rgb(239, 83, 80))
-            );
-        builder.setStyle(style);
     }
 }

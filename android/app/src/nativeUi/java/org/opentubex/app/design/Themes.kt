@@ -99,6 +99,9 @@ object Themes {
     /** The backgrounds in both color schemes of the system, light and dark, which previews do not change. */
     internal val backgrounds: Pair<Color, Color>? get() = selection?.run { light.colors.background to dark.colors.background }
 
+    /** The primary colors in both color schemes of the system, light and dark, which previews do not change. */
+    internal val accents: Pair<Color, Color>? get() = selection?.run { light.colors.primary to dark.colors.primary }
+
     /** Whether a color is being picked, so changes show at once instead of as a reveal. */
     internal val isPreviewing: Boolean get() = previewed != null
 

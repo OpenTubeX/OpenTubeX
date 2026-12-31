@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Capacitor } from '@capacitor/core'
 
 import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
-import { blendHexColors } from '../../customTheme.js'
+import { blendHexColors, cssColorToHex } from '../../customTheme.js'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
 import {
   androidDynamicColors,
@@ -13,7 +13,7 @@ import {
   isMaterialThemeLoaded,
   onAndroidDynamicColorsChanged
 } from '../helpers/dynamicColors'
-import { setAndroidSystemBarsBackground, setSystemBarIcons } from '../helpers/androidUi'
+import { setAndroidSystemBarsBackground, setAndroidThemeAccent, setSystemBarIcons } from '../helpers/androidUi'
 import {
   applyThemeToDocument,
   getThemeBackground,
@@ -55,6 +55,8 @@ export function useAppTheme({ store }) {
       const theme = getShownTheme()
       if (MATERIAL_THEME_VALUES.includes(theme) ||
         (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
+      // The theme of the other color scheme can follow the wallpaper as well.
+      else cacheNextStartupAppearance()
     }
     onMounted(() => {
       whenStartupSplashHidden(async () => {
@@ -240,11 +242,13 @@ export function useAppTheme({ store }) {
       )
       return { background, dark: calculateColorLuminance(background) !== '#000000', primary }
     }
-    cacheStartupAppearance({
-      light: appearance(false),
-      dark: appearance(true),
-      hideSplash: store.getters.getHideStartupSplash
-    })
+    const light = appearance(false)
+    const dark = appearance(true)
+    cacheStartupAppearance({ light, dark, hideSplash: store.getters.getHideStartupSplash })
+    const accents = [light, dark].map(({ primary }) => cssColorToHex(primary))
+    if (accents.every(accent => accent !== null)) {
+      setAndroidThemeAccent(...accents).catch(error => console.error('Failed to save the theme accent:', error))
+    }
   }
 
   function updateSystemBarsStyle() {

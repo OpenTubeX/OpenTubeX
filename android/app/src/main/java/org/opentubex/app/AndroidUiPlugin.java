@@ -458,6 +458,17 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setThemeAccent(PluginCall call) {
+        try {
+            ThemeAccent.save(getContext(), com.getcapacitor.util.WebColor.parseColor(call.getString("light", "")),
+                com.getcapacitor.util.WebColor.parseColor(call.getString("dark", "")));
+            call.resolve();
+        } catch (IllegalArgumentException error) {
+            call.reject("Invalid theme accent color", error);
+        }
+    }
+
+    @PluginMethod
     public void isLauncherReturnInProgress(PluginCall call) {
         call.resolve(new JSObject().put("inProgress", LauncherActivity.isReturningToApp()));
     }
