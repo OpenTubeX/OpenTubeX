@@ -110,6 +110,16 @@ test('reads the length and cover of video podcast episodes', () => {
   assert.deepEqual([items[0].duration, items[0].thumbnail], [2530, 'https://feed.example.test/cover.jpg'])
 })
 
+test('reads dates with the name of a time zone, unless it names several', () => {
+  const dates = ['Wed, 30 Dec 2026 10:00:00 CET', 'Wed, 01 Jul 2026 10:00:00 CEST', 'Wed, 30 Dec 2026 10:00:00 JST', 'Wed, 30 Dec 2026 10:00:00 EST', 'Wed, 30 Dec 2026 10:00:00 IST']
+  const { items } = parseRssFeed(`<rss version="2.0"><channel><title>Dates</title>${dates.map((date, index) => `
+    <item><title>${index}</title><link>https://feed.example.test/${index}</link><pubDate>${date}</pubDate></item>`).join('')}
+  </channel></rss>`, FEED_URL)
+  assert.deepEqual(dates.map((_, index) => items.find(item => item.title === String(index)).published), [
+    Date.UTC(2026, 11, 30, 9), Date.UTC(2026, 6, 1, 8), Date.UTC(2026, 11, 30, 1), Date.UTC(2026, 11, 30, 15), null
+  ])
+})
+
 test('reads feeds with HTML entities and bare ampersands', () => {
   const { title, items } = parseRssFeed(`<?xml version="1.0"?>
 <rss version="2.0"><channel>

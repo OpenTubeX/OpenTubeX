@@ -122,7 +122,7 @@ async function createMainTranslator() {
         if (selectedMessage == null) continue
 
         return Object.entries(parameters).reduce(
-          (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+          (text, [name, value]) => text.replaceAll(`{${name}}`, () => String(value)),
           selectedMessage
         )
       }

@@ -22,11 +22,13 @@ function createStore(channels, excluded = []) {
       settings: { syncServerSettingsExcluded: excluded, ...SYNC_OPTIONS },
       utils: { customThemes: [] },
     },
-    dispatch: async (action, { channelId, settings, fromSync, updatedAt }) => {
+    dispatch: async (action, { updates, fromSync }) => {
       assert.equal(fromSync, true)
-      assert.equal(action, 'updateChannelSettings')
-      for (const profile of profiles) {
-        Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      assert.equal(action, 'batchUpdateChannelSettings')
+      for (const { channelId, settings, updatedAt } of updates) {
+        for (const profile of profiles) {
+          Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+        }
       }
       return true
     },
@@ -357,14 +359,6 @@ test('a failed channel write cannot advance the saved edit timestamp', async () 
   assert.equal(persistedChannel.dailyVideoLimit, 2)
   assert.ok(persistedChannel.subscriptionSettingsUpdatedAt > 100)
   assert.deepEqual(module.state.profileList[0].subscriptions[0], persistedChannel)
-  assert.equal(await module.actions.updateChannelSettings(actionContext, { channelId: 'channel', settings: { dailyVideoLimit: 3 }, fromSync: true, updatedAt: 300 }), true)
-  assert.equal(persistedChannel.subscriptionSettingsUpdatedAt, 300)
-  for (const updatedAt of [undefined, null, '100', -1, NaN, Infinity, 0.5, Number.MAX_SAFE_INTEGER, 1e300]) {
-    assert.equal(await module.actions.updateChannelSettings(actionContext, { channelId: 'channel', settings: { dailyVideoLimit: 4 }, fromSync: true, updatedAt }), false)
-    assert.equal(persistedChannel.subscriptionSettingsUpdatedAt, 300)
-    assert.equal(persistedChannel.dailyVideoLimit, 3)
-    assert.equal(module.state.profileList[0].subscriptions[0].subscriptionSettingsUpdatedAt, 300)
-  }
 })
 
 test('rejects invalid remote edit times before dispatching channel settings', async () => {
@@ -398,7 +392,7 @@ test('explicit resets to defaults remain in the sync payload', () => {
 test('records from clients without notification, refresh error or removed video choices keep the local ones', async () => {
   const store = createStore([{ id: 'channel', notificationFeedTypes: ['videos', 'live'], showRefreshErrors: false, trackRemovedVideos: false }])
   const saved = []
-  store.dispatch = async (_, payload) => { saved.push(payload.settings); return true }
+  store.dispatch = async (_, payload) => { saved.push(payload.updates[0].settings); return true }
   await subscriptionSync.applySubscriptionSettingsSync(store, { channel: { value: { dailyVideoLimit: 2 }, updatedAt: 5 } }, store.state.profiles.profileList[0])
   assert.deepEqual(saved[0].notificationFeedTypes, ['videos', 'live'])
   assert.equal(saved[0].showRefreshErrors, false)
@@ -674,11 +668,13 @@ test('a separate profile’s channel settings sync in their own entry, which goe
   const saved = []
   const store = {
     state: { profiles: { profileList: [shared, separate] }, settings: { syncServerSettingsExcluded: [], ...SYNC_OPTIONS }, utils: { customThemes: [] } },
-    dispatch: async (action, { channelId, settings, updatedAt, profileId }) => {
-      assert.equal(action, 'updateChannelSettings')
+    dispatch: async (action, { updates, profileId }) => {
+      assert.equal(action, 'batchUpdateChannelSettings')
       saved.push(profileId)
       const profile = store.state.profiles.profileList.find(profile => profile._id === profileId)
-      Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      for (const { channelId, settings, updatedAt } of updates) {
+        Object.assign(profile.subscriptions.find(channel => channel.id === channelId), settings, { subscriptionSettingsUpdatedAt: updatedAt })
+      }
       return true
     },
   }

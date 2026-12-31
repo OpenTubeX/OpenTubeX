@@ -49,15 +49,20 @@ test('matches files in any copy of the folder, and never guesses between two of 
     entry('bbbbbbbbbbb', '/storage/emulated/0/Download/Seal/Channel B/Intro.mp4'),
     entry('ccccccccccc', '/storage/emulated/0/Download/Seal/Cafe\u0301.mp4'),
     entry('ddddddddddd', '/storage/emulated/0/Download/Seal/Same.mp4'),
+    entry('eeeeeeeeeee', '/storage/emulated/0/Download/Seal/Outro.mp4'),
+    entry('fffffffffff', '/storage/emulated/0/Download/Seal/Channel A/Outro.mp4'),
   ]
   const plan = planDownloadImport(entries, [
     file('Channel B\\Intro.mp4'), file('Channel A\\Intro.mp4'), file('Caf\u00E9.mp4'), file('x/Same.mp4'), file('y/Same.mp4'),
+    file('Channel A\\Outro.mp4'), file('Outro.mp4'),
   ], {})
   assert.deepEqual(plan.downloads.map(({ videoId, files }) => [videoId, ...files]), [
     ['ddddddddddd'],
     ['aaaaaaaaaaa', 'Channel A\\Intro.mp4'],
     ['bbbbbbbbbbb', 'Channel B\\Intro.mp4'],
     ['ccccccccccc', 'Caf\u00E9.mp4'],
+    ['eeeeeeeeeee', 'Outro.mp4'],
+    ['fffffffffff', 'Channel A\\Outro.mp4'],
   ])
   assert.equal(plan.downloads[1].completedAt, 5)
 })

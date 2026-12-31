@@ -3,7 +3,7 @@ import { toRaw } from 'vue'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { DBProfileHandlers, getDataScope, setDataScope } from '../../../datastores/handlers/index'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../helpers/subscription-profile-details'
-import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNextSubscriptionSettingsTimestamp, isValidSubscriptionSettingsTimestamp, normalizeSubscriptionChannelSettings } from '../../helpers/subscription-channels'
+import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings, getNextSubscriptionSettingsTimestamp, normalizeSubscriptionChannelSettings } from '../../helpers/subscription-channels'
 import { DEFAULT_PROFILE_ICON } from '../../helpers/profileIcons'
 import { profileSyncSnapshot } from '../../helpers/profileSyncSnapshot'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
@@ -270,11 +270,12 @@ const actions = {
   },
 
   /**
-   * @param {{ channelId: string, settings: object }[] | { updates: { channelId: string, settings: object }[], profileId?: string }} payload
-   * the updates, optionally with the root profile they were made in
+   * @param {{ channelId: string, settings: object }[] | { updates: { channelId: string, settings: object, updatedAt?: number }[], profileId?: string, fromSync?: boolean }} payload
+   * the updates, optionally with the root profile they were made in. Those from sync bring
+   * their edit times and replace the saved settings, as sync has already merged them.
    */
   async batchUpdateChannelSettings({ commit, getters }, payload) {
-    const { updates, profileId } = Array.isArray(payload) ? { updates: payload, profileId: undefined } : payload
+    const { updates, profileId, fromSync = false } = Array.isArray(payload) ? { updates: payload } : payload
     if (updates.length === 0) return true
     const scope = getSubscriptionScope(getters, profileId)
     if (scope === null) return false
@@ -291,10 +292,12 @@ const actions = {
       }
     }
     try {
-      const patches = availableUpdates.map(({ channelId, settings }) => ({
+      const patches = availableUpdates.map(({ channelId, settings, updatedAt }) => ({
         channelId,
         settings,
-        updatedAt: getNextSubscriptionSettingsTimestamp(subscriptionsByChannelId.get(channelId))
+        ...(fromSync
+          ? { updatedAt, fromSync }
+          : { updatedAt: getNextSubscriptionSettingsTimestamp(subscriptionsByChannelId.get(channelId)) })
       }))
       const profileIds = profiles.map(profile => profile._id)
       const updatedProfileIds = await DBProfileHandlers.batchUpdateChannelSettings(patches, profileIds)
@@ -309,11 +312,9 @@ const actions = {
     }
   },
 
-  async updateChannelSettings({ commit, getters }, { channelId, settings, fromSync = false, updatedAt, profileId }) {
-    if (fromSync && !isValidSubscriptionSettingsTimestamp(updatedAt)) return false
-
-    // Sync and queued edits update the profiles of the scope they were made
-    // for, not the active one.
+  async updateChannelSettings({ commit, getters }, { channelId, settings, profileId }) {
+    // Queued edits update the profiles of the scope they were made for, not
+    // the active one.
     const scope = getSubscriptionScope(getters, profileId)
     const primarySubscription = scope?.root.subscriptions.find(channel => channel.id === channelId)
     if (primarySubscription === undefined) return false
@@ -321,11 +322,9 @@ const actions = {
     const profiles = scope.profiles
       .filter(profile => profile.subscriptions.some(subscription => subscription.id === channelId))
     try {
-      const editTimestamp = fromSync
-        ? updatedAt
-        : getNextSubscriptionSettingsTimestamp(profiles.map(profile => (
-            profile.subscriptions.find(subscription => subscription.id === channelId)
-          )))
+      const editTimestamp = getNextSubscriptionSettingsTimestamp(profiles.map(profile => (
+        profile.subscriptions.find(subscription => subscription.id === channelId)
+      )))
       const channel = getChannelWithUpdatedSettings(primarySubscription, settings, editTimestamp)
       const profileIds = profiles.map(profile => profile._id)
       const updatedProfileIds = await DBProfileHandlers.updateChannelSettings(channel, profileIds)
@@ -642,7 +641,7 @@ const mutations = {
       profile.subscriptions = subscriptionsOf(profile).map(subscription => {
         const update = updatesById.get(subscription.id)
         if (update) {
-          return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, true)
+          return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, update.fromSync !== true)
         }
         return subscription.id === channel?.id ? copySubscriptionChannelSettings(subscription, channel) : subscription
       })

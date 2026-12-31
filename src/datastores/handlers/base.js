@@ -1348,7 +1348,7 @@ class Profiles {
       return profile.subscriptions.map(subscription => {
         const update = updatesById.get(subscription.id)
         if (!update) return subscription
-        return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, true)
+        return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, update.fromSync !== true)
       })
     })
     return updatedProfileIds

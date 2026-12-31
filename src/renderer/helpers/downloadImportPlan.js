@@ -63,7 +63,8 @@ function createFileFinder(files) {
     const wanted = segments(path).reverse()
     const candidates = (byName.get(wanted[0]) ?? []).map(({ file, parts }) => {
       const end = parts.findIndex((part, index) => part !== wanted[index])
-      return { file, matching: end === -1 ? parts.length : end }
+      // A file whose whole path matches beats one in another folder that matches as far
+      return { file, matching: end === -1 ? parts.length + 0.5 : end }
     }).sort((a, b) => b.matching - a.matching)
     return candidates.length > 1 && candidates[0].matching === candidates[1].matching ? undefined : candidates[0]?.file
   }

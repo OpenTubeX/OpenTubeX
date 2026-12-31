@@ -787,7 +787,8 @@ export function getVideoParamsFromUrl(url) {
   function extractParams(videoId) {
     paramsObject.videoId = videoId
     paramsObject.commentId = urlObject.searchParams.get('lc')
-    let timestamp = urlObject.searchParams.get('t')
+    // Embedded players use `start`
+    let timestamp = urlObject.searchParams.get('t') ?? urlObject.searchParams.get('start')
     if (timestamp && (timestamp.includes('h') || timestamp.includes('m') || timestamp.includes('s'))) {
       const { seconds, minutes, hours } = timestamp.match(/(?:(?<hours>(\d+))h)?(?:(?<minutes>(\d+))m)?(?:(?<seconds>(\d+))s?)?/).groups
       let time = 0
