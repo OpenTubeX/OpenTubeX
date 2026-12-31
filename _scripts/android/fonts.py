@@ -13,8 +13,8 @@ Usage: uv run _scripts/android/fonts.py [file name ...]
 
 import hashlib
 import io
-import json
 from pathlib import Path
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -28,9 +28,10 @@ OUTPUT = ROOT / "android/app/src/nativeUi/res/font"
 # Update the commit together with the checksums.
 REVISION = "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9"
 SOURCE = f"https://raw.githubusercontent.com/google/fonts/{REVISION}/ofl/"
-# The scripts of the interface's languages that these families cover. Android
-# draws the rest, such as the many scripts of Google Sans, with its own fonts.
-SCRIPTS = ("latin", "latin-ext", "vietnamese", "cyrillic", "cyrillic-ext", "greek", "greek-ext")
+# The scripts of the interface's languages that these families cover, and "extra",
+# which has punctuation and symbols of no script. Android draws the rest, such as
+# the many scripts of Google Sans, with its own fonts.
+SCRIPTS = ("latin", "latin-ext", "vietnamese", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "extra")
 # What browsers apply by default, and tabular figures for values that change in place.
 FEATURES = ("calt", "ccmp", "clig", "kern", "liga", "locl", "mark", "mkmk", "rlig", "tnum")
 # Weights below regular are never used. Bold Text asks for up to 900.
@@ -67,8 +68,10 @@ def download(path, checksum):
 
 
 def characters(package):
-    ranges = json.loads((ROOT / f"node_modules/@fontsource-variable/{package}/unicode.json").read_text())
-    result = set()
+    css = (ROOT / f"node_modules/@fontsource-variable/{package}/index.css").read_text()
+    ranges = dict(re.findall(rf"/{package}-([a-z-]+)-wght-normal\.woff2.*?unicode-range: ([^;]+);", css, re.DOTALL))
+    # General punctuation, which some packages list only for other scripts, such as Arabic.
+    result = set(range(0x2000, 0x2070))
     for script in SCRIPTS:
         for part in ranges.get(script, "").replace("U+", "").split(","):
             if part:
