@@ -572,11 +572,11 @@ export default defineComponent({
       /** @type {Set<string>} videos whose watched mark is still being written */
       watchedMarkPendingVideoIds: new Set(),
       /**
-       * The data scope whose history this playback marked the video watched in,
-       * undefined before. Each playback marks it once, so unmarking it stays.
-       * @type {string | null | undefined}
+       * The data scopes whose history this playback marked the video watched in.
+       * Each playback marks it once, so unmarking it stays.
+       * @type {Set<string | null>}
        */
-      watchedMarkScope: undefined,
+      watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
     }
@@ -1585,7 +1585,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
-          this.watchedMarkScope = undefined
+          this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
           this.playbackRecovery.resetForVideo()

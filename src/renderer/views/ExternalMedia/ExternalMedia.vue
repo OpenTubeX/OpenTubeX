@@ -1003,11 +1003,11 @@ let historyEngaged = false
 /** @type {Promise<unknown> | null} the watched write of the loaded media */
 let watchedMarkPending = null
 /**
- * The data scope whose history this playback marked the media watched in,
- * undefined before. Each playback marks it once, so unmarking it stays.
- * @type {string | null | undefined}
+ * The data scopes whose history this playback marked the media watched in.
+ * Each playback marks it once, so unmarking it stays.
+ * @type {Set<string | null>}
  */
-let watchedMarkScope
+const watchedMarkScopes = new Set()
 const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
 // Media opened from a user playlist continues with its next entry.
@@ -2050,7 +2050,7 @@ function addToHistoryOnce(chosenSeconds) {
   // At a 0% threshold, joining the history already counts as watched, even
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
-    !isHistoryEntryWatched(historyEntry.value) && watchedMarkScope !== getDataScope()
+    !isHistoryEntryWatched(historyEntry.value) && !watchedMarkScopes.has(getDataScope())
   // The saved progress is read once the entry is, as startup may not have read it yet.
   const watchProgress = () => source.value.isLive
     ? (savesProgress ? livePosition : null) ?? (compareLiveEntry() === 0 ? historyEntry.value?.watchProgress : null) ?? 0
@@ -2062,15 +2062,16 @@ function addToHistoryOnce(chosenSeconds) {
 
 /** @param {number | (() => number)} watchProgress see `writeHistory` */
 function saveWatchedMark(watchProgress) {
-  watchedMarkScope = getDataScope()
+  const id = historyId.value
+  const scope = getDataScope()
+  watchedMarkScopes.add(scope)
   const mark = addToHistory(watchProgress, true)
   watchedMarkPending = mark
   mark.then(saved => {
     // Media loaded since then has its own watched write.
-    if (watchedMarkPending !== mark) return
-    watchedMarkPending = null
-    // The next time update tries again
-    if (saved === false) watchedMarkScope = undefined
+    if (watchedMarkPending === mark) watchedMarkPending = null
+    // The next time update tries again, also after a reload of the media
+    if (saved === false && historyId.value === id) watchedMarkScopes.delete(scope)
   })
 }
 
@@ -2088,14 +2089,14 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
   if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
-    watchedMarkScope === getDataScope() || watchedMarkPending) return
+    watchedMarkScopes.has(getDataScope()) || watchedMarkPending) return
   if (!historyEngaged) return
   if (!isFinished && player.value?.isPaused()) return
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
   if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
   if (isHistoryEntryWatched(historyEntry.value)) {
-    watchedMarkScope = getDataScope()
+    watchedMarkScopes.add(getDataScope())
     return
   }
   saveWatchedMark(store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds)
@@ -2175,7 +2176,7 @@ function handleCompanionAudioEnded() {
     // A longer soundtrack ends the media while the video loops.
     markAsWatchedIfFinished(companionAudio.value.currentTime, true)
     // Playing it again from here can mark it again
-    watchedMarkScope = undefined
+    watchedMarkScopes.clear()
     savePosition()
     pauseCompanionVideo()
     continueWithQueue()
@@ -2431,7 +2432,7 @@ function handleMediaEnded(sleepTimerEnded = false) {
   wellbeingFinishing = false
   markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
   // Playing it again from here can mark it again
-  watchedMarkScope = undefined
+  watchedMarkScopes.clear()
   handlePlaybackStopped()
   if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
@@ -2859,7 +2860,10 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
   const previousHistoryId = historyId.value
   mediaUrl.value = typeof url === 'string' ? url : ''
   // Reloads of the media, such as when its stream fails, continue its playback
-  if (historyId.value !== previousHistoryId) watchedMarkScope = undefined
+  if (historyId.value !== previousHistoryId) {
+    watchedMarkScopes.clear()
+    watchedMarkPending = null
+  }
   attemptUsedCookies.value = useCookies
   drmError.value = false
   loading.value = true
@@ -2890,7 +2894,6 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
   historyAdded = false
   historyPlaybackSeconds = 0
   historyEngaged = false
-  watchedMarkPending = null
   showChapters.value = false
   showTranscript.value = false
   mobilePanel.value = null

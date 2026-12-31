@@ -267,14 +267,15 @@ export const upNextMethods = {
   handlePlayerEnded: function (sleepTimerEnded = false) {
     // A reached limit let this video finish, not a replay or the next video.
     this.wellbeingFinishing = false
-    if (!this.isPlaybackPresented()) {
+    const presented = this.isPlaybackPresented()
+    if (presented) this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
+    // Playing it again from here can mark it again
+    this.watchedMarkScopes.clear()
+    if (!presented) {
       this.showWellbeingPromptAtEnd()
       this.stopAfterVideoEnded()
       return
     }
-    this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
-    // Playing it again from here can mark it again
-    this.watchedMarkScope = undefined
 
     if (sleepTimerEnded) {
       this.showWellbeingPromptAtEnd()

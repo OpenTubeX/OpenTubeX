@@ -302,17 +302,18 @@ export const watchHistoryMethods = {
 
   /** Whether this playback had its watched mark, which the viewer can have removed since. */
   isWatchedMarkApplied() {
-    return this.watchedMarkScope === getDataScope()
+    return this.watchedMarkScopes.has(getDataScope())
   },
 
   /** @param {number | (() => number)} watchProgress see `writeHistory` */
   saveWatchedMark(watchProgress) {
     const videoId = this.videoId
-    this.watchedMarkScope = getDataScope()
+    const scope = getDataScope()
+    this.watchedMarkScopes.add(scope)
     this.watchedMarkPendingVideoIds.add(videoId)
     this.addToHistory(watchProgress, true).then(saved => {
       // The next time update tries again
-      if (saved === false && this.videoId === videoId) this.watchedMarkScope = undefined
+      if (saved === false && this.videoId === videoId) this.watchedMarkScopes.delete(scope)
     }).finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
   },
 
@@ -341,7 +342,7 @@ export const watchHistoryMethods = {
 
     if (!this.hasWatchedEnough(currentSeconds, isFinished)) return
     if (isHistoryEntryWatched(this.historyEntry)) {
-      this.watchedMarkScope = getDataScope()
+      this.watchedMarkScopes.add(getDataScope())
       return
     }
     this.saveWatchedMark(this.watchedProgressSavingEnabled
