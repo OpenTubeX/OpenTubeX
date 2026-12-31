@@ -2071,6 +2071,8 @@ Settings:
       Playlist Actions: Afspeellysaksies
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
+    Minimum Views in Recommendations: "Minimum kyke in aanbevelings"
+    Minimum Views in Recommendations Description: "Versteek aanbevole video’s met minder kyke op die tuisblad en in Volgende, behalwe van kanale waarop u ingeteken is."
     Level:
       Level: "Versteek afleidings"
       Description: "Lig versteek aanbevelings. Streng versteek ook kommentare, regstreekse klets, die aantal kyke, hou van’s en intekenaars, en kortvideo’s."
@@ -3583,6 +3585,7 @@ Tooltips:
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. In albei gevalle stuur hulle geen kennisgewings nie. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
+    Minimum Views in Recommendations: "Outospeel slaan hulle ook oor. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
     Hidden Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste, aanbevelings en intekeninge nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
     Hide Playlist Actions: Versteek Voeg by afspeellys, Vinnige boekmerk en hul kortpaaie, en die stoor en kopieer van afspeellyste regdeur die toep. Pas navigasie aan wys of versteek die Afspeellyste-bladsy.

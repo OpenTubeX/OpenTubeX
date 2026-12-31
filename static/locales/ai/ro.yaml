@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Acțiunile listelor de redare
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
+    Minimum Views in Recommendations: "Număr minim de vizionări în recomandări"
+    Minimum Views in Recommendations Description: "Ascunde videoclipurile recomandate cu mai puține vizionări pe pagina principală și în În continuare, cu excepția canalelor abonate."
     Level:
       Level: "Ascunde distragerile"
       Description: "Ușor ascunde recomandările. Strict ascunde și comentariile, chatul live, numărul de vizionări, aprecieri și abonați, precum și Shorturile."
@@ -3278,6 +3280,7 @@ Tooltips:
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. În ambele cazuri, nu trimit notificări. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
+    Minimum Views in Recommendations: "Redarea automată le omite și ea. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
     Hidden Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare, recomandări și abonamente. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
     Hide Playlist Actions: Ascunde în toată aplicația Adaugă la lista de redare, marcarea rapidă și scurtăturile lor, precum și salvarea și copierea listelor de redare. Personalizează navigarea afișează sau ascunde pagina Liste de redare.

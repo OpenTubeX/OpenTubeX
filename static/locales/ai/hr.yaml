@@ -1832,6 +1832,8 @@ Settings:
       Playlist Actions: Radnje zbirki
     Show Watch Dates: Prikaži datume gledanja
     Minimum Views in Search Results: Minimalni broj pregleda u rezultatima pretrage
+    Minimum Views in Recommendations: "Minimalni broj pregleda u preporukama"
+    Minimum Views in Recommendations Description: "Skriva preporučene videozapise s manje pregleda na početnoj stranici i u odjeljku Sljedeći, osim onih s pretplaćenih kanala."
     Level:
       Level: "Sakrij ometajuće sadržaje"
       Description: "Blago skriva preporuke. Strogo dodatno skriva komentare, razgovor uživo, broj pregleda, sviđanja i pretplatnika te kratka videa."
@@ -3306,6 +3308,7 @@ Tooltips:
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. U oba slučaja ne šalju obavijesti. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
     Minimum Views in Search Results: "Skriva iz rezultata pretrage videozapise s manje pregleda. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
+    Minimum Views in Recommendations: "Automatska reprodukcija ih također preskače. Prijenosi uživo, nadolazeće premijere i videozapisi bez broja pregleda ostaju vidljivi."
     Hide Subscribed in Up Next: Skriva videozapise s kanala na koje ste pretplaćeni iz odjeljka Sljedeći na stranici gledanja, uključujući preporuke na završnom zaslonu i u cijelom zaslonu. Automatska reprodukcija ih također preskače.
     Hidden Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima, preporukama ni pretplatama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
     Hide Playlist Actions: Skriva Dodaj u zbirku, brze zabilješke i njihove prečace te spremanje i kopiranje zbirki u cijeloj aplikaciji. Prilagodi navigaciju prikazuje ili skriva stranicu sa zbirkama.

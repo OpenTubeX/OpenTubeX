@@ -1925,6 +1925,8 @@ Settings:
       Playlist Actions: Ludlistaj agoj
     Show Watch Dates: Montri datojn de spektado
     Minimum Views in Search Results: Minimuma nombro de spektoj en serĉrezultoj
+    Minimum Views in Recommendations: "Minimuma nombro de spektoj en rekomendoj"
+    Minimum Views in Recommendations Description: "Kaŝas rekomenditajn videaĵojn kun malpli da spektoj en la Hejmo kaj en Sekve, krom tiuj de abonitaj kanaloj."
     Level:
       Level: "Kaŝi distraĵojn"
       Description: "Malpeza kaŝas rekomendojn. Strikta ankaŭ kaŝas komentojn, tujelsendan babilejon, nombrojn de spektoj, ŝatoj kaj abonantoj, kaj videaĵetojn."
@@ -3385,6 +3387,7 @@ Tooltips:
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. En ambaŭ kazoj ili ne sendas sciigojn. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
+    Minimum Views in Recommendations: "Aŭtomata ludado ankaŭ preterlasas ilin. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
     Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
     Hidden Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj, rekomendoj kaj abonoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
     Hide Playlist Actions: Kaŝas «Aldoni al ludlisto», rapidan legosignon kaj iliajn klavkombinojn, kaj konservadon kaj kopiadon de ludlistoj en la tuta aplikaĵo. «Personecigi navigadon» montras aŭ kaŝas la paĝon de ludlistoj.

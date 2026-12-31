@@ -1827,6 +1827,8 @@ Settings:
       Playlist Actions: 播放清單動作
     Show Watch Dates: 顯示觀看日期
     Minimum Views in Search Results: 搜尋結果的最低觀看次數
+    Minimum Views in Recommendations: "推薦的最低觀看次數"
+    Minimum Views in Recommendations Description: "在首頁和「觀看其他類似影片」中隱藏觀看次數較少的推薦影片，已訂閱頻道的影片除外。"
     Level:
       Level: "隱藏干擾內容"
       Description: "輕度會隱藏推薦內容。嚴格還會隱藏留言、直播聊天室、觀看次數、喜歡數、訂閱者數和短片。"
@@ -3276,6 +3278,7 @@ Tooltips:
     Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。兩種情況下都不會傳送相關通知。「顯示」會忽略這些清單。
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
     Minimum Views in Search Results: "從搜尋結果中隱藏觀看次數較少的影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
+    Minimum Views in Recommendations: "自動播放也會略過這些影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
     Hide Subscribed in Up Next: 在播放頁面的「觀看其他類似影片」中隱藏你已訂閱頻道的影片，包括片尾畫面和全螢幕推薦。自動播放也會略過這些影片。
     Hidden Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎、推薦和訂閱內容中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
     Hide Playlist Actions: 在整個應用程式中隱藏「新增至播放清單」、快速書籤及其快速鍵，以及儲存和複製播放清單。「自訂導覽」可顯示或隱藏播放清單頁面。

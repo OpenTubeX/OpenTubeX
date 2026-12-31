@@ -2083,6 +2083,8 @@ Settings:
       Playlist Actions: Dejanja seznamov predvajanja
     Show Watch Dates: Prikaži datume ogleda
     Minimum Views in Search Results: Najmanjše število ogledov v rezultatih iskanja
+    Minimum Views in Recommendations: "Najmanjše število ogledov v priporočilih"
+    Minimum Views in Recommendations Description: "Skrije priporočene videoposnetke z manj ogledi na domači strani in v razdelku Naslednje na sporedu, razen z naročenih kanalov."
     Level:
       Level: "Skrij moteče elemente"
       Description: "Blago skrije priporočila. Strogo skrije tudi komentarje, klepet v živo, število ogledov, všečkov in naročnikov ter Shorts."
@@ -3778,6 +3780,7 @@ Tooltips:
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
+    Minimum Views in Recommendations: "Samodejno predvajanje jih prav tako preskoči. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
     Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
     Hidden Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih, priporočilih in naročninah. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
     Hide Playlist Actions: V celotni aplikaciji skrije Dodaj na seznam predvajanja, hitri zaznamek in njune bližnjice ter shranjevanje in kopiranje seznamov predvajanja. Prilagodi krmarjenje prikaže ali skrije stran s seznami predvajanja.

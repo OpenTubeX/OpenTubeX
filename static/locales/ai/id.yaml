@@ -1828,6 +1828,8 @@ Settings:
       Playlist Actions: Tindakan daftar putar
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
+    Minimum Views in Recommendations: "Penayangan minimum di rekomendasi"
+    Minimum Views in Recommendations Description: "Menyembunyikan video rekomendasi dengan penayangan lebih sedikit di Beranda dan Akan Datang, kecuali dari saluran yang Anda langgan."
     Level:
       Level: "Sembunyikan gangguan"
       Description: "Ringan menyembunyikan rekomendasi. Ketat juga menyembunyikan komentar, obrolan langsung, jumlah tayangan, suka, dan pelanggan, serta Video Singkat."
@@ -3289,6 +3291,7 @@ Tooltips:
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Dalam kedua kasus, tidak ada notifikasi yang dikirim. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
+    Minimum Views in Recommendations: "Putar otomatis juga melewatinya. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
     Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
     Hidden Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, rekomendasi, dan langganan. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
     Hide Playlist Actions: Menyembunyikan Tambahkan ke Daftar Putar, Bookmark Cepat dan pintasannya, serta menyimpan dan menyalin daftar putar di seluruh aplikasi. Sesuaikan navigasi menampilkan atau menyembunyikan halaman Daftar Putar.

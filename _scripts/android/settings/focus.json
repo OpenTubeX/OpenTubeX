@@ -110,6 +110,17 @@
               "coreOptions": true
             },
             {
+              "id": "recommendationMinimumViews",
+              "control": "select",
+              "settingId": "recommendationMinimumViews",
+              "labelKey": "Settings.Distraction Free Settings.Minimum Views in Recommendations",
+              "descriptionKey": "Settings.Distraction Free Settings.Minimum Views in Recommendations Description",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Minimum Views in Recommendations",
+              "icon": ["fas", "circle-play"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.General",
+              "coreOptions": true
+            },
+            {
               "id": "appChips",
               "control": "chips",
               "labelKey": "Settings.Distraction Free Settings.Rows.App Interface",

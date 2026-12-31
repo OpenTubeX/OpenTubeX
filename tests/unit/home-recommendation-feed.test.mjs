@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { computed, effectScope, reactive } from 'vue'
+import { computed, effectScope, nextTick, reactive, ref } from 'vue'
 import { getRecommendationLearningEntries, recommendationSubscriptionIds } from '../../src/renderer/helpers/recommendations.js'
 import { runCooperatively } from '../../src/renderer/helpers/cooperativeTask.js'
 import { mergeRecommendationCandidates } from '../../src/renderer/helpers/recommendationCandidates.js'
@@ -9,11 +9,12 @@ import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinke
 import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { findLiveMusic } from '../../src/renderer/helpers/liveMusic.js'
 import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-counts.js'
+import { hasTooFewViews } from '../../src/renderer/helpers/minimum-views.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
-const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
+const { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
 
-async function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
+async function createFeed({ incognito = false, presented = ref(true), onRank = () => {}, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
   const state = reactive({ recommendations: { recommendationRecords: Object.fromEntries(records.map(record => [record.videoId, record])) } })
   const getters = reactive({
     getEnableHomeRecommendations: true,
@@ -23,6 +24,7 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     getAllPlaylists: playlists,
     getPlaylist(id) { return this.getAllPlaylists.find(playlist => playlist._id === id) },
     getActiveProfile: { subscriptions: [] },
+    get getActiveSubscribedChannelIdSet() { return new Set(this.getActiveProfile.subscriptions.map(channel => channel.id)) },
     getRecommendationEpoch: 'epoch',
     getRecommendationExploration: 0.2,
     getVideoCache: {},
@@ -47,13 +49,16 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
   const { useHomeRecommendations } = await loadModule('src/renderer/composables/useHomeRecommendations.js', {
     store,
     runCooperatively,
-    useTabContext: () => ({}),
+    useTabContext: () => ({ isTabPresented: presented }),
     useIncognitoTab: () => ({ value: incognito }),
     getRecommendationLearningEntries,
     recommendationSubscriptionIds,
     mergeRecommendationCandidates,
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
+    getSubscribedChannelMatcher,
+    isFromSubscribedChannel,
+    hasTooFewViews,
     isMusicVideo,
     findLiveMusic,
     loadVideoCategory: async (videoId) => {
@@ -64,6 +69,7 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     buildRecommendationProfileAsync: async (...args) => { work.profiles++; return buildProfile(...args) },
     rankRecommendationCandidatesAsync: async (videos, profile, { limit, kept = [] }) => {
       work.rankings++
+      onRank(work.rankings)
       const keptIds = new Set(kept.map(video => video.videoId))
       // Like the real ranking, allow at most three cards per channel, counting kept cards.
       const channels = new Map()
@@ -368,6 +374,73 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
     await waitForRequests({ feed, work }, 3)
     assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
     assert.deepEqual(shownIds(), ['collaboration', 'new-video', 'other-video', 'subscribed-video', 'upload'])
+  } finally {
+    stop()
+  }
+})
+
+test('the minimum views leave out low-view videos of channels without a subscription, without new requests', async () => {
+  const presented = ref(true)
+  const { feed, getters, work, stop } = await createFeed({
+    presented,
+    settings: { getActiveProfile: { subscriptions: [{ id: 'subscribed', name: 'Subscribed' }] } },
+    candidates: [
+      { videoId: 'low', authorId: 'new', viewCount: 200 },
+      { videoId: 'popular', authorId: 'new', viewCount: 20_000 },
+      { videoId: 'unknown', authorId: 'other', viewCount: null },
+      { videoId: 'subscribed-upload', authorId: 'subscribed', viewCount: 3 },
+      // Yattee servers leave out the channel IDs of related videos
+      { videoId: 'subscribed-without-id', authorId: null, author: 'Subscribed', viewCount: 3 },
+      { videoId: 'collaboration', authorId: 'other', collaborators: [{ id: 'other' }, { id: 'subscribed' }], viewCount: 3 },
+    ],
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId).toSorted()
+  try {
+    await waitForFeed(feed)
+    assert.equal(shownIds().length, 6)
+    getters.getRecommendationMinimumViews = 10_000
+    assert.deepEqual(shownIds(), ['collaboration', 'popular', 'subscribed-upload', 'subscribed-without-id', 'unknown'])
+    await waitFor(() => work.rankings === 2)
+
+    // Unsubscribing ends the exception right away
+    getters.getActiveProfile = { subscriptions: [] }
+    assert.deepEqual(shownIds(), ['popular', 'unknown'])
+
+    // A tab in the background ranks once it is shown again
+    await waitFor(() => work.rankings === 3)
+    presented.value = false
+    getters.getRecommendationMinimumViews = 100
+    await nextTick()
+    getters.getRecommendationMinimumViews = 0
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(work.rankings, 3)
+    // Hiding the tab again before the ranking is done keeps it due
+    presented.value = true
+    await nextTick()
+    presented.value = false
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(shownIds().length, 2)
+    presented.value = true
+    await waitFor(() => shownIds().length === 6)
+    assert.equal(work.requests, 1)
+  } finally {
+    stop()
+  }
+})
+
+test('subscribing while a loading feed is being ranked shows the videos that the minimum views had left out', async () => {
+  const { feed, getters, work, stop } = await createFeed({
+    settings: { getRecommendationMinimumViews: 1000 },
+    candidates: [
+      { videoId: 'popular', authorId: 'other', viewCount: 20_000 },
+      { videoId: 'low', authorId: 'new', viewCount: 200 },
+    ],
+    // The first ranking has already left out the channel's video
+    onRank: ranking => { if (ranking === 1) getters.getActiveProfile = { subscriptions: [{ id: 'new', name: 'New' }] } },
+  })
+  try {
+    await waitFor(() => feed.recommendations.value.length === 2)
+    assert.equal(work.rankings, 2)
   } finally {
     stop()
   }

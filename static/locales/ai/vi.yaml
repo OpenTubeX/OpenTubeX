@@ -1828,6 +1828,8 @@ Settings:
       Playlist Actions: Thao tác danh sách phát
     Show Watch Dates: Hiển thị ngày xem
     Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
+    Minimum Views in Recommendations: "Lượt xem tối thiểu trong đề xuất"
+    Minimum Views in Recommendations Description: "Ẩn các video đề xuất có ít lượt xem hơn trên Trang chủ và trong Tiếp theo, trừ video từ các kênh bạn đã đăng ký."
     Level:
       Level: "Ẩn yếu tố gây xao nhãng"
       Description: "Nhẹ ẩn các đề xuất. Nghiêm ngặt ẩn thêm bình luận, chat trực tiếp, số lượt xem, lượt thích, số người đăng ký và Shorts."
@@ -3290,6 +3292,7 @@ Tooltips:
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
+    Minimum Views in Recommendations: "Tự động phát cũng bỏ qua chúng. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
     Hidden Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất, đề xuất và mục đăng ký. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
     Hide Playlist Actions: Ẩn Thêm vào danh sách phát, dấu trang nhanh và phím tắt của chúng, cũng như lưu và sao chép danh sách phát trong toàn bộ ứng dụng. Tùy chỉnh điều hướng hiện hoặc ẩn trang Danh sách phát.

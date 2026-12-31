@@ -1829,6 +1829,8 @@ Settings:
       Playlist Actions: Aðgerðir spilunarlista
     Show Watch Dates: Sýna áhorfsdagsetningar
     Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
+    Minimum Views in Recommendations: "Lágmarksáhorf í meðmælum"
+    Minimum Views in Recommendations Description: "Felur meðmæld myndskeið með færri áhorfum á heimasíðunni og í Næst í spilun, nema frá áskriftarrásum þínum."
     Level:
       Level: "Fela truflanir"
       Description: "Vægt felur tillögur. Strangt felur líka athugasemdir, spjall í beinni, fjölda áhorfa, líkana og áskrifenda, og Símamyndir."
@@ -3289,6 +3291,7 @@ Tooltips:
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Í báðum tilvikum senda þau engar tilkynningar. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
+    Minimum Views in Recommendations: "Sjálfvirk spilun sleppir þeim líka. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
     Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
     Hidden Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast, meðmælum og áskriftum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
     Hide Playlist Actions: Felur Bæta við spilunarlista, flýtibókamerki og flýtilykla þeirra, og vistun og afritun spilunarlista í öllu forritinu. Sérsníða leiðsögn sýnir eða felur síðuna Spilunarlistar.

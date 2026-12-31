@@ -1965,6 +1965,8 @@ Settings:
       Playlist Actions: Spelelistehandlingar
     Show Watch Dates: Vis sjådatoar
     Minimum Views in Search Results: Minste tal på visingar i søkjeresultat
+    Minimum Views in Recommendations: "Minste tal på visingar i tilrådingar"
+    Minimum Views in Recommendations Description: "Gøymer tilrådde videoar med færre visingar på Heim og i Neste, unnateke frå kanalar du abonnerer på."
     Level:
       Level: "Gøym distraksjonar"
       Description: "Lett gøymer tilrådingar. Streng gøymer òg kommentarar, direktechat, tal på visingar, likarklikk og abonnentar, og Shorts-videoar."
@@ -3575,6 +3577,7 @@ Tooltips:
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
     Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
+    Minimum Views in Recommendations: "Automatisk avspeling hoppar òg over dei. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
     Hide Subscribed in Up Next: Gøymer videoar frå kanalar du abonnerer på i Neste på avspelingssida, også tilrådingar på sluttskjermen og i fullskjerm. Automatisk avspeling hoppar òg over dei.
     Hidden Videos: Videoar du gøymer frå menyen deira, blir ikkje viste i søkjeresultat, På veg opp, Mest populært, tilrådingar og abonnement. Historikk, spelelistene dine og kanalsider viser dei framleis.
     Hide Playlist Actions: Skjuler Legg til i speleliste, hurtigbokmerket og snarvegane deira, og lagring og kopiering av spelelister i heile appen. Tilpass navigasjon viser eller skjuler Spelelister-sida.

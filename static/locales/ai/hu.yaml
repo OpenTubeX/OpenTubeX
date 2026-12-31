@@ -1825,6 +1825,8 @@ Settings:
       Playlist Actions: Lejátszási lista műveletek
     Show Watch Dates: Megtekintési dátumok megjelenítése
     Minimum Views in Search Results: Minimális megtekintésszám a keresési találatokban
+    Minimum Views in Recommendations: "Minimális megtekintésszám az ajánlásokban"
+    Minimum Views in Recommendations Description: "Elrejti a kevesebb megtekintéssel rendelkező ajánlott videókat a kezdőlapon és a Következő részben, kivéve a feliratkozott csatornákét."
     Level:
       Level: "Zavaró elemek elrejtése"
       Description: "Az Enyhe szint elrejti az ajánlásokat. A Szigorú szint ezen felül elrejti a hozzászólásokat, az élő csevegést, a megtekintések, kedvelések és feliratkozók számát, valamint a Rövideket."
@@ -3272,6 +3274,7 @@ Tooltips:
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. Egyik esetben sem küldenek értesítést. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
+    Minimum Views in Recommendations: "Az automatikus lejátszás is kihagyja őket. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
     Hidden Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb, az ajánlások és a feliratkozások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
     Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.

@@ -1825,6 +1825,8 @@ Settings:
       Playlist Actions: 播放列表操作
     Show Watch Dates: 显示观看日期
     Minimum Views in Search Results: 搜索结果的最低观看次数
+    Minimum Views in Recommendations: "推荐的最低观看次数"
+    Minimum Views in Recommendations Description: "在首页和“接下来播放”中隐藏观看次数较少的推荐视频，已订阅频道的视频除外。"
     Level:
       Level: "隐藏干扰内容"
       Description: "轻度会隐藏推荐内容。严格还会隐藏评论、在线聊天、观看数、点赞数、订阅者数以及短视频。"
@@ -3271,6 +3273,7 @@ Tooltips:
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。两种情况下都不会发送相关通知。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
+    Minimum Views in Recommendations: "自动播放也会跳过这些视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
     Hide Subscribed in Up Next: 在播放页面的“接下来播放”中隐藏你已订阅频道的视频，包括片尾画面和全屏推荐。自动播放也会跳过这些视频。
     Hidden Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行、推荐和订阅中。历史记录、你的播放列表和频道页面仍会显示它们。
     Hide Playlist Actions: 在整个应用中隐藏“添加到播放列表”、快速书签及其快捷键，以及保存和复制播放列表。“自定义导航”用于显示或隐藏播放列表页面。

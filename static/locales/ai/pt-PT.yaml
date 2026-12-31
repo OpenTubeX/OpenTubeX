@@ -1791,6 +1791,8 @@ Settings:
       Playlist Actions: Ações das listas
     Show Watch Dates: Mostrar datas de visualização
     Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
+    Minimum Views in Recommendations: "Visualizações mínimas nas recomendações"
+    Minimum Views in Recommendations Description: "Oculta os vídeos recomendados com menos visualizações no Início e em Próximo, exceto os dos canais subscritos."
     Level:
       Level: "Ocultar distrações"
       Description: "Leve oculta as recomendações. Rigoroso também oculta comentários, conversas em direto, contagens de visualizações, gostos e subscritores, e Curtos."
@@ -3272,6 +3274,7 @@ Tooltips:
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Em ambos os casos, não enviam notificações. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
+    Minimum Views in Recommendations: "A reprodução automática também os ignora. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta os vídeos dos canais que subscreve em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
     Hidden Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Tendências, em Mais populares, nas recomendações nem nas subscrições. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
     Hide Playlist Actions: Oculta Adicionar à lista de reprodução, o marcador rápido e os respetivos atalhos, e guardar e copiar listas de reprodução em toda a aplicação. Personalizar navegação mostra ou oculta a página de listas de reprodução.

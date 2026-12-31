@@ -6,7 +6,8 @@ import { collectRecommendationCandidates, mergeRecommendationCandidates, require
 import { requestWithFallback } from '../helpers/api/fallback'
 import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } from '../helpers/api/local'
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
-import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
+import { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers/subscriptionFilters'
+import { hasTooFewViews } from '../helpers/minimum-views'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { findLiveMusic } from '../helpers/liveMusic'
@@ -87,11 +88,13 @@ const subscriptionIdSet = computed(previous => {
   const ids = new Set(subscriptions.value)
   return previous?.size === ids.size && [...ids].every(id => previous.has(id)) ? previous : ids
 })
-// Subscribed channels stay learning inputs; this only keeps their videos off Home.
-function isSubscribedHidden(video) {
-  if (!store.getters.getHideSubscribedInRecommendations) return false
-  const ids = subscriptionIdSet.value
-  return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+const subscribedChannels = computed(() => getSubscribedChannelMatcher(store.getters))
+// Subscribed channels stay learning inputs; this only keeps cards off Home. The
+// minimum views spare them, since their new uploads have few views at first.
+function isHiddenBySubscriptionOrViews(video) {
+  return isFromSubscribedChannel(video, subscribedChannels.value)
+    ? store.getters.getHideSubscribedInRecommendations
+    : hasTooFewViews(video, store.getters.getRecommendationMinimumViews)
 }
 // Dismissals and channel blocks keep applying while their video is hidden.
 // Hidden music keeps only what suppression needs, so its text teaches nothing.
@@ -125,6 +128,7 @@ const context = computed(() => JSON.stringify({
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
   hideSaved: store.getters.getHideSavedRecommendations,
+  minimumViews: store.getters.getRecommendationMinimumViews,
   blockLists: store.getters.getBlockListsActive,
   hideLiveStreams: store.getters.getHideLiveStreams,
   hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -150,6 +154,10 @@ export function useHomeRecommendations(visible) {
   let requestController = null
   let initialized = false
   let restoringCachedFeed = false
+  // The update a change asked for, as `{ run }`, due until a ranking that includes
+  // it is published. Tabs in the background put it off, and hiding a tab cancels a
+  // running one. Each request is a new object, so a ranking knows which it includes.
+  let pendingRanking = null
   // Seeds each feed's sample; a random start keeps app launches from repeating one feed.
   let round = Math.floor(Math.random() * 2 ** 32)
   let limit = 24
@@ -189,7 +197,7 @@ export function useHomeRecommendations(visible) {
   function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
     return isVisibleUnlessHidden(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
-      !isSubscribedHidden(video)
+      !isHiddenBySubscriptionOrViews(video)
   }
   async function makeProfile(isCancelled) {
     // Snapshot only the bounded learning inputs. Do not track every field of
@@ -230,9 +238,11 @@ export function useHomeRecommendations(visible) {
     // slot or diversity share, so unsaving or showing them again restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
     let result
+    let includedRanking
     // Only the cards a ranking would show have their live streams looked up,
     // instead of every candidate. Ranking again fills the slots of live music.
     for (let pass = 0; ; pass++) {
+      includedRanking = pendingRanking
       result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
         !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
       if (!result || isCancelled()) return
@@ -250,6 +260,7 @@ export function useHomeRecommendations(visible) {
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
       .filter(video => !store.getters.getHistoryCacheById[video.videoId])
+    if (pendingRanking === includedRanking) pendingRanking = null
     return true
   }
   function nextVisibilityChange() {
@@ -313,6 +324,7 @@ export function useHomeRecommendations(visible) {
       restoringCachedFeed = false
       isLoading.value = false
       initialized = true
+      pendingRanking?.run()
       return
     }
     if (!append) {
@@ -387,6 +399,7 @@ export function useHomeRecommendations(visible) {
         nextVisibilityChange: visibilityChange,
       }
     }
+    pendingRanking?.run()
     return published
     async function withFallback(local, invidious, signal) {
       signal.throwIfAborted()
@@ -426,7 +439,7 @@ export function useHomeRecommendations(visible) {
   }
   function clearFeed() {
     initialized = false
-    candidates = []; ranked.value = []; cachedCandidates = null
+    candidates = []; ranked.value = []; cachedCandidates = null; pendingRanking = null
   }
   // Load persisted feedback before deciding whether there are any seeds.
   const available = computed(() => visible.value && enabled.value && store.getters.getRememberHistory &&
@@ -439,6 +452,8 @@ export function useHomeRecommendations(visible) {
       cancelRequest()
     } else if (!initialized) {
       refresh(true)
+    } else {
+      pendingRanking?.run()
     }
   }, { immediate: true })
   // Revoking learning or changing the backend cancels obsolete requests.
@@ -467,6 +482,8 @@ export function useHomeRecommendations(visible) {
       initialized = available.value
     })
   function updateRanking() {
+    pendingRanking = { run: updateRanking }
+    if (!presented.value) return
     // Supersede the entire cached restore so a cancelled ranking cannot publish
     // an empty feed while the replacement ranking is still running.
     if (restoringCachedFeed) refresh(true)
@@ -485,7 +502,8 @@ export function useHomeRecommendations(visible) {
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
   async function backfill() {
-    if (!initialized || isLoading.value) return
+    pendingRanking = { run: pendingRanking?.run ?? backfill }
+    if (!presented.value || !initialized || isLoading.value) return
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
   }
@@ -496,8 +514,11 @@ export function useHomeRecommendations(visible) {
     return [scope, store.getters.getPlaylistMembershipVersion]
   }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking())
   watch(() => store.getters.getActiveVideosHiddenIds, backfill)
-  watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
+  watch(subscriptionIdSet, () => {
+    if (store.getters.getHideSubscribedInRecommendations || store.getters.getRecommendationMinimumViews > 0) backfill()
+  })
   watch(() => store.getters.getBlockListsActive, updateRanking)
+  watch(() => store.getters.getRecommendationMinimumViews, updateRanking)
   watch([
     () => store.getters.getUseAiSlopList,
     () => store.getters.getLabelAiSlopInsteadOfHiding,

@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Spellisteåtgärder
     Show Watch Dates: Visa visningsdatum
     Minimum Views in Search Results: Minsta antal visningar i sökresultat
+    Minimum Views in Recommendations: "Minsta antal visningar i rekommendationer"
+    Minimum Views in Recommendations Description: "Döljer rekommenderade videor med färre visningar på startsidan och i Kommer härnäst, utom från kanaler du prenumererar på."
     Level:
       Level: "Dölj distraktioner"
       Description: "Lätt döljer rekommendationer. Strikt döljer även kommentarer, livechatt, antal visningar, gillamarkeringar och prenumeranter samt Shorts."
@@ -3273,6 +3275,7 @@ Tooltips:
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. I båda fallen skickar de inga aviseringar. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
+    Minimum Views in Recommendations: "Automatisk uppspelning hoppar också över dem. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
     Hidden Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt, rekommendationer och prenumerationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
     Hide Playlist Actions: Döljer Lägg till i spellista, snabbbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.

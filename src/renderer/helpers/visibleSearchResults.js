@@ -1,5 +1,5 @@
 import { withoutWatchedDiscoveryVideos } from './history'
-import { withoutLowViewSearchResults } from './search-minimum-views'
+import { withoutLowViewSearchResults } from './minimum-views'
 
 /**
  * A search for only Shorts still shows them.

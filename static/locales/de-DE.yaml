@@ -2197,6 +2197,8 @@ Settings:
     Shorten View Counts: Aufrufzahlen, Kommentarzahlen und Kommentar-Likes abkürzen
     Show Watch Dates: Datum des Ansehens anzeigen
     Minimum Views in Search Results: Mindestaufrufe in Suchergebnissen
+    Minimum Views in Recommendations: "Mindestaufrufe in Empfehlungen"
+    Minimum Views in Recommendations Description: "Blendet empfohlene Videos mit weniger Aufrufen auf der Startseite und unter „Nächster Titel“ aus, außer von abonnierten Kanälen."
     Hide Live Chat Replay: Livechat-Wiederholung ausblenden
     Hide End-Screen Annotations: Anmerkungen auf dem Abspann ausblenden
     Hide End-Screen Recommendations: Empfehlungen auf dem Abspann ausblenden
@@ -4115,6 +4117,7 @@ Tooltips:
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
     Minimum Views in Search Results: "Blendet Videos mit weniger Aufrufen in Suchergebnissen aus. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."
+    Minimum Views in Recommendations: "Die automatische Wiedergabe überspringt sie ebenfalls. Livestreams, anstehende Premieren und Videos ohne Aufrufzahl bleiben sichtbar."
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.

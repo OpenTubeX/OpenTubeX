@@ -1841,6 +1841,8 @@ Settings:
       Playlist Actions: Accións das listas
     Show Watch Dates: Amosar as datas de visualización
     Minimum Views in Search Results: Visualizacións mínimas nos resultados de busca
+    Minimum Views in Recommendations: "Visualizacións mínimas nas recomendacións"
+    Minimum Views in Recommendations Description: "Agocha os vídeos recomendados con menos visualizacións no Inicio e en Seguintes, agás os das canles subscritas."
     Level:
       Level: "Agochar distraccións"
       Description: "O nivel Leve agocha as recomendacións. O nivel Estrito tamén agocha os comentarios, a conversa en vivo, o número de visualizacións, de gústames e de subscritores, e os Cortos."
@@ -3334,6 +3336,7 @@ Tooltips:
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. En ambos os casos, non envían notificacións. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
     Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
+    Minimum Views in Recommendations: "A reprodución automática tamén os omite. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
     Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.
     Hidden Videos: Os vídeos que agoches desde o seu menú non aparecen nos resultados da busca, en Tendencias, en Máis populares, nas recomendacións nin nas subscricións. O historial, as túas listas de reprodución e as páxinas das canles seguen amosándoos.
     Hide Playlist Actions: Agocha Engadir á lista de reprodución, o marcador rápido e os seus atallos, e gardar e copiar listas de reprodución en toda a aplicación. Personalizar a navegación amosa ou agocha a páxina de listas de reprodución.

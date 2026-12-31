@@ -1772,6 +1772,8 @@ Settings:
       Playlist Actions: Acciones de listas
     Show Watch Dates: Mostrar fechas de visualización
     Minimum Views in Search Results: Visualizaciones mínimas en los resultados de búsqueda
+    Minimum Views in Recommendations: "Visualizaciones mínimas en las recomendaciones"
+    Minimum Views in Recommendations Description: "Oculta los vídeos recomendados con menos visualizaciones en Inicio y en A continuación, excepto los de tus canales suscritos."
     Level:
       Level: "Ocultar distracciones"
       Description: "Ligero oculta las recomendaciones. Estricto también oculta los comentarios, el chat en vivo, los recuentos de visualizaciones, «Me gusta» y suscriptores, y los Shorts."
@@ -3232,6 +3234,7 @@ Tooltips:
     Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Show Watch Dates: Muestra debajo de los vídeos vistos en las listas de vídeos cuándo los viste por última vez.
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
+    Minimum Views in Recommendations: "La reproducción automática también los omite. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
     Hide Subscribed in Up Next: Oculta los vídeos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.
     Hidden Videos: Los vídeos que ocultas desde su menú no aparecen en los resultados de búsqueda, Tendencias, Más populares, las recomendaciones ni las suscripciones. El historial, tus listas de reproducción y las páginas de canales siguen mostrándolos.
     Hide Playlist Actions: Oculta Añadir a la lista de reproducción, el marcador rápido y sus atajos, y guardar y copiar listas de reproducción en toda la aplicación. Personalizar navegación muestra u oculta la página de listas de reproducción.
