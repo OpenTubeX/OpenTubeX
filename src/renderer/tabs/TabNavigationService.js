@@ -366,6 +366,9 @@ export class TabNavigationService {
       cancelPendingViewTransition(morphRequestId)
       return
     }
+    // A page that the user chose meanwhile opens after the one that took its place instead
+    const replacesPage = location?.state?.replacesPage
+    if (mode === 'replace' && typeof replacesPage === 'string' && tab.route.fullPath !== replacesPage) mode = 'push'
     const to = this.resolve(location, from)
     const route = normalizeRoute(to)
     const initialTitle = typeof location?.state?.tabTitle === 'string'

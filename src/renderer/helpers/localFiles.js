@@ -73,9 +73,9 @@ function queueLocalFiles(files, tabId) {
 /**
  * @param {LocalFile[]} files
  * @param {string | null} [tabId] the tab that opens them, null for the shown one
- * @param {boolean} [replacesPage] whether the tab can't go back to the page it shows now
+ * @param {string | null} [replacesPage] the page that they replace, while the tab still shows it
  */
-export async function openLocalFiles(files, tabId = null, replacesPage = false) {
+export async function openLocalFiles(files, tabId = null, replacesPage = null) {
   const { getters } = store
   const openingTabId = tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId
   const route = queueLocalFiles(files, openingTabId)
@@ -85,7 +85,7 @@ export async function openLocalFiles(files, tabId = null, replacesPage = false) 
   }
   store.commit('setShowOpenFilePrompt', false)
   await store.dispatch('hideSettingsWindow')
-  if (replacesPage) await /** @type {any} */ (getTabNavigationService()).replace(openingTabId, route)
+  if (replacesPage !== null) await /** @type {any} */ (getTabNavigationService()).replace(openingTabId, { ...route, state: { replacesPage } })
   else openInternalPath({ ...route, tabId })
 }
 
@@ -93,13 +93,13 @@ export async function openLocalFiles(files, tabId = null, replacesPage = false) 
  * Opens the files that the user picks or drops in the tab that shows now, as
  * the user can switch to one that isn't incognito until they are read.
  * @param {() => Promise<LocalFile[] | null>} request resolves to null when the user cancels
- * @param {{ replacesPage?: boolean }} [options] whether they replace the page that asks for them, unless the tab shows another one by then
+ * @param {{ replacesPage?: boolean }} [options] whether they replace the page that asks for them, unless the tab left it by then
  */
 export async function requestLocalFiles(request, { replacesPage = false } = {}) {
   const { getters } = store
   const tabId = getters.getPresentedTabId ?? getters.getActiveTabId
   const scope = getters.getActiveDataScope
-  const page = getters.getTabById(tabId)?.route.fullPath
+  const page = replacesPage ? getters.getTabById(tabId).route.fullPath : null
   /** @type {LocalFile[] | null} */
   let files = []
   try {
@@ -109,10 +109,7 @@ export async function requestLocalFiles(request, { replacesPage = false } = {}) 
     console.error('Could not read the opened files', /** @type {Error} */ (error)?.name)
   }
   // The user can also close the tab or switch to a profile with other data meanwhile
-  const tab = getters.getTabById(tabId)
-  if (files !== null && tab !== null && getters.getActiveDataScope === scope) {
-    await openLocalFiles(files, tabId, replacesPage && tab.route.fullPath === page)
-  }
+  if (files !== null && getters.getTabById(tabId) !== null && getters.getActiveDataScope === scope) await openLocalFiles(files, tabId, page)
 }
 
 /** The recent files of the shown profile, the last played first. */
