@@ -179,7 +179,7 @@ const TIME_ZONE_OFFSETS = {
 function parseFeedDate(text) {
   const published = Date.parse(text)
   if (!Number.isNaN(published)) return published
-  return Date.parse(text.replace(/\b[A-Z]{3,4}$/, name => TIME_ZONE_OFFSETS[name] ?? name))
+  return Date.parse(text.replace(/\b[A-Z]{3,4}$/i, name => TIME_ZONE_OFFSETS[name.toUpperCase()] ?? name))
 }
 
 /**
