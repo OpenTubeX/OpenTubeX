@@ -24,6 +24,7 @@ const STREAM_ARGS = [
   '--remove-chapters',
   '--S-force',
   '--skip-download',
+  '--sponsorblock-remove',
   '--video-multistreams',
   // iOS only narrows its choice, see iosDownloadStreams, while yt-dlp picks the container
   ...(process.env.IS_IOS ? CONTAINER_ARGS : [])
