@@ -70,24 +70,18 @@ test.describe('desktop quick settings animation', () => {
     const menu = page.locator('.quickSettingsMenu')
     await expect(menu).toHaveCSS('transform', 'none')
     await page.evaluate(() => {
-      window.quickSettingsWasClosing = null
+      window.quickSettingsWasClosing = false
       const trigger = document.querySelector('.profileTrigger')
       const onTransitionRun = event => {
         if (!event.target.matches('.quickSettingsMenu')) return
-        clearTimeout(timeout)
         document.removeEventListener('transitionrun', onTransitionRun)
         trigger.click()
         window.quickSettingsWasClosing = true
       }
-      const timeout = setTimeout(() => {
-        document.removeEventListener('transitionrun', onTransitionRun)
-        window.quickSettingsWasClosing = false
-      }, 1000)
       document.addEventListener('transitionrun', onTransitionRun)
       trigger.click()
     })
-    await expect.poll(() => page.evaluate(() => window.quickSettingsWasClosing)).not.toBeNull()
-    expect(await page.evaluate(() => window.quickSettingsWasClosing)).toBe(true)
+    await expect.poll(() => page.evaluate(() => window.quickSettingsWasClosing)).toBe(true)
     await expect(menu).toHaveCount(1)
     await expect(menu).toBeVisible()
     await expect(menu).toHaveCSS('opacity', '1')
