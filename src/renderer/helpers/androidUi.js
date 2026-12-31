@@ -52,8 +52,16 @@ export const observeAndroidDisplayRotation = createAndroidRotationObserver(callb
   ScreenOrientation.addListener('screenOrientationChange', ({ type }) => callback(type.startsWith('landscape')))
 )
 
+let deviceLandscape = null
+
+/** How the device was held at the last reading of observeAndroidDeviceRotation, null before the first one. */
+export const isAndroidDeviceLandscape = () => deviceLandscape
+
 export const observeAndroidDeviceRotation = createAndroidRotationObserver(
-  callback => AndroidUi.addListener('deviceRotationChange', ({ landscape }) => callback(landscape)),
+  callback => AndroidUi.addListener('deviceRotationChange', ({ landscape }) => {
+    deviceLandscape = landscape
+    callback(landscape)
+  }),
   enabled => AndroidUi.setDeviceRotationEnabled({ enabled })
 )
 
