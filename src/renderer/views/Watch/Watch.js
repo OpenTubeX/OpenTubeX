@@ -1308,9 +1308,15 @@ export default defineComponent({
     },
     // Playing the open video from the queue loads no page that takes the item.
     '$store.state.watchQueue.playedVideo'(video) {
-      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      if (video?.videoId !== this.videoId) return
+      // Downloads also plays the file that is open, even from behind another page
+      const plays = takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)
+      if (!plays && !this.isCurrentlyPresented()) return
       this.$store.commit('setPlayedQueueVideo', null)
       this.handleQueuedReplay(video)
+      if (!plays) return
+      if (this.videoPlayerLoaded) this.$refs.player?.play()
+      else this.queuedPlaybackVideoId = this.videoId
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()

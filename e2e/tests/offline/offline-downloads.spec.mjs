@@ -81,6 +81,12 @@ test.describe('several downloads', () => {
     await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'offline0001', DEMO_MEDIA_PATH))
     await expectPlaying()
     expect(await page.evaluate(() => window.$store.getters.getWatchQueue.map(({ title }) => title))).toEqual(['Charlie'])
+
+    // The open file plays on, although its page doesn't load again
+    await video.evaluate(element => element.pause())
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Bravo' }).getByRole('button', { name: 'Play from here' }).click()
+    await expectPlaying()
   })
 })
 
