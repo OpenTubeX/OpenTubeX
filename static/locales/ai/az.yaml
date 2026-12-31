@@ -1848,6 +1848,8 @@ Settings:
       Playlist Actions: Pleylist fəaliyyətləri
     Show Watch Dates: İzləmə tarixlərini göstər
     Minimum Views in Search Results: Axtarış nəticələrində minimum baxış sayı
+    Minimum Views in Recommendations: "Tövsiyələrdə minimum baxış sayı"
+    Minimum Views in Recommendations Description: "Ana səhifədə və Növbəti bölməsində daha az baxışı olan tövsiyə edilən videoları gizlədir, abunə olduğunuz kanallar istisna olmaqla."
     Level:
       Level: "Diqqəti yayındıranları gizlət"
       Description: "Yüngül tövsiyələri gizlədir. Sərt həmçinin şərhləri, canlı söhbəti, baxış, bəyənmə və abunəçi saylarını, eləcə də Shorts videolarını gizlədir."
@@ -3304,6 +3306,7 @@ Tooltips:
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Hər iki halda onlar bildiriş göndərmir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
+    Minimum Views in Recommendations: "Avtomatik oxutma da onları ötürür. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
     Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
     Hidden Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda, tövsiyələrdə və abunəliklərdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
     Hide Playlist Actions: Bütün tətbiqdə Pleylistə əlavə et, Cəld əlfəcin və onların qısayollarını, həmçinin pleylistlərin saxlanmasını və köçürülməsini gizlədir. Naviqasiyanı fərdiləşdir Pleylistlər səhifəsini göstərir və ya gizlədir.

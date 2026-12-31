@@ -35,8 +35,17 @@
         :description="t('Tooltips.Distraction Free Settings.Minimum Views in Search Results')"
         :title="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
         :icon="['fas', 'filter']"
-        :select-names="searchMinimumViewsNames"
-        :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
+        :select-names="minimumViewsNames"
+        :select-values="MINIMUM_VIEWS_VALUES"
+      />
+      <FtSettingSelectRow
+        setting="recommendationMinimumViews"
+        :description="t('Settings.Distraction Free Settings.Minimum Views in Recommendations Description')"
+        :title="t('Settings.Distraction Free Settings.Minimum Views in Recommendations')"
+        :tooltip="t('Tooltips.Distraction Free Settings.Minimum Views in Recommendations')"
+        :icon="['fas', 'circle-play']"
+        :select-names="minimumViewsNames"
+        :select-values="MINIMUM_VIEWS_VALUES"
       />
       <FtSettingsRow
         v-slot="{ titleId }"
@@ -207,7 +216,7 @@ import { DEFAULT_SETTINGS, defaultGetterId, defaultUpdaterId } from '../../../st
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
 import { formatNumber, showToast } from '../../../helpers/utils'
-import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
+import { MINIMUM_VIEWS_VALUES } from '../../../helpers/minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
 import { findEnabledPlatformChannel } from '../../../helpers/enabledPlatforms'
@@ -383,7 +392,7 @@ function updateChip({ settingKey }, value) {
   store.dispatch(defaultUpdaterId(settingKey), value)
 }
 
-const searchMinimumViewsNames = computed(() => SEARCH_MINIMUM_VIEWS_VALUES.map(value => value === 0
+const minimumViewsNames = computed(() => MINIMUM_VIEWS_VALUES.map(value => value === 0
   ? t('Global.Off')
   : t('Global.Counts.View Count', { count: formatNumber(value) }, value)))
 

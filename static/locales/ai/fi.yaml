@@ -1828,6 +1828,8 @@ Settings:
       Playlist Actions: Soittolistatoiminnot
     Show Watch Dates: Näytä katselupäivät
     Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
+    Minimum Views in Recommendations: "Suositusten vähimmäiskatselukerrat"
+    Minimum Views in Recommendations Description: "Piilottaa etusivulta ja Seuraavaksi-osiosta suositellut videot, joilla on vähemmän katselukertoja, paitsi tilattujen kanavien videot."
     Level:
       Level: "Piilota häiriötekijät"
       Description: "Kevyt piilottaa suositukset. Tiukka piilottaa lisäksi kommentit, live-keskustelun, katselu-, tykkäys- ja tilaajamäärät sekä Shortsit."
@@ -3282,6 +3284,7 @@ Tooltips:
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Kummassakaan tapauksessa niistä ei lähetetä ilmoituksia. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
+    Minimum Views in Recommendations: "Automaattinen toisto ohittaa ne myös. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
     Hidden Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa, suosituksissa eivätkä tilauksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
     Hide Playlist Actions: Piilottaa koko sovelluksesta Lisää soittolistalle -toiminnon, nopean kirjanmerkin ja niiden pikanäppäimet sekä soittolistojen tallentamisen ja kopioimisen. Mukauta navigointia näyttää tai piilottaa Soittolistat-sivun.

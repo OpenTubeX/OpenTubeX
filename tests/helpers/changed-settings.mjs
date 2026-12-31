@@ -57,6 +57,7 @@ const VALUES = {
   hideSavedInUpNext: 'allPlaylists',
   hideSavedRecommendations: 'allPlaylists',
   searchMinimumViews: 1000,
+  recommendationMinimumViews: 10000,
   recommendationExploration: 0.4,
   watchPageLayout: { start: ['transcript'], below: ['summary', 'description', 'comments'], end: ['recommendations', 'chapters', 'sponsorBlock', 'liveChat', 'queue', 'playlist'] },
   liveChatFilter: 'LIVE_CHAT',

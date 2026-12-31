@@ -4,6 +4,7 @@ import store from '../store/index'
 import { getYouTubeAccountRecommendations } from '../helpers/api/youtube-account'
 import { getLocalVideoCategory } from '../helpers/api/local'
 import { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers/subscriptionFilters'
+import { hasTooFewViews } from '../helpers/minimum-views'
 import { isBlurredByBlockLists } from '../helpers/blockedItems'
 import { withoutWatchedDiscoveryVideos } from '../helpers/history'
 import { getYouTubeChannelKey } from '../helpers/youtube-account-state'
@@ -50,14 +51,19 @@ export function useHomeYouTubeRecommendations(active) {
     return blurBlockedItems.value && (blockedChannelNames.value.has(video.author) || isBlurredByBlockLists(video))
   }
 
-  const hiddenSubscriptions = computed(() => store.getters.getHideSubscribedInYouTubeRecommendations
-    ? getSubscribedChannelMatcher(store.getters)
-    : null)
+  const subscribedChannels = computed(() => getSubscribedChannelMatcher(store.getters))
+
+  /** @param {object} video */
+  function isHiddenBySubscriptionOrViews(video) {
+    return isFromSubscribedChannel(video, subscribedChannels.value)
+      ? store.getters.getHideSubscribedInYouTubeRecommendations
+      : hasTooFewViews(video, store.getters.getRecommendationMinimumViews)
+  }
 
   // Shorts have their own feeds; this grid keeps to regular videos.
   const videos = computed(() => withoutWatchedDiscoveryVideos(allVideos.value, store.getters).filter(video => !video.isShort &&
     !(hideMusic.value && (video.isMusic || liveMusicIds.value.has(video.videoId))) &&
-    !(hiddenSubscriptions.value && isFromSubscribedChannel(video, hiddenSubscriptions.value)) &&
+    !isHiddenBySubscriptionOrViews(video) &&
     (blurBlockedItems.value || !blockedChannelNames.value.has(video.author)) &&
     !isVideoHiddenByPreferences(video, {
       hideLiveStreams: store.getters.getHideLiveStreams,

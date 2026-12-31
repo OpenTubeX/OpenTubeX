@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Oynatma listesi eylemleri
     Show Watch Dates: İzlenme Tarihlerini Göster
     Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
+    Minimum Views in Recommendations: "Önerilerde minimum görüntüleme"
+    Minimum Views in Recommendations Description: "Ana Sayfa’da ve Sonraki bölümünde daha az görüntülemesi olan önerilen videoları gizler; abone olduğunuz kanallar hariç."
     Level:
       Level: "Dikkat dağıtıcıları gizle"
       Description: "Hafif, önerileri gizler. Sıkı ayrıca yorumları, canlı sohbeti, izlenme, beğeni ve abone sayılarını ve Shorts'u da gizler."
@@ -3272,6 +3274,7 @@ Tooltips:
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
+    Minimum Views in Recommendations: "Otomatik oynatma da bunları atlar. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
     Hidden Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da, önerilerde ve aboneliklerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
     Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.

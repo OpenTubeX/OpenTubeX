@@ -1831,6 +1831,8 @@ Settings:
       Playlist Actions: Gweithredoedd rhestrau chwarae
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
+    Minimum Views in Recommendations: "Isafswm golygon mewn argymhellion"
+    Minimum Views in Recommendations Description: "Yn cuddio fideos a argymhellir â llai o olygon ar y Cartref ac yn Nesaf, ac eithrio o sianeli rydych wedi tanysgrifio iddynt."
     Level:
       Level: "Cuddio pethau sy’n tynnu sylw"
       Description: "Mae Ysgafn yn cuddio argymhellion. Mae Llym hefyd yn cuddio sylwadau, sgwrsio byw, niferoedd golygon, hoffi a thanysgrifwyr, a Byrion."
@@ -3310,6 +3312,7 @@ Tooltips:
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Yn y ddau achos, nid ydynt yn anfon hysbysiadau. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
+    Minimum Views in Recommendations: "Mae chwarae awtomatig yn eu hepgor hefyd. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
     Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
     Hidden Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd, argymhellion na thanysgrifiadau. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
     Hide Playlist Actions: Yn cuddio Ychwanegu at y rhestr chwarae, Nod tudalen cyflym a'u llwybrau byr, a chadw a chopïo rhestrau chwarae drwy'r ap i gyd. Mae Addasu'r llywio yn dangos neu'n cuddio'r dudalen Rhestrau chwarae.

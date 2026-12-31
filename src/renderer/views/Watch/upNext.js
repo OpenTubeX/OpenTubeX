@@ -1,5 +1,6 @@
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
+import { hasTooFewViews } from '../../helpers/minimum-views'
 import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback } from '../../helpers/queuedPlayback'
@@ -30,10 +31,12 @@ export const upNextComputed = {
   shownRecommendedVideos() {
     const getters = this.$store.getters
     const saved = getSavedVideoIds(getters, getters.getHideSavedInUpNext)
-    const subscribed = getters.getHideSubscribedInUpNext ? getSubscribedChannelMatcher(getters) : null
-    if (!saved && !subscribed) return this.unfilteredRecommendedVideos
+    const hideSubscribed = getters.getHideSubscribedInUpNext
+    const minimumViews = getters.getRecommendationMinimumViews
+    if (!saved && !hideSubscribed && !(minimumViews > 0)) return this.unfilteredRecommendedVideos
+    const subscribed = getSubscribedChannelMatcher(getters)
     return this.unfilteredRecommendedVideos.filter(video => !saved?.has(video.videoId) &&
-      !(subscribed && isFromSubscribedChannel(video, subscribed)))
+      (isFromSubscribedChannel(video, subscribed) ? !hideSubscribed : !hasTooFewViews(video, minimumViews)))
   },
   // Keeps Up Next and its filter menu on screen when the filters leave nothing to show.
   upNextFiltersHideAll() {

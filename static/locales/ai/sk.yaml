@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Akcie s playlistmi
     Show Watch Dates: Zobrazovať dátumy pozretia
     Minimum Views in Search Results: Minimálny počet zhliadnutí vo výsledkoch vyhľadávania
+    Minimum Views in Recommendations: "Minimálny počet zhliadnutí v odporúčaniach"
+    Minimum Views in Recommendations Description: "Skryje odporúčané videá s menším počtom zhliadnutí na domovskej stránke a v časti Ďalšie, okrem videí z odoberaných kanálov."
     Level:
       Level: "Skryť rušivé prvky"
       Description: "Mierne skryje odporúčania. Prísne skryje aj komentáre, živý chat, počty zhliadnutí, páči sa mi a odberateľov a Shorts."
@@ -3272,6 +3274,7 @@ Tooltips:
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. V oboch prípadoch neposielajú upozornenia. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
+    Minimum Views in Recommendations: "Automatické prehrávanie ich tiež preskočí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
     Hide Subscribed in Up Next: Skryje videá z kanálov, ktoré odoberáte, z časti Ďalšie na stránke prehrávania vrátane odporúčaní na záverečnej obrazovke a na celej obrazovke. Automatické prehrávanie ich tiež preskočí.
     Hidden Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších, odporúčaniach ani odberoch. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
     Hide Playlist Actions: V celej aplikácii skryje Pridať do playlistu, rýchle záložky a ich klávesové skratky a tiež ukladanie a kopírovanie playlistov. Prispôsobiť navigáciu zobrazí alebo skryje stránku Playlisty.

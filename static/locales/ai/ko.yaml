@@ -2048,6 +2048,8 @@ Settings:
       Playlist Actions: 재생목록 작업
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
+    Minimum Views in Recommendations: "추천의 최소 조회수"
+    Minimum Views in Recommendations Description: "홈과 다음 동영상에서 조회수가 이보다 적은 추천 동영상을 숨깁니다. 구독 채널의 동영상은 제외됩니다."
     Level:
       Level: "방해 요소 숨기기"
       Description: "약함은 추천을 숨깁니다. 엄격함은 댓글, 실시간 채팅, 조회수·좋아요 수·구독자 수, 쇼츠도 숨깁니다."
@@ -3653,6 +3655,7 @@ Tooltips:
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
+    Minimum Views in Recommendations: "자동 재생도 이 동영상을 건너뜁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
     Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
     Hidden Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천, 구독에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
     Hide Playlist Actions: 앱 전체에서 재생목록에 추가, 빠른 북마크와 그 단축키, 재생목록 저장 및 복사를 숨깁니다. 재생목록 페이지는 탐색 맞춤 설정에서 표시하거나 숨깁니다.

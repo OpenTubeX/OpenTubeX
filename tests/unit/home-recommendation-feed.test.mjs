@@ -9,6 +9,7 @@ import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinke
 import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { findLiveMusic } from '../../src/renderer/helpers/liveMusic.js'
 import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-counts.js'
+import { hasTooFewViews } from '../../src/renderer/helpers/minimum-views.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
@@ -54,6 +55,7 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     mergeRecommendationCandidates,
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
+    hasTooFewViews,
     isMusicVideo,
     findLiveMusic,
     loadVideoCategory: async (videoId) => {
@@ -368,6 +370,37 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
     await waitForRequests({ feed, work }, 3)
     assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
     assert.deepEqual(shownIds(), ['collaboration', 'new-video', 'other-video', 'subscribed-video', 'upload'])
+  } finally {
+    stop()
+  }
+})
+
+test('the minimum views leave out low-view videos of channels without a subscription, without new requests', async () => {
+  const { feed, getters, work, stop } = await createFeed({
+    settings: { getActiveProfile: { subscriptions: [{ id: 'subscribed' }] } },
+    candidates: [
+      { videoId: 'low', authorId: 'new', viewCount: 200 },
+      { videoId: 'popular', authorId: 'new', viewCount: 20_000 },
+      { videoId: 'unknown', authorId: 'other', viewCount: null },
+      { videoId: 'subscribed-upload', authorId: 'subscribed', viewCount: 3 },
+      { videoId: 'collaboration', authorId: 'other', collaborators: [{ id: 'other' }, { id: 'subscribed' }], viewCount: 3 },
+    ],
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId).toSorted()
+  try {
+    await waitForFeed(feed)
+    assert.equal(shownIds().length, 5)
+    getters.getRecommendationMinimumViews = 10_000
+    assert.deepEqual(shownIds(), ['collaboration', 'popular', 'subscribed-upload', 'unknown'])
+    await waitFor(() => work.rankings === 2)
+
+    // Unsubscribing ends the exception right away
+    getters.getActiveProfile = { subscriptions: [] }
+    assert.deepEqual(shownIds(), ['popular', 'unknown'])
+
+    getters.getRecommendationMinimumViews = 0
+    await waitFor(() => shownIds().length === 5)
+    assert.equal(work.requests, 1)
   } finally {
     stop()
   }

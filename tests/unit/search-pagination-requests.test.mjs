@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { applyVideoMetadata } from '../../src/renderer/helpers/api/missing-video-metadata.js'
-import { withoutLowViewSearchResults } from '../../src/renderer/helpers/search-minimum-views.js'
+import { withoutLowViewSearchResults } from '../../src/renderer/helpers/minimum-views.js'
 import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 import { setUpComponent } from '../helpers/mount-component.mjs'

@@ -2159,6 +2159,8 @@ Settings:
       Playlist Actions: Accions de les llistes
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
+    Minimum Views in Recommendations: "Visualitzacions mínimes a les recomanacions"
+    Minimum Views in Recommendations Description: "Oculta els vídeos recomanats amb menys visualitzacions a l’Inici i a A continuació, excepte els dels canals subscrits."
     Level:
       Level: "Amaga les distraccions"
       Description: "Lleuger amaga les recomanacions. Estricte també amaga els comentaris, el xat en directe, els recomptes de visualitzacions, de m'agrada i de subscriptors, i els curts."
@@ -3852,6 +3854,7 @@ Tooltips:
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
+    Minimum Views in Recommendations: "La reproducció automàtica també se’ls salta. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
     Hidden Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars, a les recomanacions ni a les subscripcions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
     Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.

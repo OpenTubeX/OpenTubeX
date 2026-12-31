@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Zerrenden ekintzak
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
+    Minimum Views in Recommendations: "Gutxieneko ikustaldiak gomendioetan"
+    Minimum Views in Recommendations Description: "Ikustaldi gutxiago dituzten gomendatutako bideoak ezkutatzen ditu Hasieran eta Hurrengoa atalean, harpidetutako kanaletakoak izan ezik."
     Level:
       Level: "Ezkutatu distrakzioak"
       Description: "Arinak gomendioak ezkutatzen ditu. Zorrotzak, gainera, iruzkinak, zuzeneko txata, ikustaldi, atsegite eta harpidedun kopuruak eta Shorts-ak ezkutatzen ditu."
@@ -3282,6 +3284,7 @@ Tooltips:
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Bi kasuetan, ez dute jakinarazpenik bidaltzen. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
+    Minimum Views in Recommendations: "Erreprodukzio automatikoak ere saltatu egiten ditu. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
     Hidden Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan, gomendioetan eta harpidetzetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
     Hide Playlist Actions: Aplikazio osoan ezkutatzen ditu Gehitu erreprodukzio-zerrendara, laster-marka azkarra eta haien lasterbideak, baita erreprodukzio-zerrendak gordetzea eta kopiatzea ere. Pertsonalizatu nabigazioa aukerak erreprodukzio-zerrenden orria erakutsi edo ezkutatzen du.

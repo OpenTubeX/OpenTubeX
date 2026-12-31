@@ -1826,6 +1826,8 @@ Settings:
       Playlist Actions: Akce s playlisty
     Show Watch Dates: Zobrazovat data zhlédnutí
     Minimum Views in Search Results: Minimální počet zhlédnutí ve výsledcích hledání
+    Minimum Views in Recommendations: "Minimální počet zhlédnutí v doporučeních"
+    Minimum Views in Recommendations Description: "Skryje doporučená videa s menším počtem zhlédnutí na domovské stránce a v části Další, kromě videí z odebíraných kanálů."
     Level:
       Level: "Skrýt rozptylující prvky"
       Description: "Mírná skryje doporučení. Přísná navíc skryje komentáře, živý chat, počty zhlédnutí, lajků a odběratelů a Shorts."
@@ -3272,6 +3274,7 @@ Tooltips:
     Blocked Items: Skrýt odstraní videa, playlisty a kanály, které odpovídají seznamům níže. Rozmazat je zobrazí rozmazané, dokud je neodkryjete. V obou případech se na ně neupozorňuje. Zobrazit seznamy ignoruje.
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
     Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
+    Minimum Views in Recommendations: "Automatické přehrávání je také přeskočí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
     Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
     Hidden Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních, doporučeních ani odběrech. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
     Hide Playlist Actions: Skryje v celé aplikaci Přidat do playlistu, rychlé uložení a jejich klávesové zkratky a také ukládání a kopírování playlistů. Stránku Playlisty zobrazíte nebo skryjete v Přizpůsobit navigaci.

@@ -1825,6 +1825,8 @@ Settings:
       Playlist Actions: Oberoù gant ar rolloù-videoioù
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
+    Minimum Views in Recommendations: "Niver gweladennoù izelañ en erbedadennoù"
+    Minimum Views in Recommendations Description: "Kuzhat a ra ar videoioù erbedet gant nebeutoc’h a weladennoù war an Degemer hag e Da-heul, nemet re ar chadennoù koumanantet."
     Level:
       Level: "Kuzhat an traoù a zisoursi"
       Description: "Skañv a guzh an erbedadennoù. Strizh a guzh ivez an evezhiadennoù, ar flap war-eeun, an niver a selloù, a blijadurioù hag a goumananterien, hag ar videoioù berr."
@@ -3281,6 +3283,7 @@ Tooltips:
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. En daou zegouezh ne gasont kemenn ebet. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
+    Minimum Views in Recommendations: "Ar lenn emgefre a lamm dreist dezho ivez. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
     Hidden Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto, an erbedadennoù hag ar c’houmanantoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
     Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.

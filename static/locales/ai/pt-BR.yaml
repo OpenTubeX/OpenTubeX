@@ -1779,6 +1779,8 @@ Settings:
       Playlist Actions: Ações de playlist
     Show Watch Dates: Mostrar datas de exibição
     Minimum Views in Search Results: Visualizações mínimas nos resultados da pesquisa
+    Minimum Views in Recommendations: "Visualizações mínimas nas recomendações"
+    Minimum Views in Recommendations Description: "Oculta os vídeos recomendados com menos visualizações no Início e em Próximo, exceto os dos canais em que você se inscreveu."
     Level:
       Level: "Ocultar distrações"
       Description: "Leve oculta as recomendações. Rigoroso também oculta comentários, chat ao vivo, contagens de visualizações, curtidas e inscritos, e Shorts."
@@ -3226,6 +3228,7 @@ Tooltips:
     Blocked Items: Ocultar remove vídeos, playlists e canais que correspondem às listas abaixo. Desfocar os mostra desfocados até que você os revele. Nos dois casos, eles não enviam notificações. Mostrar ignora as listas.
     Show Watch Dates: Mostra abaixo dos vídeos assistidos nas listas de vídeos quando você os assistiu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados da pesquisa os vídeos com menos visualizações. Transmissões ao vivo, próximas estreias e vídeos sem contagem de visualizações continuam visíveis."
+    Minimum Views in Recommendations: "A reprodução automática também os ignora. Transmissões ao vivo, próximas estreias e vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta vídeos dos canais em que você se inscreveu em Próximo na página de reprodução, incluindo as recomendações da tela final e em tela cheia. A reprodução automática também os ignora.
     Hidden Videos: Os vídeos que você oculta pelo menu deles não aparecem nos resultados da pesquisa, em Em alta, em Mais populares, nas recomendações nem nas inscrições. O histórico, suas playlists e as páginas de canais continuam mostrando-os.
     Hide Playlist Actions: Oculta Adicionar à playlist, o marcador rápido e seus atalhos, e salvar e copiar playlists em todo o aplicativo. Personalizar navegação mostra ou oculta a página de playlists.

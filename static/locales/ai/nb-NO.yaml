@@ -1827,6 +1827,8 @@ Settings:
       Playlist Actions: Spillelistehandlinger
     Show Watch Dates: Vis seerdatoer
     Minimum Views in Search Results: Minste antall visninger i søkeresultater
+    Minimum Views in Recommendations: "Minste antall visninger i anbefalinger"
+    Minimum Views in Recommendations Description: "Skjuler anbefalte videoer med færre visninger på Hjem og i Neste, unntatt fra kanaler du abonnerer på."
     Level:
       Level: "Skjul distraksjoner"
       Description: "Lett skjuler anbefalinger. Streng skjuler også kommentarer, direktechat, antall visninger, liker og abonnenter, og Shorts-videoer."
@@ -3278,6 +3280,7 @@ Tooltips:
     Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. I begge tilfeller sender de ingen varsler. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
+    Minimum Views in Recommendations: "Automatisk avspilling hopper også over dem. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler du abonnerer på i Neste på avspillingssiden, også anbefalinger på sluttskjermen og i fullskjerm. Automatisk avspilling hopper også over dem.
     Hidden Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære, anbefalinger og abonnementer. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
     Hide Playlist Actions: Skjuler Legg til i spilleliste, hurtigbokmerket og snarveiene deres, samt lagring og kopiering av spillelister i hele appen. Tilpass navigasjon viser eller skjuler Spillelister-siden.

@@ -7,6 +7,7 @@ import { requestWithFallback } from '../helpers/api/fallback'
 import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } from '../helpers/api/local'
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
 import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
+import { hasTooFewViews } from '../helpers/minimum-views'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { findLiveMusic } from '../helpers/liveMusic'
@@ -87,11 +88,13 @@ const subscriptionIdSet = computed(previous => {
   const ids = new Set(subscriptions.value)
   return previous?.size === ids.size && [...ids].every(id => previous.has(id)) ? previous : ids
 })
-// Subscribed channels stay learning inputs; this only keeps their videos off Home.
-function isSubscribedHidden(video) {
-  if (!store.getters.getHideSubscribedInRecommendations) return false
+// Subscribed channels stay learning inputs; this only keeps cards off Home. The
+// minimum views spare them, since their new uploads have few views at first.
+function isHiddenBySubscriptionOrViews(video) {
   const ids = subscriptionIdSet.value
   return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+    ? store.getters.getHideSubscribedInRecommendations
+    : hasTooFewViews(video, store.getters.getRecommendationMinimumViews)
 }
 // Dismissals and channel blocks keep applying while their video is hidden.
 // Hidden music keeps only what suppression needs, so its text teaches nothing.
@@ -125,6 +128,7 @@ const context = computed(() => JSON.stringify({
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
   hideSaved: store.getters.getHideSavedRecommendations,
+  minimumViews: store.getters.getRecommendationMinimumViews,
   blockLists: store.getters.getBlockListsActive,
   hideLiveStreams: store.getters.getHideLiveStreams,
   hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -189,7 +193,7 @@ export function useHomeRecommendations(visible) {
   function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
     return isVisibleUnlessHidden(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
-      !isSubscribedHidden(video)
+      !isHiddenBySubscriptionOrViews(video)
   }
   async function makeProfile(isCancelled) {
     // Snapshot only the bounded learning inputs. Do not track every field of
@@ -496,8 +500,11 @@ export function useHomeRecommendations(visible) {
     return [scope, store.getters.getPlaylistMembershipVersion]
   }, ([scope], [previousScope]) => scope === previousScope ? backfill() : updateRanking())
   watch(() => store.getters.getActiveVideosHiddenIds, backfill)
-  watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
+  watch(subscriptionIdSet, () => {
+    if (store.getters.getHideSubscribedInRecommendations || store.getters.getRecommendationMinimumViews > 0) backfill()
+  })
   watch(() => store.getters.getBlockListsActive, updateRanking)
+  watch(() => store.getters.getRecommendationMinimumViews, updateRanking)
   watch([
     () => store.getters.getUseAiSlopList,
     () => store.getters.getLabelAiSlopInsteadOfHiding,

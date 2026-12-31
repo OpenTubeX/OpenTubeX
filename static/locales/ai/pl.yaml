@@ -1319,6 +1319,8 @@ Settings:
       Playlist Actions: Opcje playlist
     Show Watch Dates: Pokazuj daty obejrzenia
     Minimum Views in Search Results: Minimalna liczba wyświetleń w wynikach wyszukiwania
+    Minimum Views in Recommendations: "Minimalna liczba wyświetleń w rekomendacjach"
+    Minimum Views in Recommendations Description: "Ukrywa polecane filmy z mniejszą liczbą wyświetleń na stronie głównej i w sekcji Następne, z wyjątkiem subskrybowanych kanałów."
     Level:
       Level: "Ukrywanie rozpraszaczy"
       Description: "Poziom Lekki ukrywa rekomendacje. Poziom Ścisły ukrywa też komentarze, czat na żywo, liczbę wyświetleń, polubień i subskrybentów oraz filmy Short."
@@ -2463,6 +2465,7 @@ Tooltips:
     Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. W obu przypadkach nie wysyłają powiadomień. Pokazuj ignoruje listy.
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
+    Minimum Views in Recommendations: "Autoodtwarzanie również je pomija. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
     Hidden Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne, rekomendacjach ani subskrypcjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
     Hide Playlist Actions: Ukrywa w całej aplikacji Dodaj do playlisty, Szybką Zakładkę i ich skróty oraz zapisywanie i kopiowanie playlist. Dostosuj nawigację pokazuje lub ukrywa stronę Playlisty.

@@ -1855,6 +1855,8 @@ Settings:
       Playlist Actions: Playlistehandlinger
     Show Watch Dates: Vis visningsdatoer
     Minimum Views in Search Results: Mindste antal visninger i søgeresultater
+    Minimum Views in Recommendations: "Mindste antal visninger i anbefalinger"
+    Minimum Views in Recommendations Description: "Skjuler anbefalede videoer med færre visninger på Start og i Næste, undtagen fra kanaler, du abonnerer på."
     Level:
       Level: "Skjul distraktioner"
       Description: "Let skjuler anbefalinger. Streng skjuler også kommentarer, livechat, antal visninger, likes og abonnenter samt Shorts."
@@ -3359,6 +3361,7 @@ Tooltips:
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
+    Minimum Views in Recommendations: "Automatisk afspilning springer dem også over. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
     Hidden Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære, anbefalinger og abonnementer. Historik, dine playlister og kanalsider viser dem stadig.
     Hide Playlist Actions: Skjuler Føj til playliste, hurtigt bogmærke og deres genveje samt gemning og kopiering af playlister i hele appen. Tilpas navigation viser eller skjuler siden Playlister.

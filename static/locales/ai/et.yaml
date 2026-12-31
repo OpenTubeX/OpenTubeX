@@ -1697,6 +1697,8 @@ Settings:
       Playlist Actions: Esitusloendi toimingud
     Show Watch Dates: Näita vaatamise kuupäevi
     Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
+    Minimum Views in Recommendations: "Minimaalne vaatamiste arv soovitustes"
+    Minimum Views in Recommendations Description: "Peidab avalehel ja jaotises Järgmisena vähemate vaatamistega soovitatud videod, välja arvatud tellitud kanalite omad."
     Level:
       Level: "Peida segavad elemendid"
       Description: "Kerge peidab soovitused. Range peidab lisaks kommentaarid, otsevestluse, vaatamiste, meeldimiste ja tellijate arvu ning Shortsid."
@@ -3146,6 +3148,7 @@ Tooltips:
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Mõlemal juhul ei saada need teavitusi. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
+    Minimum Views in Recommendations: "Automaatesitus jätab need samuti vahele. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
     Hidden Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates, soovitustes ega tellimustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
     Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.

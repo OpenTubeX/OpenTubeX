@@ -460,6 +460,7 @@ test('filters hidden and current videos and keeps the poster darkened when none 
     await store.dispatch('updateVideosHidden', JSON.stringify([{ videoId: 'video000004', title: 'Hidden video' }]))
     await store.dispatch('updateHideSubscribedInUpNext', true)
     await store.dispatch('updateHideSavedInUpNext', 'favoritesAndWatchLater')
+    await store.dispatch('updateRecommendationMinimumViews', 1000)
     await store.dispatch('addVideo', { _id: 'watchLater', videoData: { videoId: 'video000006', title: 'Saved video', author: 'Saved', authorId: 'saved-channel', lengthSeconds: 60, type: 'video' } })
     const profile = store.getters.getActiveProfile
     await store.dispatch('updateProfile', { ...profile, subscriptions: [{ id: 'subscribed-channel', name: 'Subscribed', thumbnail: '' }] })
@@ -470,6 +471,7 @@ test('filters hidden and current videos and keeps the poster darkened when none 
       { videoId: 'video000004', title: 'Hidden video' },
       { videoId: 'video000005', title: 'Subscribed channel video', authorId: 'subscribed-channel' },
       { videoId: 'video000006', title: 'Saved video', authorId: 'saved-channel' },
+      { videoId: 'video000007', title: 'Low-view video', viewCount: 999 },
       { videoId: 'video000003', title: 'Visible video' },
     ]
   })

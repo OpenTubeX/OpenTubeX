@@ -1832,6 +1832,8 @@ Settings:
       Playlist Actions: Afspeellijstacties
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
+    Minimum Views in Recommendations: "Minimaal aantal weergaven in aanbevelingen"
+    Minimum Views in Recommendations Description: "Verbergt aanbevolen video’s met minder weergaven op de startpagina en bij Volgende, behalve van kanalen waarop je geabonneerd bent."
     Level:
       Level: "Afleidingen verbergen"
       Description: "Licht verbergt aanbevelingen. Streng verbergt ook reacties, livechat, het aantal weergaven, likes en abonnees, en Shorts."
@@ -3324,6 +3326,7 @@ Tooltips:
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. In beide gevallen sturen ze geen meldingen. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
+    Minimum Views in Recommendations: "Automatisch afspelen slaat ze ook over. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
     Hidden Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste, aanbevelingen en abonnementen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
     Hide Playlist Actions: Verbergt Toevoegen aan afspeellijst, de snelle bladwijzer en hun sneltoetsen, en het opslaan en kopiëren van afspeellijsten in de hele app. Navigatie aanpassen toont of verbergt de pagina Afspeellijsten.
