@@ -2879,12 +2879,12 @@ function failLocalFile(error) {
 }
 
 async function chooseLocalFileAgain() {
-  const route = queueLocalFiles(await localFiles?.choose({ multiple: false }) ?? [], isIncognitoTab.value)
+  const route = queueLocalFiles(await localFiles?.choose({ multiple: false }) ?? [], tabId, isIncognitoTab.value)
   if (route !== null) router.replace(route)
 }
 
-watch(lastOpenedLocalFile, ({ address }) => {
-  if (localFileGone.value && address === mediaUrl.value) loadMedia(address)
+watch(lastOpenedLocalFile, opened => {
+  if (localFileGone.value && opened.tabId === tabId && opened.address === mediaUrl.value) loadMedia(opened.address)
 })
 
 function releaseDownloadedFiles() {

@@ -14,10 +14,10 @@ import { openInternalPath, showToast } from './utils'
 /** @typedef {import('../platform/localFiles.js').LocalFile} LocalFile */
 
 /**
- * The address of the file that was opened last. A page that shows the file
- * already doesn't navigate, but loads it again if it was gone.
+ * The file that was opened last, and the tab it opened in. That tab doesn't
+ * navigate if it shows the file already, but loads it again if it was gone.
  */
-export const lastOpenedLocalFile = shallowRef({ address: '' })
+export const lastOpenedLocalFile = shallowRef({ address: '', tabId: /** @type {string | null} */ (null) })
 
 /** @param {string} name */
 export function getLocalFileTitle(name) {
@@ -38,13 +38,14 @@ const savesLocalFiles = incognito => store.getters.getRememberHistory && !incogn
 /**
  * Queues all files but the first one, which the caller opens.
  * @param {LocalFile[]} files
- * @param {boolean} incognito whether they open in an incognito tab
+ * @param {string | null} tabId the tab they open in
+ * @param {boolean} incognito whether that tab is incognito
  * @returns {ReturnType<typeof getLocalFileRoute> & { title: string } | null} null without files
  */
-export function queueLocalFiles(files, incognito) {
+export function queueLocalFiles(files, tabId, incognito) {
   const [first, ...rest] = sortLocalFiles(files)
   if (first === undefined) return null
-  lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id) }
+  lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id), tabId }
   const saves = savesLocalFiles(incognito)
   if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
   if (rest.length > 0) {
@@ -70,7 +71,8 @@ export function queueLocalFiles(files, incognito) {
  */
 export async function openLocalFiles(files, tabId = null) {
   const { getters } = store
-  const route = queueLocalFiles(files, getters.getTabIncognito(tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId))
+  const openingTabId = tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId
+  const route = queueLocalFiles(files, openingTabId, getters.getTabIncognito(openingTabId))
   if (route === null) {
     showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
     return
