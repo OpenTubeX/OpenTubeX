@@ -3546,6 +3546,7 @@ Downloads:
   Subtitle Languages: Γλώσσες υποτίτλων
   Subtitle Languages Help: 'Επιλογείς γλώσσας yt-dlp διαχωρισμένοι με κόμματα, για παράδειγμα: en.*,de.*'
   No Subtitles Available: Δεν υπάρχουν διαθέσιμοι υπότιτλοι
+  Details Not Loaded: Δεν ήταν δυνατή η φόρτωση των μορφών, των μεγεθών αρχείων και των γλωσσών υποτίτλων.
   Audio Track:
     Original: '{language} (πρωτότυπο)'
     Dubbed: '{language} (μεταγλωττισμένο)'

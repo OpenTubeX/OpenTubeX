@@ -3533,6 +3533,7 @@ Downloads:
   Subtitle Languages: 字幕語言
   Subtitle Languages Help: '以逗號分隔的 yt-dlp 語言選擇器，例如：en.*,de.*'
   No Subtitles Available: 沒有可用的字幕
+  Details Not Loaded: 無法載入格式、檔案大小和字幕語言。
   Audio Track:
     Original: '{language}（原音）'
     Dubbed: '{language}（配音）'

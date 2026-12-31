@@ -4908,6 +4908,7 @@ Downloads:
   Subtitle Languages: Untertitelsprachen
   Subtitle Languages Help: 'Durch Kommas getrennte yt-dlp-Sprachauswahlen, zum Beispiel: en.*,de.*'
   No Subtitles Available: Keine Untertitel verfügbar
+  Details Not Loaded: Formate, Dateigrößen und Untertitelsprachen konnten nicht geladen werden.
   Audio Track:
     Original: '{language} (Original)'
     Dubbed: '{language} (synchronisiert)'

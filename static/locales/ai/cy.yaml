@@ -3569,6 +3569,7 @@ Downloads:
   Subtitle Languages: Ieithoedd isdeitlau
   Subtitle Languages Help: 'Dewisyddion iaith yt-dlp wedi''u gwahanu â choma, er enghraifft: en.*,de.*'
   No Subtitles Available: Does dim isdeitlau ar gael
+  Details Not Loaded: 'Nid oedd modd llwytho''r fformatau, meintiau''r ffeiliau ac ieithoedd yr isdeitlau.'
   Audio Track:
     Original: '{language} (gwreiddiol)'
     Dubbed: '{language} (wedi''i drosleisio)'

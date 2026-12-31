@@ -3565,6 +3565,7 @@ Downloads:
   Subtitle Languages: Jezici titlova
   Subtitle Languages Help: 'Odabirnici jezika za yt-dlp odvojeni zarezima, primjerice: en.*,de.*'
   No Subtitles Available: Nema dostupnih titlova
+  Details Not Loaded: Formate, veličine datoteka i jezike titlova nije moguće učitati.
   Audio Track:
     Original: '{language} (izvornik)'
     Dubbed: '{language} (sinkronizirano)'

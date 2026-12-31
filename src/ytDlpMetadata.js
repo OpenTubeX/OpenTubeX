@@ -103,7 +103,7 @@ export function parseYtDlpPlaybackInfo(stdout, stderr = '') {
  */
 function getNoFormatsReason(stderr) {
   const lines = stderr.split(/\r?\n/).map(line => line.trim())
-  const end = lines.findIndex(line => /^WARNING: (?:No video formats found!|This video is DRM protected)$/.test(line))
+  const end = lines.findIndex(line => /^WARNING: (?:No video formats found!$|This video is DRM protected$|Only images are available for download\.)/.test(line))
   if (end === -1) return null
   if (lines[end].endsWith('DRM protected')) return lines[end].slice('WARNING: '.length)
   return lines.slice(0, end).findLast(line => /^WARNING: \[[^\]]+\] /.test(line))?.slice('WARNING: '.length) ?? null

@@ -3500,6 +3500,7 @@ Downloads:
   Subtitle Languages: Langues des sous-titres
   Subtitle Languages Help: 'Sélecteurs de langue yt-dlp séparés par des virgules, par exemple : en.*,de.*'
   No Subtitles Available: Aucun sous-titre disponible
+  Details Not Loaded: Les formats, les tailles de fichier et les langues des sous-titres n’ont pas pu être chargés.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (doublé)'

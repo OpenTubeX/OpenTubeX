@@ -3538,6 +3538,7 @@ Downloads:
   Subtitle Languages: "Yezhoù an istitloù"
   Subtitle Languages Help: "Diuzerioù yezh yt-dlp dispartiet gant skejoù, da skouer: en.*,de.*"
   No Subtitles Available: 'N''eus istitloù ebet'
+  Details Not Loaded: 'N''eus ket bet gallet kargañ ar furmadoù, mentoù ar restroù ha yezhoù an istitloù.'
   Audio Track:
     Original: '{language} (orin)'
     Dubbed: '{language} (advouezet)'

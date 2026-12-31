@@ -178,6 +178,8 @@ export const downloadsApi = {
   'downloads.prompt.selectTemplate': input => prompt.get(input).selectTemplate(input.value),
   /** @param {PageInput & { option: string, value: any }} input */
   'downloads.prompt.set': input => prompt.get(input).set(input.option, input.value),
+  /** @param {PageInput} input */
+  'downloads.prompt.retryLookup': input => prompt.get(input).retryLookup(),
   /** @param {PageInput & { languages: string[] }} input */
   'downloads.prompt.setAudio': input => prompt.get(input).setAudioLanguages(input.languages),
   /** @param {PageInput & { languages: string[] }} input */

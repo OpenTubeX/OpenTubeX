@@ -3529,6 +3529,7 @@ Downloads:
   Subtitle Languages: Jazyky titulkov
   Subtitle Languages Help: 'Selektory jazykov yt-dlp oddeľte čiarkami, napríklad: en.*,de.*'
   No Subtitles Available: Nie sú k dispozícii žiadne titulky
+  Details Not Loaded: Formáty, veľkosti súborov a jazyky titulkov sa nepodarilo načítať.
   Audio Track:
     Original: '{language} (originál)'
     Dubbed: '{language} (dabing)'

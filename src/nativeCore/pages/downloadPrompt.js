@@ -8,9 +8,9 @@ import { formatDownloadTimestamp, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../ytDlpMetadata'
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage'
-import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
+import { downloadLookupError, downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { canStopRecording } from '../../renderer/helpers/downloadActivity'
-import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
+import { chaptersSizeRange, customArgumentEffects, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -151,17 +151,19 @@ export function createDownloadPrompt(target, page, playlist) {
   const canLookUp = () => downloadId.value === null && !isPlaylist
   const lookupId = externalUrl || (isVideoId(videoId) ? videoId : '')
   // The pages of other sites hand over the formats they loaded.
-  if (canLookUp() && mediaInfo === null && lookupId !== '') {
+  const looksUp = canLookUp() && mediaInfo === null && lookupId !== ''
+  function lookUp() {
     // Downloads from other sites never use the cookies.
     const useCookies = !externalUrl && usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'downloads') && hasConfiguredRestrictedPlaybackAuthentication(getters)
     lookup.value = { pending: true, info: null }
     ytDlp.ytDlpGetPlaybackInfo(lookupId, useCookies, true, false, false, true).then(
       (/** @type {any} */ info) => { lookup.value = { pending: false, info } },
-      // The choices stay usable without it.
       () => { lookup.value = { pending: false, info: null } }
     )
   }
-  const canEstimate = () => canLookUp() && options.mode !== 'subtitles' && !options.customArgs && !getters.getYtDlpDownloadCustomArgs
+  if (looksUp) lookUp()
+  const argumentEffects = computed(() => customArgumentEffects([getters.getYtDlpDownloadCustomArgs, options.customArgs]))
+  const canEstimate = () => canLookUp() && options.mode !== 'subtitles' && !argumentEffects.value.streams
   const playbackInfo = () => canEstimate() ? lookup.value.info : null
 
   // Picked for this download only, as one video's tracks rarely match another's.
@@ -226,7 +228,7 @@ export function createDownloadPrompt(target, page, playlist) {
   /** @param {import('../format/downloadOptions.js').Choice[]} containers */
   function containerChoices(containers) {
     const info = playbackInfo()
-    const automatic = info ? selectDownloadContainer(info, { ...streamOptions(), videoFormat: '' }, options.quality) : ''
+    const automatic = info && !argumentEffects.value.container ? selectDownloadContainer(info, { ...streamOptions(), videoFormat: '' }, options.quality) : ''
     return containers.map(choice => choice.value === '' ? { ...choice, detail: automatic || undefined } : choice)
   }
 
@@ -453,6 +455,7 @@ export function createDownloadPrompt(target, page, playlist) {
           format: { ...details.format, choices: codecChoices() },
         },
         loadingSizes: canEstimate() && lookup.value.pending,
+        lookupError: looksUp && !lookup.value.pending ? downloadLookupError(lookup.value.info, t) : null,
         audio: canLookUp() && (mediaInfo !== null || lookupId !== '')
           ? {
               tracks: languages.map(track => ({ value: track.language, label: audioTrackName(/** @type {any} */ (track)) })),
@@ -483,6 +486,9 @@ export function createDownloadPrompt(target, page, playlist) {
       if (key === 'format') setOption(formatKey(options), value)
       else if (key === 'startTime' || key === 'endTime') setOption(key, filterDownloadTimeInput(value))
       else if (key in base) setOption(key, value)
+    },
+    retryLookup() {
+      if (looksUp && !lookup.value.pending) lookUp()
     },
     /** @param {string[]} languages */
     setAudioLanguages(languages) {

@@ -3585,6 +3585,7 @@ Downloads:
   Subtitle Languages: Ondertitelingstalen
   Subtitle Languages Help: 'Door komma''s gescheiden yt-dlp-taalselectoren, bijvoorbeeld: en.*,de.*'
   No Subtitles Available: Geen ondertiteling beschikbaar
+  Details Not Loaded: Formaten, bestandsgroottes en ondertitelingstalen konden niet worden geladen.
   Audio Track:
     Original: '{language} (origineel)'
     Dubbed: '{language} (nagesynchroniseerd)'

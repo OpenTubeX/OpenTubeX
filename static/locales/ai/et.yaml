@@ -3403,6 +3403,7 @@ Downloads:
   Subtitle Languages: Subtiitrite keeled
   Subtitle Languages Help: 'Komadega eraldatud yt-dlp keelevalijad, näiteks: en.*,de.*'
   No Subtitles Available: Subtiitreid pole saadaval
+  Details Not Loaded: Vorminguid, failisuurusi ja subtiitrite keeli ei saanud laadida.
   Audio Track:
     Original: '{language} (originaal)'
     Dubbed: '{language} (dubleeritud)'

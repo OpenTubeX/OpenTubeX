@@ -3546,6 +3546,7 @@ Downloads:
   Subtitle Languages: Bahasa Takarir
   Subtitle Languages Help: 'Pemilih bahasa yt-dlp yang dipisahkan koma, misalnya: en.*,de.*'
   No Subtitles Available: Tidak ada subtitle yang tersedia
+  Details Not Loaded: Format, ukuran file, dan bahasa takarir tidak dapat dimuat.
   Audio Track:
     Original: '{language} (asli)'
     Dubbed: '{language} (sulih suara)'

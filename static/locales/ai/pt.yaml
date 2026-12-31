@@ -3531,6 +3531,7 @@ Downloads:
   Subtitle Languages: Idiomas das legendas
   Subtitle Languages Help: 'Seletores de idioma do yt-dlp separados por vírgulas, por exemplo: en.*,de.*'
   No Subtitles Available: Nenhuma legenda disponível
+  Details Not Loaded: Não foi possível carregar os formatos, os tamanhos dos ficheiros e os idiomas das legendas.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dublado)'

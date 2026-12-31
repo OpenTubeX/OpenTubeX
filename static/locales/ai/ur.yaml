@@ -3723,6 +3723,7 @@ Downloads:
   Subtitle Languages: سب ٹائٹل زبانیں
   Subtitle Languages Help: 'کوما سے الگ کیے گئے yt-dlp زبان سلیکٹرز، مثلاً: en.*,de.*'
   No Subtitles Available: کوئی سب ٹائٹلز دستیاب نہیں
+  Details Not Loaded: فارمیٹس، فائل کے سائز اور سب ٹائٹل زبانیں لوڈ نہیں ہو سکیں۔
   Audio Track:
     Original: '{language} (اصل)'
     Dubbed: '{language} (ڈب شدہ)'

@@ -4897,6 +4897,7 @@ Downloads:
   Subtitle Languages: Subtitle Languages
   Subtitle Languages Help: 'Comma-separated yt-dlp language selectors, for example: en.*,de.*'
   No Subtitles Available: No subtitles available
+  Details Not Loaded: Formats, file sizes, and subtitle languages could not be loaded.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dubbed)'

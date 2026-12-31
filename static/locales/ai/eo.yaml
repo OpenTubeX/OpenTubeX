@@ -3655,6 +3655,7 @@ Downloads:
   Subtitle Languages: Subtekstaj lingvoj
   Subtitle Languages Help: 'Komo-apartigitaj lingvoelektiloj de yt-dlp, ekzemple: en.*,de.*'
   No Subtitles Available: Neniuj subtekstoj disponeblas
+  Details Not Loaded: Ne eblis ŝargi la formatojn, dosiergrandojn kaj subtekstajn lingvojn.
   Audio Track:
     Original: '{language} (originala)'
     Dubbed: '{language} (dublita)'

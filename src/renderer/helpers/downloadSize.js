@@ -1,4 +1,49 @@
-import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration, formatDownloadTimestamp } from '../../ytDlpArguments.js'
+import splitArguments from 'string-argv'
+
+import { AUDIO_LANGUAGE_REGEX, expectedDownloadDuration, formatDownloadTimestamp, matchesOption } from '../../ytDlpArguments.js'
+
+const CONTAINER_ARGS = ['--merge-output-format', '--remux-video']
+// Options that pick other streams than the ones the estimates expect, or that cut or convert them
+const STREAM_ARGS = [
+  '--all-formats',
+  '--audio-format',
+  '--audio-multistreams',
+  '--audio-quality',
+  '--download-sections',
+  '--extract-audio',
+  '--extractor-args',
+  '--format',
+  '--format-sort',
+  '--format-sort-force',
+  '--format-sort-reset',
+  '--no-audio-multistreams',
+  '--no-download',
+  '--prefer-free-formats',
+  '--preset-alias',
+  '--recode-video',
+  '--remove-chapters',
+  '--S-force',
+  '--skip-download',
+  '--sponsorblock-remove',
+  '--video-multistreams',
+  // iOS only narrows its choice, see iosDownloadStreams, while yt-dlp picks the container
+  ...(process.env.IS_IOS ? CONTAINER_ARGS : [])
+]
+// -f/--format, -S/--format-sort, -t/--preset-alias and -x/--extract-audio
+const SHORT_STREAM_ARGS = 'fStx'
+
+/**
+ * What custom yt-dlp arguments change that the download dialog would otherwise predict.
+ * @param {(string | undefined)[]} customArguments the global ones and those of the download
+ * @returns {{ streams: boolean, container: boolean }}
+ */
+export function customArgumentEffects(customArguments) {
+  const args = customArguments.flatMap(value => splitArguments(value || ''))
+  return {
+    streams: args.some(argument => matchesOption(argument, STREAM_ARGS, SHORT_STREAM_ARGS)),
+    container: args.some(argument => matchesOption(argument, [...CONTAINER_ARGS, '--embed-thumbnail', '--no-embed-thumbnail'], ''))
+  }
+}
 
 // yt-dlp's FormatSorter expands codec:<limit> to vcodec:<limit>,acodec.
 const VIDEO_CODEC_ORDER = [

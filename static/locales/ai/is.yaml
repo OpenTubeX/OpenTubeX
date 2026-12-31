@@ -3546,6 +3546,7 @@ Downloads:
   Subtitle Languages: Tungumál skjátexta
   Subtitle Languages Help: 'Tungumálsveljarar yt-dlp aðskildir með kommum, til dæmis: en.*,de.*'
   No Subtitles Available: Engir skjátextar í boði
+  Details Not Loaded: Ekki tókst að hlaða sniðum, skráarstærðum og tungumálum skjátexta.
   Audio Track:
     Original: '{language} (upprunalegt)'
     Dubbed: '{language} (talsett)'

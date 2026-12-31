@@ -3539,6 +3539,7 @@ Downloads:
   Subtitle Languages: Azpitituluen hizkuntzak
   Subtitle Languages Help: 'Komaz bereizitako yt-dlp hizkuntza-hautatzaileak; adibidez: en.*,de.*'
   No Subtitles Available: Ez dago azpititulurik eskuragarri
+  Details Not Loaded: Ezin izan dira formatuak, fitxategien tamainak eta azpitituluen hizkuntzak kargatu.
   Audio Track:
     Original: '{language} (jatorrizkoa)'
     Dubbed: '{language} (bikoiztua)'

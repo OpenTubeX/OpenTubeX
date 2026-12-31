@@ -4027,6 +4027,7 @@ Downloads:
   Subtitle Languages: Subtitrų kalbos
   Subtitle Languages Help: 'Kableliais atskirti yt-dlp kalbų parinkikliai, pavyzdžiui: en.*,de.*'
   No Subtitles Available: Subtitrų nėra
+  Details Not Loaded: Nepavyko įkelti formatų, failų dydžių ir subtitrų kalbų.
   Audio Track:
     Original: '{language} (originalas)'
     Dubbed: '{language} (dubliuota)'

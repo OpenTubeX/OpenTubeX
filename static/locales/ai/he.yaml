@@ -3592,6 +3592,7 @@ Downloads:
   Subtitle Languages: שפות כתוביות
   Subtitle Languages Help: 'בוררי שפה של yt-dlp, מופרדים בפסיקים, לדוגמה: en.*,de.*'
   No Subtitles Available: אין כתוביות זמינות
+  Details Not Loaded: לא ניתן לטעון את הפורמטים, גודלי הקבצים ושפות הכתוביות.
   Audio Track:
     Original: '{language} (מקורי)'
     Dubbed: '{language} (מדובב)'

@@ -4124,6 +4124,7 @@ Downloads:
   Subtitle Languages: Jeziki podnapisov
   Subtitle Languages Help: 'Izbirniki jezikov yt-dlp, ločeni z vejicami, na primer: en.*,de.*'
   No Subtitles Available: Podnapisi niso na voljo
+  Details Not Loaded: Oblik zapisa, velikosti datotek in jezikov podnapisov ni bilo mogoče naložiti.
   Audio Track:
     Original: '{language} (izvirnik)'
     Dubbed: '{language} (sinhronizirano)'

@@ -102,6 +102,8 @@ data class DownloadPrompt(
     val templateName: String = "",
     val options: DownloadOptions = DownloadOptions(),
     val loadingSizes: Boolean = false,
+    /** Why the formats could not be loaded, empty when yt-dlp gave no reason. Null unless that failed. */
+    val lookupError: String? = null,
     /** Null where the tracks can't be known. */
     val audio: AudioTracks? = null,
     val subtitles: SubtitleTracks = SubtitleTracks(),
