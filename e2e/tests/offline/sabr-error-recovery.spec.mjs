@@ -1,3 +1,6 @@
+import { writeFile } from 'node:fs/promises'
+import path from 'node:path'
+
 import { choosePickerPaths, goTo, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
@@ -1003,6 +1006,56 @@ test('a streaming URL 403 reloads the video at its position without saved progre
     element.readyState >= 2 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
   )).toEqual({ paused: true, currentTime: 5 })
 })
+
+// The recovery script runs once the reload for the first 403 is spent, or when YouTube blocks that reload
+for (const blockedReload of [false, true]) {
+  test(`the IP block recovery script keeps the picked speed and position ${blockedReload ? 'when it interrupts a stream reload' : 'after the player is gone'}`, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const scriptPath = path.join(app.userDataDir, process.platform === 'win32' ? 'recover.cmd' : 'recover.sh')
+    await writeFile(scriptPath, process.platform === 'win32' ? '@exit /b 0\r\n' : '#!/bin/sh\nexit 0\n', { mode: 0o700 })
+    await choosePickerPaths(app, page, { videoIpBlockScriptPath: scriptPath })
+    const video = await openMockedVideo(page)
+    const watchView = await watchViewHandle(page)
+    await watchView.evaluate(async view => {
+      await view.$store.dispatch('updatePlaybackEngineFallback', false)
+      view.$store.commit('setBackendFallback', false)
+      view.$store.commit('setWatchedProgressSavingMode', 'never')
+      view.$store.commit('setChannelPlaybackSpeeds', JSON.stringify({ [view.channelId]: 2.25 }))
+      view.$refs.player.pause()
+    })
+    await video.evaluate(element => { element.currentTime = 5.25 })
+    await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+    await video.evaluate(element => { element.playbackRate = 2 })
+    await expect.poll(() => watchView.evaluate(view => view.currentPlaybackRate)).toBe(2)
+    const player = page.locator('.ftVideoPlayer')
+    await player.evaluate(element => { element.outgoing = true })
+
+    await watchView.evaluate(async (view, blockedReload) => {
+      if (blockedReload) {
+        const load = view.getVideoInformationLocal
+        view.getVideoInformationLocal = async (loadGeneration) => {
+          view.getVideoInformationLocal = load
+          await view.handleVideoInfoError(Object.assign(new Error('blocked'), { isIpBlock: true }), {
+            loadGeneration, videoId: view.videoId, metadataOnly: false, backend: 'local'
+          })
+        }
+      } else {
+        view.playbackRecovery.streamErrorReload.tryConsume()
+      }
+      // 1001 = BAD_HTTP_STATUS
+      await view.handlePlayerError({
+        severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403]
+      })
+    }, blockedReload)
+
+    await expect.poll(() => watchView.evaluate(view => view.playbackRecovery.ipBlockRecovery.available)).toBe(false)
+    await expect.poll(() => player.evaluate(element => element.outgoing === true)).toBe(false)
+    await expect.poll(() => player.locator('video').evaluate(element =>
+      element.readyState >= 2 && !element.seeking &&
+        { paused: element.paused, currentTime: element.currentTime, playbackRate: element.playbackRate }
+    )).toEqual({ paused: true, currentTime: 5, playbackRate: 2 })
+  })
+}
 
 test('an unplayable video shows its poster behind the error', async ({ app, page }) => {
   const logged = page.waitForEvent('console', message => message.text().startsWith('Showing error for jNQXAC9IVRw: '))

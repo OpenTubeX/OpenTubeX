@@ -139,10 +139,7 @@ export const playbackEngineMethods = {
 
     this.playbackEngineSwitchGeneration++
     const load = this.captureLoad({ engine: true })
-    const playbackPosition = this.getTimestamp()
-    if (playbackPosition > 0) {
-      this.oneTimeTimestamp = playbackPosition
-    }
+    this.keepPlaybackPositionForNextPlayer()
 
     this.playbackRecovery.engineFallback.reset()
     this.playbackEngineFallbackTarget = playbackEngine
@@ -159,6 +156,7 @@ export const playbackEngineMethods = {
       return
     }
 
+    this.keepPlayerStateForNextPlayer()
     if (!await this.holdPlayerForNewStreams(load) || this.playbackEngineFallbackTarget !== playbackEngine) {
       return
     }
@@ -177,7 +175,7 @@ export const playbackEngineMethods = {
 
     const source = this.builtInPlaybackSource
     if (!isSourceUsable(source)) {
-      await this.reloadView({ preserveTitle: true })
+      await this.reloadViewAtPlaybackPosition()
       return
     }
 
@@ -209,7 +207,7 @@ export const playbackEngineMethods = {
     // The account's streams play in the built-in player, even when yt-dlp failed
     this.playbackEngineFallbackTarget = 'built-in'
     this.customErrorIcon = null
-    return this.reloadView({ preserveTitle: true })
+    return this.reloadViewAtPlaybackPosition()
   },
 
   retryWithOtherPlaybackEngine: function () {

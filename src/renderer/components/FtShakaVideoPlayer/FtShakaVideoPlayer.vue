@@ -2931,7 +2931,8 @@ function getPlayerHandoffState() {
   return {
     // A source switch pauses the element while it loads, also one that then fails
     wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
-    captionIndex: captionIndex >= 0 ? captionIndex : null,
+    // A source that failed before it loaded still has its caption to restore
+    captionIndex: captionIndex >= 0 ? captionIndex : playbackSource.getRestoreCaptionIndex(),
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),

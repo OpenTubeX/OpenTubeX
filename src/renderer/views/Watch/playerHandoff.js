@@ -26,10 +26,18 @@ export const playerHandoffMethods = {
     }
   },
 
-  /** Reloads the current video where it is playing, also without saved progress */
+  /** The player that replaces the current one continues as this one is now */
+  keepPlayerStateForNextPlayer() {
+    const player = this.$refs.player
+    if (!player) return
+    this.setPlayerHandoffState(player.getPlayerHandoffState())
+    this.keepPlaybackPositionForNextPlayer()
+  },
+
+  /** Reloads the current video where it is playing, or where it was before an error, also without saved progress */
   async reloadViewAtPlaybackPosition() {
     this.preserveTitleOnNextReload = true
-    const timestamp = this.getTimestamp()
+    const timestamp = this.getTimestamp() || this.oneTimeTimestamp
     if (timestamp > 0) {
       // Reload at the middle should restart at current timestamp
       const reloadLocation = {

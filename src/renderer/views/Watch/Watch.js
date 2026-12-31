@@ -1103,6 +1103,8 @@ export default defineComponent({
     },
     errorMessage(error) {
       if (error) {
+        // The error removes the player, but recovery or a retry can still reload the video
+        this.keepPlayerStateForNextPlayer()
         // The route stands in for the title of a video that is still loading
         if (this.videoTitle === this.tabRoute.fullPath) this.videoTitle = ''
         if (!this.videoTitle) this.updateTitle()
