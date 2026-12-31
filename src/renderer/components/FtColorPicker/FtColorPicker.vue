@@ -476,7 +476,8 @@ function cancelSaturationValue() {
 
 function adjustSaturationValue(event) {
   // A TV remote moves past the area until it is selected, see gamepadNavigation.js.
-  if (event.isTrusted && store.getters.getTelevision) return
+  // Remotes have no Shift key, so with it, a keyboard still takes the larger steps.
+  if (event.isTrusted && !event.shiftKey && store.getters.getTelevision) return
   const step = event.shiftKey ? 10 : 1
   if (event.key === 'ArrowLeft') saturation.value = clamp(saturation.value - step, 0, 100)
   else if (event.key === 'ArrowRight') saturation.value = clamp(saturation.value + step, 0, 100)

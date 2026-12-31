@@ -1124,7 +1124,9 @@ function getFocusableElements(navigationRootOverride = null) {
       !element.matches(VIDEO_SELECTOR)) {
       return false
     }
-    if (element.matches(':disabled, [aria-disabled="true"]')) {
+    // A group's disabled items keep the focus that arrow keys gave them.
+    if (element.matches(':disabled') ||
+      (element.matches('[aria-disabled="true"]') && element.closest(ARROW_KEY_GROUP_SELECTOR) === null)) {
       return false
     }
     // Skip hidden background tabs and closing dropdowns without reading layout.

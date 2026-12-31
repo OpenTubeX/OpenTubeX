@@ -394,6 +394,7 @@ import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
 import { WATCH_STATS_RANGES, createDayLabels, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
+import { movesWithoutTab } from '../../helpers/gamepadInput'
 import { formatWatchDuration, formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 
@@ -809,6 +810,7 @@ function handlePointKeydown(event, index) {
     End: last,
   }[event.key]
   if (target === undefined) return
+  if ((target < 0 || target > last) && movesWithoutTab()) return
   event.preventDefault()
   focusedPointIndex.value = Math.min(Math.max(target, 0), last)
   // Template refs of a list do not keep its order.

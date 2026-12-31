@@ -1015,8 +1015,11 @@ function handleKeydown(event) {
   const focused = document.activeElement
   const submenu = focused?.closest('.submenu')
   const rtl = document.body.dir === 'rtl'
-  const forward = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
-  const backward = event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')
+  // A TV remote's arrows follow the side that the fly-out shows on.
+  const flyoutSide = store.getters.getTelevision ? focused?.closest('.submenuContainer')?.classList : undefined
+  const opensLeft = flyoutSide?.contains('submenuOpenStart') || (rtl && !flyoutSide?.contains('submenuOpenEnd'))
+  const forward = event.key === (opensLeft ? 'ArrowLeft' : 'ArrowRight')
+  const backward = event.key === (opensLeft ? 'ArrowRight' : 'ArrowLeft')
   if (submenu && backward) {
     submenu.parentElement.querySelector(':scope > button').focus()
     return
