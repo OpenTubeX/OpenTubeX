@@ -59,6 +59,10 @@ test('converts SRT with its tags and coordinates to WebVTT', () => {
   )
 })
 
+test('converts SRT times without hours', () => {
+  assert.equal(toWebVtt('film.srt', '1\n00:01.500 --> 1:03,5\nHello\n'), 'WEBVTT\n\n1\n00:00:01.500 --> 00:01:03.500\nHello\n')
+})
+
 test('converts the text of SubStation Alpha to WebVTT, in the order it shows', () => {
   const ass = `[V4+ Styles]
 Format: Name, Fontname
@@ -69,7 +73,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:01:02.50,0:01:04.00,Default,,0,0,0,,{\\an8\\i1}Yes, {\\i0}really\\N1 < 2
 Comment: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,Not shown
 Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\p1}m 0 0 l 100 0{\\p0}
-Dialogue: 0,0:00:02.00,0:00:03.00,Default,,0,0,0,,{\\pos(1,2)\\p1}m 0 0{\\p0}Beside a {\\p2}m 1 1{\\p0}drawing
+Dialogue: 0,0:00:02.00,0:00:03.00,Default,,0,0,0,,{\\pos(1,2)\\p1}m 0 0{\\p0}Beside a {\\p2}m 1 1{\\b1}2 2{\\p0}drawing
 Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,First\\hline
 `
   assert.equal(

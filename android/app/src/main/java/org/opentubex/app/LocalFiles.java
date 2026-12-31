@@ -181,30 +181,31 @@ public final class LocalFiles {
             saved.remove(id);
             saved.add(id);
         }
-        Map<Uri, Integer> files = new HashMap<>();
-        for (String id : saved) files.merge(entries.get(id).access(), 1, Integer::sum);
-        Set<Uri> others = persistedAccess();
-        others.removeAll(files.keySet());
+        Set<Uri> released = accessOf(saved);
+        int room = MAX_KEPT_ACCESS;
+        for (Uri access : persistedAccess()) if (!released.contains(access)) room--;
         Set<String> needed = new HashSet<>(remembered);
         needed.addAll(kept);
-        Set<Uri> unused = new HashSet<>();
-        for (Iterator<String> ids = saved.iterator(); ids.hasNext(); ) {
-            boolean tooManyFiles = saved.size() > MAX_SAVED_FILES;
-            if (!tooManyFiles && files.size() + others.size() <= MAX_KEPT_ACCESS) break;
-            String id = ids.next();
-            Uri access = entries.get(id).access();
-            boolean isLast = files.get(access) == 1;
-            if (needed.contains(id) || (!tooManyFiles && !isLast)) continue;
-            ids.remove();
-            if (isLast) {
-                files.remove(access);
-                unused.add(access);
-            } else {
-                files.merge(access, -1, Integer::sum);
-            }
-        }
+        for (Iterator<String> ids = saved.iterator(); saved.size() > MAX_SAVED_FILES && ids.hasNext(); ) if (!needed.contains(ids.next())) ids.remove();
+        Set<Uri> used = accessOf(saved);
+        Set<Uri> neededAccess = accessOf(needed);
+        for (Iterator<Uri> access = used.iterator(); used.size() > room && access.hasNext(); ) if (!neededAccess.contains(access.next())) access.remove();
+        saved.removeIf(id -> !used.contains(entries.get(id).access()));
         save();
-        return unused;
+        released.removeAll(used);
+        return released;
+    }
+
+    /** @return what the files need, by the last file that uses it, the latest last */
+    private Set<Uri> accessOf(Set<String> files) {
+        Set<Uri> uris = new LinkedHashSet<>();
+        for (String id : files) {
+            Entry entry = entries.get(id);
+            if (entry == null) continue;
+            uris.remove(entry.access());
+            uris.add(entry.access());
+        }
+        return uris;
     }
 
     private synchronized void keepAccess(List<String> remembered) {
@@ -236,8 +237,7 @@ public final class LocalFiles {
     }
 
     private synchronized Set<Uri> forgetOthers(List<String> kept) throws IOException, JSONException {
-        Set<Uri> access = new HashSet<>();
-        for (String id : saved) access.add(entries.get(id).access());
+        Set<Uri> access = accessOf(saved);
         saved.retainAll(kept);
         save();
         return access;

@@ -830,6 +830,7 @@ final class YtDlpDownloads {
     synchronized void releaseUnused(Set<Uri> uris) {
         Set<Uri> unused = new HashSet<>(uris);
         for (JSONObject record : records.values()) {
+            if (unused.isEmpty()) return;
             for (String file : importedFiles(record)) unused.remove(Uri.parse(file));
             JSONArray destinations = record.optJSONArray("destinations");
             for (int i = 0; destinations != null && i < destinations.length(); i++) {

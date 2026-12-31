@@ -1045,7 +1045,8 @@ const mediaLabel = computed(() => localFileId.value === null ? mediaUrl.value : 
 let localFile = null
 /** @type {import('../../helpers/localFileDetails').LocalFileDetails | null} */
 let localFileDetails = null
-let undecodedTrackNoticed = false
+/** @type {AbortController | null} */
+let undecodedTrackNotice = null
 let localFilePlayedSeconds = 0
 const localFileGone = ref(false)
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
@@ -2914,13 +2915,15 @@ function failLocalFile(error) {
  * @param {'sound' | 'picture' | null} track
  */
 function noticeUndecodedTrack(track) {
-  if (track === null || localFile === null || undecodedTrackNoticed) return
-  undecodedTrackNoticed = true
+  if (track === null || localFile === null || undecodedTrackNotice !== null) return
+  undecodedTrackNotice = new AbortController()
   const { visible, label, icon } = toolbarActions.value.externalPlayer
   showToast({
     message: track === 'sound' ? t('Local Files.No Sound') : t('Local Files.No Picture'),
     icon: ['fas', track === 'sound' ? 'volume-xmark' : 'circle-exclamation'],
     time: 10_000,
+    // Its button would open the next media
+    abortSignal: undecodedTrackNotice.signal,
     ...(visible ? { buttons: [{ label, icon, action: openInExternalPlayer }] } : {})
   })
 }
@@ -3026,7 +3029,8 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
   }
   localFile = null
   localFileDetails = null
-  undecodedTrackNoticed = false
+  undecodedTrackNotice?.abort()
+  undecodedTrackNotice = null
   localFilePlayedSeconds = 0
   localFileGone.value = false
   attemptUsedCookies.value = useCookies
@@ -3251,6 +3255,7 @@ useTabLifecycle({
   beforeDispose: savePositionOnExit,
 })
 onBeforeUnmount(() => {
+  undecodedTrackNotice?.abort()
   fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
   tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {})

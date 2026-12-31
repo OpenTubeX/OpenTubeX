@@ -90,10 +90,28 @@ export function createLocalCaption(fileName, text, usedLabels) {
 const escapeVttText = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 /**
- * @param {string} text times as SRT (`1:02:03,4`) and SubStation Alpha (`1:02:03.45`) write them
+ * @param {string} text times as SRT (`1:02:03,4`, some without hours) and SubStation Alpha (`1:02:03.45`) write them
  */
-const toVttTimes = text => text.replaceAll(/(\d+):(\d{2}):(\d{2})(?:[,.](\d{1,3}))?/g, (_, hours, minutes, seconds, fraction = '') =>
-  `${hours.padStart(2, '0')}:${minutes}:${seconds}.${fraction.padEnd(3, '0')}`)
+const toVttTimes = text => text.replaceAll(/(?:(\d{1,4}):)?(\d{1,2}):(\d{2})(?:[,.](\d{1,3}))?/g, (_, hours = '', minutes, seconds, fraction = '') =>
+  `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:${seconds}.${fraction.padEnd(3, '0')}`)
+
+/**
+ * @param {string} text of a SubStation Alpha line, with overrides such as `{\i1}`, and drawings
+ *   after one with `\p1`, until the scale of `\p` is 0 again
+ */
+function withoutOverrides(text) {
+  const parts = text.split('}')
+  const rest = parts.pop()
+  let spoken = ''
+  let isDrawing = false
+  for (const part of parts) {
+    const at = part.indexOf('{')
+    if (!isDrawing) spoken += at === -1 ? `${part}}` : part.slice(0, at)
+    const scale = at === -1 ? undefined : /^.*\\p(\d)/.exec(part.slice(at))?.[1]
+    if (scale !== undefined) isDrawing = scale !== '0'
+  }
+  return isDrawing ? spoken : spoken + rest
+}
 
 /**
  * The text of SubStation Alpha subtitles, without their styles and drawings.
@@ -115,8 +133,7 @@ function ssaToWebVtt(text) {
     const [start, end] = ['start', 'end'].map(name => toVttTimes(values[fields.indexOf(name)]?.trim() ?? ''))
     // The text comes last, as it can hold commas
     const spoken = fields.includes('text') ? values.slice(fields.indexOf('text')).join(',') : ''
-    // Drawings go on until the scale of `\p` is 0 again
-    const cue = spoken.replaceAll(/\{[^}]*\\p[1-9][^}]*\}.*?(?=\{[^}]*\\p0|$)/g, '').replaceAll(/\{[^}]*\}/g, '').replaceAll(/\\[Nn]/g, '\n').replaceAll('\\h', '\u00A0')
+    const cue = withoutOverrides(spoken).replaceAll(/\\[Nn]/g, '\n').replaceAll('\\h', '\u00A0')
       .split('\n').filter(part => part.trim() !== '').join('\n')
     if (start && end && cue) cues.push({ start, block: `${start} --> ${end}\n${escapeVttText(cue)}` })
   }
@@ -136,7 +153,7 @@ export function toWebVtt(fileName, text) {
     // Coordinates can follow, which WebVTT words differently
     ? toVttTimes(line.replace(/(-->\s*\S+).*/, '$1'))
     // SRT files use some HTML, of which WebVTT knows the character references and the same three tags
-    : line.replaceAll(/\{\\[^}]*\}|<\/?font[^>]*>/gi, '').replaceAll(/<\/?[biu]>|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[&<>]/gi, match =>
+    : line.replaceAll(/\{\\[^{}]*\}|<\/?font[^<>]*>/gi, '').replaceAll(/<\/?[biu]>|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[&<>]/gi, match =>
         match.length === 1 ? escapeVttText(match) : match.startsWith('<') ? match.toLowerCase() : match)
   ).join('\n')}`
 }
