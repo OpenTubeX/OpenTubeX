@@ -2,12 +2,12 @@
 import { shallowRef } from 'vue'
 
 import { getDataScope } from '../../datastores/handlers/index'
-import { getLocalFileAddress, getLocalFileId, getSubtitleSuffix, isLocalSubtitleFileName } from '../../localFiles.js'
+import { getLocalFileAddress, getSubtitleSuffix, isLocalSubtitleFileName } from '../../localFiles.js'
 import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import {
-  addOpenedSubtitles, clearLocalFileRecords, findLocalFileRecord, findPreviousFileId, getOpenedSubtitles, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
+  addOpenedSubtitles, clearLocalFileRecords, findLocalFileRecord, findPreviousFileId, getOpenedSubtitles, openFiles, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
 } from './localFileRecords.js'
 import { openInternalPath, showToast } from './utils'
 import { getTabNavigationService } from '../tabs/TabNavigationService'
@@ -42,10 +42,7 @@ export function getLocalFileRoute(id) {
 const savesLocalFiles = incognito => store.getters.getRememberHistory && !incognito
 
 /** @param {string[]} ids */
-function remember(ids) {
-  const open = store.getters.getTabs.flatMap((/** @type {any} */ tab) => getLocalFileId(tab.route?.query?.url) ?? [])
-  rememberLocalFiles(ids, store.getters.getWatchQueue, open)
-}
+const remember = ids => rememberLocalFiles(ids, store.getters.getWatchQueue, store.getters.getTabs)
 
 /**
  * The media file that each subtitle file belongs to: the one it is named after, or else the only one.
@@ -73,8 +70,18 @@ export async function openLocalFile(id) {
   const scope = getDataScope()
   const file = await localFiles?.open(id) ?? null
   if (file === null) return null
+  openFiles.add(file)
   const subtitles = [...file.subtitles ?? [], ...getOpenedSubtitles(id)]
-  return { ...file, scope, previousId: await findPreviousFileId(scope, file), subtitles: [...new Map(subtitles.map(subtitle => [subtitle.id, subtitle])).values()] }
+  return {
+    ...file,
+    release() {
+      openFiles.delete(file)
+      file.release()
+    },
+    scope,
+    previousId: await findPreviousFileId(scope, file),
+    subtitles: [...new Map(subtitles.map(subtitle => [subtitle.id, subtitle])).values()]
+  }
 }
 
 /** How long a file waits for its details, such as on a slow network drive */
@@ -184,7 +191,7 @@ export function getRecentLocalFiles() {
 }
 
 export function clearRecentLocalFiles() {
-  return clearLocalFileRecords(getDataScope(), store.getters.getWatchQueue)
+  return clearLocalFileRecords(getDataScope(), store.getters.getWatchQueue, store.getters.getTabs)
 }
 
 /** @param {PlayedLocalFile} file @param {boolean} incognito */
@@ -192,7 +199,7 @@ export function markLocalFilePlayed(file, incognito) {
   if (!savesLocalFiles(incognito) || file.scope !== getDataScope()) return
   recordPlayedLocalFile(file.scope, file)
   file.previousId = null
-  // Clearing the recent files forgets one that still plays
+  // The history can have been off when it opened
   remember([file.id])
 }
 

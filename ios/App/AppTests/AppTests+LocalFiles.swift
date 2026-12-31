@@ -13,9 +13,10 @@ extension AppTests {
 
     func testFileOfAnotherAppPlaysAndStaysOutOfTheHistory() async throws {
         try await openApplication()
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("local-file-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let file = try copyFixture(to: folder, as: "Holiday #1.mp4")
+        let file = LocalFileRegistry.inbox.appendingPathComponent("Holiday #1.mp4")
+        try? FileManager.default.removeItem(at: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        _ = try copyFixture(to: LocalFileRegistry.inbox, as: file.lastPathComponent)
         addTeardownBlock { @MainActor [weak self] in
             _ = try? await self?.webView.callPageScript("await testRouter.push('/subscriptions'); localStorage.removeItem('opentubex-local-files'); await Capacitor.Plugins.LocalFiles.keepOnly({ids:[]})")
         }
@@ -29,6 +30,10 @@ extension AppTests {
         XCTAssertEqual(recent?.first, "Holiday #1.mp4")
         let isInHistory = try await evaluate("testStore.getters.getHistoryCacheSorted.some(entry => JSON.stringify(entry).includes('Holiday'))") as? Bool
         XCTAssertEqual(isInHistory, false)
+
+        // Clearing the recent files must not delete the copy that plays
+        _ = try await webView.callPageScript("await testStore.dispatch('removeAllHistory')")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
 
         // The page asks for the file again once it is gone
         let id = try await evaluate("testRouter.currentRoute.value.query.url.slice('local:'.length)") as? String

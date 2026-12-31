@@ -90,7 +90,7 @@ final class LocalFileRegistry {
         try save()
     }
 
-    /// Forgets the other files, which open tabs can still play until the app closes.
+    /// Forgets the other files and deletes their copies, so `ids` has to name those that are open.
     func keepOnly(_ ids: [String]) throws {
         let kept = Set(ids)
         for id in saved where !kept.contains(id) { removeCopy(id) }

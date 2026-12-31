@@ -473,7 +473,7 @@ const actions = {
       if (!separate) await removeProfileCommentPins(profileId, otherProfileIds).catch(error => console.error(error))
       if (separate) {
         await forgetWatchQueueScope(profileId).catch(error => console.error(error))
-        await clearLocalFileRecords(profileId, rootGetters.getWatchQueue)
+        await clearLocalFileRecords(profileId, rootGetters.getWatchQueue, rootGetters.getTabs)
         await searchHistorySyncMarks.forgetDataScope(profileId).catch(error => console.error(error))
         if (rootState.settings?.syncServerScopedWatchStatsResets?.[profileId]) {
           await dispatch('updateWatchStatsReset', { scope: profileId, reset: null }).catch(error => console.error(error))

@@ -183,7 +183,7 @@ public final class LocalFiles {
         save();
     }
 
-    /** Forgets the other files, which open tabs can still play until the app closes. */
+    /** Forgets the other files and gives up the access to them, so `kept` has to name those that are open. */
     synchronized void keepOnly(List<String> kept) throws IOException, JSONException {
         Set<Uri> forgotten = new LinkedHashSet<>();
         for (String id : saved) if (!kept.contains(id) && entries.get(id).tree == null) forgotten.add(entries.get(id).uri);

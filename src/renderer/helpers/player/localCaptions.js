@@ -133,8 +133,9 @@ export function toWebVtt(fileName, text) {
   return `WEBVTT\n\n${normalized.replace(/^\uFEFF/, '').split('\n').map(line => line.includes('-->')
     // Coordinates can follow, which WebVTT words differently
     ? toVttTimes(line.replace(/(-->\s*\S+).*/, '$1'))
-    // SRT files use some HTML, of which WebVTT knows the same three tags
-    : escapeVttText(line.replaceAll(/\{\\[^}]*\}|<\/?font[^>]*>/gi, '')).replaceAll(/&lt;(\/?[biu])&gt;/gi, (_, tag) => `<${tag.toLowerCase()}>`)
+    // SRT files use some HTML, of which WebVTT knows the character references and the same three tags
+    : line.replaceAll(/\{\\[^}]*\}|<\/?font[^>]*>/gi, '').replaceAll(/<\/?[biu]>|&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);|[&<>]/gi, match =>
+        match.length === 1 ? escapeVttText(match) : match.startsWith('<') ? match.toLowerCase() : match)
   ).join('\n')}`
 }
 

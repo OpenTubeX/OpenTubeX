@@ -54,8 +54,8 @@ test('gives a file loaded again a distinct label', () => {
 
 test('converts SRT with its tags and coordinates to WebVTT', () => {
   assert.equal(
-    toWebVtt('film.srt', '\uFEFF1\r\n0:00:01,5 --> 00:00:02,500 X1:10 X2:20\r\n{\\an8}<font color="red"><I>Tom</I> & 1 < 2</font>\r\n'),
-    'WEBVTT\n\n1\n00:00:01.500 --> 00:00:02.500\n<i>Tom</i> &amp; 1 &lt; 2\n'
+    toWebVtt('film.srt', '\uFEFF1\r\n0:00:01,5 --> 00:00:02,500 X1:10 X2:20\r\n{\\an8}<font color="red"><I>Tom</I> & 1 < 2 &amp; &lt;b&gt; &#39;</font>\r\n'),
+    'WEBVTT\n\n1\n00:00:01.500 --> 00:00:02.500\n<i>Tom</i> &amp; 1 &lt; 2 &amp; &lt;b&gt; &#39;\n'
   )
 })
 

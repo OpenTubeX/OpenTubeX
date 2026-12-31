@@ -112,22 +112,20 @@ const MAX_SUBTITLES = 1000
 /** @typedef {{ id: string, name: string }} LocalSubtitle */
 
 /**
- * The subtitle files that the user opened with a media file, by its ID.
- * @type {Map<string, LocalSubtitle[]> | null}
+ * The subtitle files that the user opened with a media file in this window, by its ID.
+ * @type {Map<string, LocalSubtitle[]>}
  */
-let openedSubtitles = null
+const openedSubtitles = new Map()
 
-function getSubtitles() {
-  if (openedSubtitles === null) {
-    const saved = localFiles?.remembers ? readStoredJson(SUBTITLES_KEY) : null
-    openedSubtitles = new Map(Array.isArray(saved) ? saved : [])
-  }
-  return openedSubtitles
+/** @returns {Map<string, LocalSubtitle[]>} those that all windows saved */
+function readSavedSubtitles() {
+  const saved = localFiles?.remembers ? readStoredJson(SUBTITLES_KEY) : null
+  return new Map(Array.isArray(saved) ? saved : [])
 }
 
 /** @param {string} id @returns {LocalSubtitle[]} */
 export function getOpenedSubtitles(id) {
-  return getSubtitles().get(id) ?? []
+  return openedSubtitles.get(id) ?? readSavedSubtitles().get(id) ?? []
 }
 
 /**
@@ -135,41 +133,50 @@ export function getOpenedSubtitles(id) {
  * @param {boolean} saves whether to find them again after a restart
  */
 export function addOpenedSubtitles(added, saves) {
-  for (const [id, subtitles] of added) getSubtitles().set(id, subtitles)
+  for (const [id, subtitles] of added) openedSubtitles.set(id, subtitles)
   if (added.size === 0 || !saves || !localFiles?.remembers) return
-  const saved = readStoredJson(SUBTITLES_KEY)
-  writeStored(SUBTITLES_KEY, JSON.stringify([...new Map([...Array.isArray(saved) ? saved : [], ...added])].slice(-MAX_SUBTITLES)))
+  writeStored(SUBTITLES_KEY, JSON.stringify([...new Map([...readSavedSubtitles(), ...added])].slice(-MAX_SUBTITLES)))
 }
 
 /** @param {{ videoId: string }[]} queue */
 const getQueuedIds = queue => queue.flatMap(item => getLocalFileId(item?.videoId) ?? [])
 
 /** @param {string[]} ids */
-const withSubtitles = ids => [...ids, ...ids.flatMap(id => getOpenedSubtitles(id).map(subtitle => subtitle.id))]
+function withSubtitles(ids) {
+  const saved = readSavedSubtitles()
+  return [...ids, ...ids.flatMap(id => [...openedSubtitles.get(id) ?? [], ...saved.get(id) ?? []].map(subtitle => subtitle.id))]
+}
 
 /**
- * The IDs that the records and queues of all profiles name.
- * @param {{ videoId: string }[]} queue the one of this window, which can be newer
+ * The files that are open. One in the mini player plays on while its tab shows another page.
+ * @type {Set<{ id: string }>}
  */
-async function readUsedLocalFileIds(queue) {
-  const ids = getQueuedIds(queue)
+export const openFiles = new Set()
+
+/**
+ * The IDs that the records and queues of all profiles name, and those of open files.
+ * @param {{ videoId: string }[]} queue the one of this window, which can be newer
+ * @param {{ route?: { query?: { url?: string } } }[]} tabs
+ */
+async function readUsedLocalFileIds(queue, tabs) {
+  const ids = [...getQueuedIds(queue), ...Array.from(openFiles, ({ id }) => id), ...tabs.flatMap(tab => getLocalFileId(tab.route?.query?.url) ?? [])]
   for (const key of Object.keys(localStorage)) {
     if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) ids.push(...readRecords(key).map(record => record.id))
     if (key === QUEUE_KEY || key.startsWith(`${QUEUE_KEY}:`)) ids.push(...getQueuedIds(readStoredJson(key) ?? []))
   }
-  return [...ids, ...await localFiles?.readQueued?.() ?? []]
+  return [...ids, ...await localFiles?.readNeeded?.() ?? []]
 }
 
 /**
  * Lets files open again after a restart.
  * @param {string[]} ids
  * @param {{ videoId: string }[]} queue
- * @param {string[]} open those that tabs have open, also ones that left the recent files
+ * @param {Parameters<typeof readUsedLocalFileIds>[1]} tabs
  */
-export async function rememberLocalFiles(ids, queue, open) {
+export async function rememberLocalFiles(ids, queue, tabs) {
   if (!localFiles?.remembers) return
   try {
-    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(withSubtitles(ids), withSubtitles([...open, ...await readUsedLocalFileIds(queue)])))
+    await withLock(SAVED_FILES_LOCK, async () => localFiles?.remember(withSubtitles(ids), withSubtitles(await readUsedLocalFileIds(queue, tabs))))
   } catch (error) {
     // Error messages can name paths, which logs must not
     console.error('Could not remember the opened files', error?.name)
@@ -177,17 +184,18 @@ export async function rememberLocalFiles(ids, queue, open) {
 }
 
 /**
- * Forgets the played files, and where each one was left. Those in the queue still play.
+ * Forgets the played files, and where each one was left. Those in the queue and in open tabs still play.
  * @param {string | null} scope
  * @param {{ videoId: string }[]} queue
+ * @param {Parameters<typeof readUsedLocalFileIds>[1]} tabs
  */
-export async function clearLocalFileRecords(scope, queue) {
+export async function clearLocalFileRecords(scope, queue, tabs) {
   writeStored(storageKey(scope), null)
   try {
     await withLock(SAVED_FILES_LOCK, async () => {
-      const kept = await readUsedLocalFileIds(queue)
-      const subtitles = [...getSubtitles()].filter(([id]) => kept.includes(id))
-      writeStored(SUBTITLES_KEY, subtitles.length > 0 && localFiles?.remembers ? JSON.stringify(subtitles) : null)
+      const kept = await readUsedLocalFileIds(queue, tabs)
+      const subtitles = [...readSavedSubtitles()].filter(([id]) => kept.includes(id))
+      writeStored(SUBTITLES_KEY, subtitles.length > 0 ? JSON.stringify(subtitles) : null)
       await localFiles?.keepOnly(withSubtitles(kept))
     })
   } catch (error) {

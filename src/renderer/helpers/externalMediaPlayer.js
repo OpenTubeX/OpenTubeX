@@ -22,6 +22,7 @@ async function openLocalFileInExternalPlayer(id, url, incognito) {
     playbackRate: store.getters.getDefaultPlayback,
   })
   if (opened && file !== null) markLocalFilePlayed(file, incognito)
+  file?.release()
   return opened
 }
 
