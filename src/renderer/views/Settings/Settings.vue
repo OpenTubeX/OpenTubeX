@@ -60,7 +60,13 @@
             v-show="protectedSettingsVisible"
             :id="subpageBreadcrumbTargetId"
             class="settingsBreadcrumbAction"
-          />
+            :inert="store.getters.isAnyPromptOpen"
+          >
+            <FtSyncedSettingIndicator
+              v-if="isKeyboardShortcutPromptOpen"
+              :setting-keys="['keyboardShortcuts']"
+            />
+          </span>
         </div>
       </div>
       <FtInput
@@ -474,6 +480,7 @@ import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
+import FtSyncedSettingIndicator from '../../components/FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import AddOnsSection from '../../components/Settings/AddOns/AddOnsSection.vue'
 import AdvancedSection from '../../components/Settings/Advanced/AdvancedSection.vue'
 import AppearanceSection from '../../components/Settings/Appearance/AppearanceSection.vue'
