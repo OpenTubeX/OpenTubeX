@@ -154,7 +154,7 @@ public class SettingsSearchTest {
         for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
             MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, point[0], point[1], 0);
             event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-            InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
+            DeviceTestHelper.sendTouch(event);
             event.recycle();
             if (action == MotionEvent.ACTION_DOWN) Thread.sleep(50);
         }

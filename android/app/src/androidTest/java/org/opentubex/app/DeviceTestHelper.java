@@ -6,6 +6,7 @@ import android.net.LinkAddress;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
@@ -33,6 +34,23 @@ final class DeviceTestHelper {
             1, new MotionEvent.PointerProperties[] {properties},
             new MotionEvent.PointerCoords[] {coordinates}, 0, 0, 1, 1, 0, 0,
             InputDevice.SOURCE_TOUCHSCREEN, 0);
+    }
+
+    /**
+     * Sends a touch to the app. On a busy device, its window can show a moment before it takes touches,
+     * and Android refuses those that would land behind it, so this repeats the first one of a gesture.
+     */
+    static void sendTouch(MotionEvent event) {
+        long deadline = SystemClock.uptimeMillis() + 5000;
+        while (true) {
+            try {
+                InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
+                return;
+            } catch (IllegalArgumentException refused) {
+                if (event.getActionMasked() != MotionEvent.ACTION_DOWN || SystemClock.uptimeMillis() > deadline) throw refused;
+                SystemClock.sleep(50);
+            }
+        }
     }
 
     /** Keeps Android 13 and later from covering the app with the permission's dialog. */

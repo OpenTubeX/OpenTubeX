@@ -119,7 +119,7 @@ public class MobileAppearanceSettingsTest {
                 : MotionEvent.ACTION_MOVE;
             MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
                 2, properties, coordinates, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
-            InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
+            DeviceTestHelper.sendTouch(event);
             event.recycle();
             Thread.sleep(20);
         }
@@ -513,7 +513,7 @@ public class MobileAppearanceSettingsTest {
 
     private static void touch(long downTime, int action, float x, float y) {
         MotionEvent event = DeviceTestHelper.touchEvent(downTime, SystemClock.uptimeMillis(), action, x, y);
-        InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
+        DeviceTestHelper.sendTouch(event);
         event.recycle();
     }
 
