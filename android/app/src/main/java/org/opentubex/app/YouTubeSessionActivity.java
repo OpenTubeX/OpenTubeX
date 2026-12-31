@@ -17,6 +17,7 @@ import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
@@ -35,6 +36,8 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Also picks status bar icons that are readable on the page background
+        EdgeToEdge.enable(this);
         saving = state != null && state.getBoolean("saving");
         setTitle("youtube.com");
         LinearLayout content = new LinearLayout(this);
@@ -101,7 +104,8 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         content.addView(browser, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() |
+                WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -110,8 +114,12 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
                 if (!saving && browser.canGoBack()) browser.goBack(); else finish();
             }
         });
-        if (saving) browser.loadUrl(EXPORT_URL);
-        else if (state == null || browser.restoreState(state) == null) browser.loadUrl("https://www.youtube.com");
+        // Not yet when Android restarts the app with this browser open, such as after a visit to a 2FA app
+        AndroidProxy.ready().whenComplete((ready, error) -> {
+            if (isDestroyed()) return;
+            if (saving) browser.loadUrl(EXPORT_URL);
+            else if (state == null || browser.restoreState(state) == null) browser.loadUrl("https://www.youtube.com");
+        });
     }
 
     @Override public boolean onCreateOptionsMenu(Menu menu) {
