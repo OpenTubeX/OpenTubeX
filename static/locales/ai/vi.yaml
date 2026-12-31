@@ -3824,6 +3824,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Tạo lối tắt trên màn hình nền
+  Play File: 'Phát bằng {appName}'
+  Queue File: 'Thêm vào hàng đợi của {appName}'
 Older Version Changes:
   Title: "Thay đổi từ phiên bản cũ hơn"
   Message: "Các thay đổi bạn đã thực hiện trong phiên bản cũ hơn của OpenTubeX đã được áp dụng cho thư viện của bạn."

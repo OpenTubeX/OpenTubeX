@@ -3899,6 +3899,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: ایجاد میان‌بر روی دسکتاپ
+  Play File: 'پخش با {appName}'
+  Queue File: 'افزودن به صف {appName}'
 Older Version Changes:
   Title: "تغییرات از نسخهٔ قدیمی‌تر"
   Message: "تغییراتی که در نسخهٔ قدیمی‌تر OpenTubeX انجام داده بودید روی کتابخانهٔ شما اعمال شد."

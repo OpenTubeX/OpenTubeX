@@ -946,11 +946,7 @@ function runApp() {
       if (typeof commandLine !== 'undefined') {
         if (sendSyncServerOidcCallback(commandLine.slice(1))) return
 
-        const files = getFileArgs(commandLine, workingDirectory)
-        if (files.length > 0) {
-          openSystemFiles(files, commandLine.includes('--new-window'))
-          return
-        }
+        if (openCommandLineFiles(commandLine, workingDirectory)) return
 
         const newStartupUrl = getLinkUrl(commandLine)
 
@@ -2616,6 +2612,22 @@ function runApp() {
     collectSystemFiles(paths)
   }
 
+  const queueSystemFiles = createFileCollector(async paths => {
+    await startupWindows.promise
+    const target = { queue: await getLocalFiles().add(paths) }
+    // The file manager stays in front, as the user can go on adding files
+    openUrlInWindow(await getBackgroundWindow(), target)
+  })
+
+  /** @param {string[]} commandLine @param {string} workingDirectory @returns {boolean} whether it has files */
+  function openCommandLineFiles(commandLine, workingDirectory) {
+    const files = getFileArgs(commandLine, workingDirectory)
+    if (files.length === 0) return false
+    if (commandLine.includes('--add-to-queue')) queueSystemFiles(files)
+    else openSystemFiles(files, commandLine.includes('--new-window'))
+    return true
+  }
+
   /*
    * The Finder opens files (macOS), which can start the app
    */
@@ -2671,11 +2683,8 @@ function runApp() {
    * Check if an argument was passed and send it over to the GUI (Linux / Windows).
    * Remove app protocol if present
    */
-  const files = getFileArgs(process.argv, process.cwd())
   const url = getLinkUrl(process.argv)
-  if (files.length > 0) {
-    openSystemFiles(files)
-  } else if (url) {
+  if (!openCommandLineFiles(process.argv, process.cwd()) && url) {
     startupUrl = url
   }
 

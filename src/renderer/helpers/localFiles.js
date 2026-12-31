@@ -113,6 +113,29 @@ export async function describeLocalFile(file, locale) {
 }
 
 /**
+ * @param {LocalFile[]} media in the order they play
+ * @param {{ saves: boolean, playNext: boolean }} options `saves` is whether a restart keeps them
+ */
+function addToQueue(media, { saves, playNext }) {
+  store.commit('addVideosToWatchQueue', {
+    playNext,
+    videos: media.map(({ id, name }) => ({
+      videoId: getLocalFileAddress(id),
+      title: getLocalFileTitle(name),
+      author: '',
+      lengthSeconds: 0,
+      route: getLocalFileRoute(id),
+      // Neither the disk nor another page can find these files later
+      ...(!saves || !localFiles?.remembers ? { unsaved: true } : {}),
+    }))
+  })
+}
+
+function showNoMediaFiles() {
+  showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
+}
+
+/**
  * Queues all files but the first one, which the caller opens.
  * @param {LocalFile[]} files
  * @param {string | null} tabId the tab they open in
@@ -126,20 +149,7 @@ function queueLocalFiles(files, tabId) {
   const saves = savesLocalFiles(store.getters.getTabIncognito(tabId))
   if (saves) remember(files.map(({ id }) => id))
   addOpenedSubtitles(matchSubtitles(media, files.filter(({ name }) => isLocalSubtitleFileName(name))), saves)
-  if (rest.length > 0) {
-    store.commit('addVideosToWatchQueue', {
-      playNext: true,
-      videos: rest.map(({ id, name }) => ({
-        videoId: getLocalFileAddress(id),
-        title: getLocalFileTitle(name),
-        author: '',
-        lengthSeconds: 0,
-        route: getLocalFileRoute(id),
-        // Neither the disk nor another page can find these files later
-        ...(!saves || !localFiles?.remembers ? { unsaved: true } : {}),
-      }))
-    })
-  }
+  if (rest.length > 0) addToQueue(rest, { saves, playNext: true })
   return { ...getLocalFileRoute(first.id), title: getLocalFileTitle(first.name) }
 }
 
@@ -153,7 +163,7 @@ export async function openLocalFiles(files, tabId = null, replacesPage = null) {
   const openingTabId = tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId
   const route = queueLocalFiles(files, openingTabId)
   if (route === null) {
-    showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
+    showNoMediaFiles()
     return
   }
   store.commit('setShowOpenFilePrompt', false)
@@ -183,6 +193,25 @@ export async function requestLocalFiles(request, { replacesPage = false } = {}) 
   }
   // The user can also close the tab or switch to a profile with other data meanwhile
   if (files !== null && getters.getTabById(tabId) !== null && getters.getActiveDataScope === scope) await openLocalFiles(files, tabId, page)
+}
+
+/**
+ * Adds files at the end of the queue without opening any.
+ * @param {LocalFile[]} files
+ */
+export function addLocalFilesToQueue(files) {
+  if (files.length === 0) {
+    showNoMediaFiles()
+    return
+  }
+  const { getters } = store
+  const saves = savesLocalFiles(getters.getTabIncognito(getters.getPresentedTabId ?? getters.getActiveTabId))
+  if (saves) remember(files.map(({ id }) => id))
+  addToQueue(sortLocalFiles(files), { saves, playNext: false })
+  showToast({
+    message: /** @type {any} */ (i18n.global.t)('Search Bar.Videos Added to Queue', { count: files.length }, files.length),
+    icon: ['fas', 'add-to-queue'],
+  })
 }
 
 /** The recent files of the shown profile, the last played first. */

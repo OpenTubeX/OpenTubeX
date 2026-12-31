@@ -3808,6 +3808,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Створити ярлик на робочому столі
+  Play File: 'Відтворити в {appName}'
+  Queue File: 'Додати до черги {appName}'
 Older Version Changes:
   Title: "Зміни зі старішої версії"
   Message: "Зміни, які ви внесли в старішій версії OpenTubeX, застосовано до вашої бібліотеки."

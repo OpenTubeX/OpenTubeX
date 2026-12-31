@@ -3959,6 +3959,8 @@ Mobile Navigation:
   notes: 'نوٹس'
 Installer:
   Create Desktop Shortcut: ڈیسک ٹاپ شارٹ کٹ بنائیں
+  Play File: '{appName} سے چلائیں'
+  Queue File: '{appName} کی قطار میں شامل کریں'
 Invidious Fallback Warning: یہ درخواست آپ کے ترتیب دیے گئے Invidious انسٹنس کو بائی پاس کر کے براہ راست YouTube سے منسلک ہوتی ہے، جس سے آپ کا IP ایڈریس ظاہر ہو جاتا ہے۔
 Yattee Fallback Warning: یہ درخواست آپ کے ترتیب دیے گئے Yattee سرور کو بائی پاس کر کے براہ راست YouTube سے منسلک ہوتی ہے، جس سے آپ کا IP ایڈریس ظاہر ہو جاتا ہے۔
 Automatically unloaded to free memory: میموری خالی کرنے کے لیے خود بخود ان لوڈ کیا گیا

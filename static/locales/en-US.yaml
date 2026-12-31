@@ -5165,6 +5165,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Create a desktop shortcut
+  Play File: 'Play with {appName}'
+  Queue File: 'Add to {appName} queue'
 Invidious Fallback Warning: "This request bypasses your configured Invidious instance and connects directly to YouTube, exposing your IP address."
 Yattee Fallback Warning: "This request bypasses your configured Yattee server and connects directly to YouTube, exposing your IP address."
 Automatically unloaded to free memory: "Automatically unloaded to free memory"

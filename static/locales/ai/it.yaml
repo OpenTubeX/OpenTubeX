@@ -3805,6 +3805,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Crea un collegamento sul desktop
+  Play File: 'Riproduci con {appName}'
+  Queue File: 'Aggiungi alla coda di {appName}'
 Older Version Changes:
   Title: "Modifiche da una versione precedente"
   Message: "Le modifiche apportate in una versione precedente di OpenTubeX sono state applicate alla tua libreria."

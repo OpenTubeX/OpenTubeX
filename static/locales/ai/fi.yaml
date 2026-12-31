@@ -3815,6 +3815,8 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: Luo työpöydälle pikakuvake
+  Play File: 'Toista {appName}-sovelluksella'
+  Queue File: 'Lisää {appName}-jonoon'
 Older Version Changes:
   Title: "Muutokset vanhemmasta versiosta"
   Message: "OpenTubeX:n vanhemmassa versiossa tekemäsi muutokset otettiin käyttöön kirjastossasi."
