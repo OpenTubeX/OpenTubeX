@@ -40,11 +40,15 @@ export function createEdgeAutoScroll({ getSpeed, scrollBy, pixelsPerMs = 0.6, ho
   let frame = null
   let previousTime = 0
   let heldMs = 0
+  let direction = 0
 
   /** @param {number} time */
   function step(time) {
     const speed = getSpeed()
-    if (speed === 0) heldMs = 0
+    if (Math.sign(speed) !== direction) {
+      direction = Math.sign(speed)
+      heldMs = 0
+    }
     if (speed === 0 && !keepRunning) {
       frame = null
       return

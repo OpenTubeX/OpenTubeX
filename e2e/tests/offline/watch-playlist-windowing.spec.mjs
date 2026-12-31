@@ -208,7 +208,9 @@ test.describe('in a custom order', () => {
     }), { timeout: 45_000 }).toBeLessThan(renderedStart)
     await page.mouse.up()
     await expect(page.locator('.reorderDragged, .reorderActive')).toHaveCount(0)
-    await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylist('long').videos.findIndex(video => video.playlistItemId === id), id))
-      .toBeLessThanOrEqual(renderedStart)
+    await expect.poll(() => page.evaluate(({ id, renderedStart }) => {
+      const index = window.$store.getters.getPlaylist('long').videos.findIndex(video => video.playlistItemId === id)
+      return index >= 0 && index <= renderedStart
+    }, { id, renderedStart })).toBe(true)
   })
 })

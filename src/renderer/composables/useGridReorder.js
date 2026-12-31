@@ -208,6 +208,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     session.mutationObserver = new MutationObserver(addItems)
     session.mutationObserver.observe(list, { childList: true })
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    window.addEventListener('resize', onResize)
     document.addEventListener('keydown', cancelFromKeyboard, true)
     list.classList.add('reorderActive')
     item.classList.add('reorderDragged')
@@ -305,6 +306,15 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     // Bars can stick or hide as the page scrolls, but not as the list scrolls itself.
     if (event.target !== session.scrollers[0]) session.uncovered = null
     update()
+  }
+
+  function onResize() {
+    if (session.dropping) return
+    session.origin = null
+    session.uncovered = null
+    update()
+    // The edge can reach a pointer that rests.
+    autoScroll.start()
   }
 
   function update() {
@@ -457,6 +467,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     active.observer.disconnect()
     active.mutationObserver.disconnect()
     document.removeEventListener('scroll', onScroll, { capture: true })
+    window.removeEventListener('resize', onResize)
     document.removeEventListener('keydown', cancelFromKeyboard, true)
     active.list.classList.remove('reorderActive', 'reorderGrid')
     active.item.classList.remove('reorderDragged', 'reorderDropping')
