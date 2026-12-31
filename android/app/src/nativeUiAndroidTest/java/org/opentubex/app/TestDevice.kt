@@ -55,6 +55,7 @@ internal class TestDevice : ExternalResource() {
         undo += { for ((name, value) in saved) shell("wm $name $value") }
         shell("wm size ${width}x$height")
         shell("wm density $density")
+        waitUntil("The app has $density dpi") { activity.resources.configuration.densityDpi == density }
     }
 
     /** The app on screen. A video that plays can keep ActivityScenario waiting. */
