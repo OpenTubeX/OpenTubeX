@@ -5,6 +5,7 @@ import { mkdirSync, watch } from 'node:fs'
 import asyncFs from 'node:fs/promises'
 import path from 'node:path'
 import { createSerialQueue } from '../serialQueue.js'
+import { getPinnedShortcutsDirectory, getStartMenuDirectory, normalizeWindowsPath } from './windowsShortcuts.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 export const APP_ICON_SIZE = 512
@@ -44,15 +45,6 @@ function encodeIco(image) {
  */
 function samePng(a, b) {
   return a == null || b == null ? a === b : a.equals(b)
-}
-
-/**
- * @param {string} file
- * @returns {string}
- */
-function normalizeWindowsPath(file) {
-  const expanded = file.replaceAll(/%([^%]+)%/g, (match, name) => process.env[name] ?? match)
-  return path.win32.resolve(expanded).toLowerCase()
 }
 
 /**
@@ -104,18 +96,12 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
     return path.win32.dirname(file) === normalizeWindowsPath(userDataPath) && ICO_NAME.test(path.win32.basename(file))
   }
 
-  function getPinnedDirectory() {
-    const appData = process.env.APPDATA ?? app.getPath('appData')
-    return path.join(appData, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar')
-  }
-
   /** @returns {{ directory: string, recursive: boolean }[]} */
   function getShortcutDirectories() {
-    const appData = process.env.APPDATA ?? app.getPath('appData')
     return [
-      { directory: getPinnedDirectory(), recursive: false },
+      { directory: getPinnedShortcutsDirectory(), recursive: false },
       // Package managers and users put shortcuts in Start menu folders.
-      { directory: path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs'), recursive: true },
+      { directory: getStartMenuDirectory(), recursive: true },
       { directory: app.getPath('desktop'), recursive: false },
     ]
   }
@@ -237,7 +223,7 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let timer
     try {
-      const directory = getPinnedDirectory()
+      const directory = getPinnedShortcutsDirectory()
       // Windows creates the folder on the first pin, which the watcher would miss.
       mkdirSync(directory, { recursive: true })
       const watcher = watch(directory, () => {
