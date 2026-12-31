@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useVolumeBoost } from '../../renderer/components/FtShakaVideoPlayer/opentubex/useVolumeBoost'
 import { holdForPlaybackStartup } from '../../renderer/helpers/playbackStartup'
+import { rememberPlaybackSpeed } from '../../renderer/helpers/player/rememberedPlaybackSpeed'
 import store from '../../renderer/store/index'
 import { ErrorCode } from '../stubs/shaka-player.js'
 import { createPlayerState, toPlayerError } from './playerState.js'
@@ -84,7 +85,7 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
   return {
     name: 'NativePlayer',
     props: [
-      'videoId', 'channelId', 'format', 'playbackSourceKey', 'startTime', 'isLive', 'offline', 'published', 'externalUrl',
+      'videoId', 'videoIsMusic', 'channelId', 'format', 'playbackSourceKey', 'startTime', 'isLive', 'offline', 'published', 'externalUrl',
       'presented', 'openedInBackground', 'autoplayRequested', 'shortsPlayer', 'suppressAutoplay', 'resumePlayback', 'pauseForStreamRecovery',
       'handoffState', 'sponsorBlockAutoSkipDisabled', 'sponsorBlockChannelWhitelisted', 'sponsorBlockInfoOpen', 'shortsPhonePanels',
     ],
@@ -181,6 +182,9 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
       })
 
       const getCurrentTime = () => state.position()
+
+      const startsAtNormalSpeed = () => props.isLive || props.videoIsMusic || store.getters.getTabMusicMode(tabId) ||
+        sponsorBlock.shared.hasSponsorBlockMusicOfftopicSegment.value
 
       /** The player's state for the one that replaces it after a reload or engine switch. */
       const getPlayerHandoffState = () => ({
@@ -279,6 +283,7 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
         const forward = EVENTS[name]
         if (!forward) throw new Error(`The player reported an unknown event ${name}`)
         forward(emit, data ?? {})
+        if (name === 'rate' && data.userSet && !startsAtNormalSpeed()) rememberPlaybackSpeed(store, props.channelId, data.value)
       }
 
       onPlayer({ id, state, sponsorBlock, voiceOver, boost, handleEvent })

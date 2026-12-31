@@ -173,6 +173,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   ['autoplayNextShort', 'Settings.Player Settings.Autoplay Next Short', 'playback', ['fas', 'autoplay'], { disabledWhen: settings => !settings.useCustomShortsPlayer }],
   ['keepPlayerVisibleOnScroll', 'Settings.Player Settings.Keep Player Visible When Scrolling', 'playback', ['fas', 'compress']],
   ['rememberVolume', 'Settings.Player Settings.Remember Volume', 'playback', ['fas', 'volume-high'], { mobilePlayerUnsupported: true }],
+  ['rememberPlaybackSpeed', 'Settings.Player Settings.Remember Playback Speed', 'playback', ['fas', 'clock-rotate-left'], { disabledWhen: settings => settings.enableChannelSettings && settings.autoUpdateChannelPlaybackSpeeds }],
   ['pauseWhenMuted', 'Settings.Player Settings.Pause When Muted', 'playback', ['fas', 'volume-xmark']],
   ['enableSkipSilenceByDefault', 'Settings.Player Settings.Enable Skip Silence by Default', 'playback', ['fas', 'volume-xmark'], { iosUnsupported: true, disabledWhen: settings => !settings.showSkipSilenceButton }],
   {

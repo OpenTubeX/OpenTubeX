@@ -160,6 +160,8 @@ internal object Shortcuts {
         setSpeed((state.speed + if (up) WHEEL_SPEED_STEP else -WHEEL_SPEED_STEP).coerceIn(0.1f, Settings.get("maxVideoPlaybackRate", 3f)))
     }
 
+    internal fun resetSpeed(model: PlayerModel) = Actions(model).setSpeed(model.resetSpeed)
+
     /** Runs a shortcut that the command palette names by its keys. */
     fun run(shortcut: String) {
         val model = WatchSessions.current?.model ?: return

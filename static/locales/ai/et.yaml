@@ -1127,6 +1127,8 @@ Settings:
     Use YouTube-style Shorts: Kasuta YouTube’i stiilis Shorts-videoid
     Loop Shorts: Korda Shorts-videoid
     Autoplay Next Short: Esita järgmine Shorts-video automaatselt
+    Remember Playback Speed: "Jäta esituskiirus meelde"
+    Remember Playback Speed Description: "Alustab videoid kiirusega, mille viimati pleieris valisid"
     Remember Volume: Jäta helitugevus meelde
     Skip Silence: Jäta vaikus vahele
     Enable Skip Silence by Default: Luba vaikuse vahelejätmine vaikimisi
@@ -3061,6 +3063,8 @@ Tooltips:
     Expanded Ambient Mode: "Laotab kuma üle kogu akna ja laseb sel paista läbi navigeerimise ja pleieri ümber olevate kaartide."
     Navigation Keys Follow Focus: Nooleklahvid ja muud navigeerimisklahvid juhivad mängijat või kerivad lehte, kui oled klõpsanud mängijast väljapoole.
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
+    Remember Playback Speed: "Kiiruse valimine muudab ka vaikimisi esituskiirust. Salvestatud kiirusega kanalid säilitavad oma kiiruse ning muusika või otseülekannete jaoks valitud kiirusi meelde ei jäeta."
+    Scroll Playback Rate While Remembering Speed: "Kui „{setting}“ on sisse lülitatud, taastab klõps selle asemel kiiruse 1x."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'

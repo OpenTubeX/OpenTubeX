@@ -1277,6 +1277,8 @@ Settings:
     Upcoming RSS Episodes to Preload: "Əvvəlcədən yüklənəcək növbəti RSS epizodları"
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Concurrent Preloads Description: Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı.
+    Remember Playback Speed: "Oynatma sürətini yadda saxla"
+    Remember Playback Speed Description: "Videoları pleyerdə son seçdiyiniz sürətlə başladır"
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
     Enable Skip Silence by Default: Səssiz hissələri keçməni ilkin olaraq aktivləşdir
@@ -3219,6 +3221,8 @@ Tooltips:
     Expanded Ambient Mode: "Parıltını bütün pəncərəyə yayır və onun naviqasiya ilə oynadıcı ətrafındakı kartlardan görünməsinə imkan verir."
     Navigation Keys Follow Focus: Ox və digər naviqasiya düymələri pleyeri idarə edir, pleyerdən kənarda klikləsəniz, səhifəni sürüşdürür.
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
+    Remember Playback Speed: "Sürət seçdikdə ilkin oynatma sürəti də dəyişir. Saxlanmış sürəti olan kanallar öz sürətini saxlayır, musiqi və ya canlı yayımlar üçün seçilən sürətlər isə yadda saxlanmır."
+    Scroll Playback Rate While Remembering Speed: "“{setting}” aktiv olduqda klik sürəti bunun əvəzinə 1x-ə qaytarır."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'

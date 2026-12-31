@@ -47,6 +47,7 @@ export const ROW_RULES = {
   seekWithHeadphoneControls: { visibleWhen: getters => !getters.getIgnoreHeadphoneControls },
   rewindOnResumeMinimumPause: { visibleWhen: getters => getters.getRewindOnResume !== 0 },
   playNextVideo: { enabledWhen: getters => !getters.getHideRecommendedVideos, descriptionWhen: getters => getters.getHideRecommendedVideos },
+  rememberPlaybackSpeed: { enabledWhen: getters => !(getters.getEnableChannelSettings && getters.getAutoUpdateChannelPlaybackSpeeds) },
   'useQuickPlaybackSpeedBar:button': { visibleWhen: getters => getters.getUseQuickPlaybackSpeedBar },
   loopShorts: { visibleWhen: getters => getters.getUseCustomShortsPlayer && !getters.getTvLayout },
   autoplayNextShort: { visibleWhen: getters => getters.getUseCustomShortsPlayer && !getters.getTvLayout },

@@ -405,7 +405,8 @@ export function usePlaybackRate({
     player.cancelTrickPlay()
   })
 
-  function applyMusicModePlaybackRate() {
+  /** Drops the viewer's pick for the rate that the video would start with. */
+  function applyStartingPlaybackRate() {
     cancelTemporaryPlaybackRateHolds()
     playbackRateUserSet = false
     togglePlaybackRate = null
@@ -423,7 +424,7 @@ export function usePlaybackRate({
     }
   }
 
-  watch(musicMode, applyMusicModePlaybackRate)
+  watch(musicMode, applyStartingPlaybackRate)
 
   /**
    * @param {number} rate
@@ -550,6 +551,7 @@ export function usePlaybackRate({
   return {
     showTemporaryPlaybackRateIndicator,
     temporaryPlaybackRateIndicatorMessage,
+    shouldUseNormalPlaybackRateByDefault,
     getDefaultPlaybackRateForVideo,
     getInitialPlaybackRate,
     showMusicPlaybackRateToast,
@@ -566,7 +568,7 @@ export function usePlaybackRate({
     isTemporaryPlaybackRateSourceActive,
     isTemporaryPlaybackRateHoldPending,
     consumeTemporaryPlaybackRatePause,
-    applyMusicModePlaybackRate,
+    applyStartingPlaybackRate,
     setVideoPlaybackRate,
     setPlaybackRate,
     handlePlayerMenuPlaybackRateSelected,

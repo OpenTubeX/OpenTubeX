@@ -314,6 +314,16 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     /** What videos of the channel start with. */
     private val usualSpeed: Float get() = channelSpeed?.toFloat() ?: Settings.get("defaultPlayback", 1f)
 
+    /** The page can still be about the video before. */
+    private val isMusic: Boolean get() = page.isMusic && page.videoId == controller.state.value.videoId || sponsorBlock.playback.hasNonMusic
+
+    /** What a reset of the speed returns to, see getResetPlaybackRate in usePlayerPlaybackRate.js. */
+    internal val resetSpeed: Float get() {
+        if (isMusic || options.musicMode || controller.state.value.isLive) return 1f
+        val savesByChannel = Settings.get("enableChannelSettings", true) && Settings.get("autoUpdateChannelPlaybackSpeeds", false)
+        return if (Settings.get("rememberPlaybackSpeed", false) && !savesByChannel) 1f else Settings.get("defaultPlayback", 1f)
+    }
+
     /**
      * Music, live streams and Music Mode play at normal speed, unless the viewer picks another one, see
      * usePlaybackRate.js. The core starts them that way when it knows them, but a page can learn that later.
@@ -321,8 +331,6 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     internal fun useNormalSpeedForMusic() {
         if (!isCurrent || speedIsPicked || seeking.isHoldingSpeed) return
         val state = controller.state.value
-        // The page can still be about the video before.
-        val isMusic = page.isMusic && page.videoId == state.videoId || sponsorBlock.playback.hasNonMusic
         if (!isMusic && !options.musicMode && !state.isLive) return
         if (!hasForcedSpeed) {
             hasForcedSpeed = true

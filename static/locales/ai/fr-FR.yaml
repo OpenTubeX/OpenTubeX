@@ -1227,6 +1227,8 @@ Settings:
     Use YouTube-style Shorts: Utiliser des Shorts de style YouTube
     Loop Shorts: Lire les Shorts en boucle
     Autoplay Next Short: Lire automatiquement le Short suivant
+    Remember Playback Speed: "Mémoriser la vitesse de lecture"
+    Remember Playback Speed Description: "Lance les vidéos à la dernière vitesse choisie dans le lecteur"
     Remember Volume: Mémoriser le volume
     Skip Silence: Ignorer les silences
     Enable Skip Silence by Default: Ignorer les silences par défaut
@@ -3158,6 +3160,8 @@ Tooltips:
     Expanded Ambient Mode: "Étend la lueur à toute la fenêtre et la laisse transparaître à travers la navigation et les cartes autour du lecteur."
     Navigation Keys Follow Focus: Les flèches et autres touches de navigation contrôlent le lecteur, ou font défiler la page après un clic en dehors.
     Video Volume Interval: "De combien le volume augmente ou diminue chaque fois que vous appuyez sur la flèche haut ou bas ou faites défiler pour le modifier."
+    Remember Playback Speed: "Choisir une vitesse modifie aussi la vitesse de lecture par défaut. Les chaînes ayant une vitesse enregistrée gardent la leur, et les vitesses choisies pour la musique ou les directs ne sont pas mémorisées."
+    Scroll Playback Rate While Remembering Speed: "Lorsque « {setting} » est activé, le clic rétablit plutôt la vitesse 1x."
     Rewind on Resume: "Recule de ce nombre de secondes lorsque vous reprenez une vidéo en pause, pour revoir les derniers instants. Réglez sur 0 pour désactiver."
     Minimum Pause Before Rewinding: "Ne recule que si la vidéo est restée en pause au moins aussi longtemps. Réglez sur 0 pour reculer après chaque pause."
     Normalize Loudness: 'Baisse le volume des vidéos plus fortes que la plupart, pour éviter les sauts de volume d''une vidéo à l''autre. Les vidéos calmes conservent leur volume. Fonctionne uniquement pour les vidéos chargées avec l''API locale.'

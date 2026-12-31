@@ -19,6 +19,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -115,6 +117,8 @@ class PlayerGestures internal constructor(
         val box = size.toSize()
         val start = down.position
         val showedControls = controls.isShown
+        val resetsSpeed = down.type == PointerType.Mouse && currentEvent.keyboardModifiers.let { it.isCtrlPressed || it.isMetaPressed } &&
+            Settings.get("videoPlaybackRateMouseScroll", false)
         val slop = SLOP.toPx()
         val side = side(start.x, box.width)
         val velocity = VelocityTracker()
@@ -168,7 +172,7 @@ class PlayerGestures internal constructor(
                     when (drag) {
                         Drag.Undecided -> if (isOnSurface && !held && !hasMoved && elapsed <= MAX_TAP_MS) {
                             change.consume()
-                            onTap(!showedControls, side, change.uptimeMillis)
+                            if (resetsSpeed) Shortcuts.resetSpeed(model) else onTap(!showedControls, side, change.uptimeMillis)
                         } else if (held) change.consume()
                         Drag.Minimize -> {
                             change.consume()

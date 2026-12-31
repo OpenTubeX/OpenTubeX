@@ -1256,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: 使用 YouTube 樣式的 Shorts
     Loop Shorts: 循環播放 Shorts
     Autoplay Next Short: 自動播放下一部 Shorts
+    Remember Playback Speed: "記住播放速度"
+    Remember Playback Speed Description: "以您上次在播放器中選擇的速度開始播放影片"
     Remember Volume: 記住音量
     Skip Silence: 跳過靜音片段
     Enable Skip Silence by Default: 預設啟用跳過靜音片段
@@ -3191,6 +3193,8 @@ Tooltips:
     Expanded Ambient Mode: "將光暈延伸至整個視窗，並讓它透過導覽列和播放器周圍的卡片顯現。"
     Navigation Keys Follow Focus: 方向鍵等導覽鍵會控制播放器；在播放器外點擊後，則會捲動頁面。
     Video Volume Interval: "每次按向上或向下方向鍵或捲動以調整音量時，音量升高或降低的幅度。"
+    Remember Playback Speed: "選擇速度也會變更預設播放速度。已儲存速度的頻道會保留各自的速度，為音樂或直播選擇的速度不會被記住。"
+    Scroll Playback Rate While Remembering Speed: "開啟「{setting}」時，點擊會恢復為 1x。"
     Rewind on Resume: "恢復播放已暫停的影片時倒轉這麼多秒，讓你能再次看到最後的片段。設為 0 即可關閉。"
     Minimum Pause Before Rewinding: "僅在影片暫停至少這麼久時才倒轉。設為 0 則每次暫停後都會倒轉。"
     Normalize Loudness: '降低比多數影片更大聲的影片音量，避免切換影片時音量忽大忽小。較安靜的影片會維持原本的音量。僅適用於透過本機 API 載入的影片。'

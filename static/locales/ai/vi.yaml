@@ -1256,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Dùng video ngắn kiểu YouTube
     Loop Shorts: Lặp lại video ngắn
     Autoplay Next Short: Tự động phát video ngắn tiếp theo
+    Remember Playback Speed: "Ghi nhớ tốc độ phát"
+    Remember Playback Speed Description: "Bắt đầu video ở tốc độ bạn chọn gần nhất trong trình phát"
     Remember Volume: Ghi nhớ âm lượng
     Skip Silence: Bỏ qua đoạn im lặng
     Enable Skip Silence by Default: Bật bỏ qua đoạn im lặng theo mặc định
@@ -3205,6 +3207,8 @@ Tooltips:
     Expanded Ambient Mode: "Lan tỏa ánh sáng ra toàn bộ cửa sổ và để nó hiện qua thanh điều hướng cùng các thẻ quanh trình phát."
     Navigation Keys Follow Focus: Phím mũi tên và các phím điều hướng khác điều khiển trình phát, hoặc cuộn trang sau khi bạn nhấp ra ngoài trình phát.
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
+    Remember Playback Speed: "Khi chọn tốc độ, tốc độ phát mặc định cũng thay đổi. Kênh đã lưu tốc độ giữ tốc độ riêng, còn tốc độ chọn cho nhạc hoặc sự kiện phát trực tiếp không được ghi nhớ."
+    Scroll Playback Rate While Remembering Speed: "Khi “{setting}” đang bật, thao tác nhấp sẽ đưa tốc độ về 1x."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
     Normalize Loudness: 'Giảm âm lượng của những video to hơn phần lớn video khác để âm lượng không thay đổi đột ngột giữa các video. Video nhỏ tiếng vẫn giữ nguyên âm lượng. Chỉ hoạt động với video được tải bằng API địa phương.'

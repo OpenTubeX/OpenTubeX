@@ -1259,6 +1259,8 @@ Settings:
     Use YouTube-style Shorts: Defnyddio Byrion yn arddull YouTube
     Loop Shorts: Ailadrodd Byrion
     Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
+    Remember Playback Speed: "Cofio'r cyflymder chwarae"
+    Remember Playback Speed Description: "Yn dechrau fideos ar y cyflymder a ddewisoch ddiwethaf yn y chwaraewr"
     Remember Volume: Cofio lefel y sain
     Skip Silence: Hepgor distawrwydd
     Enable Skip Silence by Default: Galluogi hepgor distawrwydd yn ddiofyn
@@ -3225,6 +3227,8 @@ Tooltips:
     Expanded Ambient Mode: "Mae'n lledaenu'r llewyrch ar draws y ffenestr gyfan ac yn gadael iddo ddangos drwy'r llywio a'r cardiau o amgylch y chwaraewr."
     Navigation Keys Follow Focus: Mae'r saethau a bysellau llywio eraill yn rheoli'r chwaraewr, neu'n sgrolio'r dudalen ar ôl i chi glicio y tu allan iddo.
     Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
+    Remember Playback Speed: "Mae dewis cyflymder hefyd yn newid y cyflymder chwarae rhagosodedig. Mae sianeli â chyflymder wedi'i gadw yn cadw eu rhai nhw, ac nid yw cyflymderau a ddewisir ar gyfer cerddoriaeth neu ffrydiau byw yn cael eu cofio."
+    Scroll Playback Rate While Remembering Speed: "Tra bo “{setting}” ymlaen, mae'r clic yn dychwelyd i 1x yn lle hynny."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
     Normalize Loudness: 'Yn troi i lawr fideos sy''n uwch na''r rhan fwyaf, fel nad yw''r sain yn neidio rhwng fideos. Mae fideos tawel yn cadw eu sain. Yn gweithio dim ond ar gyfer fideos a lwythwyd gyda''r API Lleol.'

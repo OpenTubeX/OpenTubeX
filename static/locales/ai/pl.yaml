@@ -783,6 +783,8 @@ Settings:
       Picture in Picture Buttons: "Przyciski trybu „obraz w obrazie”"
       Previous and Next: "Poprzedni i następny film"
       Rewind and Fast Forward: "Przewiń do tyłu i do przodu"
+    Remember Playback Speed: "Zapamiętaj prędkość odtwarzania"
+    Remember Playback Speed Description: "Rozpoczyna filmy z prędkością ostatnio wybraną w odtwarzaczu"
     Rewind on Resume: "Przewiń wstecz przy wznowieniu"
     Minimum Pause Before Rewinding: "Minimalna pauza przed przewinięciem"
     Mono Audio: 'Dźwięk mono'
@@ -2390,6 +2392,8 @@ Tooltips:
     Navigation Keys Follow Focus: Strzałki i inne klawisze nawigacji sterują odtwarzaczem lub przewijają stronę po kliknięciu poza nim.
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Naciśnij i przytrzymaj odtwarzacz lub przytrzymaj klawisz spacji, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
+    Remember Playback Speed: "Wybranie prędkości zmienia też domyślną prędkość odtwarzania. Kanały z zapisaną prędkością zachowują swoją, a prędkości wybrane dla muzyki lub transmisji na żywo nie są zapamiętywane."
+    Scroll Playback Rate While Remembering Speed: "Gdy opcja „{setting}” jest włączona, kliknięcie przywraca zamiast tego prędkość 1x."
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
     Minimum Pause Before Rewinding: "Przewija wstecz tylko wtedy, gdy film był wstrzymany co najmniej tak długo. Ustaw 0, aby przewijać po każdej pauzie."
     Normalize Loudness: 'Ścisza filmy, które są głośniejsze niż większość, aby głośność nie skakała między filmami. Ciche filmy zachowują swoją głośność. Działa tylko w przypadku filmów wczytanych przez lokalne API.'

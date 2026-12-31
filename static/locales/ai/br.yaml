@@ -1254,6 +1254,8 @@ Settings:
     Use YouTube-style Shorts: "Implijout videoioù berr (Shorts) doare YouTube"
     Loop Shorts: "Lenn ar videoioù berr (Shorts) en ur voul"
     Autoplay Next Short: Lenn emgefreek ar video berr da-heul
+    Remember Playback Speed: "Derc'hel soñj eus an tizh lenn"
+    Remember Playback Speed Description: "Kregiñ a ra ar videoioù gant an tizh dibabet ganeoc'h da ziwezhañ el lenner"
     Remember Volume: "Derc'hel soñj eus live ar son"
     Skip Silence: "Lammat dre ar sioulder"
     Enable Skip Silence by Default: "Gweredekaat al lamm dre ar sioulder dre ziouer"
@@ -3196,6 +3198,8 @@ Tooltips:
     Expanded Ambient Mode: "Astenn a ra ar sked war ar prenestr a-bezh hag e lez da welet dre ar merdeiñ hag ar c'hartennoù tro-dro d'al lenner."
     Navigation Keys Follow Focus: Ar biroù hag an alc'hwezioù merdeiñ all a ren al lenner, pe a zibun ar bajenn goude ma klikit er-maez anezhañ.
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
+    Remember Playback Speed: "Pa zibabit un tizh e vez cheñchet an tizh lenn dre ziouer ivez. Ar chadennoù gant un tizh enrollet a vir o hini, ha ne vez ket dalc'het soñj eus an tizhoù dibabet evit ar sonerezh pe ar skignañ war-eeun."
+    Scroll Playback Rate While Remembering Speed: "Pa vez gweredekaet “{setting}”, e tistro ar c'hlik d'an tizh 1x e-lec'h."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
     Minimum Pause Before Rewinding: "Distreiñ a ra hepken pa oa ehanet ar video da nebeutañ e-pad an amzer-se. Lakait 0 evit distreiñ goude pep ehan."
     Normalize Loudness: 'Digreskiñ a ra ampled ar videoioù a zo kreñvoc''h eget ar peurliesañ, evit na lammfe ket an ampled etre ar videoioù. Ar videoioù sioul a vir o ampled. Ne ya en-dro nemet evit ar videoioù karget gant an API lec''hel.'

@@ -1255,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: Použiť krátke videá v štýle YouTube Shorts
     Loop Shorts: Opakovať krátke videá
     Autoplay Next Short: Automaticky prehrať ďalšie krátke video
+    Remember Playback Speed: "Zapamätať si rýchlosť prehrávania"
+    Remember Playback Speed Description: "Spúšťa videá rýchlosťou, ktorú ste v prehrávači zvolili naposledy"
     Remember Volume: Zapamätať si hlasitosť
     Skip Silence: Preskakovať ticho
     Enable Skip Silence by Default: Predvolene zapnúť preskakovanie ticha
@@ -3187,6 +3189,8 @@ Tooltips:
     Expanded Ambient Mode: "Rozšíri žiaru na celé okno a nechá ju presvitať cez navigáciu a karty okolo prehrávača."
     Navigation Keys Follow Focus: Šípky a ďalšie navigačné klávesy ovládajú prehrávač alebo posúvajú stránku po kliknutí mimo neho.
     Video Volume Interval: "O koľko sa hlasitosť zvýši alebo zníži pri každom stlačení šípky nahor alebo nadol alebo pri posúvaní na jej zmenu."
+    Remember Playback Speed: "Výber rýchlosti zmení aj predvolenú rýchlosť prehrávania. Kanály s uloženou rýchlosťou si ponechajú svoju a rýchlosti zvolené pre hudbu alebo živé prenosy sa nepamätajú."
+    Scroll Playback Rate While Remembering Speed: "Keď je zapnuté „{setting}“, kliknutie namiesto toho vráti rýchlosť na 1x."
     Rewind on Resume: "Pri obnovení pozastaveného videa sa vráti o toľko sekúnd späť, aby ste znova videli posledné okamihy. Nastavením na 0 funkciu vypnete."
     Minimum Pause Before Rewinding: "Pretočí späť, len ak bolo video pozastavené aspoň takto dlho. Nastavením na 0 sa pretočí po každej pauze."
     Normalize Loudness: 'Stíši videá, ktoré sú hlasnejšie ako väčšina, aby hlasitosť medzi videami neskákala. Tiché videá si zachovajú svoju hlasitosť. Funguje len pri videách načítaných cez lokálne API.'

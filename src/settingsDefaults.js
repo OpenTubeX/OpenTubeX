@@ -609,6 +609,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     navigationKeysFollowFocus: false,
     videoPlaybackRateInterval: 0.25,
     rememberVolume: true,
+    rememberPlaybackSpeed: false,
     enableVideoZoom: true,
     enableSeekHistory: false,
     showLightsOffToggle: false,

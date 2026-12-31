@@ -14,7 +14,7 @@ import { findPlatformMetadata, PLATFORM_ICONS, PLATFORM_METADATA } from '../../p
 import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage.js'
 import { parseAutomaticDownloadRules } from '../../renderer/helpers/automaticDownloadRules.js'
-import { parseChannelPreferences } from '../../renderer/helpers/channel-preferences.js'
+import { parseChannelPreferences, savesChannelPreferenceAutomatically } from '../../renderer/helpers/channel-preferences.js'
 import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../renderer/helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../renderer/helpers/channelIndexCrawler'
 import { colors } from '../../renderer/helpers/colors.js'
@@ -30,6 +30,7 @@ import { supportsNotificationHistory } from '../../renderer/helpers/notification
 import {
   getHiddenSubscriptionFeeds, isNewSubscriptionFeedContentType, NEW_SUBSCRIPTION_FEED_CONTENT_TYPES, SUBSCRIPTION_FEED_CATEGORIES,
 } from '../../renderer/helpers/newSubscriptionFeed.js'
+import { remembersPlaybackSpeed } from '../../renderer/helpers/player/rememberedPlaybackSpeed'
 import { normalizeYouTubeCaptionLanguageCode, YOUTUBE_CAPTION_LANGUAGE_FALLBACK_NAMES } from '../../renderer/helpers/player/youtubeCaptionLanguages'
 import { getFollowedChannels, requestCapacitorNotificationPermission } from '../../renderer/helpers/platformFeed'
 import { normalizeRemoveWatchedVideosThreshold } from '../../renderer/helpers/playlist-preferences-sync.js'
@@ -221,6 +222,12 @@ function rowTexts() {
   const focus = t('Settings.Categories.Focus')
   if (getters.getHideRecommendedVideos) {
     texts.playNextVideo = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Distraction Free Settings.Hide Recommended Videos'), location: focus }) }
+  }
+  if (savesChannelPreferenceAutomatically(store, 'playbackSpeed')) {
+    texts.rememberPlaybackSpeed = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Channel Settings.Auto Save Playback Speed'), location: t('Settings.Channel Settings.Channel Settings') }) }
+  }
+  if (remembersPlaybackSpeed(store)) {
+    texts.videoPlaybackRateMouseScroll.tooltip += ` ${t('Tooltips.Player Settings.Scroll Playback Rate While Remembering Speed', { setting: t('Settings.Player Settings.Remember Playback Speed') })}`
   }
   if (getters.getHideFullscreenVideoTitle) {
     texts.showVideoTitleWhenPaused = { description: t('Settings.Turn Off Elsewhere', { setting: t('Settings.Distraction Free Settings.Hide Full Screen Video Title'), location: focus }) }

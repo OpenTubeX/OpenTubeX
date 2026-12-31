@@ -1452,6 +1452,8 @@ Settings:
     Loop Shorts: Kartoti „Shorts“
     Autoplay Next Short: Automatiškai leisti kitą „Shorts“
     Autoplay Interruption Timer: Automatinio atkūrimo pertraukimo laikmatis
+    Remember Playback Speed: "Įsiminti atkūrimo greitį"
+    Remember Playback Speed Description: "Pradeda vaizdo įrašus greičiu, kurį paskutinį kartą pasirinkote grotuve"
     Remember Volume: Įsiminti garsumą
     Skip Silence: Praleisti tylą
     Enable Skip Silence by Default: Įjungti tylos praleidimą pagal numatytuosius nustatymus
@@ -3600,6 +3602,8 @@ Tooltips:
     Expanded Ambient Mode: "Paskleidžia švytėjimą po visą langą ir leidžia jam prasišviesti pro naršymo juostas ir korteles aplink leistuvą."
     Navigation Keys Follow Focus: Rodyklės ir kiti naršymo klavišai valdo grotuvą arba slenka puslapį, kai spustelite už grotuvo ribų.
     Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
+    Remember Playback Speed: "Pasirinkus greitį pasikeičia ir numatytasis atkūrimo greitis. Kanalai su išsaugotu greičiu išlaiko savąjį, o muzikai ar tiesioginėms transliacijoms pasirinkti greičiai neįsimenami."
+    Scroll Playback Rate While Remembering Speed: "Kai įjungta „{setting}“, spustelėjus vietoj to grąžinamas 1x greitis."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'

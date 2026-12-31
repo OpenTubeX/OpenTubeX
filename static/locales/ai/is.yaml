@@ -1258,6 +1258,8 @@ Settings:
     Use YouTube-style Shorts: Nota Shorts að hætti YouTube
     Loop Shorts: Endurtaka Shorts-myndbönd
     Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
+    Remember Playback Speed: "Muna spilunarhraða"
+    Remember Playback Speed Description: "Byrjar myndskeið á þeim hraða sem þú valdir síðast í spilaranum"
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
     Enable Skip Silence by Default: Sleppa þögn sjálfgefið
@@ -3204,6 +3206,8 @@ Tooltips:
     Expanded Ambient Mode: "Dreifir bjarmanum yfir allan gluggann og lætur hann skína í gegnum leiðsögnina og spjöldin umhverfis spilarann."
     Navigation Keys Follow Focus: Örvalyklar og aðrir leiðsagnarlyklar stjórna spilaranum, eða skruna síðunni eftir að þú smellir utan hans.
     Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
+    Remember Playback Speed: "Þegar hraði er valinn breytist sjálfgefinn spilunarhraði líka. Rásir með vistaðan hraða halda sínum og hraði sem valinn er fyrir tónlist eða bein streymi er ekki munaður."
+    Scroll Playback Rate While Remembering Speed: "Þegar kveikt er á „{setting}“ fer smellurinn í staðinn aftur í 1x."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
     Normalize Loudness: 'Lækkar í myndskeiðum sem eru háværari en flest, svo hljóðstyrkurinn hoppi ekki milli myndskeiða. Lágvær myndskeið halda sínum hljóðstyrk. Virkar aðeins fyrir myndskeið sem eru hlaðin með staðværa API-kerfisviðmótinu.'

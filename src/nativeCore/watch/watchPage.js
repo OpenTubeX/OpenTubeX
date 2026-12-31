@@ -165,6 +165,7 @@ function renderPlayer(vm, NativePlayer) {
     ref: 'player',
     key: vm.customShortsPlayerActive ? `short:${vm.videoId}:${vm.shortsPlayerReloads[vm.videoId] ?? 0}` : `watch:${vm.playerLoadGeneration}`,
     videoId: vm.videoId,
+    videoIsMusic: vm.isMusicVideo,
     channelId: vm.channelId,
     format: vm.activeFormat,
     playbackSourceKey: vm.playbackSourceKey,
