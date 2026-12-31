@@ -14,7 +14,7 @@ import { loadModule } from '../helpers/load-module.mjs'
 
 const { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
 
-async function createFeed({ incognito = false, presented = ref(true), records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
+async function createFeed({ incognito = false, presented = ref(true), onRank = () => {}, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
   const state = reactive({ recommendations: { recommendationRecords: Object.fromEntries(records.map(record => [record.videoId, record])) } })
   const getters = reactive({
     getEnableHomeRecommendations: true,
@@ -69,6 +69,7 @@ async function createFeed({ incognito = false, presented = ref(true), records = 
     buildRecommendationProfileAsync: async (...args) => { work.profiles++; return buildProfile(...args) },
     rankRecommendationCandidatesAsync: async (videos, profile, { limit, kept = [] }) => {
       work.rankings++
+      onRank(work.rankings)
       const keptIds = new Set(kept.map(video => video.videoId))
       // Like the real ranking, allow at most three cards per channel, counting kept cards.
       const channels = new Map()
@@ -422,6 +423,24 @@ test('the minimum views leave out low-view videos of channels without a subscrip
     presented.value = true
     await waitFor(() => shownIds().length === 6)
     assert.equal(work.requests, 1)
+  } finally {
+    stop()
+  }
+})
+
+test('subscribing while a loading feed is being ranked shows the videos that the minimum views had left out', async () => {
+  const { feed, getters, work, stop } = await createFeed({
+    settings: { getRecommendationMinimumViews: 1000 },
+    candidates: [
+      { videoId: 'popular', authorId: 'other', viewCount: 20_000 },
+      { videoId: 'low', authorId: 'new', viewCount: 200 },
+    ],
+    // The first ranking has already left out the channel's video
+    onRank: ranking => { if (ranking === 1) getters.getActiveProfile = { subscriptions: [{ id: 'new', name: 'New' }] } },
+  })
+  try {
+    await waitFor(() => feed.recommendations.value.length === 2)
+    assert.equal(work.rankings, 2)
   } finally {
     stop()
   }

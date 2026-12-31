@@ -154,8 +154,9 @@ export function useHomeRecommendations(visible) {
   let requestController = null
   let initialized = false
   let restoringCachedFeed = false
-  // The update a change asked for, due until a ranking is published. Tabs in the
-  // background put it off, and hiding a tab cancels a running one.
+  // The update a change asked for, as `{ run }`, due until a ranking that includes
+  // it is published. Tabs in the background put it off, and hiding a tab cancels a
+  // running one. Each request is a new object, so a ranking knows which it includes.
   let pendingRanking = null
   // Seeds each feed's sample; a random start keeps app launches from repeating one feed.
   let round = Math.floor(Math.random() * 2 ** 32)
@@ -237,9 +238,11 @@ export function useHomeRecommendations(visible) {
     // slot or diversity share, so unsaving or showing them again restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
     let result
+    let includedRanking
     // Only the cards a ranking would show have their live streams looked up,
     // instead of every candidate. Ranking again fills the slots of live music.
     for (let pass = 0; ; pass++) {
+      includedRanking = pendingRanking
       result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
         !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
       if (!result || isCancelled()) return
@@ -257,7 +260,7 @@ export function useHomeRecommendations(visible) {
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
       .filter(video => !store.getters.getHistoryCacheById[video.videoId])
-    pendingRanking = null
+    if (pendingRanking === includedRanking) pendingRanking = null
     return true
   }
   function nextVisibilityChange() {
@@ -321,6 +324,7 @@ export function useHomeRecommendations(visible) {
       restoringCachedFeed = false
       isLoading.value = false
       initialized = true
+      pendingRanking?.run()
       return
     }
     if (!append) {
@@ -395,6 +399,7 @@ export function useHomeRecommendations(visible) {
         nextVisibilityChange: visibilityChange,
       }
     }
+    pendingRanking?.run()
     return published
     async function withFallback(local, invidious, signal) {
       signal.throwIfAborted()
@@ -448,7 +453,7 @@ export function useHomeRecommendations(visible) {
     } else if (!initialized) {
       refresh(true)
     } else {
-      pendingRanking?.()
+      pendingRanking?.run()
     }
   }, { immediate: true })
   // Revoking learning or changing the backend cancels obsolete requests.
@@ -477,7 +482,7 @@ export function useHomeRecommendations(visible) {
       initialized = available.value
     })
   function updateRanking() {
-    pendingRanking = updateRanking
+    pendingRanking = { run: updateRanking }
     if (!presented.value) return
     // Supersede the entire cached restore so a cancelled ranking cannot publish
     // an empty feed while the replacement ranking is still running.
@@ -497,7 +502,7 @@ export function useHomeRecommendations(visible) {
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
   async function backfill() {
-    pendingRanking ??= backfill
+    pendingRanking = { run: pendingRanking?.run ?? backfill }
     if (!presented.value || !initialized || isLoading.value) return
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
