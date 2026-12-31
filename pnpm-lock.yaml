@@ -267,8 +267,8 @@ importers:
         specifier: ^6.0.1
         version: 6.0.1
       '@fontsource-variable/source-sans-3':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@hpke/core':
         specifier: ^1.10.1
         version: 1.10.1
@@ -923,8 +923,8 @@ packages:
   '@fontsource-variable/plus-jakarta-sans@6.0.1':
     resolution: {integrity: sha512-aDylK8dyqBBlWfWOppGKFknDvS74qmDEck9b1GhefMFNfVz8pqGgmIsun+QIKKiUgmBu2cPc25jK88GtdiZ0uQ==}
 
-  '@fontsource-variable/source-sans-3@5.3.2':
-    resolution: {integrity: sha512-G1t3yt64PlbNXspYNxXe3chh/cv6K1gTOmV36MCaDkmfTyNOaUB7Aqhs/ceUlOxIDvn1rOpwV2eViE/ke+F+Gw==}
+  '@fontsource-variable/source-sans-3@6.0.1':
+    resolution: {integrity: sha512-5bfe9YT3MvsDi9LvHMcdn3PtMjNrGPrV89g8k0+H39kuEr8n6hRVCd+LI21mY0FiVUKiSyBIOOWQolWzGbA22Q==}
 
   '@hpke/common@1.13.0':
     resolution: {integrity: sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA==}
@@ -5080,7 +5080,7 @@ snapshots:
 
   '@fontsource-variable/plus-jakarta-sans@6.0.1': {}
 
-  '@fontsource-variable/source-sans-3@5.3.2': {}
+  '@fontsource-variable/source-sans-3@6.0.1': {}
 
   '@hpke/common@1.13.0': {}
 
