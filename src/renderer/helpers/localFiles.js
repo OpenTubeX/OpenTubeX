@@ -7,11 +7,17 @@ import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
 import i18n from '../i18n/index'
 import store from '../store/index'
 import {
-  clearLocalFileRecords, findLocalFileRecord, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
+  clearLocalFileRecords, findLocalFileRecord, findPreviousFileId, readLocalFileRecords, recordPlayedLocalFile, rememberLocalFiles, saveLocalFileProgress,
 } from './localFileRecords.js'
 import { openInternalPath, showToast } from './utils'
+import { getTabNavigationService } from '../tabs/TabNavigationService'
 
-/** @typedef {import('../platform/localFiles.js').LocalFile} LocalFile */
+/**
+ * @typedef {import('../platform/localFiles.js').LocalFile} LocalFile
+ *
+ * @typedef {LocalFile & import('./localFileRecords.js').PlayedFile & { scope: string | null }} PlayedLocalFile
+ *   `scope` is the data it was opened in, which switching profiles changes
+ */
 
 /**
  * The file that was opened last, and the tab it opened in. That tab doesn't
@@ -39,14 +45,13 @@ const savesLocalFiles = incognito => store.getters.getRememberHistory && !incogn
  * Queues all files but the first one, which the caller opens.
  * @param {LocalFile[]} files
  * @param {string | null} tabId the tab they open in
- * @param {boolean} incognito whether that tab is incognito
  * @returns {ReturnType<typeof getLocalFileRoute> & { title: string } | null} null without files
  */
-export function queueLocalFiles(files, tabId, incognito) {
+function queueLocalFiles(files, tabId) {
   const [first, ...rest] = sortLocalFiles(files)
   if (first === undefined) return null
   lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id), tabId }
-  const saves = savesLocalFiles(incognito)
+  const saves = savesLocalFiles(store.getters.getTabIncognito(tabId))
   if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
   if (rest.length > 0) {
     store.commit('addVideosToWatchQueue', {
@@ -68,29 +73,33 @@ export function queueLocalFiles(files, tabId, incognito) {
 /**
  * @param {LocalFile[]} files
  * @param {string | null} [tabId] the tab that opens them, null for the shown one
+ * @param {boolean} [replacesPage] whether the tab can't go back to the page it shows now
  */
-export async function openLocalFiles(files, tabId = null) {
+export async function openLocalFiles(files, tabId = null, replacesPage = false) {
   const { getters } = store
   const openingTabId = tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId
-  const route = queueLocalFiles(files, openingTabId, getters.getTabIncognito(openingTabId))
+  const route = queueLocalFiles(files, openingTabId)
   if (route === null) {
     showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
     return
   }
   store.commit('setShowOpenFilePrompt', false)
   await store.dispatch('hideSettingsWindow')
-  openInternalPath({ ...route, tabId })
+  if (replacesPage) await /** @type {any} */ (getTabNavigationService()).replace(openingTabId, route)
+  else openInternalPath({ ...route, tabId })
 }
 
 /**
  * Opens the files that the user picks or drops in the tab that shows now, as
  * the user can switch to one that isn't incognito until they are read.
  * @param {() => Promise<LocalFile[] | null>} request resolves to null when the user cancels
+ * @param {{ replacesPage?: boolean }} [options] whether they replace the page that asks for them, unless the tab shows another one by then
  */
-export async function requestLocalFiles(request) {
+export async function requestLocalFiles(request, { replacesPage = false } = {}) {
   const { getters } = store
   const tabId = getters.getPresentedTabId ?? getters.getActiveTabId
   const scope = getters.getActiveDataScope
+  const page = getters.getTabById(tabId)?.route.fullPath
   /** @type {LocalFile[] | null} */
   let files = []
   try {
@@ -100,7 +109,10 @@ export async function requestLocalFiles(request) {
     console.error('Could not read the opened files', /** @type {Error} */ (error)?.name)
   }
   // The user can also close the tab or switch to a profile with other data meanwhile
-  if (files !== null && getters.getTabById(tabId) !== null && getters.getActiveDataScope === scope) await openLocalFiles(files, tabId)
+  const tab = getters.getTabById(tabId)
+  if (files !== null && tab !== null && getters.getActiveDataScope === scope) {
+    await openLocalFiles(files, tabId, replacesPage && tab.route.fullPath === page)
+  }
 }
 
 /** The recent files of the shown profile, the last played first. */
@@ -112,20 +124,27 @@ export function clearRecentLocalFiles() {
   return clearLocalFileRecords(getDataScope(), store.getters.getWatchQueue)
 }
 
-/** @param {LocalFile} file @param {boolean} incognito */
+/** @param {string} id */
+export async function openLocalFile(id) {
+  const scope = getDataScope()
+  const file = await localFiles?.open(id) ?? null
+  return file && { ...file, scope, previousId: await findPreviousFileId(scope, file) }
+}
+
+/** @param {PlayedLocalFile} file @param {boolean} incognito */
 export function markLocalFilePlayed(file, incognito) {
-  if (!savesLocalFiles(incognito)) return
-  recordPlayedLocalFile(getDataScope(), file)
+  if (!savesLocalFiles(incognito) || file.scope !== getDataScope()) return
+  recordPlayedLocalFile(file.scope, file)
   // Clearing the recent files forgets one that still plays
   rememberLocalFiles([file.id], store.getters.getWatchQueue)
 }
 
-/** @param {LocalFile} file @returns {number | null} where the file was left, in seconds */
+/** @param {PlayedLocalFile} file @returns {number | null} where the file was left, in seconds */
 export function getLocalFilePosition(file) {
-  return findLocalFileRecord(getDataScope(), file)?.position ?? null
+  return findLocalFileRecord(file.scope, file)?.position ?? null
 }
 
-/** @param {LocalFile} file @param {{ position: number, duration: number | null }} progress @param {boolean} incognito */
+/** @param {PlayedLocalFile} file @param {{ position: number, duration: number | null }} progress @param {boolean} incognito */
 export function saveLocalFilePosition(file, progress, incognito) {
-  if (savesLocalFiles(incognito)) saveLocalFileProgress(getDataScope(), file, progress)
+  if (savesLocalFiles(incognito) && file.scope === getDataScope()) saveLocalFileProgress(file.scope, file, progress)
 }

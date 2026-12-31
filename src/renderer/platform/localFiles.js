@@ -13,6 +13,7 @@ import { compareFileNames, isLocalMediaFileName, LOCAL_MEDIA_EXTENSIONS } from '
  * @typedef {object} LocalFilesPlatform
  * @property {boolean} opensFolders
  * @property {boolean} remembers whether files open again after a restart
+ * @property {boolean} identifies whether a file that is opened again always has the same ID
  * @property {(options?: { folder?: boolean, multiple?: boolean }) => Promise<LocalFile[] | null>} choose null when the user canceled
  * @property {(dropped: DataTransfer) => Promise<LocalFile[]>} drop the files, and those in the folders, that the user dropped
  * @property {(id: string) => Promise<OpenLocalFile | null>} open null when the file is gone
@@ -27,6 +28,7 @@ function createDesktopFiles() {
   return {
     opensFolders: true,
     remembers: true,
+    identifies: true,
     choose: localFiles.choose,
     drop: ({ files }) => localFiles.add([...files]),
     async open(id) {
@@ -94,6 +96,7 @@ function createBrowserFiles() {
   return {
     get opensFolders() { return 'webkitdirectory' in HTMLInputElement.prototype },
     remembers: false,
+    identifies: false,
     choose: ({ folder = false, multiple = true } = {}) => new Promise(resolve => {
       const input = document.createElement('input')
       input.type = 'file'

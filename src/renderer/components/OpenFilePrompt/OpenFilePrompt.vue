@@ -87,7 +87,7 @@
 </template>
 
 <script setup>
-import { shallowRef } from 'vue'
+import { shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -100,6 +100,7 @@ import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { formatBytes } from '../../helpers/fileSize'
 import { clearRecentLocalFiles, getLocalFileTitle, getRecentLocalFiles, openLocalFiles, requestLocalFiles } from '../../helpers/localFiles'
 import { localFiles } from '../../platform/localFiles'
+import store from '../../store/index'
 
 const emit = defineEmits(['close'])
 const { t } = useI18n()
@@ -108,6 +109,8 @@ const { t } = useI18n()
 
 /** @type {import('vue').ShallowRef<LocalFileRecord[]>} */
 const recentFiles = shallowRef(getRecentLocalFiles())
+// Sync can delete the shown profile, and the main one has other files
+watch(() => store.getters.getActiveDataScope, () => emit('close'))
 
 /** @param {LocalFileRecord} file */
 const isAudio = file => getLocalMediaMimeType(file.name)?.startsWith('audio/') === true

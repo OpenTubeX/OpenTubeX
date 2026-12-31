@@ -843,7 +843,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getLocalFileId, getLocalMediaMimeType } from '../../../localFiles'
 import { isLiteBuild, supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, queueLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
+import { getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, openLocalFile, requestLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
 import { localFiles } from '../../platform/localFiles'
 import { probeMedia } from '../../helpers/mediaProbe'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
@@ -1037,7 +1037,7 @@ const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
 const localFileId = computed(() => getLocalFileId(mediaUrl.value))
 /** What to call media without a title. The address of a local file says nothing. */
 const mediaLabel = computed(() => localFileId.value === null ? mediaUrl.value : t('Downloads.Local File'))
-/** @type {import('../../platform/localFiles').OpenLocalFile | null} */
+/** @type {import('../../helpers/localFiles').PlayedLocalFile | null} */
 let localFile = null
 const localFileGone = ref(false)
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
@@ -2443,7 +2443,7 @@ function savePosition(whilePlaying = false) {
   lastSaveWhilePlaying = whilePlaying
 }
 
-/** @param {import('../../platform/localFiles').LocalFile} file */
+/** @param {import('../../helpers/localFiles').PlayedLocalFile} file */
 function saveLocalPosition(file) {
   if (loading.value || !player.value?.hasPlaybackPosition || !hasBeenPresented ||
     store.getters.getWatchedProgressSavingMode === 'never') return
@@ -2839,7 +2839,7 @@ function createFileSource(url, { mimeType, audioOnly, width, height }) {
  */
 async function loadLocalFile(id, generation) {
   try {
-    const file = await localFiles?.open(id) ?? null
+    const file = await openLocalFile(id)
     if (generation !== loadGeneration) {
       file?.release()
       return
@@ -2878,9 +2878,8 @@ function failLocalFile(error) {
   errorMessage.value = t('Local Files.Cannot Play')
 }
 
-async function chooseLocalFileAgain() {
-  const route = queueLocalFiles(await localFiles?.choose({ multiple: false }) ?? [], tabId, isIncognitoTab.value)
-  if (route !== null) router.replace(route)
+function chooseLocalFileAgain() {
+  return requestLocalFiles(async () => await localFiles?.choose({ multiple: false }) ?? null, { replacesPage: true })
 }
 
 watch(lastOpenedLocalFile, opened => {

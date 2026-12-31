@@ -44,29 +44,44 @@ export function readLocalFileRecords(scope) {
 }
 
 /**
- * A file that was picked again can have another ID, and in a browser always
- * does, so its name and size tell that it is the same.
- * @param {{ name: string, size: number }} file
- * @returns {(record: LocalFileRecord) => boolean}
+ * @typedef {object} PlayedFile
+ * @property {string} id
+ * @property {string | null} previousId see `findPreviousFileId`
  */
-const isSameFile = file => record => record.name === file.name && record.size === file.size
+
+/** @param {PlayedFile} file @returns {(record: LocalFileRecord) => boolean} */
+const isRecordOf = ({ id, previousId }) => record => record.id === id || record.id === previousId
 
 /**
+ * A file that was moved has another ID, and in a browser one that was picked
+ * again always does, so its name and size tell that it is the same. Two files
+ * that both exist are not, even if these match.
  * @param {string | null} scope
- * @param {{ name: string, size: number }} file
+ * @param {{ id: string, name: string, size: number }} file
+ * @returns {Promise<string | null>} the ID that the record of the file has, if that is another one
  */
+export async function findPreviousFileId(scope, { id, name, size }) {
+  const records = readLocalFileRecords(scope)
+  if (records.some(record => record.id === id)) return null
+  for (const record of records) {
+    if (record.name === name && record.size === size && !(localFiles?.identifies && await localFiles.open(record.id))) return record.id
+  }
+  return null
+}
+
+/** @param {string | null} scope @param {PlayedFile} file */
 export function findLocalFileRecord(scope, file) {
-  return readLocalFileRecords(scope).find(isSameFile(file)) ?? null
+  return readLocalFileRecords(scope).find(isRecordOf(file)) ?? null
 }
 
 /**
  * Puts a file that starts to play first, and keeps where it was left.
  * @param {string | null} scope
- * @param {{ id: string, name: string, size: number }} file
+ * @param {PlayedFile & { name: string, size: number }} file
  */
-export function recordPlayedLocalFile(scope, { id, name, size }) {
+export function recordPlayedLocalFile(scope, { id, previousId, name, size }) {
   const records = readLocalFileRecords(scope)
-  const previous = records.find(isSameFile({ name, size }))
+  const previous = records.find(isRecordOf({ id, previousId }))
   writeStored(storageKey(scope), JSON.stringify([
     { position: 0, duration: null, ...previous, id, name, size, playedAt: Date.now() },
     ...records.filter(record => record !== previous),
@@ -75,12 +90,12 @@ export function recordPlayedLocalFile(scope, { id, name, size }) {
 
 /**
  * @param {string | null} scope
- * @param {{ name: string, size: number }} file one that has a record, as clearing them ends what is saved of it
+ * @param {PlayedFile} file one that has a record, as clearing them ends what is saved of it
  * @param {{ position: number, duration: number | null }} progress
  */
 export function saveLocalFileProgress(scope, file, { position, duration }) {
   const records = readLocalFileRecords(scope)
-  const record = records.find(isSameFile(file))
+  const record = records.find(isRecordOf(file))
   if (!record) return
   Object.assign(record, { position, duration })
   writeStored(storageKey(scope), JSON.stringify(records))

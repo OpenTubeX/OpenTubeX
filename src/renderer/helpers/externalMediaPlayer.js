@@ -1,9 +1,8 @@
 import store from '../store/index'
 import { canMarkHistoryEntryAsWatched } from '../../history.js'
 import { getLocalFileId } from '../../localFiles.js'
-import { localFiles } from '../platform/localFiles'
 import { isExternalMediaHistoryId } from './externalMediaHistory'
-import { getLocalFilePosition, markLocalFilePlayed } from './localFiles'
+import { getLocalFilePosition, markLocalFilePlayed, openLocalFile } from './localFiles'
 import { openInExternalPlayer } from './utils'
 
 const savesProgress = () => ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
@@ -15,7 +14,7 @@ const savesProgress = () => ['auto', 'semi-auto'].includes(store.getters.getWatc
  * @param {boolean} incognito
  */
 async function openLocalFileInExternalPlayer(id, url, incognito) {
-  const file = await localFiles.open(id)
+  const file = await openLocalFile(id)
   const resumes = file !== null && savesProgress()
   const opened = await openInExternalPlayer({
     url,

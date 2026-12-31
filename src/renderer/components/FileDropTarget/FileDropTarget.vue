@@ -31,7 +31,8 @@ let dragStartedHere = false
 /** @param {DragEvent} event */
 const hasFiles = event => !dragStartedHere && !event.defaultPrevented && event.dataTransfer?.types.includes('Files') === true
 
-function handleDragStart() { dragStartedHere = true }
+/** @param {DragEvent} event one that is canceled starts no drag, so none ends either */
+function handleDragStart(event) { dragStartedHere = !event.defaultPrevented }
 function handleDragEnd() { dragStartedHere = false }
 
 /** @param {DragEvent} event */

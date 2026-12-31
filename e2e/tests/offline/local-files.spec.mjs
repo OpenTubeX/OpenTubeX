@@ -27,7 +27,9 @@ test('a local file plays, resumes from the recent files and stays out of the his
 
   await page.reload()
   await waitForAppReady(page)
-  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(12)
+  // Where it goes on, rather than how far it plays while this waits
+  const resumedAt = await page.waitForFunction(() => document.querySelector('video')?.currentTime || null)
+  expect(await resumedAt.jsonValue()).toBeGreaterThan(11)
 
   // Playing it to its end starts it over the next time
   await video.evaluate(element => element.play())
