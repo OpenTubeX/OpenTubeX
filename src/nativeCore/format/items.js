@@ -270,6 +270,15 @@ export function videoTitle(video) {
   return getDeArrowTitle(video.videoId) ?? originalTexts.get(video.videoId)?.title ?? video.title ?? ''
 }
 
+/** The badge of videos in the quick bookmark playlist, except in that playlist itself. @param {string | null} videoId @param {ItemContext} context */
+function quickBookmarkBadge(videoId, context) {
+  const { getters } = store
+  if (getters.getHidePlaylists || !getters.getQuickBookmarkVideoIds.has(videoId)) return undefined
+  const playlist = getters.getQuickBookmarkPlaylist
+  if (context.playlist?.id === playlist._id) return undefined
+  return { icon: iconName(getters.getQuickBookmarkSavedIcon), label: playlist.playlistName }
+}
+
 /** @param {any} data @param {ItemContext} context @param {boolean} short */
 function formatVideo(data, context, short) {
   const { getters } = store
@@ -329,6 +338,7 @@ function formatVideo(data, context, short) {
           music: video.isMusic === true,
         }
       : undefined,
+    quickBookmark: quickBookmarkBadge(id, context),
     label: getters.getUseSponsorBlock ? sponsorLabel(sponsorLabels.get(id)) : undefined,
     progress: progress > 0 ? progress : undefined,
     watched,
@@ -457,6 +467,7 @@ function formatMedia(data, context) {
     badge: badgeText || downloaded
       ? { text: badgeText, regular: duration?.regular, kind: item.isLive ? 'live' : upcoming ? 'upcoming' : 'duration', downloaded }
       : undefined,
+    quickBookmark: quickBookmarkBadge(historyId, context),
     progress: item.isLive ? undefined : progressPercent(getHistoryEntryProgress(history, item.duration)) || undefined,
     watched,
     isNew: getters.getShowNewSubscriptionFeedIndicators && item.isNew === true && !context.newFeed && !watched,

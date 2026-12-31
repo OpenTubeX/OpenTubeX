@@ -136,6 +136,8 @@ private fun TileThumbnail(item: ListItem, interactions: InteractionSource, modif
                 }
             }
             overlay()
+            // Not in the corner of the other cards, where long names of the content type reach.
+            item.quickBookmark?.let { SavedBadge(it, Modifier.align(Alignment.BottomStart).padding(4.dp), ThumbnailSize.Compact) }
             // The mark of music videos would cover most of so small a picture.
             item.badge?.let { ThumbnailBadge(it.copy(music = false), interactions, Modifier.align(Alignment.BottomEnd).padding(4.dp), ThumbnailSize.Compact) }
         }

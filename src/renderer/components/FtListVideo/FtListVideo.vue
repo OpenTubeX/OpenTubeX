@@ -272,6 +272,7 @@
             @click="toggleLiveReminder"
           />
         </span>
+        <FtQuickBookmarkBadge v-if="showQuickBookmarkBadge" />
         <div
           v-if="addWatchedStyle"
           class="videoWatched"
@@ -575,6 +576,7 @@ import '../FtInlineMetadata/FtInlineMetadata.css'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -1582,7 +1584,10 @@ const videoContextMenuItems = computed(() => {
 })
 
 const phoneLayout = usePhoneLayout()
-const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
+// Phones and TVs have the buttons of the thumbnail in the menu instead.
+const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value || store.state.settings.tvLayout)
+const showQuickBookmarkBadge = computed(() => useMobileThumbnailActions.value && isQuickBookmarkEnabled.value &&
+  props.quickBookmarkButtonEnabled && isInQuickBookmarkPlaylist.value)
 const mobilePlaylistPickerOpen = ref(false)
 const mobileThumbnailActions = computed(() => {
   const actions = []
@@ -1662,6 +1667,7 @@ const {
   sheetItems: sheetVideoContextMenuItems,
   title: () => displayTitle.value,
   thumbnailActions: mobileThumbnailActions,
+  thumbnailButtonsHidden: useMobileThumbnailActions,
   beforeOpen: () => cancelThumbnailSwipe(),
 })
 

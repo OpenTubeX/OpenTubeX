@@ -222,6 +222,17 @@
     white-space: nowrap;
   }
 
+  // The Watched badge makes room for it in the same corner.
+  :deep(.ft-list-item.list .videoThumbnail .quickBookmarkBadge) {
+    grid-column: 2 / -1;
+    font-size: 12px;
+  }
+
+  :deep(.ft-list-item.list .videoThumbnail:has(> .quickBookmarkBadge) .videoWatched) {
+    max-inline-size: calc(100% - 35px);
+    margin-inline-end: 31px;
+  }
+
   // As in the watch page playlist, the label sits beside the duration so it
   // fits inside the smallest thumbnails.
   :deep(.ft-list-item.list .videoThumbnail .sponsorBlockVideoLabel) {

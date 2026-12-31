@@ -66,8 +66,10 @@ import org.opentubex.app.design.OtxMotion
 import org.opentubex.app.design.WithBackdrop
 import org.opentubex.app.design.badgeBackground
 import org.opentubex.app.design.iconSizeFor
+import org.opentubex.app.items.ItemIcon
 import org.opentubex.app.model.Badge
 import org.opentubex.app.model.ListItem
+import org.opentubex.app.model.QuickBookmarkBadge
 
 internal const val VIDEO_RATIO = 16f / 9f
 internal const val SHORT_RATIO = 2f / 3f
@@ -130,6 +132,7 @@ fun CardThumbnail(
         ) {
             overlay()
             TopBadges(item, size)
+            item.quickBookmark?.let { SavedBadge(it, Modifier.align(Alignment.TopEnd).padding(4.dp), size) }
             item.badge?.let { ThumbnailBadge(it, interactions, Modifier.align(Alignment.BottomEnd).padding(4.dp), size, durationHovers ?: hovers) }
         }
     }
@@ -158,14 +161,16 @@ private fun BoxScope.TopBadges(item: ListItem, size: ThumbnailSize) {
     val position = item.position
     // In rows of a panel, it is at the bottom, below the number of the row.
     val isAbove = item.watched && size == ThumbnailSize.Full
-    if (item.watched) BadgeText(t("Video.Watched"), if (isAbove) Modifier.align(Alignment.TopStart) else Modifier.align(Alignment.BottomStart).padding(4.dp), size)
+    // Leaves the other corner to the badge of the quick bookmark playlist.
+    val end = if (item.quickBookmark != null) 36.dp else 0.dp
+    if (item.watched) BadgeText(t("Video.Watched"), if (isAbove) Modifier.align(Alignment.TopStart).padding(end = end) else Modifier.align(Alignment.BottomStart).padding(4.dp), size)
     if (position != null) BadgeText(position.toString(), Modifier.align(Alignment.TopStart).padding(4.dp).padding(top = if (isAbove) 24.dp else 0.dp), ThumbnailSize.Compact)
     if (label != null) {
         val top = (if (isAbove) 28 else 4) + if (position != null) 24 else 0
         Row(
             Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 4.dp, top = top.dp, end = 4.dp)
+                .padding(start = 4.dp, top = top.dp, end = if (top == 4) maxOf(end, 4.dp) else 4.dp)
                 .badgeBackground(Otx.shapes.small)
                 .padding(horizontal = 5.dp, vertical = BADGE_SPACE),
             Arrangement.spacedBy(4.dp),
@@ -184,8 +189,15 @@ private fun badgeStyle(size: Float) = Otx.type.supporting.copy(fontSize = size.s
 private fun BadgeText(text: String, modifier: Modifier, size: ThumbnailSize) =
     Text(
         text, modifier.badgeBackground(Otx.shapes.small).padding(horizontal = 4.dp, vertical = BADGE_SPACE),
-        Otx.colors.text, maxLines = 1, style = badgeStyle(size.badge),
+        Otx.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = badgeStyle(size.badge),
     )
+
+/** Tells that a video is in the quick bookmark playlist. */
+@Composable
+internal fun SavedBadge(bookmark: QuickBookmarkBadge, modifier: Modifier, size: ThumbnailSize) =
+    Box(modifier.badgeBackground(Otx.shapes.small).padding(horizontal = 4.dp, vertical = BADGE_SPACE)) {
+        ItemIcon(bookmark.icon, bookmark.label, Modifier.size(iconSizeFor(size.badge.sp)), Otx.colors.text)
+    }
 
 /** The length of a video, or that it is live or not out yet, and whether it is on the device. */
 @Composable
