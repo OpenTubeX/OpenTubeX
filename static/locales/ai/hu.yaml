@@ -1294,7 +1294,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Előtöltendő RSS-epizódok száma"
     Concurrent Preloads: "Egyidejű előtöltések"
     Concurrent Preloads Description: A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma.
-    Ignore System Rotation Lock for Fullscreen: Rendszerszintű forgatászár figyelmen kívül hagyása teljes képernyőhöz
+    Ignore System Rotation Lock for Fullscreen: Váltás teljes képernyőre elforgatáskor kikapcsolt automatikus forgatás mellett is
     Keep Status Bar Hidden in Fullscreen: "Állapotsor rejtve tartása teljes képernyőn"
     Swipe Left or Right to Seek in Fullscreen: Húzás balra vagy jobbra a tekeréshez teljes képernyőn
     Show Swipe to Seek Preview: Előnézet megjelenítése csúsztatásos tekeréskor
@@ -3223,7 +3223,7 @@ Tooltips:
     Upcoming Videos to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi következőként lejátszható videóhoz. A megtekintési várólista elsőbbséget élvez a lejátszási listákkal és ajánlásokkal szemben."
     Upcoming RSS Episodes to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi, a megtekintési várólistából vagy egy lejátszási listából következőként lejátszható RSS-epizódhoz, hogy gyorsabban induljanak. A podcastszolgáltatók minden előtöltött epizódot letöltésnek számolhatnak."
     Concurrent Preloads: A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak.
-    Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
+    Ignore System Rotation Lock for Fullscreen: A készülék forgásérzékelőjével lép teljes képernyőre és ki onnan.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
     Pause Preloading on Metered Networks: Szünetelteti a következő videók és RSS-epizódok előtöltését mobilinterneten és más forgalomkorlátos hálózatokon.

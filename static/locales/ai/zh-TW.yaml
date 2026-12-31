@@ -1296,7 +1296,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "要預先載入的 RSS 單集數量"
     Concurrent Preloads: "同時預先載入數量"
     Concurrent Preloads Description: 同時用於預先載入影片和 RSS 單集的 yt-dlp 處理程序數量上限。
-    Ignore System Rotation Lock for Fullscreen: 全螢幕時忽略系統旋轉鎖定
+    Ignore System Rotation Lock for Fullscreen: 即使自動旋轉已關閉，也可旋轉進入全螢幕
     Keep Status Bar Hidden in Fullscreen: "全螢幕時保持狀態列隱藏"
     Swipe Left or Right to Seek in Fullscreen: 全螢幕時向左或向右滑動以快轉或倒轉
     Show Swipe to Seek Preview: 滑動快轉或倒轉時顯示預覽
@@ -3227,7 +3227,7 @@ Tooltips:
     Upcoming Videos to Preload: "為最多這麼多部可接著播放的影片取得並快取 yt-dlp 串流網址。觀看佇列優先於播放清單和推薦。"
     Upcoming RSS Episodes to Preload: "為最多這麼多個可從觀看佇列或播放清單接著播放的 RSS 單集取得並快取 yt-dlp 串流網址，讓它們更快開始播放。Podcast 託管平台可能會將每個預先載入的單集計為一次下載。"
     Concurrent Preloads: 數值越高，使用的 CPU、記憶體和網路頻寬越多。
-    Ignore System Rotation Lock for Fullscreen: 透過轉動裝置進入和退出全螢幕，即使 Android 的自動旋轉已關閉。
+    Ignore System Rotation Lock for Fullscreen: 使用裝置的旋轉感應器進入和退出全螢幕。
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
     Pause Preloading on Metered Networks: 使用行動數據和其他計量付費網路時，暫停預先載入即將播放的影片和 RSS 單集。

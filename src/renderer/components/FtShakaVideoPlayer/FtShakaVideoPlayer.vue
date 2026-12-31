@@ -877,6 +877,11 @@ const props = defineProps({
     type: String,
     default: null
   },
+  // The previous player's fullscreen that turned to landscape with the device continues so.
+  startInDeviceLandscape: {
+    type: Boolean,
+    default: false
+  },
   startInFullwindow: {
     type: Boolean,
     default: false
@@ -2977,6 +2982,7 @@ let playerDestruction = null
  *   startNextVideoInFullscreen: boolean,
  *   startNextVideoInPortraitFullscreen: boolean,
  *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
+ *   startNextVideoInDeviceLandscape: boolean,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -3029,6 +3035,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
     startNextVideoInFullscreen: false,
     startNextVideoInPortraitFullscreen: false,
     startNextVideoInFullscreenOrientation: null,
+    startNextVideoInDeviceLandscape: false,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -3048,6 +3055,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         startNextVideoInFullscreenOrientation: presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value
           ? fullscreenOrientation.chosenFullscreenOrientation.value
           : null,
+        startNextVideoInDeviceLandscape: presentation.isFullscreen.value && fullscreenOrientation.deviceTurnedLandscape.value,
         startNextVideoInFullwindow: presentation.fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

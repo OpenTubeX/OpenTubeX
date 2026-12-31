@@ -1410,7 +1410,7 @@ Settings:
     Screenshot:
       Legacy Formats: Heredaĵaj formoj
       Modern Formats: Modernaj formoj
-    Ignore System Rotation Lock for Fullscreen: Ignori sisteman rotacian ŝloson por plenekrana reĝimo
+    Ignore System Rotation Lock for Fullscreen: Turni al plenekrana reĝimo eĉ kiam aŭtomata rotacio estas malŝaltita
     Keep Status Bar Hidden in Fullscreen: "Teni la statobreton kaŝita en plenekrana reĝimo"
     Swipe Left or Right to Seek in Fullscreen: Ŝovi maldekstren aŭ dekstren por salti en plenekrana reĝimo
     Show Swipe to Seek Preview: Montri antaŭrigardon de saltado per ŝovo
@@ -3336,7 +3336,7 @@ Tooltips:
     Upcoming Videos to Preload: Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da videaĵoj, kiuj povas ludiĝi sekve. La spektovico havas prioritaton super ludlistoj kaj rekomendoj.
     Upcoming RSS Episodes to Preload: "Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da RSS-epizodoj, kiuj povas ludiĝi sekve el la spektovico aŭ ludlisto, por ke ili komenciĝu pli rapide. Podkastaj gastigantoj eble kalkulos ĉiun antaŭŝargitan epizodon kiel elŝuton."
     Concurrent Preloads: Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito.
-    Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
+    Ignore System Rotation Lock for Fullscreen: Uzas la rotacian sensilon de la aparato por eniri kaj eliri el plenekrana reĝimo.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
     Pause Preloading on Metered Networks: Paŭzigas antaŭŝargadon de venontaj videaĵoj kaj RSS-epizodoj ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj.

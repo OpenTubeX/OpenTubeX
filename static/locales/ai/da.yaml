@@ -1323,7 +1323,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Antal RSS-episoder, der skal forudindlæses"
     Concurrent Preloads: "Samtidige forudindlæsninger"
     Concurrent Preloads Description: Det højeste antal yt-dlp-processer, der bruges til at forudindlæse videoer og RSS-episoder samtidig.
-    Ignore System Rotation Lock for Fullscreen: Ignorer systemets rotationslås for fuld skærm
+    Ignore System Rotation Lock for Fullscreen: Roter til fuld skærm, selv når automatisk rotation er slået fra
     Keep Status Bar Hidden in Fullscreen: "Hold statuslinjen skjult i fuld skærm"
     Swipe Left or Right to Seek in Fullscreen: Stryg til venstre eller højre for at spole i fuld skærm
     Show Swipe to Seek Preview: Vis forhåndsvisning ved spoling med stryg
@@ -3309,7 +3309,7 @@ Tooltips:
     Upcoming Videos to Preload: "Henter og gemmer yt-dlp-streamadresser for op til dette antal videoer, der kan afspilles som de næste. Afspilningskøen har prioritet over afspilningslister og anbefalinger."
     Upcoming RSS Episodes to Preload: "Henter og gemmer yt-dlp-streamadresser for op til dette antal RSS-episoder, der kan afspilles som de næste fra afspilningskøen eller en afspilningsliste, så de starter hurtigere. Podcastværter kan tælle hver forudindlæst episode som en download."
     Concurrent Preloads: Højere værdier bruger mere CPU, hukommelse og netværksbåndbredde.
-    Ignore System Rotation Lock for Fullscreen: Drej enheden fysisk for at åbne og afslutte fuld skærm, selv når automatisk rotation er slået fra i Android.
+    Ignore System Rotation Lock for Fullscreen: Bruger enhedens rotationssensor til at åbne og afslutte fuld skærm.
     Keep Status Bar Hidden in Fullscreen: "Vis kun statuslinjen, når du stryger fra skærmkanten, og skjul den igen efter et øjeblik. Et tryk på afspilleren viser den ikke længere."
     Ask Before Preloading Large Playlists: "Beder om bekræftelse, før alle videoer i en playliste med mere end {count} videoer forudindlæses."
     Pause Preloading on Metered Networks: Sætter forudindlæsning af kommende videoer og RSS-episoder på pause på mobildata og andre netværk med datamåling.

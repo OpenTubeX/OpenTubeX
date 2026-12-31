@@ -2126,7 +2126,7 @@ Settings:
       Error:
         Forbidden Characters: "Forbidden characters"
         Empty File Name: "Empty file name"
-    Ignore System Rotation Lock for Fullscreen: Ignore system rotation lock for fullscreen
+    Ignore System Rotation Lock for Fullscreen: Rotate to fullscreen even when auto-rotate is off
     Keep Status Bar Hidden in Fullscreen: Keep status bar hidden in fullscreen
     Swipe Left or Right to Seek in Fullscreen: Swipe left or right to seek in fullscreen
     Show Swipe to Seek Preview: Show swipe-to-seek preview
@@ -4432,7 +4432,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: Asks for confirmation before preloading all videos of a playlist with more than {count} videos.
     Pause Preloading on Metered Networks: Pauses preloading of upcoming videos and RSS episodes on mobile data and other metered networks.
     Rotate Wide Videos to Landscape in Fullscreen: With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.
-    Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
+    Ignore System Rotation Lock for Fullscreen: Uses the device's rotation sensor to enter and exit fullscreen.
     Keep Status Bar Hidden in Fullscreen: Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it.
   External Player Settings:
     External Player: Choosing an external player will display an icon, for opening the

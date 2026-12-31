@@ -191,6 +191,7 @@
               :start-in-fullscreen="startNextVideoInFullscreen"
               :start-in-portrait-fullscreen="startNextVideoInPortraitFullscreen"
               :start-fullscreen-orientation="startNextVideoInFullscreenOrientation"
+              :start-in-device-landscape="startNextVideoInDeviceLandscape"
               :start-in-fullwindow="startNextVideoInFullwindow"
               :start-in-pip="startNextVideoInPip"
               :mini-player-start-height="miniPlayerStartHeight"

@@ -1299,7 +1299,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Nifer y penodau RSS i’w rhaglwytho"
     Concurrent Preloads: "Rhaglwythiadau cydamserol"
     Concurrent Preloads Description: Uchafswm nifer y prosesau yt-dlp a ddefnyddir i raglwytho fideos a phenodau RSS ar yr un pryd.
-    Ignore System Rotation Lock for Fullscreen: Anwybyddu clo cylchdroi’r system ar gyfer sgrin lawn
+    Ignore System Rotation Lock for Fullscreen: Cylchdroi i sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig wedi’i ddiffodd
     Keep Status Bar Hidden in Fullscreen: "Cadw'r bar statws yn gudd ar sgrin lawn"
     Swipe Left or Right to Seek in Fullscreen: Sychwch i’r chwith neu’r dde i symud drwy’r fideo ar sgrin lawn
     Show Swipe to Seek Preview: Dangos rhagolwg wrth lithro i symud drwy’r fideo
@@ -3261,7 +3261,7 @@ Tooltips:
     Upcoming Videos to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o fideos a all chwarae nesaf. Mae’r ciw gwylio yn cael blaenoriaeth dros restrau chwarae ac argymhellion."
     Upcoming RSS Episodes to Preload: "Mae’n nôl ac yn storio URLau ffrydiau yt-dlp ar gyfer hyd at y nifer hwn o benodau RSS a all chwarae nesaf o’r ciw gwylio neu restr chwarae, fel eu bod yn dechrau’n gynt. Gall gwesteiwyr podlediadau gyfrif pob pennod a raglwythwyd fel llwytho i lawr."
     Concurrent Preloads: Mae gwerthoedd uwch yn defnyddio mwy o CPU, cof a lled band rhwydwaith.
-    Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
+    Ignore System Rotation Lock for Fullscreen: Yn defnyddio synhwyrydd cylchdroi’r ddyfais i agor a chau sgrin lawn.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
     Pause Preloading on Metered Networks: Mae’n oedi rhaglwytho fideos a phenodau RSS sydd i ddod ar ddata symudol a rhwydweithiau eraill â mesurydd.

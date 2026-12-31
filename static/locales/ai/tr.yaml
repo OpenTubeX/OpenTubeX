@@ -1295,7 +1295,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Önceden yüklenecek RSS bölümü sayısı"
     Concurrent Preloads: "Eş Zamanlı Ön Yüklemeler"
     Concurrent Preloads Description: Videoları ve RSS bölümlerini aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı.
-    Ignore System Rotation Lock for Fullscreen: Tam ekran için sistem döndürme kilidini yok say
+    Ignore System Rotation Lock for Fullscreen: Otomatik döndürme kapalıyken bile döndürerek tam ekrana geç
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda durum çubuğunu gizli tut"
     Swipe Left or Right to Seek in Fullscreen: Tam ekranda ileri veya geri sarmak için sola veya sağa kaydırın
     Show Swipe to Seek Preview: Kaydırarak sararken önizlemeyi göster
@@ -3223,7 +3223,7 @@ Tooltips:
     Upcoming Videos to Preload: "Sonra oynatılabilecek en fazla bu sayıda video için yt-dlp akış adreslerini alıp önbelleğe kaydeder. İzleme kuyruğu, oynatma listeleri ve önerilerden önce gelir."
     Upcoming RSS Episodes to Preload: "İzleme kuyruğundan veya bir oynatma listesinden sonra oynatılabilecek en fazla bu sayıda RSS bölümü için yt-dlp akış adreslerini alıp önbelleğe kaydeder, böylece daha hızlı başlarlar. Podcast barındırma hizmetleri önceden yüklenen her bölümü bir indirme olarak sayabilir."
     Concurrent Preloads: Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır.
-    Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
+    Ignore System Rotation Lock for Fullscreen: Tam ekrana girmek ve çıkmak için cihazın döndürme sensörünü kullanır.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
     Pause Preloading on Metered Networks: Mobil veride ve diğer sınırlı ağlarda sonraki videoların ve RSS bölümlerinin önceden yüklenmesini duraklatır.

@@ -72,6 +72,11 @@ class Fullscreen {
         origin = Origin.Button
     }
 
+    /** Goes on as if turning the device had opened it, for a video that is still upright. */
+    internal fun turnWithDevice() {
+        origin = Origin.Rotation
+    }
+
     /** What the display is asked for, null to leave it as it is. */
     internal fun orientation(isWide: Boolean, rule: String, isLocked: Boolean, locked: Int): Int? = when {
         isLocked -> locked
@@ -113,8 +118,13 @@ internal fun FullscreenEffects(activity: Activity, state: Fullscreen, isWide: Bo
     fun onTurned(landscape: Boolean) {
         if (isLocked) return
         if (landscape) {
+            // Without the setting, the system alone decides whether the display turns.
+            if (state.isActive) {
+                if (ignoresLock) state.turnWithDevice()
+                return
+            }
             // Fullscreen would cover the settings and dialogs.
-            if (mayEnter && !state.isActive && !SettingsWindow.isOpen && !ShellOverlays.isModalOpen) state.enter(Fullscreen.Origin.Rotation)
+            if (mayEnter && !SettingsWindow.isOpen && !ShellOverlays.isModalOpen) state.enter(Fullscreen.Origin.Rotation)
         } else if (state.isActive && state.chosenLandscape == null) {
             if (state.origin == Fullscreen.Origin.Rotation || ignoresLock || rotatesFreely(activity)) state.exit()
         }

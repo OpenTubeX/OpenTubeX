@@ -1248,7 +1248,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Número de episódios RSS a pré-carregar"
     Concurrent Preloads: "Pré-carregamentos simultâneos"
     Concurrent Preloads Description: O número máximo de processos do yt-dlp usados para pré-carregar vídeos e episódios RSS ao mesmo tempo.
-    Ignore System Rotation Lock for Fullscreen: Ignorar o bloqueio de rotação do sistema para tela cheia
+    Ignore System Rotation Lock for Fullscreen: Girar para tela cheia mesmo com a rotação automática desativada
     Keep Status Bar Hidden in Fullscreen: "Manter a barra de status oculta em tela cheia"
     Swipe Left or Right to Seek in Fullscreen: Deslizar para a esquerda ou direita para avançar ou retroceder em tela cheia
     Show Swipe to Seek Preview: Mostrar prévia ao deslizar para avançar ou retroceder
@@ -3177,7 +3177,7 @@ Tooltips:
     Upcoming Videos to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de vídeos que podem ser reproduzidos a seguir. A fila de exibição tem prioridade sobre playlists e recomendações."
     Upcoming RSS Episodes to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de episódios RSS que podem ser reproduzidos a seguir a partir da fila de exibição ou de uma playlist, para que comecem mais rápido. Os serviços de hospedagem de podcasts podem contar cada episódio pré-carregado como um download."
     Concurrent Preloads: Valores maiores usam mais CPU, memória e largura de banda da rede.
-    Ignore System Rotation Lock for Fullscreen: Gire fisicamente o dispositivo para entrar e sair da tela cheia, mesmo quando a rotação automática do Android estiver desativada.
+    Ignore System Rotation Lock for Fullscreen: Usa o sensor de rotação do dispositivo para entrar e sair da tela cheia.
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de status apenas quando você desliza a partir da borda da tela e a oculta novamente após um momento. Tocar no player não a mostra mais."
     Ask Before Preloading Large Playlists: "Pede confirmação antes de pré-carregar todos os vídeos de uma playlist com mais de {count} vídeos."
     Pause Preloading on Metered Networks: Pausa o pré-carregamento dos próximos vídeos e episódios RSS em dados móveis e outras redes limitadas.

@@ -1301,7 +1301,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Aantal vooraf te laden RSS-afleveringen"
     Concurrent Preloads: "Gelijktijdige voorladingen"
     Concurrent Preloads Description: Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's en RSS-afleveringen tegelijk vooraf te laden.
-    Ignore System Rotation Lock for Fullscreen: Negeer de rotatievergrendeling van het systeem voor volledig scherm
+    Ignore System Rotation Lock for Fullscreen: Draaien naar volledig scherm, ook als automatisch draaien uitstaat
     Keep Status Bar Hidden in Fullscreen: "Statusbalk verborgen houden in volledig scherm"
     Swipe Left or Right to Seek in Fullscreen: Veeg naar links of rechts om te spoelen op volledig scherm
     Show Swipe to Seek Preview: Voorbeeld tonen bij vegen om te spoelen
@@ -3275,7 +3275,7 @@ Tooltips:
     Upcoming Videos to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal video’s die hierna kunnen worden afgespeeld en bewaart ze in de cache. De kijkwachtrij heeft voorrang op afspeellijsten en aanbevelingen."
     Upcoming RSS Episodes to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal RSS-afleveringen die hierna vanuit de kijkwachtrij of een afspeellijst kunnen worden afgespeeld en bewaart ze in de cache, zodat ze sneller starten. Podcasthosts kunnen elke vooraf geladen aflevering als een download tellen."
     Concurrent Preloads: Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte.
-    Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
+    Ignore System Rotation Lock for Fullscreen: Gebruikt de rotatiesensor van het apparaat om volledig scherm te openen en te sluiten.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
     Pause Preloading on Metered Networks: Pauzeert het vooraf laden van komende video’s en RSS-afleveringen op mobiele data en andere netwerken met een datalimiet.

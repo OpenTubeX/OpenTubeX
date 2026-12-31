@@ -1509,7 +1509,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Število epizod RSS za prednalaganje"
     Concurrent Preloads: "Sočasno prednalaganje"
     Concurrent Preloads Description: Največje število procesov yt-dlp, ki se uporabljajo za sočasno prednalaganje videov in epizod RSS.
-    Ignore System Rotation Lock for Fullscreen: Prezri sistemski zaklep vrtenja za celoten zaslon
+    Ignore System Rotation Lock for Fullscreen: Zavrti v celoten zaslon tudi ob izklopljenem samodejnem vrtenju
     Keep Status Bar Hidden in Fullscreen: "Ohrani vrstico stanja skrito v celozaslonskem načinu"
     Swipe Left or Right to Seek in Fullscreen: Podrsnite levo ali desno za previjanje v celozaslonskem načinu
     Show Swipe to Seek Preview: Pokaži predogled pri previjanju s potegom
@@ -3718,7 +3718,7 @@ Tooltips:
     Upcoming Videos to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko videov, ki se lahko predvajajo naslednji. Čakalna vrsta za ogled ima prednost pred seznami predvajanja in priporočili."
     Upcoming RSS Episodes to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko epizod RSS, ki se lahko predvajajo naslednje iz čakalne vrste za ogled ali seznama predvajanja, da se začnejo hitreje. Ponudniki gostovanja podkastov lahko vsako prednaloženo epizodo štejejo kot prenos."
     Concurrent Preloads: Višje vrednosti porabijo več procesorske moči, pomnilnika in omrežne pasovne širine.
-    Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
+    Ignore System Rotation Lock for Fullscreen: Uporablja senzor vrtenja naprave za vstop in izstop iz celotnega zaslona.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
     Pause Preloading on Metered Networks: Začasno ustavi prednalaganje prihajajočih videov in epizod RSS v mobilnih in drugih omrežjih z omejitvijo prenosa.

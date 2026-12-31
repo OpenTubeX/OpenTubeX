@@ -101,6 +101,18 @@ export function useAndroidRotationFullscreen({
     }
     // Resume can deliver portrait before the visibility event reaches the renderer.
     if (!mobileAdjustmentsVisible.value) return
+    // Fullscreen that is still in portrait turns with the device, as it does
+    // when the system rotates the screen.
+    if (store.getters.getFullscreenRotationIgnoresSystemLock) {
+      if (presentation.isNativeFullscreenActive()) {
+        fullscreenOrientation.deviceTurnedLandscape.value = true
+        return
+      }
+      if (androidRotationFullscreen) {
+        if (!androidRotationOrientationLocked) lockAndroidRotationFullscreenOrientation()
+        return
+      }
+    }
     // Use display rotation by default; physical rotation is an explicit opt-in.
     if (!store.getters.getEnterFullscreenOnDisplayRotate) return
     // Fullscreen would cover them.

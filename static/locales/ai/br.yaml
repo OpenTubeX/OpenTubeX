@@ -1294,7 +1294,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Niver a rannoù RSS da rakgargañ"
     Concurrent Preloads: "Rakgargadennoù war un dro"
     Concurrent Preloads Description: Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù ha rannoù RSS war un dro.
-    Ignore System Rotation Lock for Fullscreen: Na ober van eus prenn troadur ar reizhiad evit ar skramm leun
+    Ignore System Rotation Lock for Fullscreen: Treiñ evit ar skramm leun zoken pa vez diweredekaet an troadur emgefreek
     Keep Status Bar Hidden in Fullscreen: "Kuzhat ar varrenn-stad atav e skramm a-bezh"
     Swipe Left or Right to Seek in Fullscreen: Riklañ a-gleiz pe a-zehou evit mont war-raok pe war-gil e skramm leun
     Show Swipe to Seek Preview: Diskouez ar rakwel pa rikler evit mont en a-raok pe war-gil
@@ -3232,7 +3232,7 @@ Tooltips:
     Upcoming Videos to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a videoioù a c'hall bezañ lennet da-heul. Ar steudad sellet a zo kentoc’h eget ar rolloù lenn hag an erbedadennoù."
     Upcoming RSS Episodes to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a rannoù RSS a c'hall bezañ lennet da-heul eus ar steudad sellet pe eus ur roll lenn, evit ma kregint buanoc'h. Gallout a ra herberc'hierien ar podkastoù kontañ pep rann rakgarget evel ur pellgargadur."
     Concurrent Preloads: An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad.
-    Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
+    Ignore System Rotation Lock for Fullscreen: Implijout a ra detektour troadur an trevnad evit mont e skramm leun hag er-maez anezhañ.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
     Pause Preloading on Metered Networks: Ehanañ a ra da rakgargañ ar videoioù hag ar rannoù RSS da zont war ar roadennoù hezoug hag ar rouedadoù muzuliet all.

@@ -1,6 +1,7 @@
 import { computed, watch } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { shouldRotateFullscreenToLandscape } from '../../../helpers/capacitorUi'
 import { setPressed } from '../../../helpers/player/toggleState'
 
@@ -46,9 +47,10 @@ export function useFullscreenButton({
     setPressed(button, rotates ? null : enabled)
   }
 
+  const isLandscape = usePhoneLayout('(orientation: landscape)')
   // The fullscreen button turns the portrait fullscreen that a swipe entered
   // to landscape for wide videos, instead of leaving it.
-  const fullscreenButtonRotates = computed(() => store.getters.getFullscreenLandscapeRotation === 'button' &&
+  const fullscreenButtonRotates = computed(() => store.getters.getFullscreenLandscapeRotation === 'button' && !isLandscape.value &&
     fullscreenOrientation.swipePortraitFullscreen.value && !fullscreenOrientation.chosenFullscreenOrientation.value &&
     (presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value) && !touchControlsLock.touchControlsLocked.value &&
     shouldRotateFullscreenToLandscape(true, { videoWidth: videoGeometry.videoIntrinsicSize.value.width, videoHeight: videoGeometry.videoIntrinsicSize.value.height }, true, fullscreenOrientation.fullscreenAspectRatio.value))
@@ -70,6 +72,7 @@ export function useFullscreenButton({
     if (!presentation.isFullscreen.value) {
       fullscreenOrientation.swipePortraitFullscreen.value = false
       fullscreenOrientation.chosenFullscreenOrientation.value = null
+      fullscreenOrientation.deviceTurnedLandscape.value = false
     }
     getFinishAndroidFullscreenExit()(true)
     if (rotationFullscreen.getAndroidRotationFullscreen()) {
