@@ -153,6 +153,7 @@
             v-else
             class="calendarGrid"
             role="grid"
+            data-arrow-key-group
             :aria-labelledby="`${id}-title`"
             @keydown="handleGridKeydown"
           >
@@ -233,6 +234,7 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
+import { movesWithoutTab } from '../../helpers/gamepadInput'
 import { firstDayOfWeek } from './calendar'
 import { parseHistoryDate as parseDateKey } from '../../helpers/historyBrowse'
 
@@ -503,6 +505,9 @@ function handleGridKeydown(event) {
     next = moveInMonth(date, new Date(date.getFullYear(), date.getMonth() + offset, 1))
   }
   if (next === null) return
+  // At the ends of the month, up and down move on to the buttons around the days.
+  if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && movesWithoutTab() &&
+    (next.getMonth() !== date.getMonth() || isOutOfRange(toDateKey(next)))) return
   event.preventDefault()
   showMonth(next)
 }

@@ -1,4 +1,4 @@
-import { expect, goTo, goToSettingsSection, recordAnchoredPopups, test } from '../../helpers/app.mjs'
+import { expect, goTo, goToSettingsSection, openCustomThemeEditor, recordAnchoredPopups, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -234,9 +234,26 @@ test.describe('with a watched video', () => {
     // Back returns the focus where it shows.
     await title.focus({ focusVisible: true })
     await pressGamepadButton(page, 'menu')
-    const menu = page.getByRole('menu')
+    const menu = page.locator('.contextMenu')
     await expect(menu).toBeVisible()
     await expect.poll(() => menu.evaluate(element => element.contains(document.activeElement))).toBe(true)
+
+    // The way out of a fly-out leads back to the entry that opened it.
+    const opener = menu.getByRole('menuitem', { name: 'Open Link', exact: true })
+    const flyout = opener.locator('xpath=following-sibling::*[@role="menu"]')
+    const focusInFlyout = () => flyout.evaluate(element => element.contains(document.activeElement))
+    await opener.focus({ focusVisible: true })
+    await expect(flyout).toBeVisible()
+    const opensRight = await flyout.evaluate(element =>
+      element.getBoundingClientRect().left > element.parentElement.getBoundingClientRect().left)
+    const [into, outOf] = opensRight ? ['right', 'left'] : ['left', 'right']
+    await pressGamepadButton(page, into)
+    await expect.poll(focusInFlyout).toBe(true)
+    await pressGamepadButton(page, outOf)
+    await expect(opener).toBeFocused()
+    await pressGamepadButton(page, 'primary')
+    await expect.poll(focusInFlyout).toBe(true)
+
     await pressGamepadButton(page, 'back')
     await expect(menu).toBeHidden()
     await expect(title).toBeFocused()
@@ -287,6 +304,51 @@ test.describe('with a watched video', () => {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await expect(title).toBeFocused()
   })
+
+  test('moves through the days of a calendar and out of them', async ({ page }) => {
+    await goTo(page, 'history')
+    await page.locator('.libraryControls').getByRole('button', { name: 'Search filters', exact: true }).click()
+    await page.bringToFront()
+    await connectMockGamepad(page)
+
+    await page.getByRole('button', { name: 'From', exact: true }).focus({ focusVisible: true })
+    await pressGamepadButton(page, 'primary')
+    const calendar = page.getByRole('dialog', { name: 'From', exact: true })
+    const today = calendar.locator('.calendarDay.today')
+    await expect(today).toBeFocused()
+    const focusedDate = () => page.evaluate(() => document.activeElement?.dataset.date)
+    const start = await focusedDate()
+    const nextDay = await page.evaluate(date => {
+      const [year, month, day] = date.split('-').map(Number)
+      const next = new Date(year, month - 1, day + 1)
+      return [next.getFullYear(), String(next.getMonth() + 1).padStart(2, '0'), String(next.getDate()).padStart(2, '0')].join('-')
+    }, start)
+    await pressGamepadButton(page, 'right')
+    await expect.poll(focusedDate).toBe(nextDay)
+    await pressGamepadButton(page, 'left')
+    await expect.poll(focusedDate).toBe(start)
+
+    // Past the month's first and last week lie the buttons around the days.
+    await expect(async () => {
+      await pressGamepadButton(page, 'up')
+      await expect(calendar.locator('.calendarHeader button:focus')).toHaveCount(1, { timeout: 500 })
+    }).toPass()
+    // From there, the days are next, also where the focused one lies in another column.
+    await calendar.getByRole('button', { name: 'Next month', exact: true }).focus({ focusVisible: true })
+    await pressGamepadButton(page, 'down')
+    await expect(calendar.locator('.calendarDay:focus')).toHaveCount(1)
+    await expect(async () => {
+      await pressGamepadButton(page, 'down')
+      await expect(calendar.locator('.calendarActions button:focus')).toHaveCount(1, { timeout: 500 })
+    }).toPass()
+    await pressGamepadButton(page, 'up')
+    await expect(calendar.locator('.calendarDay:focus')).toHaveCount(1)
+    const date = await focusedDate()
+    await pressGamepadButton(page, 'primary')
+    await expect(calendar).toBeHidden()
+    await page.getByRole('button', { name: 'From', exact: true }).click()
+    await expect(calendar.locator('.calendarDay.selected')).toHaveAttribute('data-date', date)
+  })
 })
 
 test.describe('at 95% UI scale', () => {
@@ -321,6 +383,43 @@ test.describe('at 95% UI scale', () => {
     await pressGamepadButton(page, 'right')
     await expect(checkboxes.nth(nextInRow)).toBeFocused()
   })
+})
+
+test('moves a color in the color picker only while its area is selected', async ({ page }) => {
+  await goToSettingsSection(page, 'theme')
+  await openCustomThemeEditor(page)
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  await page.locator('.customThemeEditor .colorFieldTrigger').first().click()
+  const picker = page.locator('.colorPickerPopover')
+  const area = picker.getByRole('slider', { name: 'Saturation and brightness' })
+  const hex = picker.locator('.hexInputControl input')
+  await picker.locator('.copyFromButton').click()
+  await picker.locator('.colorSourceContent button').first().click()
+  const color = await hex.inputValue()
+
+  await area.focus({ focusVisible: true })
+  await pressGamepadButton(page, 'down')
+  await expect(picker.locator('.hueSlider')).toBeFocused()
+  await expect(hex).toHaveValue(color)
+
+  await area.focus({ focusVisible: true })
+  await pressGamepadButton(page, 'primary')
+  await expect(area).toHaveAttribute('data-gamepad-active', 'true')
+  const saturationAndBrightness = async () => (await area.getAttribute('aria-valuetext')).match(/\d+/g).map(Number)
+  const [saturation, brightness] = await saturationAndBrightness()
+  await pressGamepadButton(page, saturation > 50 ? 'left' : 'right')
+  await expect.poll(async () => (await saturationAndBrightness())[0]).toBe(saturation + (saturation > 50 ? -1 : 1))
+  await pressGamepadButton(page, brightness > 50 ? 'down' : 'up')
+  await expect.poll(async () => (await saturationAndBrightness())[1]).toBe(brightness + (brightness > 50 ? -1 : 1))
+  await expect(area).toBeFocused()
+
+  // Back lets go of the color before it closes the picker.
+  await pressGamepadButton(page, 'back')
+  await expect(area).not.toHaveAttribute('data-gamepad-active')
+  await expect(picker).toBeVisible()
+  await pressGamepadButton(page, 'down')
+  await expect(picker.locator('.hueSlider')).toBeFocused()
 })
 
 test('adjusts and leaves sliders and commits select options', async ({ page }) => {

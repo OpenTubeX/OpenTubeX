@@ -51,6 +51,13 @@ const GAMEPAD_LAYER_SELECTOR = [
   // The TV layout's search, which opens over the page
   '.topNav.tvLayout.phoneSearchOpen',
 ].join(',')
+// Sliders with two axes, such as the color picker's area. Like range inputs,
+// they take the directions only once activated.
+const AREA_SLIDER_SELECTOR = '[role="slider"]'
+// Groups with a single focus stop, whose items the arrow keys move between, such as a calendar's days
+const ARROW_KEY_GROUP_SELECTOR = '[data-arrow-key-group]'
+// A menu's fly-out, which its entry holds
+const NESTED_MENU_SELECTOR = '[role="menu"] [role="menu"]'
 // The sheet that phones and TVs show the player's settings in (phoneOptionsMenu.js).
 // Its close button and the back button of submenus lie beside the menus in it.
 const PLAYER_OPTIONS_SHEET_SELECTOR = 'dialog.phonePlayerOptions[open]'
@@ -285,7 +292,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
       onNavigate()
       // A focus that scrolled away, such as an inline video, moves to what shows instead.
       if (isFocusScrolledAway() || !dispatchGamepadAction(action, repeat)) {
-        moveGamepadFocus(action)
+        moveGamepadFocus(action, { repeat })
       }
     } else if (action === 'primary') {
       onNavigate()
@@ -430,7 +437,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
   function moveWithRemote(event, direction) {
     if (event.repeat && moveAwaitsFrame) return true
     onNavigate()
-    if (!moveGamepadFocus(direction, { remote: true })) return false
+    if (!moveGamepadFocus(direction, { remote: true, repeat: event.repeat })) return false
     moveAwaitsFrame = true
     requestAnimationFrame(() => { moveAwaitsFrame = false })
     return true
@@ -641,6 +648,7 @@ function isRemoteActivationTarget(element) {
   return !(element instanceof HTMLElement) ||
     element === document.body ||
     !isVisible(element) ||
+    element.matches(AREA_SLIDER_SELECTOR) ||
     (element instanceof HTMLInputElement && ['checkbox', 'radio', 'range'].includes(element.type))
 }
 
@@ -685,11 +693,22 @@ function getPressedActions(gamepads, readAxis) {
  * @param {'up' | 'down' | 'left' | 'right'} direction
  * @param {object} [options]
  * @param {boolean} [options.remote] For a TV remote, which opens the keyboard of text fields with Enter
+ * @param {boolean} [options.repeat] Whether the direction is held
  * @returns {boolean}
  */
-function moveGamepadFocus(direction, { remote = false } = {}) {
+function moveGamepadFocus(direction, { remote = false, repeat = false } = {}) {
   finishTvRowGlides()
   const activeElement = document.activeElement
+  if (
+    activeElement instanceof HTMLElement &&
+    activeElement.matches(AREA_SLIDER_SELECTOR) &&
+    activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) &&
+    !isFocusScrolledAway()
+  ) {
+    // Holding a direction takes the larger steps of Shift.
+    sendArrowKey(activeElement, activeElement, direction, repeat)
+    return true
+  }
   // A slider that scrolled out of view leaves for what shows instead of changing.
   if (
     activeElement instanceof HTMLInputElement &&
@@ -713,6 +732,17 @@ function moveGamepadFocus(direction, { remote = false } = {}) {
       bubbles: true,
       cancelable: true,
     }))
+    return true
+  }
+
+  // A remote's own key reached the group already.
+  const arrowKeyGroup = remote ? null : activeElement?.closest(ARROW_KEY_GROUP_SELECTOR) ?? null
+  if (arrowKeyGroup !== null && !isFocusScrolledAway() && sendArrowKey(activeElement, arrowKeyGroup, direction)) return true
+
+  const flyoutOpener = findFlyoutOpener(activeElement, direction)
+  if (flyoutOpener !== null) {
+    flyoutOpener.focus({ preventScroll: true, focusVisible: true })
+    flyoutOpener.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     return true
   }
 
@@ -791,6 +821,55 @@ function moveGamepadFocus(direction, { remote = false } = {}) {
   }
   getNavigationElement(nextElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })
   return true
+}
+
+/**
+ * Lets a control that arrow keys operate handle a direction.
+ * @param {Element} target
+ * @param {Element} boundary What handles the key. It goes no further, such as to the player's shortcuts.
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @param {boolean} [shiftKey]
+ * @returns {boolean} whether the control used the key
+ */
+function sendArrowKey(target, boundary, direction, shiftKey = false) {
+  /** @param {Event} event */
+  const stop = event => event.stopPropagation()
+  boundary.addEventListener('keydown', stop)
+  const unused = target.dispatchEvent(new KeyboardEvent('keydown', {
+    key: `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`,
+    shiftKey,
+    bubbles: true,
+    cancelable: true,
+  }))
+  boundary.removeEventListener('keydown', stop)
+  return !unused
+}
+
+/**
+ * A fly-out keeps the focus to itself, except toward the menu it opened from,
+ * where the focus returns to the entry that opened it.
+ * @param {Element | null} focused
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @returns {HTMLElement | null}
+ */
+function findFlyoutOpener(focused, direction) {
+  if (!(focused instanceof HTMLElement) || (direction !== 'left' && direction !== 'right')) return null
+  const flyout = focused.closest(NESTED_MENU_SELECTOR)
+  if (flyout === null || isInlineMenu(flyout)) return null
+  const opener = flyout.parentElement?.querySelector(':scope > [aria-haspopup="menu"]')
+  // A fly-out can cover part of its menu, so the centers tell its side.
+  return opener instanceof HTMLElement &&
+    isCandidate(getNavigationRect(focused), getNavigationRect(opener), direction, true)
+    ? opener
+    : null
+}
+
+/**
+ * Narrow windows show the entries of a fly-out below the one that opened it.
+ * @param {Element} menu
+ */
+function isInlineMenu(menu) {
+  return getComputedStyle(menu).position === 'static'
 }
 
 /**
@@ -942,7 +1021,7 @@ function activateGamepadFocus({ remote = false } = {}) {
     return true
   }
 
-  if (activeElement instanceof HTMLInputElement && activeElement.type === 'range') {
+  if (activeElement.matches(`input[type="range"], ${AREA_SLIDER_SELECTOR}`)) {
     setRangeInputActive(
       activeElement,
       !activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
@@ -988,13 +1067,13 @@ function activateGamepadFocus({ remote = false } = {}) {
 
 /** @param {Event} event */
 function handleRangeInputBlur(event) {
-  if (event.currentTarget instanceof HTMLInputElement) {
+  if (event.currentTarget instanceof HTMLElement) {
     setRangeInputActive(event.currentTarget, false)
   }
 }
 
 /**
- * @param {HTMLInputElement} input
+ * @param {HTMLElement} input A range input or an area slider
  * @param {boolean} active
  */
 function setRangeInputActive(input, active) {
@@ -1014,8 +1093,7 @@ function setRangeInputActive(input, active) {
 export function deactivateActiveRangeInput() {
   const activeElement = document.activeElement
   if (
-    !(activeElement instanceof HTMLInputElement) ||
-    activeElement.type !== 'range' ||
+    !(activeElement instanceof HTMLElement) ||
     !activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
   ) {
     return false
@@ -1046,7 +1124,9 @@ function getFocusableElements(navigationRootOverride = null) {
       !element.matches(VIDEO_SELECTOR)) {
       return false
     }
-    if (element.matches(':disabled, [aria-disabled="true"]')) {
+    // A group's disabled items keep the focus that arrow keys gave them.
+    if (element.matches(':disabled') ||
+      (element.matches('[aria-disabled="true"]') && element.closest(ARROW_KEY_GROUP_SELECTOR) === null)) {
       return false
     }
     // Skip hidden background tabs and closing dropdowns without reading layout.
@@ -1106,9 +1186,13 @@ function getToastControls(navigationRoot) {
  * @returns {Element | Document}
  */
 export function getNavigationRoot() {
-  const activeLayer = document.activeElement instanceof HTMLElement
+  let activeLayer = document.activeElement instanceof HTMLElement
     ? document.activeElement.closest(GAMEPAD_LAYER_SELECTOR)
     : null
+  // Entries that show within their menu move along with its other ones.
+  if (activeLayer?.matches(NESTED_MENU_SELECTOR) && isInlineMenu(activeLayer)) {
+    activeLayer = activeLayer.parentElement.closest('[role="menu"]')
+  }
   if (activeLayer !== null) return activeLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? activeLayer
   const cover = Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow, .fullWindowCover')).find(isVisible) ?? null
   const visibleLayer = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
@@ -1181,7 +1265,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
       continue
     }
 
-    const rect = getNavigationRect(candidate)
+    const rect = getArrowKeyGroupRect(candidate) ?? getNavigationRect(candidate)
     if (pinned !== null && !pinned.contains(candidate) && !isOnScreen(rect)) {
       continue
     }
@@ -1623,6 +1707,23 @@ function getNavigationRect(element) {
     navigationElement.offsetWidth,
     navigationElement.offsetHeight
   )
+}
+
+/**
+ * What shows of the group whose arrow keys lead to the element. Its other items
+ * are no stops, so the one that is stands for the whole group.
+ * @param {HTMLElement} element
+ * @returns {DOMRect | null}
+ */
+function getArrowKeyGroupRect(element) {
+  const group = element.closest(ARROW_KEY_GROUP_SELECTOR)
+  if (group === null) return null
+  const rect = group.getBoundingClientRect()
+  const area = getVisibleArea(getScrollContainer(group))
+  if (!rectsOverlap(rect, area)) return null
+  const left = Math.max(rect.left, area.left)
+  const top = Math.max(rect.top, area.top)
+  return new DOMRect(left, top, Math.min(rect.right, area.right) - left, Math.min(rect.bottom, area.bottom) - top)
 }
 
 /**

@@ -1,6 +1,7 @@
 <template>
   <div
     class="emotePicker"
+    data-focus-group
     role="group"
     :aria-label="label"
   >
@@ -26,6 +27,7 @@
       <div
         ref="content"
         class="emotePickerContent"
+        data-arrow-key-group
         @keydown="handleGridKeydown"
       >
         <section
