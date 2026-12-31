@@ -101,6 +101,7 @@ import org.opentubex.app.model.PageInput
 import org.opentubex.app.model.PlaylistInput
 import org.opentubex.app.model.PlaylistPage
 import org.opentubex.app.model.ShareInput
+import org.opentubex.app.shell.LocalOverlays
 import org.opentubex.app.shell.LocalShellLayout
 import org.opentubex.app.shell.Route
 import org.opentubex.app.shell.pages.LocalPagePadding
@@ -190,19 +191,23 @@ private fun Videos(page: PageState, id: String, state: PlaylistPage, isCompact: 
     OwnSearch(scroll, isOffered = state.videoCount > 1 || state.query.isNotEmpty())
     val padding = ItemGridDefaults.contentPadding()
     val side = if (isCompact) 10.dp else ItemGridDefaults.side
+    // One video has no order, except that an own order hides the one of a playlist from YouTube. A search that finds only one changes nothing.
+    val hasOrder = (list?.count ?: 0) > 1 || (state.query.isNotEmpty() && state.videoCount > 1) || (!state.own && (state.list?.hasMore == true || state.sort.value != ORIGINAL_ORDER) && list?.isEmpty == false)
+    // Search and order are buttons beside the title then, unless the form to edit the playlist takes its place.
+    val isStacked = showsInfo && Otx.window.width <= SIDE_BY_SIDE
+    val hasFields = !isStacked || PlaylistEditor.open?.page == id
+    val showsOrder = if (hasFields) hasOrder || state.seasons != null else state.sorting != null
     ItemGrid(page = ItemPage.Playlist, scroll = scroll, contentPadding = PaddingValues(start = side, top = top, end = side, bottom = padding.calculateBottomPadding()), actions = actions) {
         if (showsInfo) item("info") {
             val inset = if (isCompact) 0.dp else 16.dp
             // On phones a plain card of its own, above the one of the videos.
             val card = if (Otx.window.isNarrow) Modifier.fullBleed(side).then(if (LocalOtxPalette.current.glow) Modifier.background(Otx.colors.card) else Modifier).padding(start = 10.dp, top = if (PlaylistEditor.open?.page == id) 10.dp else 20.dp, end = 10.dp, bottom = 10.dp) else Modifier.padding(start = inset, top = 10.dp, end = inset)
-            PlaylistInfo(page, id, state, card, isCentered = !isCompact)
+            PlaylistInfo(page, id, state, card, isCentered = !isCompact, hasButtons = isStacked, hasOrder = hasOrder)
         }
         if (showsInfo && !isCompact) sectionGap("videos", end = 10.dp, space = 16.dp, start = 10.dp)
         state.notice?.let { notice -> item("notice") { Notice(notice) { act("playlist.closeNotice", PageInput(id)) } } }
-        // One video has no order, except that an own order hides the one of a playlist from YouTube.
-        val hasOrder = (list?.count ?: 0) > 1 || (!state.own && (state.list?.hasMore == true || state.sort.value != ORIGINAL_ORDER) && list?.isEmpty == false)
-        if (hasOrder || state.seasons != null) item("order") { Order(id, state, Modifier.padding(top = if (isCompact && showsInfo) 16.dp else 12.dp, end = 20.dp)) }
-        item("gap") { Spacer(Modifier.height(if (isCompact || !hasOrder) 10.dp else 20.dp)) }
+        if (showsOrder) item("order") { Order(id, state, hasFields, Modifier.padding(top = if (isCompact && showsInfo) 16.dp else 12.dp, end = 20.dp)) }
+        item("gap") { Spacer(Modifier.height(if (isCompact || !showsOrder) 10.dp else 20.dp)) }
         val seasonError = state.seasonError
         when {
             state.seasonLoading -> item("season") { Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), Alignment.Center) { FtLoader() } }
@@ -240,7 +245,7 @@ private fun Notice(text: String, onClose: () -> Unit) = Row(
 
 /** The order of the videos, the season of a show, and how far sorting is. */
 @Composable
-private fun Order(id: String, state: PlaylistPage, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(12.dp)) {
+private fun Order(id: String, state: PlaylistPage, hasFields: Boolean, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(12.dp)) {
     val sorting = @Composable { place: Modifier ->
         state.sorting?.let { progress ->
             Row(place, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -249,31 +254,52 @@ private fun Order(id: String, state: PlaylistPage, modifier: Modifier) = Column(
             }
         }
     }
+    if (!hasFields) {
+        sorting(Modifier)
+        return@Column
+    }
     // The fields fill narrow windows, and the progress goes below them.
     val fills = Otx.window.width <= 800.dp
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp, Alignment.End), Alignment.CenterVertically) {
         if (!fills) sorting(Modifier.weight(1f))
         val field = if (fills) Modifier.weight(1f) else Modifier.width(200.dp)
         FtSelect(
-            t("Global.Sort By"), state.sort.options.map { SelectOption(it.value, it.label) }, state.sort.value, { act("playlist.sort", PlaylistChoice(id, it)) }, field,
+            t("Global.Sort By"), state.sort.options.map { SelectOption(it.value, it.label) }, state.sort.value, { setOrder(id, it) }, field,
             icon = state.sort.options.find { it.value == state.sort.value }?.icon ?: "arrow-down-wide-short",
         )
         state.seasons?.let { seasons ->
-            FtSelect(t("Playlist.Season"), seasons.options.map { SelectOption(it.value, it.label) }, seasons.value, { act("playlist.season", PlaylistChoice(id, it)) }, field, icon = "tv")
+            FtSelect(t("Playlist.Season"), seasons.options.map { SelectOption(it.value, it.label) }, seasons.value, { setSeason(id, it) }, field, icon = "tv")
         }
     }
     if (fills) sorting(Modifier)
 }
 
-/** What the playlist is, who made it, and what can be done with it. */
+private fun setOrder(id: String, order: String) = act("playlist.sort", PlaylistChoice(id, order))
+
+private fun setSeason(id: String, season: String) = act("playlist.season", PlaylistChoice(id, season))
+
+/**
+ * What the playlist is, who made it, and what can be done with it.
+ *
+ * @param hasButtons shows the search and the order as buttons beside the title, instead of the search as a field
+ */
 @Composable
-private fun PlaylistInfo(page: PageState, id: String, state: PlaylistPage, modifier: Modifier = Modifier, showsThumbnail: Boolean = false, isCentered: Boolean = false) = Column(
-    modifier.fillMaxWidth(),
-    horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start,
-) {
+private fun PlaylistInfo(
+    page: PageState,
+    id: String,
+    state: PlaylistPage,
+    modifier: Modifier = Modifier,
+    showsThumbnail: Boolean = false,
+    isCentered: Boolean = false,
+    hasButtons: Boolean = false,
+    hasOrder: Boolean = false,
+) = Column(modifier.fillMaxWidth()) {
     PlaylistEditor.open?.takeIf { it.page == id }?.let { return@Column PlaylistForm(it) }
     val secondary = Otx.colors.textSecondary
-    val align = if (isCentered) TextAlign.Center else TextAlign.Start
+    // The title starts beside its buttons, so what is below it does too.
+    val centersText = isCentered && !hasButtons
+    val align = if (centersText) TextAlign.Center else TextAlign.Start
+    val side = if (centersText) Alignment.CenterHorizontally else Alignment.Start
     val start = state.start
     val play = t("Video.Player.Scroll Mini Player.Play")
     if (showsThumbnail) ItemImage(
@@ -281,9 +307,16 @@ private fun PlaylistInfo(page: PageState, id: String, state: PlaylistPage, modif
         Modifier.fillMaxWidth().aspectRatio(16f / 9f)
             .then(if (start == null) Modifier else Modifier.pressLink(pageLink(start, state.startTitle)).semantics { contentDescription = play }).clip(Otx.shapes.small),
     )
-    SelectionContainer {
-        Column(Modifier.padding(top = if (showsThumbnail) 12.dp else 8.dp), horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start) {
-            Text(state.title, Modifier.padding(bottom = 2.dp).semantics { heading() }, textAlign = align, style = Otx.type.pageTitle.copy(fontSize = 22.5.sp).userText())
+    val search = if (state.videoCount > 1 || state.query.isNotEmpty()) LibrarySearch(
+        t("User Playlists.SinglePlaylistView.Search for Videos"), state.query, { act("playlist.search", PlaylistSearch(id, it)) }, maxLength = 255,
+    ) else null
+    val title = @Composable { place: Modifier ->
+        Text(state.title, place.semantics { heading() }, textAlign = align, style = Otx.type.pageTitle.copy(fontSize = 22.5.sp).userText())
+    }
+    if (hasButtons) TitleRow(id, state, search, hasOrder, title)
+    SelectionContainer(Modifier.align(side)) {
+        Column(Modifier.padding(top = if (hasButtons) 4.dp else if (showsThumbnail) 12.dp else 8.dp), horizontalAlignment = side) {
+            if (!hasButtons) title(Modifier.padding(bottom = 2.dp))
             for ((line, regular) in state.statistics) {
                 val interactions = remember { MutableInteractionSource() }
                 DurationText(line, regular, interactions, Modifier.hoverable(interactions), secondary, Otx.type.supporting.copy(fontSize = 15.sp, lineHeight = 19.4.sp, textAlign = align), maxLines = Int.MAX_VALUE)
@@ -292,14 +325,14 @@ private fun PlaylistInfo(page: PageState, id: String, state: PlaylistPage, modif
     }
     state.source?.let { source ->
         Text(
-            source.label, Modifier.pressLink(LinkTarget("/playlist/${source.id}", source.label)).padding(vertical = 6.dp),
+            source.label, Modifier.align(side).pressLink(LinkTarget("/playlist/${source.id}", source.label)).padding(vertical = 6.dp),
             Otx.colors.link, textDecoration = linkDecoration(), style = Otx.type.supporting.copy(fontSize = 15.sp),
         )
     }
     state.description?.takeIf { it.text.isNotBlank() }?.let { description ->
         // A long one scrolls inside of its place, so that the videos stay close.
         val limit = Otx.window.height * if (Otx.window.width <= 500.dp) 0.1f else 0.2f
-        SelectionContainer(Modifier.padding(top = 16.dp).widthIn(max = 750.dp).heightIn(max = limit.coerceAtLeast(72.dp)).verticalScroll(rememberScrollState())) {
+        SelectionContainer(Modifier.align(side).padding(top = 16.dp).widthIn(max = 750.dp).heightIn(max = limit.coerceAtLeast(72.dp)).verticalScroll(rememberScrollState())) {
             RichTextView(description, Otx.type.plain.copy(textAlign = align), page.navigator::openLink)
         }
     }
@@ -328,15 +361,36 @@ private fun PlaylistInfo(page: PageState, id: String, state: PlaylistPage, modif
         if (channel != null) Box(Modifier.padding(bottom = 4.dp)) { channelLink(channel) }
         PlaylistActions(id, state, Modifier.align(Alignment.CenterHorizontally).widthIn(max = 750.dp))
     }
-    if (state.videoCount > 1 || state.query.isNotEmpty()) {
-        val text = rememberTypedText(state.query) { act("playlist.search", PlaylistSearch(id, it)) }
+    if (search != null && !hasButtons) {
+        val text = rememberTypedText(search.query, search.onQuery)
         val focus = remember { FocusRequester() }
         OnFind { focus.requestFocus() }
         FtTextField(
-            text.value, text::type, t("User Playlists.SinglePlaylistView.Search for Videos"), Modifier.padding(top = 16.dp, bottom = 6.dp).fillMaxWidth(),
-            placeholder = t("Form Inputs.Search Text Hint"), icon = "magnifying-glass", clearable = true, maxLength = 255, focusRequester = focus,
+            text.value, text::type, search.label, Modifier.padding(top = 16.dp, bottom = 6.dp).fillMaxWidth(),
+            placeholder = t("Form Inputs.Search Text Hint"), icon = "magnifying-glass", clearable = true, maxLength = search.maxLength, focusRequester = focus,
         )
     }
+}
+
+/** The title, which wraps beside the buttons for the search, the order and the season, and the search that opens below. */
+@Composable
+private fun TitleRow(id: String, state: PlaylistPage, search: LibrarySearch?, hasOrder: Boolean, title: @Composable (Modifier) -> Unit) {
+    val toggle = rememberSearchToggle(search)
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        SelectionContainer(Modifier.weight(1f)) { title(Modifier) }
+        ButtonRow {
+            if (toggle != null) SearchButton(toggle)
+            state.seasons?.let { seasons ->
+                val overlays = LocalOverlays.current
+                val label = t("Playlist.Season")
+                val isChosen = seasons.value.isNotEmpty()
+                val name = if (isChosen) seasons.options.find { it.value == seasons.value }?.label.orEmpty() else label
+                HeaderButton("tv", name, selected = isChosen) { overlays.choose(label, seasons) { setSeason(id, it) } }
+            }
+            if (hasOrder || state.seasons != null) SortControl(state.sort, 48.dp) { setOrder(id, it) }
+        }
+    }
+    if (toggle?.shows == true) Box(Modifier.padding(bottom = 8.dp)) { SearchRow(toggle) }
 }
 
 /** The most used actions as buttons, and the others behind More. */

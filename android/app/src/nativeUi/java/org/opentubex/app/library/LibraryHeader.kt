@@ -67,7 +67,38 @@ internal class LibrarySearch(
     val action: FieldAction? = null,
     /** Something runs for the address in the field, which it can't change meanwhile. */
     val isBusy: Boolean = false,
+    val maxLength: Int = 2000,
     val options: (@Composable () -> Unit)? = null,
+)
+
+/** Whether the field of a [search] shows, which a round button in the header opens and closes. */
+internal class SearchToggle(val search: LibrarySearch, val shows: Boolean, val focus: FocusRequester, val onToggle: () -> Unit)
+
+/** @return null for a page that offers no search */
+@Composable
+internal fun rememberSearchToggle(search: LibrarySearch?): SearchToggle? {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    var closed by rememberSaveable { mutableStateOf(false) }
+    // A search that is on must stay visible, also when the list shrinks to where none is offered.
+    val shows = search != null && (isOpen || search.query.isNotEmpty() || (search.startsOpen && !closed))
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(isOpen) { if (isOpen) runCatching { focus.requestFocus() } }
+    OnFind {
+        if (search == null) return@OnFind
+        if (shows) focus.requestFocus()
+        closed = false
+        isOpen = true
+    }
+    return if (search == null) null else SearchToggle(search, shows, focus) {
+        if (shows) search.onQuery("")
+        closed = shows
+        isOpen = !shows
+    }
+}
+
+@Composable
+internal fun SearchButton(toggle: SearchToggle) = HeaderButton(
+    if (toggle.shows) "xmark" else "magnifying-glass", if (toggle.shows) t("Close") else toggle.search.label, selected = toggle.shows, onClick = toggle.onToggle,
 )
 
 /**
@@ -92,25 +123,9 @@ internal fun LibraryHeader(
     actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val isWide = Otx.window.pageWidth > WIDE_HEADER
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    var closed by rememberSaveable { mutableStateOf(false) }
-    // A search that is on must stay visible, also when the list shrinks to where none is offered.
-    val shows = search != null && (isOpen || search.query.isNotEmpty() || (search.startsOpen && !closed))
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(isOpen) { if (isOpen) runCatching { focus.requestFocus() } }
-    OnFind {
-        if (search == null) return@OnFind
-        if (shows) focus.requestFocus()
-        closed = false
-        isOpen = true
-    }
-
+    val toggle = rememberSearchToggle(search)
     val buttons = @Composable {
-        if (search != null) HeaderButton(if (shows) "xmark" else "magnifying-glass", if (shows) t("Close") else search.label, selected = shows) {
-            if (shows) search.onQuery("")
-            closed = shows
-            isOpen = !shows
-        }
+        if (toggle != null) SearchButton(toggle)
         controls()
     }
     Column(modifier.padding(top = 10.dp)) {
@@ -134,12 +149,12 @@ internal fun LibraryHeader(
             }, { if (actions != null && place != ActionsPlace.Below) ButtonRow(content = actions) })
             if (actions != null && place == ActionsPlace.Below) ButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp), actions)
         }
-        if (shows) SearchRow(search, focus)
+        if (toggle?.shows == true) SearchRow(toggle)
     }
 }
 
 @Composable
-private fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
+internal fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
     Row(modifier, Arrangement.spacedBy(6.dp, Alignment.End), Alignment.CenterVertically, content)
 
 /** Where the actions of a header are on phones. */
@@ -203,7 +218,7 @@ internal fun HeaderButton(icon: String, label: String, modifier: Modifier = Modi
 
 /** A select, or where the [width] has no room for it, a button whose icon tells the order. */
 @Composable
-private fun SortControl(sort: Select, width: Dp, onSort: (String) -> Unit) {
+internal fun SortControl(sort: Select, width: Dp, onSort: (String) -> Unit) {
     val label = t("Global.Sort By")
     val icon = sort.icon ?: sort.options.find { it.value == sort.value }?.icon ?: sortIcon(sort.value)
     if (width >= 248.dp) {
@@ -228,12 +243,13 @@ internal fun Overlays.choose(title: String, select: Select, onSelect: (String) -
 )
 
 @Composable
-private fun SearchRow(search: LibrarySearch, focus: FocusRequester) = Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
+internal fun SearchRow(toggle: SearchToggle) = Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
+    val search = toggle.search
     val text = rememberTypedText(search.query, search.onQuery)
     Box {
         FtTextField(
             text.value, text::type, search.label, Modifier.fillMaxWidth(), FieldVariant.Rounded, icon = "magnifying-glass", clearable = !search.isBusy,
-            enabled = !search.isBusy, action = search.action, onSubmit = { search.action?.onClick?.invoke() }, maxLength = 2000, focusRequester = focus,
+            enabled = !search.isBusy, action = search.action, onSubmit = { search.action?.onClick?.invoke() }, maxLength = search.maxLength, focusRequester = toggle.focus,
         )
         if (search.isBusy) FtLinearProgress(null, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp), flat = true)
     }

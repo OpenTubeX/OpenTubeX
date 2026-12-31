@@ -124,7 +124,7 @@ test.describe('playlist rows at 125% UI scale', () => {
         await expect(actions).toHaveCount(0)
         continue
       }
-      await page.locator('.sortSelect').hover()
+      await page.locator('.playlistInfo .playlistTitle').hover()
       // Narrow thumbnails keep only the SponsorBlock icon.
       await expect(thumbnail.locator('.sponsorBlockVideoLabel .ft-icon')).toBeVisible()
       // The external player button only shows on hover, so the label keeps the corner.
@@ -164,7 +164,7 @@ test.describe('playlist rows at 125% UI scale', () => {
         }
       }).toPass({ timeout: 15_000 })
       await page.locator('.playlistItem .ft-list-video').nth(1).locator('.title').focus()
-      await page.locator('.sortSelect').hover()
+      await page.locator('.playlistInfo .playlistTitle').hover()
       await expect(actions).toHaveCSS('opacity', '1')
       for (const badge of await badges.all()) await expect(badge).toBeHidden()
       await page.locator('.profileTrigger').focus()
