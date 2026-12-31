@@ -56,6 +56,7 @@ test('a copied session keeps its tabs under new ids, so they do not clash with t
   const session = {
     sessionId: 'open',
     activeTabId: 'b',
+    syncedActiveTabId: 'a',
     tabs: [
       { id: 'a', url: 'https://example.com/a' },
       { id: 'b', url: 'https://example.com/b', placementOpenerTabId: 'a' },
@@ -68,6 +69,7 @@ test('a copied session keeps its tabs under new ids, so they do not clash with t
   assert.equal(new Set([a.id, b.id, c.id, 'a', 'b', 'c']).size, 6)
   assert.deepEqual(copy.tabs.map(tab => tab.url), session.tabs.map(tab => tab.url))
   assert.equal(copy.activeTabId, b.id)
+  assert.equal(copy.syncedActiveTabId, a.id)
   assert.equal(b.placementOpenerTabId, a.id)
   assert.equal(c.placementOpenerTabId, null)
 })
@@ -78,6 +80,7 @@ test('other devices get neither the tabs of local files nor what names a file of
   const local = '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e'
   const session = {
     activeTabId: 'local',
+    syncedActiveTabId: 'download',
     tabs: [
       { id: 'local', url: page(local) },
       { id: 'mixed', url: page('/history'), historyIndex: 2, history: [entry('/home'), entry(local), entry('/history'), entry(local)] },
@@ -86,7 +89,8 @@ test('other devices get neither the tabs of local files nor what names a file of
   }
   const synced = toSyncedSession(session)
   assert.deepEqual(synced.tabs.map(tab => tab.id), ['mixed', 'download'])
-  assert.equal(synced.activeTabId, 'mixed')
+  assert.equal(synced.activeTabId, 'download')
+  assert.equal('syncedActiveTabId' in synced, false)
   assert.deepEqual(synced.tabs[0].history.map(({ route }) => route.fullPath), ['/home', '/history'])
   assert.equal(synced.tabs[0].historyIndex, 1)
   assert.equal(synced.tabs[1].url, page('/watch/aB3dE_fG-h1?playlistId=PL1'))

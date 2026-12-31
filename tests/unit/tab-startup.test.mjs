@@ -654,7 +654,7 @@ test('incognito tabs stay out of saved, synced and closed tabs, and links from t
 
   const regularIds = ['tab-0', 'tab-1']
   assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), regularIds)
-  assert.equal(manager.getSessionData().activeTabId, 'tab-0')
+  assert.equal(manager.getSessionData().activeTabId, 'tab-1')
   assert.deepEqual(manager.getSyncSession().tabs.map(tab => tab.id), regularIds)
 
   // Another device's session neither closes incognito tabs nor leaves the selected one
@@ -872,6 +872,21 @@ test('a tab that plays a local file neither syncs nor shares its ID with the pag
   t.mock.method(Date, 'now', () => updatedAt + 1000)
   first.createTab({ route: local.fullPath })
   assert.equal(first.getSyncSession().updatedAt, updatedAt)
+})
+
+test('opening a local file selects no other tab on other devices, also after a restart', async t => {
+  const manager = createManager(t)
+  await manager.restoreFromData({ ...session(2), activeTabId: 'tab-1', updatedAt: 5 })
+  const local = manager.createTab({ route: '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e' })
+  assert.deepEqual([manager.activeTabId, manager.getSyncSession().activeTabId, manager.getSyncSession().updatedAt], [local.id, 'tab-1', 5])
+
+  const restarted = createManager(t, 'restarted', 2)
+  await restarted.restoreFromData(manager.getSessionData())
+  assert.deepEqual([restarted.activeTabId, restarted.getSyncSession().activeTabId, restarted.getSyncSession().updatedAt], [local.id, 'tab-1', 5])
+
+  // The selection of another device goes on to the others while the file stays open here
+  await restarted.replaceFromSyncData({ ...restarted.getSyncSession(), activeTabId: 'tab-0', updatedAt: 6 })
+  assert.deepEqual([restarted.activeTabId, restarted.getSyncSession().activeTabId, restarted.getSyncSession().updatedAt], [local.id, 'tab-0', 6])
 })
 
 // Windows with these tabs, of which the first syncs

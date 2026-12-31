@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
 import { buildFullPath, normalizeQuery, parseAppUrl } from '../../tabRouteParts.js'
 import { getShareableRoute } from '../../localFiles.js'
+import { findLastActiveTabId } from '../../lastActiveTab.js'
 import { TWITCH_LIVE_AUTOPLAY_QUERY } from '../../twitchUrls.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
@@ -125,10 +126,11 @@ export function getSyncedTabUrl(url) {
  * The saved session as other devices get it. Tabs that play a local file stay
  * here, as do the pages of local files that a tab can go back to.
  * @template {{ tabs: { id: string, url: string, history?: NavigationHistoryEntry[], historyIndex?: number }[], activeTabId: string | null }} T
- * @param {T} session
+ * @param {T & { syncedActiveTabId?: string | null }} savedSession `syncedActiveTabId` is the tab that was active before one that stays here
  * @returns {T}
  */
-export function toSyncedSession(session) {
+export function toSyncedSession({ syncedActiveTabId, ...savedSession }) {
+  const session = /** @type {T} */ (/** @type {unknown} */ (savedSession))
   const tabs = session.tabs.flatMap(tab => {
     const url = getSyncedTabUrl(tab.url)
     if (url === null) return []
@@ -146,7 +148,7 @@ export function toSyncedSession(session) {
   return {
     ...session,
     tabs,
-    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
+    activeTabId: findLastActiveTabId([session.activeTabId, syncedActiveTabId], tabs)
   }
 }
 

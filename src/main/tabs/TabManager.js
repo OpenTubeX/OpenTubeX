@@ -58,6 +58,7 @@ import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
 import { releaseForegroundLock } from '../backgroundExternalLink.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { findLastActiveTabId } from '../../lastActiveTab.js'
 
 /** @type {Map<number, TabManager>} windowId -> TabManager */
 const tabManagers = new Map()
@@ -2676,7 +2677,7 @@ export class TabManager {
 
   getSessionData() {
     this._resolveSessionTimestamp()
-    const { tabs, groups, activeTabId } = this._buildSyncSession()
+    const { tabs, groups, activeTabId, syncedActiveTabId } = this._buildSyncSession()
     const liveTabs = new Map(this._tabsWithHidden().map(tab => [tab.id, tab]))
     return {
       tabs: tabs.map(tabData => {
@@ -2699,6 +2700,7 @@ export class TabManager {
       }),
       groups,
       activeTabId,
+      ...(syncedActiveTabId !== undefined && { syncedActiveTabId }),
       bounds: this._getCurrentBounds(),
       updatedAt: this.sessionUpdatedAt
     }
@@ -2745,15 +2747,19 @@ export class TabManager {
           historyIndex: tab.navigationHistoryIndex
         })
       }))
-    const activeTabId = tabs.some(tab => tab.id === this.activeTabId)
-      ? this.activeTabId
-      : tabs[0]?.id ?? null
+    const recentTabIds = [this.activeTabId, ...this.activationHistory]
+    const activeTabId = findLastActiveTabId(recentTabIds, tabs)
+    const activeTab = tabs.find(tab => tab.id === activeTabId)
 
     return {
       sessionId: this.sessionId,
       tabs,
       groups: Array.from(this.tabGroups.values(), group => ({ ...group })),
-      activeTabId
+      activeTabId,
+      // Other devices keep the selection from before a tab that they don't get
+      ...(activeTab && getSyncedTabUrl(activeTab.url) === null && {
+        syncedActiveTabId: findLastActiveTabId(recentTabIds, tabs.filter(tab => getSyncedTabUrl(tab.url) !== null))
+      })
     }
   }
 
@@ -2944,6 +2950,10 @@ export class TabManager {
         : this.tabs.has(sessionData.activeTabId)
           ? sessionData.activeTabId
           : this.tabs.keys().next().value
+      // The synced selection is what this device sends on once a tab that stays here is active
+      if (this.tabs.has(sessionData.activeTabId)) {
+        this.activationHistory = [sessionData.activeTabId, ...this.activationHistory.filter(id => id !== sessionData.activeTabId)]
+      }
       if (nextActiveTabId !== this.activeTabId || this.tabs.get(nextActiveTabId)?.loadState === 'unloaded') {
         this.activateTab(nextActiveTabId)
       } else {
@@ -3005,7 +3015,7 @@ export class TabManager {
   }
 
   /**
-   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
+   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string, syncedActiveTabId?: string | null }} sessionData
    * @param {{ loadInactiveTabs?: boolean, restoreTabLoadState?: boolean, loadLandingPage?: boolean }} [options]
    * @returns {Promise<boolean>}
    */
@@ -3126,6 +3136,9 @@ export class TabManager {
           if (firstTabId) {
             this.activateTab(firstTabId)
           }
+        }
+        if (this.tabs.has(sessionData.syncedActiveTabId) && !this.activationHistory.includes(sessionData.syncedActiveTabId)) {
+          this.activationHistory.push(sessionData.syncedActiveTabId)
         }
       })
       // Without tabs, the window shows only the tab it showed, as on mobile.

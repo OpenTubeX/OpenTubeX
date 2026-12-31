@@ -19,6 +19,7 @@ import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
 import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { findLastActiveTabId } from '../../lastActiveTab.js'
 import { readStoredJson } from '../helpers/deviceStorage.js'
 import { buildFullPath } from '../../tabRouteParts.js'
 import { getShareableRoute } from '../../localFiles.js'
@@ -120,6 +121,7 @@ export class CapacitorTabService {
       }
     }
     this.commitSession(session, session.activeTabId)
+    this.activationHistory.push(...session.tabs.map(tab => tab.id).filter(id => id === persisted?.syncedActiveTabId && id !== session.activeTabId))
     this.store.commit('setPresentedTab', session.activeTabId)
     tabMediaCoordinator.setPresented(session.activeTabId)
     this.initialized = true
@@ -268,7 +270,7 @@ export class CapacitorTabService {
     return [{
       sessionId: this.syncSessionId,
       updatedAt: this.sessionUpdatedAt,
-      activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
+      activeTabId: findLastActiveTabId([session.activeTabId, ...this.activationHistory], tabs),
       tabs: tabs.map(tab => ({
         id: tab.id,
         url: syncTabUrl(tab),
@@ -341,6 +343,9 @@ export class CapacitorTabService {
     } else if (!await this.commitAndPresent(previous, session)) {
       return false
     }
+
+    // The synced selection is what this device sends on once a tab that stays here is active
+    this.activationHistory = [...new Set([activeTabId, syncedActiveTabId, ...this.activationHistory])]
 
     // Tabs changed here are newer than the synced session
     const keepsChanges = renamesTabs || previous.tabs.some(tab => !tab.isIncognito && syncTabUrl(tab) !== null && isChangedSince(tab))
@@ -706,7 +711,8 @@ export class CapacitorTabService {
       const session = {
         ...toPersistedSession(
           this.sessionWithHiddenTabs(),
-          this.store.getters.getRememberTabNavigationHistory === true
+          this.store.getters.getRememberTabNavigationHistory === true,
+          this.activationHistory
         ),
         syncSessionId: this.syncSessionId
       }
@@ -802,7 +808,7 @@ function toPersistedRoute(route) {
   return normalizeRoute({ ...route, query, fullPath: buildFullPath(route.path, query, route.hash) })
 }
 
-function toPersistedSession(session, rememberHistory) {
+function toPersistedSession(session, rememberHistory, activationHistory) {
   const serializeTab = (tab, includeLoadState) => ({
     id: tab.id,
     title: tab.title,
@@ -818,9 +824,14 @@ function toPersistedSession(session, rememberHistory) {
 
   // Incognito tabs are not restored
   const tabs = session.tabs.filter(tab => !tab.isIncognito)
+  const recentTabIds = [session.activeTabId, ...activationHistory]
+  const activeTabId = findLastActiveTabId(recentTabIds, tabs)
+  const syncedTabs = tabs.filter(tab => syncTabUrl(tab) !== null)
   return {
     tabs: tabs.map(tab => serializeTab(tab, true)),
     closedTabs: session.closedTabs.map(tab => serializeTab(tab, false)),
-    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
+    activeTabId,
+    // Other devices keep the selection from before a tab that they don't get
+    ...(tabs.length > 0 && !syncedTabs.some(tab => tab.id === activeTabId) && { syncedActiveTabId: findLastActiveTabId(recentTabIds, syncedTabs) })
   }
 }
