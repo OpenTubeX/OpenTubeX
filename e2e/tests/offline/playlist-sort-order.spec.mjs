@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT, openSelect } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT, openSelect, setWindowSize } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -54,6 +54,38 @@ async function openPlaylist(page, name) {
 function titles(page) {
   return page.locator('.playlistItems .h3Title').filter({ visible: true })
 }
+
+test('narrow windows open search and sort from buttons beside the title', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 412, height: 800 }, 100)
+  await openPlaylist(page, 'Sorted mix')
+  const info = page.locator('.playlistInfo')
+  const search = info.getByRole('searchbox', { name: 'Search for Videos' })
+  await expect(titles(page)).toHaveText(customTitles)
+  await expect(search).toHaveCount(0)
+
+  await info.getByRole('button', { name: 'Sort By' }).click()
+  await page.getByRole('menuitemradio', { name: 'Title (A-Z)' }).click()
+  await expect(titles(page)).toHaveText(ascendingTitles)
+
+  await info.getByRole('button', { name: 'Search for Videos' }).click()
+  await expect(search).toBeFocused()
+  await search.fill('bravo')
+  await expect(titles(page)).toHaveText(['Bravo video'])
+
+  // The query survives the switch to the wide layout's field and back
+  await setWindowSize(app, page, { width: 1200, height: 800 }, 100)
+  await expect(page.locator('.sortSelect .select-text')).toHaveAttribute('data-value', 'video_title_ascending')
+  await expect(search).toHaveValue('bravo')
+  await setWindowSize(app, page, { width: 412, height: 800 }, 100)
+  await expect(search).toHaveValue('bravo')
+
+  // Closing right after typing must not let the pending query come back
+  await search.fill('charlie')
+  await search.press('Escape')
+  await expect(search).toHaveCount(0)
+  await expect(titles(page)).toHaveText(ascendingTitles)
+  await expect(info.getByRole('button', { name: 'Search for Videos' })).toBeFocused()
+})
 
 test('each playlist keeps its own sort order across restarts', async ({ app, page }) => {
   await openPlaylist(page, 'Sorted mix')

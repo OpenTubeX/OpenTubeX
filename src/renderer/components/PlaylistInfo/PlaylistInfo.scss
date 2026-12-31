@@ -51,6 +51,20 @@
   }
 }
 
+// The title wraps beside the buttons, unless they leave it almost no room.
+.playlistHeader .playlistTitle {
+  flex: 1 1 8rem;
+  margin-block: 0;
+}
+
+.playlistHeader {
+  margin-block-end: 4px;
+
+  &:has([type='search']) {
+    margin-block-end: 12px;
+  }
+}
+
 .playlistDescription {
   max-block-size: 20vb;
   overflow-y: auto;
@@ -261,6 +275,24 @@
 
   .inputElement {
     inline-size: 100%;
+  }
+}
+
+// The title starts beside its buttons, so what is below it does too.
+.top-bar.controlsCollapsed {
+  .playlistStats {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .playlistTitle,
+  .playlistDescription {
+    max-inline-size: none;
+    text-align: start;
+  }
+
+  .playlistTitle {
+    margin-block: 0;
   }
 }
 

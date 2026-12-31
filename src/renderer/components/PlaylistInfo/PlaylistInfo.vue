@@ -1,7 +1,7 @@
 <template>
   <div
     class="playlistInfo"
-    :class="{ [theme]: true }"
+    :class="{ [theme]: true, controlsCollapsed }"
   >
     <div
       v-if="!editMode"
@@ -159,8 +159,39 @@
       </div>
     </div>
     <template v-else>
+      <FtLibraryHeader
+        v-if="controlsCollapsed"
+        class="playlistHeader"
+        :search-label="t('User Playlists.SinglePlaylistView.Search for Videos')"
+        :query="query"
+        :maxlength="255"
+        :searchable="searchVideoModeAllowed"
+        :sortable="sortAllowed"
+        :sort-by="sortOrder"
+        :sort-names="sortNames"
+        :sort-values="sortValues"
+        @sort="emit('sort', $event)"
+        @input="updateQuery"
+      >
+        <template #title>
+          <h2
+            class="playlistTitle"
+            dir="auto"
+            tabindex="-1"
+          >
+            {{ title }}
+          </h2>
+        </template>
+        <template
+          v-if="$slots.filters"
+          #filters
+        >
+          <slot name="filters" />
+        </template>
+      </FtLibraryHeader>
       <div class="playlistStats">
         <h2
+          v-if="!controlsCollapsed"
           class="playlistTitle"
           dir="auto"
         >
@@ -431,7 +462,7 @@
       />
     </div>
     <div
-      v-if="searchVideoModeAllowed"
+      v-if="searchVideoModeAllowed && !controlsCollapsed"
       class="searchInputsRow"
     >
       <FtInput
@@ -444,7 +475,7 @@
         :show-action-button="false"
         :value="query"
         :maxlength="255"
-        @input="updateQueryDebounced"
+        @input="updateQuery"
       />
     </div>
   </div>
@@ -461,6 +492,7 @@ import { FtIcon } from '@opentubex/icons'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtInput from '../FtInput/FtInput.vue'
+import FtLibraryHeader from '../FtLibraryHeader.vue'
 import ExportTypePrompt from '../ExportTypePrompt/ExportTypePrompt.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
@@ -600,6 +632,23 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  // Shows search and sort as buttons beside the title, unless its form replaces it
+  collapseControls: {
+    type: Boolean,
+    required: true,
+  },
+  sortAllowed: {
+    type: Boolean,
+    required: true,
+  },
+  sortNames: {
+    type: Array,
+    required: true,
+  },
+  sortValues: {
+    type: Array,
+    required: true,
+  },
   isPlaylistBookmarked: {
     type: Boolean,
     required: true,
@@ -636,13 +685,14 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
+const emit = defineEmits(['enter-edit-mode', 'exit-edit-mode', 'search-video-query-change', 'sort', 'prompt-open', 'prompt-close', 'toggle-playlist-bookmark', 'preload-playlist', 'download-video-selection'])
 
 const { t, locale } = useI18n()
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
 const query = ref('')
 const editMode = ref(false)
+const controlsCollapsed = computed(() => props.collapseControls && !editMode.value)
 const showDeletePlaylistPrompt = ref(false)
 const showRemoveVideosOnWatchPrompt = ref(false)
 const showRemoveDuplicateVideosPrompt = ref(false)
@@ -1615,10 +1665,12 @@ function enableQuickBookmarkForThisPlaylist() {
   }
 }
 
-const updateQueryDebounced = debounce((newQuery) => {
+const emitQueryDebounced = debounce((newQuery) => emit('search-video-query-change', newQuery), 250)
+
+function updateQuery(newQuery) {
   query.value = newQuery
-  emit('search-video-query-change', newQuery)
-}, 250)
+  emitQueryDebounced(newQuery)
+}
 
 const searchInput = useTemplateRef('searchInput')
 

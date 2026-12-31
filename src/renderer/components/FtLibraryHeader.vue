@@ -3,7 +3,7 @@
     <div class="headingRow">
       <slot name="title" />
       <div
-        v-if="canSearch || $slots.filters"
+        v-if="canSearch || offersSort || $slots.filters"
         v-overlay-scrollbars
         class="libraryControls"
       >
@@ -20,7 +20,7 @@
         />
         <slot name="filters" />
         <div
-          v-if="count > 1"
+          v-if="offersSort"
           ref="sortControl"
           class="sortControl"
           @focusout="restoreSortFocus"
@@ -90,12 +90,15 @@ import FtSelect from './FtSelect/FtSelect.vue'
 import FtInput from './FtInput/FtInput.vue'
 
 const props = defineProps({
-  count: { type: Number, required: true },
+  // Search and sort are offered for more than one item
+  count: { type: Number, default: 0 },
   searchLabel: { type: String, required: true },
   query: { type: String, required: true },
   maxlength: { type: Number, default: null },
   // Offers search however few items there are, such as when it also adds them
   searchable: { type: Boolean, default: false },
+  // Offers sorting however few items there are
+  sortable: { type: Boolean, default: false },
   // More FtInput props, such as an action button for what search can't find
   searchInputProps: { type: Object, default: () => ({}) },
   sortBy: { type: String, required: true },
@@ -117,6 +120,7 @@ const searchButton = useTemplateRef('searchButton')
 const searchBar = useTemplateRef('searchBar')
 const expanded = defineModel('expanded', { type: Boolean, default: false })
 const offersSearch = computed(() => props.count > 1 || props.searchable)
+const offersSort = computed(() => props.count > 1 || props.sortable)
 // A restored search must remain visible and clearable even if the list shrinks.
 const canSearch = computed(() => offersSearch.value || expanded.value)
 watch(() => props.query, query => {
@@ -132,7 +136,7 @@ function closeSearch() {
   expanded.value = false
   if (props.query !== '') emit('input', '')
   const button = searchButton.value.$el
-  const target = offersSearch.value ? button : button.closest('.headingRow').querySelector('.pageTitle')
+  const target = offersSearch.value ? button : button.closest('.headingRow').querySelector('h2')
   target.focus({ preventScroll: true })
 }
 

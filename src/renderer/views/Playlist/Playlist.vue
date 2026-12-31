@@ -64,18 +64,39 @@
         :lists-season="listedSeason !== ''"
         :search-video-mode-allowed="shownVideoCount > 1 || playlistInVideoSearchMode"
         :search-query-text="searchQueryTextRequested"
+        :collapse-controls="stackedLayout"
+        :sort-allowed="sortShown || seasonSelectShown"
+        :sort-names="sortBySelectNames"
+        :sort-values="sortBySelectValues"
         :theme="pageLayout === 'list' ? 'base' : 'top-bar'"
         class="playlistInfo"
         @dragstart.prevent
         @enter-edit-mode="playlistInEditMode = true"
         @exit-edit-mode="playlistInEditMode = false"
         @search-video-query-change="handleVideoSearchQueryChange"
+        @sort="updatePlaylistSortOrder"
         @prompt-open="promptOpen = true"
         @prompt-close="promptOpen = false"
         @toggle-playlist-bookmark="togglePlaylistBookmark"
         @preload-playlist="preloadPlaylist"
         @download-video-selection="downloadVideoSelectionOpen = $event"
-      />
+      >
+        <template
+          v-if="seasonSelectShown"
+          #filters
+        >
+          <FtIconButton
+            class="seasonButton"
+            :title="selectedSeason === '' ? t('Playlist.Season') : seasonSelectNames[seasonSelectValues.indexOf(selectedSeason)]"
+            :icon="['fas', 'tv']"
+            :theme="selectedSeason === '' ? 'secondary' : 'primary'"
+            dropdown-portal
+            :dropdown-options="seasonOptions"
+            :mobile-actions="seasonMobileActions"
+            @click="changeSeason"
+          />
+        </template>
+      </PlaylistInfo>
     </div>
 
     <FtCard
@@ -101,10 +122,11 @@
         </button>
       </FtFlexBox>
       <div
-        v-if="seasonSelectShown || ((availablePlaylistItems.length > 0 || moreVideoDataAvailable) && (isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)))"
+        v-if="controlsCollapsed ? loadingPagesForSort : (sortShown || seasonSelectShown)"
         class="sortRow"
       >
         <FtSelect
+          v-if="!controlsCollapsed"
           class="sortSelect"
           :value="sortOrder"
           :select-names="sortBySelectNames"
@@ -114,14 +136,14 @@
           @change="updatePlaylistSortOrder"
         />
         <FtSelect
-          v-if="seasonSelectShown"
+          v-if="seasonSelectShown && !controlsCollapsed"
           class="seasonSelect"
           :value="selectedSeason"
           :select-names="seasonSelectNames"
           :select-values="seasonSelectValues"
           :placeholder="t('Playlist.Season')"
           :icon="['fas', 'tv']"
-          @change="replaceRouteParameter('season', $event)"
+          @change="changeSeason"
         />
         <div
           v-if="loadingPagesForSort"
@@ -291,6 +313,7 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
@@ -356,6 +379,8 @@ import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '..
 import { keepTabLoaded } from '../../tabs/TabResidency'
 import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { useTabToast } from '../../composables/useTabToast'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
 
@@ -601,6 +626,10 @@ const playlistViewType = computed(() => store.getters.getPlaylistViewType)
 // start on the first screen.
 const pageLayout = computed(() => store.getters.getTvLayout || compactLayout.value || playlistViewType.value === 'list' ? 'list' : 'grid')
 
+// Matches the media query in Playlist.scss that puts the playlist info above the videos
+const stackedLayout = usePhoneLayout('(max-width: 850px)')
+const controlsCollapsed = computed(() => stackedLayout.value && !playlistInEditMode.value)
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)
 
@@ -667,6 +696,13 @@ const seasonSelectShown = computed(() => showSeasons.value.length > 1)
 const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season => season.season)])
 
 const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
+
+/** @param {string} season */
+function changeSeason(season) {
+  replaceRouteParameter('season', season)
+}
+
+const { options: seasonOptions, mobileActions: seasonMobileActions } = useSortMenu(seasonSelectValues, seasonSelectNames, selectedSeason, changeSeason)
 
 const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
 
@@ -972,6 +1008,13 @@ const loadingPagesForDownload = computed(() =>
 
 watch([loadingPagesForSearch, loadingPagesForSort, loadingPagesForDownload, isLoadingMore, isLoading], () => {
   if ((loadingPagesForSearch.value || loadingPagesForSort.value || loadingPagesForDownload.value) && !isLoadingMore.value && !isLoading.value) getNextPage()
+})
+
+const sortShown = computed(() => {
+  if (availablePlaylistItems.value.length === 0 && !moreVideoDataAvailable.value) return false
+  return isUserPlaylistRequested.value
+    ? shownPlaylistItems.value.length > 1
+    : availablePlaylistItems.value.length > 1 || !isSortOrderCustom.value
 })
 
 const sortOrderIcon = computed(() => getIconForSortPreference(sortOrder.value))
