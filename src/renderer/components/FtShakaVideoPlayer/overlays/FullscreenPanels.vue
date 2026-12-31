@@ -91,6 +91,7 @@
           :current-chapter-index="currentChapterIndex"
           :fallback-thumbnail="thumbnail"
           :looped-chapter-index="loopedChapterIndex"
+          :hide-links="hideLinks"
           @copy-timestamp="copyChapterTimestamp"
           @loop-chapter="toggleChapterLoop"
           @timestamp-event="selectOverlayChapter"
@@ -202,6 +203,10 @@ const props = defineProps({
   thumbnail: {
     type: String,
     default: ''
+  },
+  hideLinks: {
+    type: Boolean,
+    default: false
   },
 })
 

@@ -1,15 +1,22 @@
 package org.opentubex.app.shell
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.putJsonArray
 import org.opentubex.app.BuildConfig
+import org.opentubex.app.LocalFiles
 import org.opentubex.app.MainActivity
 import org.opentubex.app.R
 import org.opentubex.app.core.Core
@@ -26,6 +33,8 @@ internal sealed interface Incoming {
     data class Link(val url: String) : Incoming
     data class Text(val text: String) : Incoming
     data class Shortcut(val id: String) : Incoming
+    /** A file of another app, which it lets this one read for as long as the activity exists. */
+    data class LocalFile(val context: Context, val uri: Uri) : Incoming
 }
 
 /** The name that shortcuts of the WebView interface carry their ID under. Pinned ones still do. */
@@ -62,7 +71,8 @@ internal object IncomingIntents {
             }
             // The media notification. The page that plays can be in another tab, also in an incognito one.
             PlaybackService.ACTION_SHOW_PLAYER -> null.also { WatchSessions.current?.let(WatchSessions::returnToPage) }
-            Intent.ACTION_VIEW -> intent.getStringExtra(SHORTCUT_EXTRA)?.let(Incoming::Shortcut) ?: intent.dataString?.let(Incoming::Link)
+            Intent.ACTION_VIEW -> intent.getStringExtra(SHORTCUT_EXTRA)?.let(Incoming::Shortcut)
+                ?: intent.takeIf { it.scheme != ContentResolver.SCHEME_CONTENT }?.dataString?.let(Incoming::Link)
             else -> null
         } ?: return
         enqueue(incoming)
@@ -84,11 +94,17 @@ internal object IncomingIntents {
                 is Incoming.Link -> Core.callRaw("shell.openAppLink", Core.json.encodeToJsonElement(UrlInput.serializer(), UrlInput(incoming.url)))
                 is Incoming.Shortcut -> Core.callRaw("shell.openShortcut", Core.json.encodeToJsonElement(IdInput.serializer(), IdInput(incoming.id)))
                 is Incoming.Text -> handleSharedText(incoming.text)
+                is Incoming.LocalFile -> openLocalFile(incoming)
             }
         } catch (error: CoreException) {
             ShellOverlays.toast(error.message.orEmpty(), "circle-exclamation")
         }
     }
+}
+
+private suspend fun openLocalFile(incoming: Incoming.LocalFile) {
+    val file = withContext(Dispatchers.IO) { LocalFiles.get(incoming.context).add(incoming.uri) }
+    Core.callRaw("localFiles.open", buildJsonObject { putJsonArray("files") { if (file != null) add(Core.json.parseToJsonElement(file.toString())) } })
 }
 
 /** The launcher's shortcuts, named in the language of the app. */

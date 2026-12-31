@@ -24,6 +24,9 @@ const UNPLAYABLE_MEDIA_EXTENSIONS = ['asf', 'avi', 'flv', 'm2ts', 'mpeg', 'mpg',
 
 export const LOCAL_MEDIA_EXTENSIONS = [...Object.keys(LOCAL_MEDIA_MIME_TYPES), ...UNPLAYABLE_MEDIA_EXTENSIONS]
 
+/** Subtitle files, which show with the media file that they lie beside or were opened with */
+export const LOCAL_SUBTITLE_EXTENSIONS = ['srt', 'vtt', 'ass', 'ssa']
+
 /** @param {string} name */
 function getExtension(name) {
   return /\.([^./\\]+)$/.exec(name)?.[1].toLowerCase() ?? ''
@@ -38,6 +41,27 @@ export function getLocalMediaMimeType(name) {
 /** @param {string} name */
 export function isLocalMediaFileName(name) {
   return LOCAL_MEDIA_EXTENSIONS.includes(getExtension(name))
+}
+
+/** @param {string} name */
+export function isLocalSubtitleFileName(name) {
+  return LOCAL_SUBTITLE_EXTENSIONS.includes(getExtension(name))
+}
+
+/**
+ * What a subtitle file adds to the name of its media file, such as `en.forced`
+ * for `Film.en.forced.srt` beside `Film.mkv`.
+ * @param {string} mediaName
+ * @param {string} subtitleName
+ * @returns {string | null} null for the subtitles of another file
+ */
+export function getSubtitleSuffix(mediaName, subtitleName) {
+  if (!isLocalSubtitleFileName(subtitleName)) return null
+  const media = mediaName.replace(/\.[^.]+$/, '').toLowerCase()
+  const subtitle = subtitleName.replace(/\.[^.]+$/, '')
+  const name = subtitle.slice(0, media.length).toLowerCase()
+  if (name !== media) return null
+  return subtitle.length === media.length ? '' : subtitle[media.length] === '.' ? subtitle.slice(media.length + 1) : null
 }
 
 /** @param {string} id */

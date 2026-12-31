@@ -1,9 +1,8 @@
 ---
 category: highlight
-platforms: [desktop, web]
 ---
 
-Play video and audio files from your device: open files or a whole folder, drop them onto the window, or use "Open with". Playback resumes where you left off, and nothing about the files enters your history or leaves the device.
+Play video and audio files from your device, with their covers, chapters and subtitles: open files or a whole folder, drop them onto the window, or use "Open with". Playback resumes where you left off, and nothing about the files enters your history or leaves the device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/014842e3-81e9-4181-b839-cf1df761ef4f">

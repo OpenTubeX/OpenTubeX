@@ -3449,6 +3449,7 @@ Downloads:
   Open Downloads: افتح التنزيلات
   No Downloads: لا التنزيلات بعد
   No Downloads Description: ستظهر هنا التنزيلات التي بدأتها.
+  Clean Up List: تنظيف القائمة
   Clear Failed Canceled Skipped And Missing: مسح الفشل والإلغاء والتخطي والمفقود
   Clear From List: مسح من القائمة
   Show in Folder: عرض في المجلد
@@ -4166,6 +4167,8 @@ Hashtag:
 Video Hidden From Lists: تم إخفاء الفيديو من البحث والتوصيات والاشتراكات
 Video Shown In Lists Again: عاد الفيديو للظهور في البحث والتوصيات والاشتراكات
 Local Files:
+  No Sound: 'يُشغَّل هذا الملف بدون صوت. تنسيق الصوت فيه غير مدعوم.'
+  No Picture: 'يُشغَّل هذا الملف بدون صورة. تنسيق الفيديو فيه غير مدعوم.'
   Open File: 'فتح ملف'
   Description: 'تبقى الملفات على هذا الجهاز ولا تظهر أبدًا في سجلك.'
   Choose Files: 'اختيار ملفات'

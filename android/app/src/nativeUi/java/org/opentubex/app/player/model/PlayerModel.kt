@@ -421,6 +421,9 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
 
     // Notes
 
+    /** Notes link to moments, also from other devices, while live streams move on and local files have no link. */
+    fun takesNotes(state: PlayerState) = Settings.get("enableTimestampNotes", false) && !state.isLive && !page.isLocalFile
+
     /** Names the video for the notes of the core. */
     internal fun noteVideo() = buildJsonObject {
         put("videoId", if (page.isExternal) "" else page.videoId)

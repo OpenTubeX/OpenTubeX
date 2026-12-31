@@ -3472,6 +3472,7 @@ Downloads:
   Open Downloads: 打开下载内容
   No Downloads: 暂无下载
   No Downloads Description: 已开始的下载会显示在这里。
+  Clean Up List: 清理列表
   Clear Failed Canceled Skipped And Missing: 清除失败、已取消、已跳过和缺失的项目
   Clear From List: 从列表中清除
   Show in Folder: 在文件夹中显示
@@ -4242,6 +4243,8 @@ Restart Confirmation:
 Video Hidden From Lists: 已在搜索、推荐和订阅中隐藏该视频
 Video Shown In Lists Again: 已在搜索、推荐和订阅中重新显示该视频
 Local Files:
+  No Sound: '此文件播放时没有声音。其音频格式不受支持。'
+  No Picture: '此文件播放时没有画面。其视频格式不受支持。'
   Open File: '打开文件'
   Description: '文件保留在此设备上，绝不会出现在您的历史记录中。'
   Choose Files: '选择文件'

@@ -51,6 +51,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
 
+        IOSLocalFilesPlugin.open(connectionOptions.urlContexts.map(\.url))
+
         if let shortcut = connectionOptions.shortcutItem { AppShortcutsPlugin.handleShortcutItem(shortcut) }
     }
 
@@ -62,6 +64,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        IOSLocalFilesPlugin.open(URLContexts.map(\.url))
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

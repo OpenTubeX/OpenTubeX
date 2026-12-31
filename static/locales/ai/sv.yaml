@@ -3474,6 +3474,7 @@ Downloads:
   Open Downloads: Öppna Nedladdningar
   No Downloads: Inga nedladdningar ännu
   No Downloads Description: Nedladdningar som du startar visas här.
+  Clean Up List: Rensa upp i listan
   Clear Failed Canceled Skipped And Missing: Rensa misslyckade, avbrutna, överhoppade och saknade
   Clear From List: Ta bort från listan
   Show in Folder: Visa i mapp
@@ -4243,6 +4244,8 @@ Restart Confirmation:
 Video Hidden From Lists: Videon döljs i sökningar, rekommendationer och prenumerationer
 Video Shown In Lists Again: Videon visas i sökningar, rekommendationer och prenumerationer igen
 Local Files:
+  No Sound: 'Den här filen spelas upp utan ljud. Ljudformatet stöds inte.'
+  No Picture: 'Den här filen spelas upp utan bild. Videoformatet stöds inte.'
   Open File: 'Öppna fil'
   Description: 'Filer stannar på den här enheten och visas aldrig i din historik.'
   Choose Files: 'Välj filer'

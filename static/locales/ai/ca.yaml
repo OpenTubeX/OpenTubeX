@@ -4153,6 +4153,7 @@ Downloads:
   Open Downloads: Obre les baixades
   No Downloads: Encara no hi ha baixades
   No Downloads Description: Les baixades que inicieu apareixeran aquí.
+  Clean Up List: Endreça la llista
   Clear Failed Canceled Skipped And Missing: Neteja les fallides, cancel·lades, omeses i absents
   Clear From List: Treu de la llista
   Show in Folder: Mostra a la carpeta
@@ -4865,6 +4866,8 @@ Restart Confirmation:
 Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
 Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions
 Local Files:
+  No Sound: 'Aquest fitxer es reprodueix sense so. El seu format d’àudio no és compatible.'
+  No Picture: 'Aquest fitxer es reprodueix sense imatge. El seu format de vídeo no és compatible.'
   Open File: 'Obre un fitxer'
   Description: 'Els fitxers es queden en aquest dispositiu i no apareixen mai a l’historial.'
   Choose Files: 'Tria fitxers'

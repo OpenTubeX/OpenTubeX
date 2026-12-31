@@ -3971,6 +3971,7 @@ Downloads:
   Open Downloads: Atverti atsisiuntimus
   No Downloads: Atsisiuntimų dar nėra
   No Downloads Description: Pradėti atsisiuntimai bus rodomi čia.
+  Clean Up List: Sutvarkyti sąrašą
   Clear Failed Canceled Skipped And Missing: Pašalinti nepavykusius, atšauktus, praleistus ir trūkstamus atsisiuntimus
   Clear From List: Pašalinti iš sąrašo
   Show in Folder: Rodyti aplanke
@@ -4726,6 +4727,8 @@ Restart Confirmation:
 Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
 Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose
 Local Files:
+  No Sound: 'Šis failas atkuriamas be garso. Jo garso formatas nepalaikomas.'
+  No Picture: 'Šis failas atkuriamas be vaizdo. Jo vaizdo formatas nepalaikomas.'
   Open File: 'Atidaryti failą'
   Description: 'Failai lieka šiame įrenginyje ir niekada nerodomi jūsų istorijoje.'
   Choose Files: 'Pasirinkti failus'

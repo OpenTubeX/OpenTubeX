@@ -79,3 +79,14 @@ test('files that the queue still names do not make room for a large folder', asy
   assert.equal((await restarted.get(added.id)).name, 'new.mp4')
   assert.equal(JSON.parse(await readFile(saved, 'utf8')).length, 1000)
 })
+
+test('a file comes with the subtitle files that are named after it', async t => {
+  const { open, create } = await setUp(t)
+  const files = open()
+  const [{ id }] = await files.add([await create('Part 1.mkv')])
+  for (const name of ['part 1.srt', 'Part 1.de.forced.ass', 'Part 1.5.txt', 'Part 10.srt', 'other.srt']) await create(name)
+  const { subtitles } = await files.get(id)
+  assert.deepEqual(subtitles.map(({ name }) => name).sort(), ['Part 1.de.forced.ass', 'part 1.srt'])
+  // They open by their IDs, like media
+  assert.match(await files.getPath(subtitles[0].id), /part 1\./i)
+})

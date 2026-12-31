@@ -78,6 +78,7 @@ internal object CoreHost {
         add(PoTokenPlugin::class.java)
         if (BuildConfig.BUNDLES_YT_DLP) add(YtDlpPlugin::class.java)
         add(AndroidStoragePlugin::class.java)
+        add(LocalFilesPlugin::class.java)
         add(LibraryDatabasePlugin::class.java)
         add(SubscriptionRefreshPlugin::class.java)
         add(BackgroundSyncPlugin::class.java)

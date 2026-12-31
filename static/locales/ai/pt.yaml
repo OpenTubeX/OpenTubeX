@@ -3475,6 +3475,7 @@ Downloads:
   Open Downloads: Abrir descargas
   No Downloads: Ainda não há descargas
   No Downloads Description: As descargas que iniciar aparecem aqui.
+  Clean Up List: Limpar a lista
   Clear Failed Canceled Skipped And Missing: Limpar falhadas, canceladas, ignoradas e em falta
   Clear From List: Remover da lista
   Show in Folder: Mostrar na pasta
@@ -4244,6 +4245,8 @@ Restart Confirmation:
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
 Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições
 Local Files:
+  No Sound: 'Este ficheiro é reproduzido sem som. O formato de áudio não é suportado.'
+  No Picture: 'Este ficheiro é reproduzido sem imagem. O formato de vídeo não é suportado.'
   Open File: 'Abrir ficheiro'
   Description: 'Os ficheiros ficam neste dispositivo e nunca aparecem no seu histórico.'
   Choose Files: 'Escolher ficheiros'

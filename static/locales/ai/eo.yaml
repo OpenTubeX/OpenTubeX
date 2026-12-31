@@ -3599,6 +3599,7 @@ Downloads:
   Open Downloads: Malfermi elŝutojn
   No Downloads: Ankoraŭ neniuj elŝutoj
   No Downloads Description: Elŝutoj, kiujn vi komencas, aperos ĉi tie.
+  Clean Up List: Purigi la liston
   Clear Failed Canceled Skipped And Missing: Viŝi malsukcesintajn, nuligitajn, saltitajn kaj mankantajn
   Clear From List: Viŝi el la listo
   Show in Folder: Montri en dosierujo
@@ -4242,6 +4243,8 @@ Restart Confirmation:
 Video Hidden From Lists: Videaĵo kaŝita el serĉo, rekomendoj kaj abonoj
 Video Shown In Lists Again: Videaĵo denove montrata en serĉo, rekomendoj kaj abonoj
 Local Files:
+  No Sound: 'Ĉi tiu dosiero ludiĝas sen sono. Ĝia sonformato ne estas subtenata.'
+  No Picture: 'Ĉi tiu dosiero ludiĝas sen bildo. Ĝia videoformato ne estas subtenata.'
   Open File: 'Malfermi dosieron'
   Description: 'Dosieroj restas en ĉi tiu aparato kaj neniam aperas en via historio.'
   Choose Files: 'Elekti dosierojn'

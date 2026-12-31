@@ -419,7 +419,7 @@ const actions = {
       // Positions a failed migration kept would otherwise return on the next
       // start. They belong to the shared history.
       if (scope === null) removeLegacyExternalMediaPositions(readLegacyExternalMediaPositions({}, null).keys)
-      await clearLocalFileRecords(scope, rootGetters.getWatchQueue)
+      await clearLocalFileRecords(scope, rootGetters.getWatchQueue, rootGetters.getTabs)
       if (scope !== getDataScope()) return true
       commit('setHistoryCacheSorted', [])
       commit('setHistoryCacheById', {})

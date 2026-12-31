@@ -3493,6 +3493,7 @@ Downloads:
   Open Downloads: Mở mục Tải xuống
   No Downloads: Chưa có lượt tải xuống
   No Downloads Description: Các lượt tải bạn bắt đầu sẽ xuất hiện ở đây.
+  Clean Up List: Dọn dẹp danh sách
   Clear Failed Canceled Skipped And Missing: Xóa mục lỗi, đã hủy, bị bỏ qua và bị thiếu
   Clear From List: Xóa khỏi danh sách
   Show in Folder: Hiện trong thư mục
@@ -4262,6 +4263,8 @@ Restart Confirmation:
 Video Hidden From Lists: Đã ẩn video khỏi tìm kiếm, đề xuất và mục đăng ký
 Video Shown In Lists Again: Video đã hiển thị lại trong tìm kiếm, đề xuất và mục đăng ký
 Local Files:
+  No Sound: 'Tệp này phát không có tiếng. Định dạng âm thanh của tệp không được hỗ trợ.'
+  No Picture: 'Tệp này phát không có hình. Định dạng video của tệp không được hỗ trợ.'
   Open File: 'Mở tệp'
   Description: 'Tệp ở lại trên thiết bị này và không bao giờ xuất hiện trong lịch sử của bạn.'
   Choose Files: 'Chọn các tệp'

@@ -3477,6 +3477,7 @@ Downloads:
   Open Downloads: Відкрити завантаження
   No Downloads: Завантажень ще немає
   No Downloads Description: Розпочаті завантаження з'являться тут.
+  Clean Up List: Прибрати зайве зі списку
   Clear Failed Canceled Skipped And Missing: Прибрати невдалі, скасовані, пропущені й відсутні
   Clear From List: Прибрати зі списку
   Show in Folder: Показати в папці
@@ -4246,6 +4247,8 @@ Restart Confirmation:
 Video Hidden From Lists: Відео приховано з пошуку, рекомендацій і підписок
 Video Shown In Lists Again: Відео знову показується в пошуку, рекомендаціях і підписках
 Local Files:
+  No Sound: 'Цей файл відтворюється без звуку. Його аудіоформат не підтримується.'
+  No Picture: 'Цей файл відтворюється без зображення. Його відеоформат не підтримується.'
   Open File: 'Відкрити файл'
   Description: 'Файли залишаються на цьому пристрої й ніколи не з’являються в історії.'
   Choose Files: 'Вибрати файли'

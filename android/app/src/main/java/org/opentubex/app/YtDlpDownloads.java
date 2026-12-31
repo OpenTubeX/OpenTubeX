@@ -823,35 +823,42 @@ final class YtDlpDownloads {
         return record.optBoolean("imported") ? asList(record.optString("destination"), record.optString("chatFile")) : List.of();
     }
 
-    /** Gives up the permissions for the added files that no record uses, once the saved list doesn't either. */
-    private void releaseImportedFiles(List<String> files) {
-        Set<String> paths = new HashSet<>(files);
-        for (JSONObject record : records.values()) importedFiles(record).forEach(paths::remove);
-        for (String path : paths) {
-            try { context.getContentResolver().releasePersistableUriPermission(Uri.parse(path), Intent.FLAG_GRANT_READ_URI_PERMISSION); }
-            catch (SecurityException ignored) { /* It was revoked already. */ }
+    /**
+     * Gives up the permissions for the files and folders of other apps that neither a record, once
+     * it is saved, nor {@link LocalFiles} uses. The app may write to its other folders.
+     */
+    synchronized void releaseUnused(Set<Uri> uris) {
+        Set<Uri> unused = new HashSet<>(uris);
+        for (JSONObject record : records.values()) {
+            if (unused.isEmpty()) return;
+            for (String file : importedFiles(record)) unused.remove(Uri.parse(file));
+            JSONArray destinations = record.optJSONArray("destinations");
+            for (int i = 0; destinations != null && i < destinations.length(); i++) {
+                Uri file = Uri.parse(destinations.optString(i));
+                if (DocumentsContract.isTreeUri(file)) unused.remove(folderOf(file));
+            }
         }
+        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
+            if (unused.contains(permission.getUri()) && !permission.isWritePermission()) LocalFiles.get(context).releaseAccess(permission.getUri());
+        }
+    }
+
+    private void releaseImportedFiles(List<String> files) {
+        Set<Uri> uris = new HashSet<>();
+        for (String file : files) uris.add(Uri.parse(file));
+        releaseUnused(uris);
     }
 
     private static Uri folderOf(Uri file) {
         return DocumentsContract.buildTreeDocumentUri(file.getAuthority(), DocumentsContract.getTreeDocumentId(file));
     }
 
-    /** Gives up the permissions for the folders of imported downloads that no record uses. The app may write to its other folders. */
     private void releaseImportedFolders() {
-        Set<Uri> used = new HashSet<>();
-        for (JSONObject record : records.values()) {
-            JSONArray destinations = record.optJSONArray("destinations");
-            for (int i = 0; destinations != null && i < destinations.length(); i++) {
-                Uri file = Uri.parse(destinations.optString(i));
-                if (DocumentsContract.isTreeUri(file)) used.add(folderOf(file));
-            }
-        }
+        Set<Uri> folders = new HashSet<>();
         for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
-            Uri folder = permission.getUri();
-            if (!DocumentsContract.isTreeUri(folder) || permission.isWritePermission() || used.contains(folder)) continue;
-            context.getContentResolver().releasePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (DocumentsContract.isTreeUri(permission.getUri())) folders.add(permission.getUri());
         }
+        releaseUnused(folders);
     }
 
     /**

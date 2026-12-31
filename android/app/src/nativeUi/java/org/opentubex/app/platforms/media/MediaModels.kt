@@ -40,7 +40,7 @@ internal data class MediaState(
 
 @Immutable
 @Serializable
-internal data class MediaLoading(val title: String, val origin: String? = null)
+internal data class MediaLoading(val origin: String? = null)
 
 @Immutable
 @Serializable
@@ -51,6 +51,7 @@ internal data class MediaError(
     val hint: String? = null,
     /** The labels of the buttons that load it again, null without one. */
     val retry: String? = null,
+    val chooseFile: String? = null,
     val retryWithCookies: String? = null,
 )
 

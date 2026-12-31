@@ -152,7 +152,7 @@ private fun PlayerArea(page: PageState, state: MediaState?, modifier: Modifier =
     val room = modifier.widthIn(max = Otx.window.height * 0.8f * VIDEO_RATIO).fillMaxWidth()
     val place = room.aspectRatio(VIDEO_RATIO)
     when {
-        state == null || state.loading != null -> LoadingBox(state?.loading, place)
+        state == null || state.loading != null -> LoadingBox(state?.loading?.origin, page.route.isLocalFile, place)
         state.upcoming != null -> UpcomingBox(state.upcoming, place)
         else -> MediaPlayer.content(page, WatchSessions.handle(page.tabId)?.let { room.playerSize(it) } ?: place)
     }

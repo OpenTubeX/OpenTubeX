@@ -60,6 +60,7 @@ import org.opentubex.app.shell.keys.rowArrows
 internal fun ChaptersPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val video = ui.video
     val chapters = video?.chapters ?: Chapters()
+    val isLocalFile = WatchSessions.handle(ui.tabId)?.model?.page?.isLocalFile == true
     Column(modifier) {
         PanelHeader(chapters.title.ifEmpty { t("Chapters.Chapters") }, if (place == PanelPlace.Dock) "player:chapters" else "list-ol", place, onClose, closeLabel = t("Chapters.Close Chapters"))
         chapters.note?.let {
@@ -108,7 +109,8 @@ internal fun ChaptersPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Unit, 
                                     iconSize = iconSizeFor(20.sp), tint = if (isLooped) (if (isDock) VIDEO_BLUE else Otx.colors.accent) else Color.Unspecified, selected = if (isLooped) true else null,
                                 )
                             }
-                            FtIconButton("share-nodes", t("Chapters.Copy Timestamp Link", "timestamp" to chapter.timestamp), {
+                            // Files of this device have no address to share.
+                            if (!isLocalFile) FtIconButton("share-nodes", t("Chapters.Copy Timestamp Link", "timestamp" to chapter.timestamp), {
                                 WatchSessions.handle(ui.tabId)?.model?.let { TimestampNotes.copyLink(it, chapter.startSeconds) }
                             }, Modifier.padding(end = 4.dp), iconSize = iconSizeFor(20.sp))
                         }

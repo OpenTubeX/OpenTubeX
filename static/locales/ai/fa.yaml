@@ -3580,6 +3580,7 @@ Downloads:
   Open Downloads: بازکردن بارگیری‌ها
   No Downloads: هنوز بارگیری‌ای نیست
   No Downloads Description: بارگیری‌هایی که آغاز کنید اینجا نمایش داده می‌شوند.
+  Clean Up List: پاک‌سازی فهرست
   Clear Failed Canceled Skipped And Missing: پاک‌کردن موارد ناموفق، لغوشده، ردشده و ناموجود
   Clear From List: حذف از فهرست
   Show in Folder: نمایش در پوشه
@@ -4337,6 +4338,8 @@ Restart Confirmation:
 Video Hidden From Lists: ویدیو از جستجو، پیشنهادها و اشتراک‌ها پنهان شد
 Video Shown In Lists Again: ویدیو دوباره در جستجو، پیشنهادها و اشتراک‌ها نمایش داده می‌شود
 Local Files:
+  No Sound: 'این فایل بدون صدا پخش می‌شود. قالب صوتی آن پشتیبانی نمی‌شود.'
+  No Picture: 'این فایل بدون تصویر پخش می‌شود. قالب ویدیویی آن پشتیبانی نمی‌شود.'
   Open File: 'باز کردن فایل'
   Description: 'فایل‌ها در همین دستگاه می‌مانند و هرگز در تاریخچهٔ شما نمایش داده نمی‌شوند.'
   Choose Files: 'انتخاب فایل‌ها'

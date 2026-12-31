@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import android.content.Context;
 import android.content.Intent;
@@ -176,6 +177,27 @@ public class ExternalMediaLinkTest {
         assertEquals(BuildConfig.BUNDLES_YT_DLP, matchesExternalMediaLink(context, new Intent(action)));
         assertEquals(BuildConfig.BUNDLES_YT_DLP, matchesExternalMediaLink(context,
             new Intent(action, Uri.parse("https://peertube.example/w/aaaaaaaaaaaaaaaaaaaaaa"))));
+    }
+
+    @Test public void opensMediaFilesOfOtherAppsButNotItsOwn() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Uri file = Uri.parse("content://com.android.providers.media.documents/document/1");
+        for (String type : new String[] {"video/mp4", "video/x-matroska", "audio/mpeg", "audio/ogg", "application/ogg"}) {
+            assertEquals(type, true, opens(context, new Intent(Intent.ACTION_VIEW).setDataAndType(file, type)));
+        }
+        assertEquals(false, opens(context, new Intent(Intent.ACTION_VIEW).setDataAndType(file, "text/plain")));
+        assertEquals(false, opens(context, new Intent(Intent.ACTION_VIEW).setDataAndType(file, "video/mp4").addCategory(Intent.CATEGORY_BROWSABLE)));
+        assertEquals(file, LocalFiles.getOpenedFile(context, new Intent(Intent.ACTION_VIEW, file)));
+
+        // Another app could otherwise have this one play, and keep, its private files
+        String own = "content://" + context.getPackageName() + ".fileprovider/cache/clip.mp4";
+        assertNull(LocalFiles.getOpenedFile(context, new Intent(Intent.ACTION_VIEW, Uri.parse(own))));
+        assertNull(LocalFiles.getOpenedFile(context, new Intent(Intent.ACTION_VIEW, Uri.parse(own.replace("://", "://0@")))));
+        assertNull(LocalFiles.getOpenedFile(context, new Intent(Intent.ACTION_VIEW, Uri.parse("file:///data/user/0/clip.mp4"))));
+    }
+
+    private static boolean opens(Context context, Intent intent) {
+        return matches(context, intent, "org.opentubex.app.MainActivity");
     }
 
     private static boolean matchesExternalMediaLink(Context context, String url) {

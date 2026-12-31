@@ -3529,6 +3529,7 @@ Downloads:
   Open Downloads: Downloads openen
   No Downloads: Nog geen downloads
   No Downloads Description: Downloads die je start verschijnen hier.
+  Clean Up List: Lijst opschonen
   Clear Failed Canceled Skipped And Missing: Mislukte, geannuleerde, overgeslagen en ontbrekende items wissen
   Clear From List: Uit lijst verwijderen
   Show in Folder: In map tonen
@@ -4290,6 +4291,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video verborgen in zoekresultaten, aanbevelingen en abonnementen
 Video Shown In Lists Again: Video weer zichtbaar in zoekresultaten, aanbevelingen en abonnementen
 Local Files:
+  No Sound: 'Dit bestand wordt zonder geluid afgespeeld. Het audioformaat wordt niet ondersteund.'
+  No Picture: 'Dit bestand wordt zonder beeld afgespeeld. Het videoformaat wordt niet ondersteund.'
   Open File: 'Bestand openen'
   Description: 'Bestanden blijven op dit apparaat en verschijnen nooit in je geschiedenis.'
   Choose Files: 'Bestanden kiezen'

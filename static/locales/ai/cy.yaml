@@ -3513,6 +3513,7 @@ Downloads:
   Open Downloads: Agor Lawrlwythiadau
   No Downloads: Dim lawrlwythiadau eto
   No Downloads Description: Bydd lawrlwythiadau rydych yn eu dechrau yn ymddangos yma.
+  Clean Up List: Tacluso’r rhestr
   Clear Failed Canceled Skipped And Missing: Clirio rhai sydd wedi methu, wedi'u canslo, wedi'u hepgor neu ar goll
   Clear From List: Clirio o'r rhestr
   Show in Folder: Dangos yn y ffolder
@@ -4282,6 +4283,8 @@ Restart Confirmation:
 Video Hidden From Lists: Fideo wedi’i guddio o chwiliadau, argymhellion a thanysgrifiadau
 Video Shown In Lists Again: Fideo i’w weld eto mewn chwiliadau, argymhellion a thanysgrifiadau
 Local Files:
+  No Sound: 'Mae’r ffeil hon yn chwarae heb sain. Nid yw ei fformat sain yn cael ei gefnogi.'
+  No Picture: 'Mae’r ffeil hon yn chwarae heb lun. Nid yw ei fformat fideo yn cael ei gefnogi.'
   Open File: 'Agor ffeil'
   Description: 'Mae ffeiliau’n aros ar y ddyfais hon ac nid ydynt byth yn ymddangos yn eich hanes.'
   Choose Files: 'Dewis ffeiliau'

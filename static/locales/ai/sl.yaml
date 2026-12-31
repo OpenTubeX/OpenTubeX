@@ -4068,6 +4068,7 @@ Downloads:
   Open Downloads: Odpri prenose
   No Downloads: Prenosov še ni
   No Downloads Description: Prenosi, ki jih začnete, bodo prikazani tukaj.
+  Clean Up List: Počisti seznam
   Clear Failed Canceled Skipped And Missing: Odstrani neuspele, preklicane, preskočene in manjkajoče prenose
   Clear From List: Odstrani s seznama
   Show in Folder: Prikaži v mapi
@@ -4801,6 +4802,8 @@ Restart Confirmation:
 Video Hidden From Lists: Videoposnetek je skrit iz iskanja, priporočil in naročnin
 Video Shown In Lists Again: Videoposnetek je znova prikazan v iskanju, priporočilih in naročninah
 Local Files:
+  No Sound: 'Ta datoteka se predvaja brez zvoka. Njena oblika zvoka ni podprta.'
+  No Picture: 'Ta datoteka se predvaja brez slike. Njena oblika videa ni podprta.'
   Open File: 'Odpri datoteko'
   Description: 'Datoteke ostanejo v tej napravi in se nikoli ne prikažejo v zgodovini.'
   Choose Files: 'Izberi datoteke'

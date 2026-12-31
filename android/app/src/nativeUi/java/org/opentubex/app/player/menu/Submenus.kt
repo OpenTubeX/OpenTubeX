@@ -250,7 +250,10 @@ private fun Captions(model: PlayerModel) {
 private fun CaptionActions(model: PlayerModel) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.captions.loadFile(context.contentResolver, uri, model.controls::closeMenu) }
-    CaptionAction("folder-open", t("Video.Player.Subtitle File.Load")) { picker.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "application/octet-stream", "text/*")) }
+    CaptionAction("folder-open", t("Video.Player.Subtitle File.Load")) {
+        // Android takes .ass files for sound
+        picker.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "application/octet-stream", "text/*", "audio/aac"))
+    }
     CaptionAction("clock", t("Video.Player.Caption Timing.Adjust Timing"), Modifier.menuStart("captionTiming")) { model.controls.openSubmenu("captionTiming") }
 }
 

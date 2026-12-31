@@ -236,8 +236,10 @@ object TabStore {
 
     /** Pages that no longer exist, or not in this build, lead to the landing page. */
     fun resolve(route: String): String {
-        val path = Route(route).path.trimEnd('/').ifEmpty { "/" }
-        if (path in REMOVED_PAGES || (!BuildConfig.BUNDLES_YT_DLP && path in YT_DLP_PAGES)) return landingPage
+        val page = Route(route)
+        val path = page.path.trimEnd('/').ifEmpty { "/" }
+        // Files of this device play without yt-dlp
+        if (path in REMOVED_PAGES || (!BuildConfig.BUNDLES_YT_DLP && path in YT_DLP_PAGES && !page.isLocalFile)) return landingPage
         return route
     }
 
@@ -521,12 +523,13 @@ object TabStore {
         val current = session?.takeIf { tabsEnabled } ?: return false
         if (synced.tabs.isEmpty()) return false
         val changedHere = readTabs != null && current.tabs.any { tab ->
-            !tab.isIncognito && readTabs.none { it.id == tab.id && it.url == syncUrl(tab.entry.route) }
+            tab.syncUrl != null && readTabs.none { it.id == tab.id && it.url == tab.syncUrl }
         }
+        val newIds = if (synced.sessionId == null || synced.sessionId == syncSessionId) emptyMap() else current.newIdsFor(synced)
         syncSessionId = synced.sessionId ?: syncSessionId
-        commit(current.applying(synced, readTabs))
+        commit(current.applying(synced, readTabs, newIds))
         // Tabs changed here are newer than the synced session.
-        updatedAt = synced.updatedAt?.takeUnless { changedHere } ?: System.currentTimeMillis()
+        updatedAt = synced.updatedAt?.takeUnless { changedHere || newIds.isNotEmpty() } ?: System.currentTimeMillis()
         datedTabs = undatedTabs()
         return true
     }

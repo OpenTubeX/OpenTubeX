@@ -1,5 +1,9 @@
 // @ts-check
-import { compareFileNames, isLocalMediaFileName, LOCAL_MEDIA_EXTENSIONS } from '../../localFiles.js'
+import { Capacitor } from '@capacitor/core'
+import { shallowRef } from 'vue'
+
+import { compareFileNames, isLocalMediaFileName, isLocalSubtitleFileName, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../../localFiles.js'
+import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
 
 /**
  * @typedef {object} LocalFile
@@ -7,20 +11,33 @@ import { compareFileNames, isLocalMediaFileName, LOCAL_MEDIA_EXTENSIONS } from '
  * @property {string} name
  * @property {number} size
  * @property {string} [folder] where in the opened folder it is
+ * @property {string | null} [type] the MIME type, for files whose name doesn't tell it
  *
- * @typedef {LocalFile & { url: string, release: () => void }} OpenLocalFile `release` ends the access to it
+ * @typedef {object} FileAccess
+ * @property {string} url
+ * @property {Blob} [blob] the file itself, where the page has it
+ * @property {{ id: string, name: string }[]} [subtitles] the subtitle files that belong to it
+ * @property {() => void} release ends the access to it
+ *
+ * @typedef {LocalFile & FileAccess} OpenLocalFile
  *
  * @typedef {object} LocalFilesPlatform
  * @property {boolean} opensFolders
  * @property {boolean} remembers whether files open again after a restart
  * @property {boolean} identifies whether a file that is opened again always has the same ID
  * @property {(options?: { folder?: boolean, multiple?: boolean }) => Promise<LocalFile[] | null>} choose null when the user canceled
- * @property {(dropped: DataTransfer) => Promise<LocalFile[]>} drop the files, and those in the folders, that the user dropped
+ * @property {(dropped: DataTransfer) => Promise<LocalFile[]>} [drop] the files, and those in the folders, that the user dropped
+ * @property {(open: (files: LocalFile[]) => void) => void} [onOpened] calls `open` with files that another app opens in this one
  * @property {(id: string) => Promise<OpenLocalFile | null>} open null when the file is gone
  * @property {(ids: string[], kept: string[]) => Promise<void>} remember saves which files these are, for after a restart, without giving up those in `kept` for them
  * @property {(ids: string[]) => Promise<void>} keepOnly forgets all other saved files
- * @property {() => Promise<string[]>} [readQueued] the files in the queues of all profiles, where this device's storage doesn't have them
+ * @property {() => Promise<string[]>} [readQueued] the files in the queues of all profiles and the tabs of all windows, where this page doesn't know them
  */
+
+const EXTENSIONS = [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS]
+
+/** @param {string} name */
+const isOpenable = name => isLocalMediaFileName(name) || isLocalSubtitleFileName(name)
 
 /** @returns {LocalFilesPlatform} */
 function createDesktopFiles() {
@@ -49,7 +66,7 @@ const MAX_VISITED_ENTRIES = 200_000
 const readEntry = (read, unreadable) => new Promise(read).catch(() => unreadable)
 
 /**
- * The media files that the user dropped, and those in the folders.
+ * The media and subtitle files that the user dropped, and those in the folders.
  * @param {(FileSystemEntry | null)[]} dropped
  */
 async function readDroppedEntries(dropped) {
@@ -68,7 +85,7 @@ async function readDroppedEntries(dropped) {
         visited += children.length
         entries.push(...children)
       }
-    } else if (isLocalMediaFileName(entry.name)) {
+    } else if (isOpenable(entry.name)) {
       /** @type {File | null} */
       const file = await readEntry((resolve, reject) => /** @type {FileSystemFileEntry} */ (entry).file(resolve, reject), null)
       if (file && files.push({ file, folder: entry.fullPath.slice(0, -entry.name.length) }) === MAX_FOLDER_FILES) break
@@ -87,7 +104,7 @@ function createBrowserFiles() {
   const held = new Map()
 
   /** @param {{ file: File, folder: string }[]} files */
-  const add = files => files.filter(({ file }) => isLocalMediaFileName(file.name)).map(({ file, folder }) => {
+  const add = files => files.filter(({ file }) => isOpenable(file.name)).map(({ file, folder }) => {
     const id = crypto.randomUUID()
     held.set(id, file)
     return { id, name: file.name, size: file.size, folder }
@@ -102,7 +119,7 @@ function createBrowserFiles() {
       input.type = 'file'
       input.multiple = multiple
       input.webkitdirectory = folder
-      input.accept = LOCAL_MEDIA_EXTENSIONS.map(extension => `.${extension}`).join(',')
+      input.accept = EXTENSIONS.map(extension => `.${extension}`).join(',')
       input.onchange = () => resolve(add(Array.from(input.files ?? [], file => ({
         file, folder: file.webkitRelativePath.slice(0, -file.name.length)
       }))))
@@ -115,15 +132,48 @@ function createBrowserFiles() {
       const file = held.get(id)
       if (!file) return null
       const url = URL.createObjectURL(file)
-      return { id, name: file.name, size: file.size, url, release: () => URL.revokeObjectURL(url) }
+      return { id, name: file.name, size: file.size, url, blob: file, release: () => URL.revokeObjectURL(url) }
     },
     remember: async () => {},
     keepOnly: async () => {},
   }
 }
 
+/**
+ * Files that the pickers of Android and iOS give access to.
+ * @returns {LocalFilesPlatform | null}
+ */
+function createMobileFiles() {
+  if (!Capacitor.isPluginAvailable('LocalFiles')) return null
+  const plugin = registerPluginOnce('LocalFiles')
+  return {
+    opensFolders: true,
+    remembers: true,
+    identifies: false,
+    choose: async options => (await plugin.choose({ ...options, extensions: EXTENSIONS })).files ?? null,
+    onOpened: open => plugin.addListener('opened', (/** @type {{ files: LocalFile[] }} */ { files }) => open(files)),
+    async open(id) {
+      const { file } = await plugin.open({ id })
+      if (!file) return null
+      const { uri, token, ...details } = file
+      // Only iOS ends the access to a file, which it gives a token for
+      return { ...details, url: Capacitor.convertFileSrc(uri), release: () => { if (token) plugin.release({ token }).catch(() => {}) } }
+    },
+    remember: (ids, kept) => plugin.remember({ ids, kept }),
+    keepOnly: ids => plugin.keepOnly({ ids }),
+  }
+}
+
 /** @type {LocalFilesPlatform | null} null where the app can't open files */
-export const localFiles = process.env.IS_ELECTRON ? createDesktopFiles() : process.env.IS_CAPACITOR ? null : createBrowserFiles()
+export const localFiles = process.env.IS_ELECTRON
+  ? createDesktopFiles()
+  : process.env.IS_CAPACITOR ? createMobileFiles() : createBrowserFiles()
+
+/** Whether the user can choose files. TVs can lack an app for it, though other apps can still open files in this one. */
+export const canChooseLocalFiles = shallowRef(localFiles !== null && !process.env.IS_CAPACITOR)
+if (process.env.IS_CAPACITOR && localFiles !== null) {
+  registerPluginOnce('LocalFiles').canChoose().then((/** @type {{ value: boolean }} */ { value }) => { canChooseLocalFiles.value = value }, () => {})
+}
 
 /**
  * In the order a file manager lists them, folder by folder.

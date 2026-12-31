@@ -14,6 +14,7 @@ import org.opentubex.app.BuildConfig
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.t
+import org.opentubex.app.shell.NoInput
 import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.RoutesInput
 import org.opentubex.app.shell.SettingsTarget
@@ -82,6 +83,7 @@ internal object Shortcuts {
         val isCovered = ShellOverlays.isModalOpen
         if (press.isFor("COPY_CURRENT_URL")) Core.launch("shell.copyTabLinks", RoutesInput(listOf(tab.entry.route)))
         else if (press.isFor("FIND_IN_PAGE")) { if (isCovered) FindInPage.sheetSearch?.invoke() else FindInPage.start() }
+        else if (press.isFor("OPEN_FILE")) Core.launch("shell.openFile", NoInput())
         else if (press.isFor("NAVIGATE_TO_DOWNLOADS")) { if (BuildConfig.BUNDLES_YT_DLP && Settings.get("enableDownloads", true)) SettingsWindow.open(SettingsTarget("downloads")) else return false }
         else if (press.isFor("NAVIGATE_TO_SETTINGS")) { if (SettingsWindow.isOpen) SettingsWindow.close() else SettingsWindow.open() }
         else if (FindInPage.isOpen && press.isFor("FIND_NEXT", "FIND_NEXT_ALT")) FindInPage.move(1)

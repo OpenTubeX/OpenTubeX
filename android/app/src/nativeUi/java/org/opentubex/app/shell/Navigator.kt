@@ -3,6 +3,9 @@ package org.opentubex.app.shell
 import androidx.compose.runtime.staticCompositionLocalOf
 import org.opentubex.app.items.ActiveTabNavigator
 
+/** Starts the address of a file of this device, which no other device can open. See src/localFiles.js. */
+const val LOCAL_FILE_PREFIX = "local:"
+
 /**
  * A page, as the route string of the Vue app (`/watch/ID?timestamp=5`), because
  * saved tabs, synced tabs, notifications and widgets hold those.
@@ -14,6 +17,9 @@ value class Route(val fullPath: String) {
     val query: Map<String, String>
         get() = fullPath.substringAfter('?', "").substringBefore('#').split('&').filter(String::isNotEmpty)
             .associate { android.net.Uri.decode(it.substringBefore('=')) to android.net.Uri.decode(it.substringAfter('=', "").replace("+", " ")) }
+
+    /** Whether the page plays a file of this device. */
+    val isLocalFile get() = path == "/external-media" && query["url"]?.startsWith(LOCAL_FILE_PREFIX) == true
 
     /** The same page with another value for a query parameter, or without it. */
     fun with(name: String, value: String?): Route {

@@ -3667,6 +3667,7 @@ Downloads:
   Open Downloads: ڈاؤن لوڈز کھولیں
   No Downloads: ابھی تک کوئی ڈاؤن لوڈ نہیں
   No Downloads Description: آپ کے شروع کردہ ڈاؤن لوڈز یہاں ظاہر ہوں گے۔
+  Clean Up List: فہرست صاف کریں
   Clear Failed Canceled Skipped And Missing: ناکام، منسوخ شدہ، چھوڑے گئے اور گمشدہ صاف کریں
   Clear From List: فہرست سے صاف کریں
   Show in Folder: فولڈر میں دکھائیں
@@ -4310,6 +4311,8 @@ Restart Confirmation:
 Video Hidden From Lists: ویڈیو تلاش، تجاویز اور سبسکرپشنز سے چھپا دی گئی
 Video Shown In Lists Again: ویڈیو دوبارہ تلاش، تجاویز اور سبسکرپشنز میں دکھائی جا رہی ہے
 Local Files:
+  No Sound: 'یہ فائل آواز کے بغیر چل رہی ہے۔ اس کا آڈیو فارمیٹ معاون نہیں ہے۔'
+  No Picture: 'یہ فائل تصویر کے بغیر چل رہی ہے۔ اس کا ویڈیو فارمیٹ معاون نہیں ہے۔'
   Open File: 'فائل کھولیں'
   Description: 'فائلیں اسی ڈیوائس پر رہتی ہیں اور آپ کی سرگزشت میں کبھی ظاہر نہیں ہوتیں۔'
   Choose Files: 'فائلیں منتخب کریں'

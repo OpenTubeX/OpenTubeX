@@ -8,7 +8,6 @@ import kotlinx.serialization.json.JsonObject
 import org.opentubex.app.CoreHostActivity
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
-import org.opentubex.app.core.Settings
 import org.opentubex.app.core.t
 import org.opentubex.app.items.Effects
 import org.opentubex.app.items.sheets.copyLink
@@ -24,7 +23,7 @@ internal object TimestampNotes {
     /** Pauses and asks for the text of a note. The video goes on once that is done. */
     fun write(model: PlayerModel) {
         val state = model.controller.state.value
-        if (state.isLive || state.key == null) return
+        if (!model.takesNotes(state) || state.key == null) return
         val seconds = floor(model.controller.position)
         // The player can move on to another video meanwhile.
         val video = model.noteVideo()
@@ -44,7 +43,7 @@ internal object TimestampNotes {
 
     fun addMarker(model: PlayerModel) {
         val state = model.controller.state.value
-        if (state.isLive || state.key == null || !Settings.get("enableTimestampNotes", false)) return
+        if (!model.takesNotes(state) || state.key == null) return
         Core.launch("notes.add", NoteInput(model.noteVideo(), floor(model.controller.position), "")) { Effects.report(it) }
     }
 

@@ -3925,6 +3925,7 @@ Downloads:
   Open Downloads: 다운로드 열기
   No Downloads: 아직 다운로드가 없습니다
   No Downloads Description: 시작한 다운로드가 여기에 표시됩니다.
+  Clean Up List: 목록 정리
   Clear Failed Canceled Skipped And Missing: 실패, 취소, 건너뜀 및 누락 항목 지우기
   Clear From List: 목록에서 지우기
   Show in Folder: 폴더에 표시
@@ -4680,6 +4681,8 @@ Restart Confirmation:
 Video Hidden From Lists: 검색, 추천 및 구독에서 동영상을 숨겼습니다
 Video Shown In Lists Again: 검색, 추천 및 구독에 동영상을 다시 표시합니다
 Local Files:
+  No Sound: '이 파일은 소리 없이 재생됩니다. 지원되지 않는 오디오 형식입니다.'
+  No Picture: '이 파일은 화면 없이 재생됩니다. 지원되지 않는 동영상 형식입니다.'
   Open File: '파일 열기'
   Description: '파일은 이 기기에만 남으며 기록에 절대 표시되지 않습니다.'
   Choose Files: '파일 선택'

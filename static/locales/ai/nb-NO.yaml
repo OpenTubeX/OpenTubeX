@@ -3479,6 +3479,7 @@ Downloads:
   Open Downloads: Åpne nedlastinger
   No Downloads: Ingen nedlastinger ennå
   No Downloads Description: Nedlastinger du starter, vises her.
+  Clean Up List: Rydd opp i listen
   Clear Failed Canceled Skipped And Missing: Fjern mislykkede, avbrutte og manglende nedlastinger samt nedlastinger som ble hoppet over
   Clear From List: Fjern fra listen
   Show in Folder: Vis i mappe
@@ -4248,6 +4249,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video skjult fra søk, anbefalinger og abonnementer
 Video Shown In Lists Again: Video vises igjen i søk, anbefalinger og abonnementer
 Local Files:
+  No Sound: 'Denne filen spilles av uten lyd. Lydformatet støttes ikke.'
+  No Picture: 'Denne filen spilles av uten bilde. Videoformatet støttes ikke.'
   Open File: 'Åpne fil'
   Description: 'Filer blir værende på denne enheten og vises aldri i historikken din.'
   Choose Files: 'Velg filer'

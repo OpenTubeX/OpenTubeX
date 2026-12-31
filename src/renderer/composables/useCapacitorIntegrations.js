@@ -29,6 +29,7 @@ import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
 import { initializeHapticFeedback } from '../helpers/mobileHaptics'
 import { openNotificationEntry, showInAppNotification } from '../helpers/notificationHistory'
+import { localFiles } from '../platform/localFiles'
 import { playbackScreenWake } from '../helpers/playbackScreenWake'
 import { requestSubscriptionFeedRefresh } from '../helpers/subscriptionFeedRefreshRequest'
 import { isSyncServerOidcCallbackUrl } from '../helpers/sync-server-oidc'
@@ -57,6 +58,7 @@ import { getLocalNotificationTarget, getNotificationOpenFeedItem, getNotificatio
  * @param {(href: string, options?: object) => Promise<void>} options.handleYoutubeLink
  * @param {(href: string) => void} options.handleExternalLink
  * @param {(url: string, doCreateNewTab?: boolean) => Promise<unknown>} options.openExternalMedia
+ * @param {(files: import('../platform/localFiles').LocalFile[]) => Promise<void>} options.openLocalFiles
  * @param {(text: string) => Promise<void>} options.handleSharedText
  * @param {() => void} options.handleAndroidBack
  * @param {() => object | null} options.getAndroidBackPreview
@@ -75,6 +77,7 @@ export function useCapacitorIntegrations({
   handleYoutubeLink,
   handleExternalLink,
   openExternalMedia,
+  openLocalFiles,
   handleSharedText,
   handleAndroidBack,
   getAndroidBackPreview,
@@ -126,7 +129,8 @@ export function useCapacitorIntegrations({
    */
   async function enableCapacitorIntegrations(startupTabsReady, getStartupHistoryReady) {
     const openUrl = async url => {
-      if (!url) return
+      // Files that another app opens come from the plugin that got access to them
+      if (!url || /^(?:content|file):/.test(url)) return
       await startupTabsReady
       // RSS feed items and live streams open their media page, like in the feeds
       const media = getNotificationOpenFeedItem(url) ?? getNotificationOpenLiveStream(url)
@@ -208,6 +212,9 @@ export function useCapacitorIntegrations({
       }
       return handleYoutubeLink(target, { doCreateNewTab })
     }
+    localFiles?.onOpened?.(files => {
+      startupTabsReady.then(() => openLocalFiles(files)).catch(error => console.error('Failed to open a file', error?.name))
+    })
     const isAndroidPlatform = Capacitor.getPlatform() === 'android'
     // Register independent Capacitor plugin listeners concurrently instead of
     // serializing each bridge round-trip before the first frame renders.

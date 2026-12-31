@@ -3490,6 +3490,7 @@ Downloads:
   Open Downloads: Opna niðurhal
   No Downloads: Engin niðurhöl enn
   No Downloads Description: Niðurhal sem þú byrjar á birtist hér.
+  Clean Up List: Taka til í listanum
   Clear Failed Canceled Skipped And Missing: Hreinsa misheppnuð niðurhöl, niðurhöl sem hætt var við eða var sleppt og skrár sem vantar
   Clear From List: Fjarlægja af lista
   Show in Folder: Sýna í möppu
@@ -4260,6 +4261,8 @@ Restart Confirmation:
 Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
 Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum
 Local Files:
+  No Sound: 'Þessi skrá spilast án hljóðs. Hljóðsnið hennar er ekki stutt.'
+  No Picture: 'Þessi skrá spilast án myndar. Myndbandssnið hennar er ekki stutt.'
   Open File: 'Opna skrá'
   Description: 'Skrár haldast á þessu tæki og birtast aldrei í ferlinum þínum.'
   Choose Files: 'Velja skrár'

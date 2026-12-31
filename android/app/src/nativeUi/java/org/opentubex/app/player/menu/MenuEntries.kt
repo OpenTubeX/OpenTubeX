@@ -126,8 +126,8 @@ private fun entry(id: String, model: PlayerModel, state: PlayerState, actions: P
         "loop" -> if (state.isLive) null else toggle(if (state.isLooping || state.abRange.isEnabled) "player:loopOn" else "player:loopOff", t("Settings.Interface Customizer.Loop"), state.isLooping || state.abRange.isEnabled) { model.controller.toggleLoop() }
         "abRepeat" -> if (state.isLive || Settings.get("disableAbRepeat", false)) null else abRepeat(id, model, state)
         "screenshot" -> if (!Settings.get("enableScreenshot", false) || isAudioOnly) null else MenuItem(id, "player:screenshot", t("Video.Player.Take Screenshot"), staysOpen = true) { actions.takeScreenshot() }
-        "timestampNote" -> if (state.isLive || !Settings.get("enableTimestampNotes", false)) null else MenuItem(id, "player:timestampNote", t("Video.Player.Timestamp Notes.Take Note"), staysOpen = true) { actions.takeNote() }
-        "timestampMarker" -> if (state.isLive || !Settings.get("enableTimestampNotes", false)) null else MenuItem(id, "player:timestampMarker", t("Video.Player.Timestamp Notes.Add Marker"), staysOpen = true) { actions.addMarker() }
+        "timestampNote" -> if (!model.takesNotes(state)) null else MenuItem(id, "player:timestampNote", t("Video.Player.Timestamp Notes.Take Note"), staysOpen = true) { actions.takeNote() }
+        "timestampMarker" -> if (!model.takesNotes(state)) null else MenuItem(id, "player:timestampMarker", t("Video.Player.Timestamp Notes.Add Marker"), staysOpen = true) { actions.addMarker() }
         "lockControls" -> if (model.isShorts || !isFullscreen) null else MenuItem(id, "lock", t("Video.Player.Lock Controls.Lock Controls")) { actions.lockControls() }
         "rotateScreen" -> if (!Settings.get("showRotateScreenButton", false) || !isFullscreen || model.isShorts) null
         else MenuItem(id, "screen-rotation", t(if (PlayerStage.isPortrait) "Video.Player.Rotate to Landscape" else "Video.Player.Rotate Screen")) { PlayerStage.fullscreen.rotate(!PlayerStage.isPortrait) }

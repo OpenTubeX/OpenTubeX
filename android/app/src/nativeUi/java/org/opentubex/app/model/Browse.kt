@@ -240,7 +240,7 @@ data class FailedSource(
 
 @Immutable
 @Serializable
-data class LinkAction(val id: String, val label: String, val icon: String? = null)
+data class LinkAction(val id: String, val label: String, val icon: String? = null, val detail: String? = null)
 
 /** The slice `search.filters`. */
 @Immutable

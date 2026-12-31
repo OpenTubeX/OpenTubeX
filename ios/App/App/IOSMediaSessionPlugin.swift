@@ -145,7 +145,13 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.artworkTask?.cancel()
                 self.artworkURL = artwork
                 center.nowPlayingInfo?.removeValue(forKey: MPMediaItemPropertyArtwork)
-                if let url = URL(string: artwork), url.scheme == "https" {
+                let coverPrefix = "data:image/jpeg;base64,"
+                if artwork.hasPrefix(coverPrefix) {
+                    // The cover of a local file comes in its address
+                    if let data = Data(base64Encoded: String(artwork.dropFirst(coverPrefix.count))), let image = UIImage(data: data) {
+                        center.nowPlayingInfo?[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+                    }
+                } else if let url = URL(string: artwork), url.scheme == "https" {
                     // DNS can block, and an obsolete lookup must not delay newer artwork.
                     DispatchQueue.global(qos: .utility).async {
                         guard isPublicArtworkURL(url) else { return }

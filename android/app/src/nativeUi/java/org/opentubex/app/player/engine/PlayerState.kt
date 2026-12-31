@@ -136,7 +136,7 @@ sealed interface PlayerEvent {
     val key: String
 
     /** The video has loaded, and its duration and tracks are known. */
-    data class Loaded(override val key: String, val durationSeconds: Double?) : PlayerEvent
+    data class Loaded(override val key: String, val durationSeconds: Double?, /** `sound` or `picture` when the device has no decoder for it. */ val undecodedTrack: String?) : PlayerEvent
     /** The video ended by itself. After the sleep timer, nothing else may start. */
     data class Ended(override val key: String, val bySleepTimer: Boolean) : PlayerEvent
     /** The video or its A-B range started again. */

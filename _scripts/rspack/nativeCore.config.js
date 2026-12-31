@@ -53,6 +53,7 @@ config.plugins.push(
   new rspack.NormalModuleReplacementPlugin(/[\\/](CapacitorTabService|TabNavigationService|TabMediaCoordinator)(\.js)?$/, resource => replaceWith(resource, 'tabs')),
   new rspack.NormalModuleReplacementPlugin(/[\\/]platform[\\/](externalLinks|share)(\.js)?$/, resource => replaceWith(resource, 'platform')),
   // The native player loads media itself, also what plays next.
+  new rspack.NormalModuleReplacementPlugin(/[\\/]localFileProbe(\.js)?$/, resource => replaceWith(resource, 'media')),
   new rspack.NormalModuleReplacementPlugin(/[\\/]mediaPrefixCache(\.js)?$/, resource => replaceWith(resource, 'watch')),
   new rspack.NormalModuleReplacementPlugin(/(?:composables|^\.)[\\/](?:usePhoneLayout|useScrollClamp|useWatchPageColumns)(\.js)?$/, resource => replaceWith(resource, 'composables')),
   new rspack.NormalModuleReplacementPlugin(/^shaka-player$/, path.join(__dirname, '../../src/nativeCore/stubs/shaka-player.js')),

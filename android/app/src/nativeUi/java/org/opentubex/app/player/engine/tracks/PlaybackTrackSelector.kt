@@ -3,6 +3,7 @@ package org.opentubex.app.player.engine.tracks
 import android.util.Pair
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Timeline
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.util.UnstableApi
@@ -39,7 +40,7 @@ class TrackPolicy {
 }
 
 /** Captions that are part of the stream, such as those of HLS playlists. */
-data class TextStream(val id: String, val label: String?, val language: String?)
+data class TextStream(val id: String, val label: String?, val language: String?, val isMatroska: Boolean)
 
 /** Selects tracks by the rules of the shared code instead of Media3's own. */
 @OptIn(UnstableApi::class)
@@ -113,9 +114,10 @@ internal class PlaybackTrackSelector : MappingTrackSelector() {
     private inline fun selectText(groups: List<TrackGroup>, policy: TrackPolicy, report: (List<TextStream>) -> Unit): ExoTrackSelection? {
         var selection: ExoTrackSelection? = null
         val streams = groups.flatMapIndexed { groupIndex, group ->
-            (0 until group.length).map { index ->
+            // The interface draws the captions, which it can't with those that are pictures
+            (0 until group.length).filter { index -> group.getFormat(index).let { it.sampleMimeType !in PICTURE_CAPTIONS && it.codecs !in PICTURE_CAPTIONS } }.map { index ->
                 val format = group.getFormat(index)
-                TextStream(format.id ?: "$groupIndex-$index", format.label, format.language).also {
+                TextStream(format.id ?: "$groupIndex-$index", format.label, format.language, format.containerMimeType in MATROSKA).also {
                     if (it.id == policy.textId) selection = FixedTrackSelection(group, index)
                 }
             }
@@ -124,3 +126,6 @@ internal class PlaybackTrackSelector : MappingTrackSelector() {
         return selection
     }
 }
+
+private val PICTURE_CAPTIONS = setOf(MimeTypes.APPLICATION_PGS, MimeTypes.APPLICATION_VOBSUB, MimeTypes.APPLICATION_DVBSUBS)
+private val MATROSKA = setOf(MimeTypes.VIDEO_MATROSKA, MimeTypes.VIDEO_WEBM)

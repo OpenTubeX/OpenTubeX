@@ -63,6 +63,10 @@ const AREAS = {
   follow: subscriptions,
   hashtag: browsePages,
   home: browsePages,
+  localFiles: async () => {
+    const { localFilesApi, localFileSlices } = await import('./api/localFiles.js')
+    return { api: localFilesApi, slices: localFileSlices }
+  },
   media: mediaPage,
   notes: async () => {
     const { notesApi, notesSlices } = await import('./api/notes.js')

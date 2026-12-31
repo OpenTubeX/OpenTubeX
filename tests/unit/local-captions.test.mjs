@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createLocalCaption, decodeLocalCaption, normalizeLocalCaptionText } from '../../src/renderer/helpers/player/localCaptions.js'
+import { createLocalCaption, decodeLocalCaption, normalizeLocalCaptionText, toWebVtt } from '../../src/renderer/helpers/player/localCaptions.js'
 
 const srt = '1\n00:00:01,000 --> 00:00:02,000\nÜbersetzung & mehr\n'
 
@@ -41,8 +41,8 @@ test('converts SRT timing and separators that Shaka cannot parse', () => {
   assert.equal(normalizeLocalCaptionText('movie.vtt', vtt), vtt)
 })
 
-test('rejects files that are not SRT or WebVTT subtitles', () => {
-  for (const fileName of ['movie.ass', 'movie.txt', 'srt', 'movie.srt.zip']) {
+test('rejects files that are not subtitles as text', () => {
+  for (const fileName of ['movie.sub', 'movie.txt', 'srt', 'movie.srt.zip']) {
     assert.equal(createLocalCaption(fileName, srt, []), null, fileName)
   }
 })
@@ -50,4 +50,34 @@ test('rejects files that are not SRT or WebVTT subtitles', () => {
 test('gives a file loaded again a distinct label', () => {
   assert.equal(createLocalCaption('movie.srt', srt, ['English', 'movie.srt']).label, 'movie.srt (2)')
   assert.equal(createLocalCaption('movie.srt', srt, ['movie.srt', 'movie.srt (2)']).label, 'movie.srt (3)')
+})
+
+test('converts SRT with its tags and coordinates to WebVTT', () => {
+  assert.equal(
+    toWebVtt('film.srt', '\uFEFF1\r\n0:00:01,5 --> 00:00:02,500 X1:10 X2:20\r\n{\\an8}<font color="red"><I>Tom</I> & 1 < 2 &amp; &lt;b&gt; &#39;</font>\r\nTom --> Ann and Bob at 1:23.4\r\n'),
+    'WEBVTT\n\n1\n00:00:01.500 --> 00:00:02.500\n<i>Tom</i> &amp; 1 &lt; 2 &amp; &lt;b&gt; &#39;\nTom --&gt; Ann and Bob at 1:23.4\n'
+  )
+})
+
+test('converts SRT times without hours', () => {
+  assert.equal(toWebVtt('film.srt', '1\n00:01.500 --> 1:03,5\nHello\n'), 'WEBVTT\n\n1\n00:00:01.500 --> 00:01:03.500\nHello\n')
+})
+
+test('converts the text of SubStation Alpha to WebVTT, in the order it shows', () => {
+  const ass = `[V4+ Styles]
+Format: Name, Fontname
+Style: Default,Arial
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:01:02.50,0:01:04.00,Default,,0,0,0,,{\\an8\\i1}Yes, {\\i0}really\\N1 < 2
+Comment: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,Not shown
+Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\p1}m 0 0 l 100 0{\\p0}
+Dialogue: 0,0:00:02.00,0:00:03.00,Default,,0,0,0,,{\\pos(1,2)\\p1}m 0 0{\\p0}Beside a {\\p2}m 1 1{\\b1}2 2{\\p0}drawing
+Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,First\\hline
+`
+  assert.equal(
+    toWebVtt('film.ass', ass.replaceAll('\n', '\r\n')),
+    'WEBVTT\n\n00:00:02.000 --> 00:00:03.000\nBeside a drawing\n\n00:00:03.000 --> 00:00:04.000\nFirst\u00A0line\n\n00:01:02.500 --> 00:01:04.000\nYes, really\n1 &lt; 2\n\n'
+  )
 })

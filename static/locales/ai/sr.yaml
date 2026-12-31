@@ -3558,6 +3558,7 @@ Downloads:
   Open Downloads: Отвори преузимања
   No Downloads: Још нема преузимања
   No Downloads Description: Преузимања која покренете појавиће се овде.
+  Clean Up List: Среди листу
   Clear Failed Canceled Skipped And Missing: Уклони неуспела, отказана, прескочена и недоступна
   Clear From List: Уклони са листе
   Show in Folder: Прикажи у фасцикли
@@ -4329,6 +4330,8 @@ Restart Confirmation:
 Video Hidden From Lists: Видео снимак је сакривен из претраге, препорука и претплата
 Video Shown In Lists Again: Видео снимак се поново приказује у претрази, препорукама и претплатама
 Local Files:
+  No Sound: 'Ова датотека се репродукује без звука. Њен аудио формат није подржан.'
+  No Picture: 'Ова датотека се репродукује без слике. Њен видео формат није подржан.'
   Open File: 'Отвори датотеку'
   Description: 'Датотеке остају на овом уређају и никада се не појављују у историји.'
   Choose Files: 'Изабери датотеке'

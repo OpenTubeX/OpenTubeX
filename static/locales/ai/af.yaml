@@ -3801,6 +3801,7 @@ Downloads:
   Open Downloads: Maak aflaaie oop
   No Downloads: Nog geen aflaaie nie
   No Downloads Description: Aflaaie wat u begin, sal hier verskyn.
+  Clean Up List: Ruim lys op
   Clear Failed Canceled Skipped And Missing: Wis mislukte, gekanselleerde, oorgeslane en ontbrekende
   Clear From List: Verwyder uit lys
   Show in Folder: Wys in vouer
@@ -4444,6 +4445,8 @@ Restart Confirmation:
 Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
 Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge
 Local Files:
+  No Sound: 'Hierdie lêer speel sonder klank. Die oudioformaat word nie ondersteun nie.'
+  No Picture: 'Hierdie lêer speel sonder beeld. Die videoformaat word nie ondersteun nie.'
   Open File: 'Maak lêer oop'
   Description: 'Lêers bly op hierdie toestel en verskyn nooit in jou geskiedenis nie.'
   Choose Files: 'Kies lêers'

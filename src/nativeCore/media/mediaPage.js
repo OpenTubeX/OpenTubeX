@@ -113,11 +113,13 @@ export function createMediaPage(host, onPage) {
         handleError(error) {
           if (!ads?.handleLoadError(error)) page.playerErrorHandler(error)
         },
-        handleLoaded() {
+        /** @param {{ undecodedTrack: 'sound' | 'picture' | null }} loaded */
+        handleLoaded({ undecodedTrack }) {
           ads?.handleLoaded()
           // Streams that cannot be rewound play at normal speed.
           page.playbackRateControlsShown ??= !page.source.isLive || Boolean(page.source.twitchLiveRecording)
           page.handleMediaLoaded()
+          page.noticeUndecodedTrack(undecodedTrack)
         },
       }
       return bindings

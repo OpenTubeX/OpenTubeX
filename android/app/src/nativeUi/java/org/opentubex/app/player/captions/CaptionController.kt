@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.util.UnstableApi
 import java.io.IOException
 import java.nio.charset.CodingErrorAction
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,12 +24,14 @@ import kotlinx.serialization.Serializable
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.Settings
+import org.opentubex.app.core.Translations
 import org.opentubex.app.core.t
 import org.opentubex.app.player.engine.PlayerController
 import org.opentubex.app.player.engine.PlayerState
 import org.opentubex.app.player.engine.sabr.CaptionCue
 import org.opentubex.app.player.engine.sabr.SabrFormatId
 import org.opentubex.app.player.engine.source.SabrManifest
+import org.opentubex.app.player.engine.tracks.TextStream
 import org.opentubex.app.player.model.CaptionTrack
 import org.opentubex.app.player.model.MediaExtras
 import org.opentubex.app.shell.Toast
@@ -137,7 +140,9 @@ class CaptionController internal constructor(
             liveFormats = manifest?.let { runCatching { SabrManifest.parse(it).liveCaptions }.getOrNull() }.orEmpty()
         }
         val live = liveFormats.map { CaptionChoice(it.label ?: it.language.orEmpty(), it.language.orEmpty(), streamId = "sabr-${it.id}", sabrFormat = it.id) }
-        val next = live + state.textTracks.map { CaptionChoice(it.label ?: it.language ?: it.id, it.language.orEmpty(), streamId = it.id) }
+        // The page reads the captions in local files itself, also for the transcript, unless it can't
+        val streams = if (media.captions.any(CaptionTrack::isEmbedded)) state.textTracks.filterNot(TextStream::isMatroska) else state.textTracks
+        val next = live + streams.map { CaptionChoice(it.label ?: it.language?.let(::languageName) ?: it.id, it.language.orEmpty(), streamId = it.id) }
         if (next.size == stream.size && next.zip(stream).all { (a, b) -> a.isSame(b) }) return
         stream = next
         listChoices()
@@ -351,3 +356,5 @@ internal fun androidx.media3.common.text.CueGroup.toCues(): List<Cue> = cues.map
         vertical = if (hasLine && !endsAtLine) Cue.Vertical.Top else Cue.Vertical.Bottom,
     )
 }
+
+private fun languageName(tag: String): String = Locale.forLanguageTag(Translations.catalog.locale).let { Locale.forLanguageTag(tag).getDisplayName(it) }

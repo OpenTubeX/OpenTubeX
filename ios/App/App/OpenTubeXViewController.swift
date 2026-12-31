@@ -34,6 +34,7 @@ class OpenTubeXViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SabrHttpPlugin())
         bridge?.registerPluginInstance(IOSHttpPlugin())
         bridge?.registerPluginInstance(IOSStoragePlugin())
+        bridge?.registerPluginInstance(IOSLocalFilesPlugin())
         bridge?.registerPluginInstance(SecretStoragePlugin())
         bridge?.registerPluginInstance(LibraryDatabasePlugin())
         bridge?.registerPluginInstance(IOSYtDlpPlugin())

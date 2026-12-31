@@ -88,7 +88,11 @@ async function readLibraryStart(profile) {
   const showTutorial = await initializeTutorial(hasInstallation, lastUsedVersion, tutorialState.tutorialAudience)
   if (hasInstallation !== null || lastUsedVersion !== null) setLastUsedVersion(version, tutorialState.lastUsedVersion)
 
-  store.watch(() => store.getters.getActiveDataScope, () => store.dispatch('loadDataScope'))
+  store.watch(() => store.getters.getActiveDataScope, () => {
+    // It lists the files of the previous profile
+    store.commit('setShowOpenFilePrompt', false)
+    store.dispatch('loadDataScope')
+  })
   watchSettings()
   return { locale: currentLocale(), settings: snapshot(), showTutorial, version }
 }

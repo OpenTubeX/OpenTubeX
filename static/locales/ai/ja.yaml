@@ -3473,6 +3473,7 @@ Downloads:
   Open Downloads: ダウンロードを開く
   No Downloads: ダウンロードはまだありません
   No Downloads Description: 開始したダウンロードがここに表示されます。
+  Clean Up List: 一覧を整理
   Clear Failed Canceled Skipped And Missing: 失敗、キャンセル、スキップ、不明の項目を消去
   Clear From List: 一覧から消去
   Show in Folder: フォルダーで表示
@@ -4243,6 +4244,8 @@ Restart Confirmation:
 Video Hidden From Lists: 動画を検索、おすすめ、登録チャンネルに表示しないようにしました
 Video Shown In Lists Again: 動画を検索、おすすめ、登録チャンネルに再び表示するようにしました
 Local Files:
+  No Sound: 'このファイルは音声なしで再生されます。音声形式に対応していません。'
+  No Picture: 'このファイルは映像なしで再生されます。動画形式に対応していません。'
   Open File: 'ファイルを開く'
   Description: 'ファイルはこのデバイスに残り、履歴に表示されることはありません。'
   Choose Files: 'ファイルを選択'

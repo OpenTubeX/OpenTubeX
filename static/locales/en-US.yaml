@@ -4795,6 +4795,8 @@ CommandPalette:
     Active Profile: This is the active profile
     Video: Open a video first
 Local Files:
+  No Sound: 'This file plays without sound. Its audio format isn’t supported.'
+  No Picture: 'This file plays without a picture. Its video format isn’t supported.'
   Open File: 'Open file'
   Description: 'Files stay on this device and never appear in your history.'
   Choose Files: 'Choose files'
@@ -4836,6 +4838,7 @@ Downloads:
   Open Downloads: Open Downloads
   No Downloads: No downloads yet
   No Downloads Description: Downloads you start will appear here.
+  Clean Up List: Clean up list
   Clear Failed Canceled Skipped And Missing: Clear failed, canceled, skipped, and missing
   Clear From List: Clear From List
   Show in Folder: Show in Folder

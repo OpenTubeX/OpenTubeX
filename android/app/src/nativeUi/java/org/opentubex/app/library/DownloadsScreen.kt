@@ -81,6 +81,8 @@ import org.opentubex.app.model.SwipeAction
 import org.opentubex.app.settings.LocalPageInsets
 import org.opentubex.app.shell.LocalOverlays
 import org.opentubex.app.shell.MenuEntry
+import org.opentubex.app.shell.NoInput
+import org.opentubex.app.shell.rememberSlice
 
 @Serializable
 private data class FilterDownloads(val page: String, val query: String? = null, val format: String? = null, val period: String? = null, val sort: String? = null)
@@ -99,6 +101,9 @@ private data class RowAction(val id: Long, val action: String)
 
 private const val CORE_PAGE = "downloads-window"
 
+/** The bulk actions that wide windows show as buttons instead of in the menu. */
+private val QUEUE_ACTIONS = setOf("pause-all", "resume-all")
+
 /** All downloads by what they do. It fills the settings window, which has no page of a tab. */
 @Composable
 internal fun DownloadsScreen() {
@@ -112,7 +117,10 @@ internal fun DownloadsScreen() {
         if (state.isEmpty) {
             if (state.refreshing) return@ItemGrid item("loading") { Box(Modifier.fillMaxWidth().padding(60.dp), Alignment.Center) { FtLoader() } }
             return@ItemGrid item("empty") {
-                FtStatusMessage(t("Downloads.No Downloads"), Modifier, "download", t("Downloads.No Downloads Description"), actions = if (!state.enabled) null else ({ AddButtons() }))
+                FtStatusMessage(t("Downloads.No Downloads"), Modifier, "download", t("Downloads.No Downloads Description"), actions = {
+                    if (state.enabled) AddButton()
+                    if (rememberSlice("shell.canOpenFiles", false)) OpenFileButton()
+                })
             }
         }
         val width = metrics.width
@@ -146,19 +154,26 @@ internal fun DownloadsScreen() {
 }
 
 @Composable
-private fun AddButtons() {
-    FtButton(t("Downloads.Add Download"), { showAddDownload() }, icon = "plus", tone = Tone.Primary)
-}
+private fun AddButton() = FtButton(t("Downloads.Add Download"), { showAddDownload() }, icon = "plus", tone = Tone.Primary)
+
+@Composable
+private fun OpenFileButton() = FtButton(t("Local Files.Open File"), ::openFile, icon = "folder-open", variant = ButtonVariant.Tonal)
+
+private fun openFile() = Core.launch("shell.openFile", NoInput())
 
 @Composable
 private fun DownloadsHeader(state: DownloadsPage, isWide: Boolean) = FlowRow(Modifier.fillMaxWidth().padding(bottom = 20.dp), Arrangement.SpaceBetween, Arrangement.spacedBy(20.dp), Alignment.CenterVertically) {
     val overlays = LocalOverlays.current
     state.totalSize?.let { Text(t("Downloads.Total Size", "size" to it), Modifier.padding(end = 20.dp), Otx.colors.textSecondary, style = Otx.type.plain) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (state.enabled) AddButtons()
-        if (isWide) for (action in state.actions) FtButton(action.label, { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) }, icon = action.icon, variant = ButtonVariant.Outlined)
-        else if (state.actions.isNotEmpty()) FtIconButton("ellipsis-vertical", t("Video.More Options"), {
-            overlays.menu(t("Video.More Options"), state.actions.map { action -> MenuEntry(action.label, action.icon) { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) } })
+        if (state.enabled) AddButton()
+        if (rememberSlice("shell.canOpenFiles", false)) {
+            if (isWide) OpenFileButton() else FtIconButton("folder-open", t("Local Files.Open File"), ::openFile, size = 48.dp)
+        }
+        val (buttons, rows) = state.actions.partition { isWide && it.id in QUEUE_ACTIONS }
+        for (action in buttons) FtButton(action.label, { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) }, icon = action.icon, variant = ButtonVariant.Outlined)
+        if (rows.isNotEmpty()) FtIconButton("ellipsis-vertical", t("Video.More Options"), {
+            overlays.menu(t("Video.More Options"), rows.map { action -> MenuEntry(action.label, action.icon, detail = action.detail) { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) } })
         }, size = 48.dp)
     }
 }

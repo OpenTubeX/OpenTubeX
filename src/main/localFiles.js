@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog } from 'electron'
 
 import { IpcChannels } from '../constants'
-import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS } from '../localFiles'
+import { getLocalFileId, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../localFiles'
 import { handleTrusted } from './ipc'
 import { createLocalFileRegistry } from './localFileRegistry'
 import { getMainTranslator } from './mainTranslator'
@@ -30,7 +30,7 @@ async function handleChooseLocalFiles(event, { folder = false, multiple = true }
     : {
         properties: multiple === true ? ['openFile', 'multiSelections'] : ['openFile'],
         filters: [
-          { name: t('Local Files.Media Files'), extensions: LOCAL_MEDIA_EXTENSIONS },
+          { name: t('Local Files.Media Files'), extensions: [...LOCAL_MEDIA_EXTENSIONS, ...LOCAL_SUBTITLE_EXTENSIONS] },
           { name: t('Local Files.All Files'), extensions: ['*'] },
         ],
       }
@@ -54,8 +54,10 @@ export function setupLocalFilesIpc(readQueues) {
     ? getLocalFiles().add(paths.filter(path => typeof path === 'string' && path !== ''))
     : [], [])
   handleTrusted(IpcChannels.LOCAL_FILES_GET, (_event, id) => getLocalFiles().get(id), null)
-  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids, kept) => getLocalFiles()
-    .remember(ids, [...(Array.isArray(kept) ? kept : []), ...getOpenFileIds()]))
+  handleTrusted(IpcChannels.LOCAL_FILES_REMEMBER, (_event, ids, kept) => getLocalFiles().remember(ids, kept))
   handleTrusted(IpcChannels.LOCAL_FILES_KEEP_ONLY, (_event, ids) => getLocalFiles().keepOnly(ids))
-  handleTrusted(IpcChannels.LOCAL_FILES_QUEUED, async () => (await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? []), [])
+  handleTrusted(IpcChannels.LOCAL_FILES_QUEUED, async () => [
+    ...(await readQueues()).flatMap(item => getLocalFileId(/** @type {any} */ (item)?.videoId) ?? []),
+    ...getOpenFileIds()
+  ], [])
 }
