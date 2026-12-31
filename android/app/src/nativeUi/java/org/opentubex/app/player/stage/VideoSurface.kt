@@ -106,6 +106,8 @@ object VideoSurface {
         if (next == Kind.Surface && surface != null) {
             player().setVideoSurfaceView(surface)
             applyPlace(surface)
+            // Compose can call this while the window is measured, which drops the request for a layout that the view needs to get its size.
+            surface.post(surface::requestLayout)
         }
     }
 
