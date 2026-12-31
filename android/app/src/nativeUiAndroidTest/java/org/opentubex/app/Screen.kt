@@ -226,29 +226,33 @@ internal class Screen {
 
     private fun press(from: Point, to: Point, moveMs: Long, holdMs: Long, waitMs: Long = 0) {
         val down = SystemClock.uptimeMillis()
-        fun send(action: Int, part: Float, waits: Boolean = true) {
-            val event = DeviceTestHelper.touchEvent(down, SystemClock.uptimeMillis(), action, from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part)
+        val wholeMs = waitMs + moveMs + holdMs
+        // The app must not take what a busy device adds for a part of the gesture: a tap that lasts too long is none.
+        fun send(action: Int, part: Float, passedMs: Long, waits: Boolean = true) {
+            val event = DeviceTestHelper.touchEvent(down, down + passedMs.coerceAtMost(wholeMs), action, from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part)
             automation.injectInputEvent(event, waits)
             event.recycle()
         }
         // A busy app takes so long for the touch that a tap which waits for it becomes a long press.
-        send(MotionEvent.ACTION_DOWN, 0f, waits = holdMs != TAP_MS)
-        // A busy device can take longer for the first touch than the whole way should.
+        send(MotionEvent.ACTION_DOWN, 0f, 0, waits = holdMs != TAP_MS)
+        // Android holds back the first touch until no window moves any more.
+        val start = SystemClock.uptimeMillis()
+        // A busy device can take longer for one step than the whole way should.
         var part = if (moveMs > 0) 0f else 1f
         while (true) {
-            val passed = SystemClock.uptimeMillis() - down - waitMs
-            if (part == 1f && passed >= moveMs + holdMs) break
+            val passed = SystemClock.uptimeMillis() - start
+            if (part == 1f && passed >= wholeMs) break
             SystemClock.sleep(8)
-            if (moveMs == 0L || passed <= 0) continue
-            part = (passed.toFloat() / moveMs).coerceAtMost(1f)
-            send(MotionEvent.ACTION_MOVE, part)
+            if (moveMs == 0L || passed <= waitMs) continue
+            part = ((passed - waitMs).toFloat() / moveMs).coerceAtMost(1f)
+            send(MotionEvent.ACTION_MOVE, part, passed)
         }
         // A busy app would get the release before it has noticed how long the finger is down already.
         if (holdMs == LONG_PRESS_MS) repeat(3) {
             onMain {}
             SystemClock.sleep(8)
         }
-        send(MotionEvent.ACTION_UP, 1f)
+        send(MotionEvent.ACTION_UP, 1f, wholeMs)
     }
 
     /** Replaces the text of a field, which goes by its label or placeholder. */
