@@ -154,6 +154,8 @@ export function useHomeRecommendations(visible) {
   let requestController = null
   let initialized = false
   let restoringCachedFeed = false
+  // The ranking that a change asked for while the tab was in the background
+  let pendingRanking = null
   // Seeds each feed's sample; a random start keeps app launches from repeating one feed.
   let round = Math.floor(Math.random() * 2 ** 32)
   let limit = 24
@@ -436,6 +438,8 @@ export function useHomeRecommendations(visible) {
   const available = computed(() => visible.value && enabled.value && store.getters.getRememberHistory &&
     (hasHistory.value || !store.getters.getRecommendationEpoch))
   watch([available, presented], () => {
+    const updatePending = pendingRanking
+    if (presented.value) pendingRanking = null
     if (!available.value) {
       cancelRequest()
       clearFeed()
@@ -443,6 +447,8 @@ export function useHomeRecommendations(visible) {
       cancelRequest()
     } else if (!initialized) {
       refresh(true)
+    } else {
+      updatePending?.()
     }
   }, { immediate: true })
   // Revoking learning or changing the backend cancels obsolete requests.
@@ -471,6 +477,10 @@ export function useHomeRecommendations(visible) {
       initialized = available.value
     })
   function updateRanking() {
+    if (!presented.value) {
+      pendingRanking = updateRanking
+      return
+    }
     // Supersede the entire cached restore so a cancelled ranking cannot publish
     // an empty feed while the replacement ranking is still running.
     if (restoringCachedFeed) refresh(true)
@@ -489,6 +499,10 @@ export function useHomeRecommendations(visible) {
   // Fill freed slots below the shown cards instead of reshuffling the feed the
   // viewer is choosing from.
   async function backfill() {
+    if (!presented.value) {
+      pendingRanking ??= backfill
+      return
+    }
     if (!initialized || isLoading.value) return
     await rerank(null, ranked.value)
     if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
