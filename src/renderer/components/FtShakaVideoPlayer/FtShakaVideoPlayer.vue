@@ -1608,7 +1608,7 @@ const captionTracks = useCaptionTracks({
   shortsControls,
   handleError: (...args) => errors.handleError(...args),
   getLoadGeneration: () => playbackSource.getLoadGeneration(),
-  forgetCaptionToRestore: () => playbackSource.forgetCaptionToRestore(),
+  handleCaptionsPicked: shown => playbackSource.handleCaptionsPicked(shown),
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
 
@@ -2455,7 +2455,7 @@ onMounted(async () => {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
   }
   // Before Shaka's listener, which would recover by decoding the same packet again
-  videoElement.addEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  videoElement.addEventListener('error', playbackSource.handleMediaError, { capture: true })
   if (process.env.IS_CAPACITOR) {
     // The Watch view survives video changes, so its fullscreen element can
     // remain mounted while the Shaka player is replaced.
@@ -2722,7 +2722,7 @@ onMounted(async () => {
 onUnmounted(() => {
   releasePlaybackStartup()
   unbindAndroidMediaErrors?.()
-  video.value?.removeEventListener('error', playbackSource.skipUndecodablePacket, { capture: true })
+  video.value?.removeEventListener('error', playbackSource.handleMediaError, { capture: true })
   waitCountdown.clearSabrBackoffTimer()
   waitCountdown.clearPreRollTimer()
   sponsorBlock.cancelSponsorBlockSkipSchedule()
@@ -2929,6 +2929,7 @@ function getPlayerHandoffState() {
     // A source switch pauses the element while it loads, also one that then fails
     wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
     caption: playbackSource.getCaptionToRestore(),
+    captionsTurnedOff: playbackSource.getCaptionsTurnedOff(),
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),

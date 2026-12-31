@@ -55,7 +55,6 @@ export function usePlaybackSource({
   isLive,
   hasLoaded,
   hasPlaybackPosition,
-  playerPaused,
   showPoster,
   videoLayoutReady,
   getPlayer,
@@ -113,6 +112,21 @@ export function usePlaybackSource({
     return getShownCaption() ?? restoreCaption
   }
 
+  /** Whether the viewer turned the captions off, which wins over the subtitle default, also in a replacement player */
+  let captionsTurnedOff = props.playerHandoffState?.captionsTurnedOff === true
+
+  function enablesCaptionsByDefault() {
+    // The channel's subtitles state is more specific than the global default, so it wins
+    return !captionsTurnedOff && (getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault)
+  }
+
+  /** @param {boolean} shown whether the viewer picked captions or turned them off */
+  function handleCaptionsPicked(shown) {
+    // The caption to restore must not replace the pick
+    forgetCaptionToRestore()
+    captionsTurnedOff = !shown
+  }
+
   function forgetCaptionToRestore() {
     restoreCaption = null
   }
@@ -131,13 +145,10 @@ export function usePlaybackSource({
     return true
   }
 
-  // The channel's subtitles state is more specific than the global default, so it wins
-  const enableSubtitlesInitially = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
-
   // Downloads can mount before their metadata brings the captions
   let mountedWithoutCaptions = props.captions.length === 0
 
-  if (restoreCaption === null && enableSubtitlesInitially && props.captions.length > 0) {
+  if (restoreCaption === null && enablesCaptionsByDefault() && props.captions.length > 0) {
     restoreCaption = captionTracks.getCaptionToEnable() ?? props.captions[0]
   }
 
@@ -350,8 +361,7 @@ export function usePlaybackSource({
     // Later loads of this player, such as format switches, keep the viewer's choice.
     mountedWithoutCaptions = false
     const textTracks = getPlayer().getTextTracks()
-    const enableSubtitles = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
-    if (enableSubtitles && !textTracks.some(track => track.active)) {
+    if (enablesCaptionsByDefault() && !textTracks.some(track => track.active)) {
       const textTrack = findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ?? textTracks[0]
       if (textTrack) getPlayer().selectTextTrack(textTrack, false)
     }
@@ -535,7 +545,7 @@ export function usePlaybackSource({
       // but the subtitle default was decided while there were none.
       mountedWithoutCaptions = false
       const textTracks = getPlayer().getTextTracks()
-      if ((getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault) && !textTracks.some(track => track.active)) {
+      if (enablesCaptionsByDefault() && !textTracks.some(track => track.active)) {
         const textTrack = findMatchingTextTrack(textTracks, captionTracks.getCaptionToEnable()) ?? textTracks[0]
         if (textTrack) getPlayer().selectTextTrack(textTrack, false)
       }
@@ -598,11 +608,19 @@ export function usePlaybackSource({
    */
   let undecodablePacketSkip = null
   /**
-   * Where the source reloads after the decoder rejected a packet, and whether it plays.
-   * @type {{ position: number, resume: boolean } | null}
+   * Where the source reloads after the decoder rejected a packet.
+   * @type {number | null}
    */
   let undecodablePacketRestart = null
   const undecodablePacketRestarts = ref(0)
+
+  /** @param {Event} event */
+  function handleMediaError(event) {
+    // Caption track elements fail inside the media element
+    if (event.target !== video.value) return
+    playbackIntent.handleMediaError()
+    skipUndecodablePacket(event)
+  }
 
   /**
    * A media element can't continue after its decoder rejects a packet, such as
@@ -615,8 +633,7 @@ export function usePlaybackSource({
    */
   function skipUndecodablePacket(event) {
     const mediaElement = video.value
-    if (event.target !== mediaElement || undecodablePacketRestart !== null ||
-      !isRejectedPacketError(mediaElement.error)) return
+    if (undecodablePacketRestart !== null || !isRejectedPacketError(mediaElement.error)) return
     event.stopImmediatePropagation()
     // The first load and format switches report the error, as their position
     // isn't where the packet failed
@@ -631,9 +648,7 @@ export function usePlaybackSource({
     }
 
     undecodablePacketSkip = skip
-    // The media element pauses before this event, which playerPaused only learns afterwards
-    const awaitingAutoplay = mediaElement.autoplay && mediaElement.played.length === 0 && !playbackState.initialAutoplayCanceled
-    undecodablePacketRestart = { position: skip.position, resume: !playerPaused.value || awaitingAutoplay }
+    undecodablePacketRestart = skip.position
     console.warn(`Restarting playback at ${skip.position.toFixed(2)}s after ${mediaElement.error.message}`)
     undecodablePacketRestarts.value++
   }
@@ -672,7 +687,7 @@ export function usePlaybackSource({
       // as there are no previous player settings to restore, we should treat it like this was the original format
       if (!hasLoaded.value && playbackState.pendingFormatSwitchState === null) {
         // A source that failed to load keeps the position it was loading from
-        const startTime = packetRestart?.position ??
+        const startTime = packetRestart ??
           (queuedSourceSwitch ? 0 : playbackState.sourceStartTime === undefined ? props.startTime : getCurrentTime())
         await unloadForFormatSwitch()
         if (!isCurrentFormatSwitch()) return
@@ -697,7 +712,7 @@ export function usePlaybackSource({
 
       const video_ = video.value
       const twitchSwitchStartTime = twitchLiveRewind.takeSwitchStartTime()
-      const switchStartTime = packetRestart?.position ?? twitchSwitchStartTime
+      const switchStartTime = packetRestart ?? twitchSwitchStartTime
       if (switchStartTime !== undefined) {
         // Seeks queued before the switch use the previous source's timeline
         playbackState.pendingMetadataSeek = null
@@ -719,13 +734,13 @@ export function usePlaybackSource({
         // replace it instead of being overwritten by a pre-switch snapshot.
         playbackSpeed.queuePlaybackRateRestore()
         // A new source, such as refreshed streams, can arrive before autoplay starts
-        // The media element paused for the rejected packet
-        const pausedByUser = packetRestart ? !packetRestart.resume : playbackIntent.isPausedByUser(video_)
+        const pausedByUser = playbackIntent.isPausedByUser(video_)
         playbackState.pendingFormatSwitchState = {
           oldFormat,
           wasPaused: pausedByUser,
-          // Pausing it during the switch only cancels autoplay, as the element is already paused
-          awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
+          // Pausing it during the switch only cancels autoplay, as the element is already paused.
+          // The pause of a failed element cancels it as well, without the viewer
+          awaitingAutoplay: !video_.error && video_.paused && !pausedByUser,
           // Twitch's live playlist and the broadcast's recording have different timelines
           playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
           // Only a DASH source has an ABR configuration to carry over, and not while nobody sees
@@ -898,7 +913,8 @@ export function usePlaybackSource({
   return {
     getCaptionToRestore,
     hasCaptionToRestore: () => restoreCaption !== null,
-    forgetCaptionToRestore,
+    getCaptionsTurnedOff: () => captionsTurnedOff,
+    handleCaptionsPicked,
     holdActiveCaption,
     abortForegroundLoad: () => foregroundLoadAbortController?.abort(),
     loadPlaybackSource,
@@ -907,7 +923,7 @@ export function usePlaybackSource({
     handleLoaded,
     getFormatSwitchGeneration: () => formatSwitchGeneration,
     setRecoverySourceSwitch: value => { recoverySourceSwitch = value },
-    skipUndecodablePacket,
+    handleMediaError,
   }
 }
 

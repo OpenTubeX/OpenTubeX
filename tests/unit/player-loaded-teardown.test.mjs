@@ -4,7 +4,7 @@ import { ref } from 'vue'
 
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-async function createLoad (props) {
+async function createLoad (props, scope) {
   let releaseCaption
   const calls = []
   const player = {
@@ -24,6 +24,7 @@ async function createLoad (props) {
     HTMLElement: class {},
     addCaptionTrack: () => new Promise(resolve => { releaseCaption = resolve; releases.push(resolve) }),
     loadChapterThumbnails() { calls.push('loadChapterThumbnails') },
+    ...scope,
   })
   return { context, player, calls, start: () => context.handleLoaded(), releaseCaption: () => releaseCaption(), releases }
 }
@@ -108,3 +109,29 @@ for (const caption of [
     assert.deepEqual(selected, [caption.label])
   })
 }
+
+test('captions the viewer turned off stay off in the players that replace theirs', async () => {
+  const selected = []
+  const replace = async (playerHandoffState) => {
+    const tracks = [{ id: 1, label: 'English', language: 'en', active: false }]
+    const load = await createLoad({ playerHandoffState, captions: [{ url: 'https://example.com/en.vtt', label: 'English', language: 'en' }] }, { enableSubtitlesByDefault: ref(true), locale: ref('en') })
+    Object.assign(load.player, {
+      getTextTracks: () => tracks,
+      getConfiguration: () => ({ preferredText: [] }),
+      selectTextTrack: track => selected.push(track?.label ?? null),
+    })
+    load.context.wrapTextTrackSelection()
+    const loading = load.start()
+    load.releaseCaption()
+    await loading
+    return load
+  }
+  const { context, player } = await replace(null)
+  assert.deepEqual(selected.splice(0), ['English'], 'subtitles are on by default')
+  player.selectTextTrack(null)
+  assert.deepEqual(selected.splice(0), [null])
+
+  const replacement = await replace({ caption: null, captionsTurnedOff: context.getCaptionsTurnedOff() })
+  await replace({ caption: null, captionsTurnedOff: replacement.context.getCaptionsTurnedOff() })
+  assert.deepEqual(selected, [])
+})

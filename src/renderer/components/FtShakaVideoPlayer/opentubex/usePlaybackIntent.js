@@ -17,6 +17,7 @@ const AUTOPLAY_PENDING_EVENTS = ['loadstart', 'emptied', 'loadedmetadata', 'load
 export function usePlaybackIntent({
   props,
   video,
+  playerPaused,
   shortsNavigationSuspended,
   playbackState,
   handlePause,
@@ -32,11 +33,19 @@ export function usePlaybackIntent({
       !playbackState.initialAutoplayCanceled && mediaElement.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA
   }
 
+  /** Has to run in the error event, as playerPaused learns of the pause by the media element right after it */
+  function handleMediaError() {
+    const mediaElement = video.value
+    playbackState.playingAtMediaError = !playerPaused.value ||
+      (mediaElement.autoplay && mediaElement.played.length === 0 && !playbackState.initialAutoplayCanceled)
+  }
+
   /**
-   * A video still waiting for autoplay counts as playing.
+   * A video still waiting for autoplay counts as playing, and so does one that only an error paused.
    * @param {HTMLVideoElement} mediaElement
    */
   function isPausedByUser(mediaElement) {
+    if (mediaElement.error && playbackState.playingAtMediaError) return false
     return mediaElement.paused && !isAwaitingAutoplay(mediaElement)
   }
 
@@ -73,6 +82,7 @@ export function usePlaybackIntent({
 
   function pause() {
     playbackState.initialAutoplayCanceled = true
+    playbackState.playingAtMediaError = false
     setFormatSwitchPaused(true)
     // Pause When Muted pauses through here too, and only then takes over resuming.
     pauseWhenMuted.cancelResume()
@@ -118,6 +128,7 @@ export function usePlaybackIntent({
   }
 
   return {
+    handleMediaError,
     isPausedByUser,
     autoplayPending,
     updateAutoplayPending,
