@@ -99,6 +99,7 @@ import { customTitleBarWindowOptions, setupCustomTitleBar } from './customTitleB
 import { setupThemeSource } from './themeSource'
 import { createAppIconManager } from './appIcon'
 import { createLinuxDesktopEntry } from './linuxDesktopEntry'
+import { setupWindowsAppId } from './windowsShortcuts'
 import { setupVideoFullscreen } from './videoFullscreen'
 import { createKdeWindowIdentity, reloadCrashedRenderer } from './windowState'
 import { readStartupColorScheme, systemPrefersDark } from './startupColorScheme'
@@ -177,6 +178,7 @@ Options:
 }
 
 function runApp() {
+  setupWindowsAppId()
   readStartupColorScheme()
   let deferredDatastoresStarted = false
 

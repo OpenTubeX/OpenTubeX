@@ -5,11 +5,12 @@
 !include "Win\COM.nsh"
 
 # Check the current target, since a user can replace a previously created link.
-!macro CheckDesktopShortcut link target result
+!macro CheckShortcutTarget link target result
   Push $R0
   Push $R1
   Push $R2
   Push $R3
+  Push $R4
   StrCpy ${result} "false"
   StrCpy $R0 0
   !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} R0 ""
@@ -21,14 +22,25 @@
       ${if} $R2 == 0
         ${IShellLink::GetPath} $R0 '(.R3,${NSIS_MAX_STRLEN},0,0).R2'
         ${if} $R2 == 0
-        ${andIf} $R3 == "${target}"
-          StrCpy ${result} "true"
+          # Windows gives this 32-bit process the path of the 32-bit Program
+          # Files folder for shortcuts to the 64-bit one.
+          StrLen $R2 "$PROGRAMFILES32\"
+          StrCpy $R4 $R3 $R2
+          ${if} $R4 == "$PROGRAMFILES32\"
+          ${andIfNot} ${FileExists} "$R3"
+            StrCpy $R4 $R3 "" $R2
+            StrCpy $R3 "$PROGRAMFILES64\$R4"
+          ${endif}
+          ${if} $R3 == "${target}"
+            StrCpy ${result} "true"
+          ${endif}
         ${endif}
       ${endif}
       ${IUnknown::Release} $R1 ""
     ${endif}
     ${IUnknown::Release} $R0 ""
   ${endif}
+  Pop $R4
   Pop $R3
   Pop $R2
   Pop $R1
@@ -82,7 +94,7 @@
       ${if} $0 != ""
       ${andIf} ${FileExists} "$0\${APP_EXECUTABLE_FILENAME}"
       ${andIf} ${FileExists} "$DESKTOP\$1.lnk"
-        !insertmacro CheckDesktopShortcut "$DESKTOP\$1.lnk" "$0\${APP_EXECUTABLE_FILENAME}" $preserveDesktopShortcut
+        !insertmacro CheckShortcutTarget "$DESKTOP\$1.lnk" "$0\${APP_EXECUTABLE_FILENAME}" $preserveDesktopShortcut
       ${endif}
     FunctionEnd
 
@@ -156,19 +168,52 @@
   !insertmacro ForEachFileType WriteFileMenu
   System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
 
+  # Without the ID, Windows lists the shortcut that Electron creates for
+  # notifications as a second app. Updates keep the existing shortcut, and
+  # setting the ID of a new one can fail while another program reads the file.
+  ${if} ${FileExists} "$newStartMenuLink"
+    WinShell::SetLnkAUMI "$newStartMenuLink" "${APP_ID}"
+  ${endif}
+
   ${if} $preserveDesktopShortcut == "true"
     Call CreateDesktopShortcut
   ${endif}
+!macroend
+
+# For notifications, Electron puts a shortcut into the Start menu of each user
+# who runs the app. An all-users uninstallation only removes the shared one.
+!macro DeleteNotificationShortcuts
+  !define PROFILES_REGISTRY_KEY "SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList"
+  StrCpy $1 0
+  ${do}
+    EnumRegKey $2 HKLM "${PROFILES_REGISTRY_KEY}" $1
+    ${if} $2 == ""
+      ${exitDo}
+    ${endif}
+    IntOp $1 $1 + 1
+    ReadRegStr $2 HKLM "${PROFILES_REGISTRY_KEY}\$2" ProfileImagePath
+    ExpandEnvStrings $2 "$2\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\${PRODUCT_NAME}.lnk"
+    ${if} ${FileExists} "$2"
+      !insertmacro CheckShortcutTarget "$2" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" $0
+      ${if} $0 == "true"
+        WinShell::UninstShortcut "$2"
+        Delete "$2"
+      ${endif}
+    ${endif}
+  ${loop}
 !macroend
 
 !macro customUnInstall
   DeleteRegKey SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}"
   !insertmacro ForEachFileType DeleteFileMenu
   ${ifNot} ${isKeepShortcuts}
-    !insertmacro CheckDesktopShortcut "$oldDesktopLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" $0
+    !insertmacro CheckShortcutTarget "$oldDesktopLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" $0
     ${if} $0 == "true"
       WinShell::UninstShortcut "$oldDesktopLink"
       Delete "$oldDesktopLink"
+    ${endif}
+    ${if} $installMode == "all"
+      !insertmacro DeleteNotificationShortcuts
     ${endif}
   ${endif}
 !macroend
@@ -214,7 +259,7 @@
     ${if} $0 == ${BST_UNCHECKED}
     ${andIf} $preserveDesktopShortcut == "true"
     ${andIf} ${FileExists} "$newDesktopLink"
-      !insertmacro CheckDesktopShortcut "$newDesktopLink" "$appExe" $0
+      !insertmacro CheckShortcutTarget "$newDesktopLink" "$appExe" $0
       ${if} $0 == "true"
         WinShell::UninstShortcut "$newDesktopLink"
         Delete "$newDesktopLink"
