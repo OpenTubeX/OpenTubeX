@@ -6,7 +6,7 @@ import { collectRecommendationCandidates, mergeRecommendationCandidates, require
 import { requestWithFallback } from '../helpers/api/fallback'
 import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } from '../helpers/api/local'
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
-import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
+import { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } from '../helpers/subscriptionFilters'
 import { hasTooFewViews } from '../helpers/minimum-views'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
@@ -88,11 +88,11 @@ const subscriptionIdSet = computed(previous => {
   const ids = new Set(subscriptions.value)
   return previous?.size === ids.size && [...ids].every(id => previous.has(id)) ? previous : ids
 })
+const subscribedChannels = computed(() => getSubscribedChannelMatcher(store.getters))
 // Subscribed channels stay learning inputs; this only keeps cards off Home. The
 // minimum views spare them, since their new uploads have few views at first.
 function isHiddenBySubscriptionOrViews(video) {
-  const ids = subscriptionIdSet.value
-  return ids.has(video.authorId) || video.collaborators?.some(({ id }) => ids.has(id)) === true
+  return isFromSubscribedChannel(video, subscribedChannels.value)
     ? store.getters.getHideSubscribedInRecommendations
     : hasTooFewViews(video, store.getters.getRecommendationMinimumViews)
 }

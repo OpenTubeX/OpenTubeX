@@ -12,7 +12,7 @@ import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-coun
 import { hasTooFewViews } from '../../src/renderer/helpers/minimum-views.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
-const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
+const { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
 
 async function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
   const state = reactive({ recommendations: { recommendationRecords: Object.fromEntries(records.map(record => [record.videoId, record])) } })
@@ -24,6 +24,7 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     getAllPlaylists: playlists,
     getPlaylist(id) { return this.getAllPlaylists.find(playlist => playlist._id === id) },
     getActiveProfile: { subscriptions: [] },
+    get getActiveSubscribedChannelIdSet() { return new Set(this.getActiveProfile.subscriptions.map(channel => channel.id)) },
     getRecommendationEpoch: 'epoch',
     getRecommendationExploration: 0.2,
     getVideoCache: {},
@@ -55,6 +56,8 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     mergeRecommendationCandidates,
     getUpcomingPremiereTimestamp,
     isVideoHiddenByPreferences,
+    getSubscribedChannelMatcher,
+    isFromSubscribedChannel,
     hasTooFewViews,
     isMusicVideo,
     findLiveMusic,
@@ -377,21 +380,23 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
 
 test('the minimum views leave out low-view videos of channels without a subscription, without new requests', async () => {
   const { feed, getters, work, stop } = await createFeed({
-    settings: { getActiveProfile: { subscriptions: [{ id: 'subscribed' }] } },
+    settings: { getActiveProfile: { subscriptions: [{ id: 'subscribed', name: 'Subscribed' }] } },
     candidates: [
       { videoId: 'low', authorId: 'new', viewCount: 200 },
       { videoId: 'popular', authorId: 'new', viewCount: 20_000 },
       { videoId: 'unknown', authorId: 'other', viewCount: null },
       { videoId: 'subscribed-upload', authorId: 'subscribed', viewCount: 3 },
+      // Yattee servers leave out the channel IDs of related videos
+      { videoId: 'subscribed-without-id', authorId: null, author: 'Subscribed', viewCount: 3 },
       { videoId: 'collaboration', authorId: 'other', collaborators: [{ id: 'other' }, { id: 'subscribed' }], viewCount: 3 },
     ],
   })
   const shownIds = () => feed.recommendations.value.map(video => video.videoId).toSorted()
   try {
     await waitForFeed(feed)
-    assert.equal(shownIds().length, 5)
+    assert.equal(shownIds().length, 6)
     getters.getRecommendationMinimumViews = 10_000
-    assert.deepEqual(shownIds(), ['collaboration', 'popular', 'subscribed-upload', 'unknown'])
+    assert.deepEqual(shownIds(), ['collaboration', 'popular', 'subscribed-upload', 'subscribed-without-id', 'unknown'])
     await waitFor(() => work.rankings === 2)
 
     // Unsubscribing ends the exception right away
@@ -399,7 +404,7 @@ test('the minimum views leave out low-view videos of channels without a subscrip
     assert.deepEqual(shownIds(), ['popular', 'unknown'])
 
     getters.getRecommendationMinimumViews = 0
-    await waitFor(() => shownIds().length === 5)
+    await waitFor(() => shownIds().length === 6)
     assert.equal(work.requests, 1)
   } finally {
     stop()
