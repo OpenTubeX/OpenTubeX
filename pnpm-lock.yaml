@@ -354,8 +354,8 @@ importers:
         specifier: ^0.32.0
         version: 0.32.0
       sax:
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.0.1
+        version: 2.0.1
       shaka-player:
         specifier: ^5.4.0
         version: 5.4.0(patch_hash=35600a7c492a845d955756dea963e7ea03c2ab9e0dd69db09afe9660e491d7fa)
@@ -4022,8 +4022,8 @@ packages:
     resolution: {integrity: sha512-42tBVwLWnaQvW5zc4HbZrTuWccECCZfBi92FDuwtqxasH+JbPB3/FOKb1m222K42R4WxuxzzMsTswfzgtSu64Q==}
     engines: {node: '>=11.0.0'}
 
-  sax@2.0.0:
-    resolution: {integrity: sha512-/uNnF3CshqWeVUk22AKAqN8GSYZL0zUX8dO1IB3GaR+cBHQjCMf41GoQWXX0HIKvUK4AxLhcsY6EYxOVxSzIfg==}
+  sax@2.0.1:
+    resolution: {integrity: sha512-3EGFTcmUfMSr5kv7XkRjsSAGgSza416ZQltLa777RtdT3vQeOO9FIisJzqe/u9dE3/MgFUg9uG5j7T+rHnJrvA==}
     engines: {node: '>=22'}
 
   saxes@6.0.0:
@@ -8462,7 +8462,7 @@ snapshots:
 
   sax@1.6.1: {}
 
-  sax@2.0.0: {}
+  sax@2.0.1: {}
 
   saxes@6.0.0:
     dependencies:
@@ -9079,7 +9079,7 @@ snapshots:
 
   xml2js@0.6.2:
     dependencies:
-      sax: 2.0.0
+      sax: 2.0.1
       xmlbuilder: 11.0.1
 
   xmlbuilder@11.0.1: {}
