@@ -149,12 +149,46 @@ function itemAuthor(item) {
 }
 
 /**
+ * Time zone names that feeds use although `Date.parse` only knows the North
+ * American ones, without those that name several zones, such as BST and IST.
+ */
+const TIME_ZONE_OFFSETS = {
+  WET: '+0000',
+  WEST: '+0100',
+  CET: '+0100',
+  MET: '+0100',
+  CEST: '+0200',
+  MEST: '+0200',
+  EET: '+0200',
+  SAST: '+0200',
+  EEST: '+0300',
+  MSK: '+0300',
+  HKT: '+0800',
+  AWST: '+0800',
+  JST: '+0900',
+  KST: '+0900',
+  ACST: '+0930',
+  AEST: '+1000',
+  ACDT: '+1030',
+  AEDT: '+1100',
+  NZST: '+1200',
+  NZDT: '+1300'
+}
+
+/** @param {string} text */
+function parseFeedDate(text) {
+  const published = Date.parse(text)
+  if (!Number.isNaN(published)) return published
+  return Date.parse(text.replace(/\b[A-Z]{3,4}$/i, name => TIME_ZONE_OFFSETS[name.toUpperCase()] ?? name))
+}
+
+/**
  * @param {Element} item
  */
 function itemPublished(item) {
   // Publication dates win over update dates, whatever their order in the feed
   for (const name of ['published', 'pubDate', 'issued', 'date', 'updated']) {
-    const published = Date.parse(childText(item, [name]))
+    const published = parseFeedDate(childText(item, [name]))
     if (!Number.isNaN(published)) return published
   }
   return null

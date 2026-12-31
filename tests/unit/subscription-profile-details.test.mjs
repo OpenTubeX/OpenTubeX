@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { getProfileWithUpdatedSubscriptionDetails } from '../../src/renderer/helpers/subscription-profile-details.js'
-import { getSubscriptionSettingsForSync } from '../../src/renderer/helpers/subscription-settings-sync.js'
+import { applySubscriptionSettingsSync, getSubscriptionSettingsForSync } from '../../src/renderer/helpers/subscription-settings-sync.js'
 import { mergeSettingItemsEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
@@ -272,8 +272,8 @@ for (const dailyVideoLimit of [7, undefined]) {
     const write = t.mock.method(db.profiles, 'updateAsync', async (...args) => {
       if (!changed) {
         changed = true
-        assert.equal(await other.dispatch('updateChannelSettings', {
-          channelId: 'first', settings: { dailyVideoLimit }, fromSync: true, updatedAt: laterUpdatedAt
+        assert.equal(await other.dispatch('batchUpdateChannelSettings', {
+          updates: [{ channelId: 'first', settings: { dailyVideoLimit }, updatedAt: laterUpdatedAt }], fromSync: true
         }), true)
         remoteEntry = { value: getSubscriptionSettingsForSync(other.state.profileList[0]) }
       }
@@ -328,8 +328,8 @@ for (const timestampOffset of [0, 1000]) {
       t.mock.method(db.profiles, 'updateAsync', async (...args) => {
         if (!changed) {
           changed = true
-          assert.equal(await other.dispatch('updateChannelSettings', {
-            channelId: 'first', settings: { [key]: newerValue }, fromSync: timestampOffset > 0, updatedAt: laterUpdatedAt
+          assert.equal(await other.dispatch('batchUpdateChannelSettings', {
+            updates: [{ channelId: 'first', settings: { [key]: newerValue }, updatedAt: laterUpdatedAt }], fromSync: timestampOffset > 0
           }), true)
         }
         return update(...args)
@@ -347,6 +347,27 @@ for (const timestampOffset of [0, 1000]) {
     })
   }
 }
+
+test('synced channel settings replace the saved ones of every profile in one write each, also those with later edit times', async t => {
+  const subscriptions = ['first', 'second'].map(id => ({
+    id, name: id, dailyVideoLimit: 3, showMembersOnly: true, subscriptionSettingsUpdatedAt: 500, subscriptionSettingsUpdatedAtByField: { dailyVideoLimit: 900 }
+  }))
+  const { db, store, createStore } = await profileStore(t, subscriptions)
+  const other = await createStore()
+  const write = t.mock.method(db.profiles, 'updateAsync')
+  const [profile] = store.state.profileList
+  const value = Object.fromEntries(subscriptions.map(({ id }) => [id, {
+    value: { feedTypes: ['shorts'], notificationFeedTypes: [], showMembersOnly: false, showRefreshErrors: true, trackRemovedVideos: true }, updatedAt: 400
+  }]))
+  await applySubscriptionSettingsSync(store, value, profile)
+  assert.equal(write.mock.callCount(), 2)
+  for (const profiles of [store.state.profileList, other.state.profileList, await db.profiles.findAsync({})]) {
+    for (const profile of profiles) {
+      assert.deepEqual(JSON.parse(JSON.stringify(getSubscriptionSettingsForSync(profile))), value)
+      assert.deepEqual(profile.subscriptions.map(channel => channel.name), ['first', 'second'])
+    }
+  }
+})
 
 for (const removeAll of [false, true]) {
   test(`a queued bulk edit keeps surviving updates after unsubscribe, all removed: ${removeAll}`, async t => {

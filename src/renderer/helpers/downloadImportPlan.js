@@ -48,7 +48,7 @@ export function commonFolder(entries) {
  * Finds the files an app saved elsewhere, as the picked folder can be any of
  * their parent folders, or a copy of one on another device.
  * @param {FolderFile[]} files
- * @returns {(path: string) => FolderFile | undefined} nothing when several files match equally well
+ * @returns {(path: string) => { file: FolderFile, matching: number } | undefined} nothing when several files match equally well
  */
 function createFileFinder(files) {
   /** @type {Map<string, { file: FolderFile, parts: string[] }[]>} */
@@ -63,10 +63,38 @@ function createFileFinder(files) {
     const wanted = segments(path).reverse()
     const candidates = (byName.get(wanted[0]) ?? []).map(({ file, parts }) => {
       const end = parts.findIndex((part, index) => part !== wanted[index])
-      return { file, matching: end === -1 ? parts.length : end }
+      // A file whose whole path matches beats one in another folder that matches as far
+      return { file, matching: end === -1 ? parts.length + 0.5 : end }
     }).sort((a, b) => b.matching - a.matching)
-    return candidates.length > 1 && candidates[0].matching === candidates[1].matching ? undefined : candidates[0]?.file
+    return candidates.length > 1 && candidates[0].matching === candidates[1].matching ? undefined : candidates[0]
   }
+}
+
+/**
+ * Gives each file to the entry whose path fits it best, whatever the order of
+ * the entries: the one that shares most folders with it, then the one with the
+ * fewest folders beyond those. No entry gets a file that fits several equally well.
+ * @param {{ key: string, matches: { path: string, file: FolderFile, matching: number }[] }[]} entries
+ * @returns {Map<FolderFile, Set<string>>} the paths that own each file
+ */
+function findFileOwners(entries) {
+  /** @type {Map<FolderFile, { key: string, matching: number, depth: number, paths: Set<string> }>} */
+  const owners = new Map()
+  for (const { key, matches } of entries) {
+    for (const { path, file, matching } of matches) {
+      const depth = segments(path).length
+      const owner = owners.get(file)
+      const difference = owner === undefined ? 1 : matching - owner.matching || owner.depth - depth
+      if (difference > 0) {
+        owners.set(file, { key, matching, depth, paths: new Set([path]) })
+      } else if (difference === 0 && owner !== undefined) {
+        // The same media can be listed with several paths
+        if (owner.key === key && owner.paths.size > 0) owner.paths.add(path)
+        else owner.paths.clear()
+      }
+    }
+  }
+  return new Map([...owners].map(([file, { paths }]) => [file, paths]))
 }
 
 /** @param {{ videoId?: string, externalUrl?: string }} media */
@@ -116,9 +144,17 @@ export function planDownloadImport(entries, files, downloads) {
 
   /** @type {Map<string, Set<FolderFile>>} */
   const matched = new Map()
-  const planned = entries.map(entry => {
-    const key = keyOf(entry.mode, mediaId(entry))
-    const entryFiles = [...new Set(entry.paths.map(findFile))].filter(file => file !== undefined)
+  const matchedEntries = entries.map(entry => ({
+    entry,
+    key: keyOf(entry.mode, mediaId(entry)),
+    matches: entry.paths.flatMap(path => {
+      const match = findFile(path)
+      return match === undefined ? [] : [{ path, ...match }]
+    })
+  }))
+  const owners = findFileOwners(matchedEntries)
+  const planned = matchedEntries.map(({ entry, key, matches }) => {
+    const entryFiles = [...new Set(matches.filter(({ path, file }) => owners.get(file)?.has(path)).map(({ file }) => file))]
     matched.set(key, new Set([...matched.get(key) ?? [], ...entryFiles]))
     return { entry, key, entryFiles }
   })

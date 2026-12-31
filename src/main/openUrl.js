@@ -130,7 +130,8 @@ function getYoutubeId(value) {
  * @returns {string | null}
  */
 function getDirectTimestamp(url) {
-  const timestamp = url.searchParams.get('t')
+  // Embedded players use `start`
+  const timestamp = url.searchParams.get('t') ?? url.searchParams.get('start')
   if (!timestamp) {
     return null
   }
