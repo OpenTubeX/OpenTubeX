@@ -54,6 +54,11 @@ function createTrackUrl(text) {
   return URL.createObjectURL(new Blob([text], { type: 'text/vtt' }))
 }
 
+/** @param {HTMLTrackElement} element @param {string} url see `createTrackUrl` */
+function revokeTrackUrlOnceRead(element, url) {
+  for (const type of ['load', 'error']) element.addEventListener(type, () => URL.revokeObjectURL(url), { once: true })
+}
+
 /**
  * Loads the captions of a native track once it is shown, again after an
  * attempt failed, until the track is removed.
@@ -81,7 +86,7 @@ function loadNativeTrackWhenShown(element, getText, errorMessage) {
     changedWhileLoading = false
     try {
       const url = createTrackUrl(await getText())
-      element.addEventListener('load', () => URL.revokeObjectURL(url), { once: true })
+      revokeTrackUrlOnceRead(element, url)
       element.src = url
       textTracks.removeEventListener('change', load)
       return
@@ -369,7 +374,7 @@ export function useCaptionTracks({
     const element = url.startsWith('blob:')
       ? [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
       : undefined
-    element?.addEventListener('load', () => URL.revokeObjectURL(url), { once: true })
+    if (element) revokeTrackUrlOnceRead(element, url)
     if (nativeTrack && element) {
       loadNativeTrackWhenShown(element, async () => {
         const source = translated

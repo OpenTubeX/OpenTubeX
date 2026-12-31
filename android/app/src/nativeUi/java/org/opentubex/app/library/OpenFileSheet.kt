@@ -16,7 +16,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
-import org.opentubex.app.core.Core
 import org.opentubex.app.core.t
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.FtButton

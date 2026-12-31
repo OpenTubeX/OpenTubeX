@@ -114,7 +114,7 @@ public final class LocalFiles {
 
     static boolean isMedia(String name, String type, Set<String> extensions) {
         return (type != null && (type.startsWith("video/") || type.startsWith("audio/"))) ||
-            extensions.contains(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT));
+            (name.contains(".") && extensions.contains(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT)));
     }
 
     private String register(Uri uri, Uri tree) {
