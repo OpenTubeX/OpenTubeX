@@ -2616,8 +2616,7 @@ function runApp() {
     await startupWindows.promise
     const target = { queue: await getLocalFiles().add(paths) }
     // The file manager stays in front, as the user can go on adding files
-    if (mainWindow && mainWindow.webContents) openUrlInWindow(mainWindow, target)
-    else await openInRunningApp(target, false)
+    openUrlInWindow(await getBackgroundWindow(), target)
   })
 
   /** @param {string[]} commandLine @param {string} workingDirectory @returns {boolean} whether it has files */
