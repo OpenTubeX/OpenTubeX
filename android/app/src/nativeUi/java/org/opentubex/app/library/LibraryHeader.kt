@@ -82,10 +82,15 @@ internal fun rememberSearchToggle(search: LibrarySearch?): SearchToggle? {
     // A search that is on must stay visible, also when the list shrinks to where none is offered.
     val shows = search != null && (isOpen || search.query.isNotEmpty() || (search.startsOpen && !closed))
     val focus = remember { FocusRequester() }
-    LaunchedEffect(isOpen) { if (isOpen) runCatching { focus.requestFocus() } }
+    // Not saved, as a search that comes back with its page must not open the keyboard.
+    var takesFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(takesFocus) {
+        if (takesFocus) runCatching { focus.requestFocus() }
+        takesFocus = false
+    }
     OnFind {
         if (search == null) return@OnFind
-        if (shows) focus.requestFocus()
+        takesFocus = true
         closed = false
         isOpen = true
     }
@@ -93,6 +98,7 @@ internal fun rememberSearchToggle(search: LibrarySearch?): SearchToggle? {
         if (shows) search.onQuery("")
         closed = shows
         isOpen = !shows
+        takesFocus = !shows
     }
 }
 
@@ -249,7 +255,7 @@ internal fun SearchRow(toggle: SearchToggle) = Column(Modifier.padding(top = 16.
     Box {
         FtTextField(
             text.value, text::type, search.label, Modifier.fillMaxWidth(), FieldVariant.Rounded, icon = "magnifying-glass", clearable = !search.isBusy,
-            enabled = !search.isBusy, action = search.action, onSubmit = { search.action?.onClick?.invoke() }, maxLength = search.maxLength, focusRequester = toggle.focus,
+            enabled = !search.isBusy, action = search.action, onSubmit = search.action?.onClick, maxLength = search.maxLength, focusRequester = toggle.focus,
         )
         if (search.isBusy) FtLinearProgress(null, Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 24.dp), flat = true)
     }
