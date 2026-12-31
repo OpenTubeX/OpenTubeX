@@ -49,8 +49,12 @@ export function readLocalFileRecords(scope) {
  * @property {string | null} previousId see `findPreviousFileId`
  */
 
-/** @param {PlayedFile} file @returns {(record: LocalFileRecord) => boolean} */
-const isRecordOf = ({ id, previousId }) => record => record.id === id || record.id === previousId
+/**
+ * Another file can take the previous ID over, so the current one goes first.
+ * @param {LocalFileRecord[]} records
+ * @param {PlayedFile} file
+ */
+const findRecord = (records, { id, previousId }) => records.find(record => record.id === id) ?? records.find(record => record.id === previousId)
 
 /**
  * A file that was moved has another ID, and in a browser one that was picked
@@ -71,7 +75,7 @@ export async function findPreviousFileId(scope, { id, name, size }) {
 
 /** @param {string | null} scope @param {PlayedFile} file */
 export function findLocalFileRecord(scope, file) {
-  return readLocalFileRecords(scope).find(isRecordOf(file)) ?? null
+  return findRecord(readLocalFileRecords(scope), file) ?? null
 }
 
 /**
@@ -81,7 +85,7 @@ export function findLocalFileRecord(scope, file) {
  */
 export function recordPlayedLocalFile(scope, { id, previousId, name, size }) {
   const records = readLocalFileRecords(scope)
-  const previous = records.find(isRecordOf({ id, previousId }))
+  const previous = findRecord(records, { id, previousId })
   writeStored(storageKey(scope), JSON.stringify([
     { position: 0, duration: null, ...previous, id, name, size, playedAt: Date.now() },
     ...records.filter(record => record !== previous),
@@ -90,12 +94,12 @@ export function recordPlayedLocalFile(scope, { id, previousId, name, size }) {
 
 /**
  * @param {string | null} scope
- * @param {PlayedFile} file one that has a record, as clearing them ends what is saved of it
+ * @param {string} id a file that has a record, as clearing them ends what is saved of it
  * @param {{ position: number, duration: number | null }} progress
  */
-export function saveLocalFileProgress(scope, file, { position, duration }) {
+export function saveLocalFileProgress(scope, id, { position, duration }) {
   const records = readLocalFileRecords(scope)
-  const record = records.find(isRecordOf(file))
+  const record = records.find(record => record.id === id)
   if (!record) return
   Object.assign(record, { position, duration })
   writeStored(storageKey(scope), JSON.stringify(records))

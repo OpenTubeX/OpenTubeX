@@ -132,6 +132,7 @@ export async function openLocalFile(id) {
 export function markLocalFilePlayed(file, incognito) {
   if (!savesLocalFiles(incognito) || file.scope !== getDataScope()) return
   recordPlayedLocalFile(file.scope, file)
+  file.previousId = null
   // Clearing the recent files forgets one that still plays
   rememberLocalFiles([file.id], store.getters.getWatchQueue)
 }
@@ -143,5 +144,5 @@ export function getLocalFilePosition(file) {
 
 /** @param {PlayedLocalFile} file @param {{ position: number, duration: number | null }} progress @param {boolean} incognito */
 export function saveLocalFilePosition(file, progress, incognito) {
-  if (savesLocalFiles(incognito) && file.scope === getDataScope()) saveLocalFileProgress(file.scope, file, progress)
+  if (savesLocalFiles(incognito) && file.scope === getDataScope()) saveLocalFileProgress(file.scope, file.id, progress)
 }
