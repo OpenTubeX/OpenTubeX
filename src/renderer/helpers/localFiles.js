@@ -1,4 +1,6 @@
 // @ts-check
+import { shallowRef } from 'vue'
+
 import { getDataScope } from '../../datastores/handlers/index'
 import { getLocalFileAddress } from '../../localFiles.js'
 import { localFiles, sortLocalFiles } from '../platform/localFiles.js'
@@ -10,6 +12,12 @@ import {
 import { openInternalPath, showToast } from './utils'
 
 /** @typedef {import('../platform/localFiles.js').LocalFile} LocalFile */
+
+/**
+ * The address of the file that was opened last. A page that shows the file
+ * already doesn't navigate, but loads it again if it was gone.
+ */
+export const lastOpenedLocalFile = shallowRef({ address: '' })
 
 /** @param {string} name */
 export function getLocalFileTitle(name) {
@@ -36,6 +44,7 @@ const savesLocalFiles = incognito => store.getters.getRememberHistory && !incogn
 export function queueLocalFiles(files, incognito) {
   const [first, ...rest] = sortLocalFiles(files)
   if (first === undefined) return null
+  lastOpenedLocalFile.value = { address: getLocalFileAddress(first.id) }
   const saves = savesLocalFiles(incognito)
   if (saves) rememberLocalFiles(files.map(({ id }) => id), store.getters.getWatchQueue)
   if (rest.length > 0) {

@@ -131,7 +131,8 @@ export function createLocalFileRegistry(file) {
      */
     async keepOnly(kept) {
       await loaded
-      saved = new Set([...saved].filter(id => Array.isArray(kept) && kept.includes(id)))
+      const keptIds = new Set(Array.isArray(kept) ? kept : [])
+      saved = new Set([...saved].filter(id => keptIds.has(id)))
       await save()
     },
   }

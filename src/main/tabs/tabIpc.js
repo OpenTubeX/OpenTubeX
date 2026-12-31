@@ -113,6 +113,8 @@ export async function setupTabsIPC(options = {}) {
         ? { ...session, updatedAt: Date.now(), tabs: session.tabs.map(tab => ({ ...tab, ...openedPages.get(tab.id) })) }
         : session)
     }
+    // Those that the tabs are in, as the windows claim their new ones below
+    const sessionIds = new Map(liveManagers.map(liveManager => [liveManager, liveManager.sessionId]))
     /**
      * The sessions without the IDs of tabs that play a local file. Those stay in their window, also after
      * another device moved the page that was open in one before, which then needs an ID of its own.
@@ -121,7 +123,7 @@ export async function setupTabsIPC(options = {}) {
     const withoutHeldIds = sessions => {
       const holders = new Map(Array.from(TabManager.getAll()).flatMap(liveManager => Array.from(liveManager.tabs.values())
         .filter(isDeviceTab)
-        .map(tab => [tab.id, liveManager.sessionId])))
+        .map(tab => [tab.id, sessionIds.get(liveManager) ?? liveManager.sessionId])))
       return sessions.map(session => {
         const ids = new Map(session.tabs
           .filter(({ id }) => holders.has(id) && holders.get(id) !== session.sessionId)

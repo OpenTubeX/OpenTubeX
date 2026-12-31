@@ -843,7 +843,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getLocalFileId, getLocalMediaMimeType } from '../../../localFiles'
 import { isLiteBuild, supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getLocalFilePosition, getLocalFileTitle, markLocalFilePlayed, queueLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
+import { getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, queueLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
 import { localFiles } from '../../platform/localFiles'
 import { probeMedia } from '../../helpers/mediaProbe'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
@@ -2882,6 +2882,10 @@ async function chooseLocalFileAgain() {
   const route = queueLocalFiles(await localFiles?.choose({ multiple: false }) ?? [], isIncognitoTab.value)
   if (route !== null) router.replace(route)
 }
+
+watch(lastOpenedLocalFile, ({ address }) => {
+  if (localFileGone.value && address === mediaUrl.value) loadMedia(address)
+})
 
 function releaseDownloadedFiles() {
   closeSavedChat()
