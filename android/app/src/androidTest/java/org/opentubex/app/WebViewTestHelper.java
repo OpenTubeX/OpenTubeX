@@ -5,6 +5,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.os.SystemClock;
 import android.util.Base64;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 
 import androidx.test.core.app.ActivityScenario;
@@ -72,6 +74,27 @@ final class WebViewTestHelper {
             Thread.sleep(100);
         } while (SystemClock.uptimeMillis() < deadline);
         assertEquals(script + (diagnosticsScript == null ? "" : "; page: " + evaluate(view.get(), diagnosticsScript)), expected, actual);
+    }
+
+    /**
+     * Touches the screen once Android has finished turning it. The input command does not wait for that,
+     * so its touches can land elsewhere and open the notification shade.
+     */
+    static void touch(long downTime, int action, float x, float y) {
+        // The player ignores touches of an unknown tool, which obtain() without properties sends.
+        MotionEvent.PointerProperties finger = new MotionEvent.PointerProperties();
+        finger.id = 0;
+        finger.toolType = MotionEvent.TOOL_TYPE_FINGER;
+        MotionEvent.PointerCoords coords = new MotionEvent.PointerCoords();
+        coords.x = x;
+        coords.y = y;
+        coords.pressure = 1;
+        coords.size = 1;
+        MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, 1,
+            new MotionEvent.PointerProperties[] {finger}, new MotionEvent.PointerCoords[] {coords},
+            0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+        assertTrue("Android accepts the touch", InstrumentationRegistry.getInstrumentation().getUiAutomation().injectInputEvent(event, true));
+        event.recycle();
     }
 
     /**

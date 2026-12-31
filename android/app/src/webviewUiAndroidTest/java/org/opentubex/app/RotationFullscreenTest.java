@@ -7,11 +7,14 @@ import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
 import static org.opentubex.app.WebViewTestHelper.evaluate;
 import static org.opentubex.app.WebViewTestHelper.goOffline;
 import static org.opentubex.app.WebViewTestHelper.loadTestVideo;
+import static org.opentubex.app.WebViewTestHelper.touch;
 
 import android.app.UiAutomation;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.os.SystemClock;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 import android.view.WindowManager;
 import android.view.OrientationEventListener;
@@ -230,9 +233,9 @@ public class RotationFullscreenTest {
                 // display rotation while accelerometer rotation remains disabled.
                 if (physicalRotation) {
                     android.util.Log.i("OpenTubeXRotationTest", "physical-inline");
-                    long deadline = android.os.SystemClock.uptimeMillis() + 15000;
+                    long deadline = SystemClock.uptimeMillis() + 15000;
                     while (!shell("logcat -d -s OpenTubeXRotationTest:I '*:S'").contains("physical-landscape-ready")) {
-                        assertTrue("Host turns the device sideways", android.os.SystemClock.uptimeMillis() < deadline);
+                        assertTrue("Host turns the device sideways", SystemClock.uptimeMillis() < deadline);
                         Thread.sleep(100);
                     }
                     assertInlinePortrait(main, view);
@@ -254,8 +257,16 @@ public class RotationFullscreenTest {
                         size[0] = view.getWidth();
                         size[1] = view.getHeight();
                     });
-                    shell("input swipe " + size[0] / 2 + " " + size[1] / 3 + " "
-                        + size[0] / 2 + " " + size[1] * 4 / 5 + " 300");
+                    float x = size[0] / 2f;
+                    float from = size[1] / 3f;
+                    float to = size[1] * 4 / 5f;
+                    long downTime = SystemClock.uptimeMillis();
+                    touch(downTime, MotionEvent.ACTION_DOWN, x, from);
+                    for (int step = 1; step <= 15; step++) {
+                        Thread.sleep(20);
+                        touch(downTime, MotionEvent.ACTION_MOVE, x, from + (to - from) * step / 15);
+                    }
+                    touch(downTime, MotionEvent.ACTION_UP, x, to);
                 } else if (physicalRotation) {
                     scenario.moveToState(Lifecycle.State.CREATED);
                     android.util.Log.i("OpenTubeXRotationTest", "physical-fullscreen");
@@ -303,24 +314,24 @@ public class RotationFullscreenTest {
         // The DOM update precedes the bridge worker and its native UI-thread
         // update. Main-looper idleness alone does not drain the bridge queue.
         AtomicReference<Boolean> actual = new AtomicReference<>();
-        long deadline = android.os.SystemClock.uptimeMillis() + 5000;
+        long deadline = SystemClock.uptimeMillis() + 5000;
         do {
             onMain(main, activity -> actual.set(view.isVerticalScrollBarEnabled()));
             if (actual.get() == enabled) return;
             Thread.sleep(100);
-        } while (android.os.SystemClock.uptimeMillis() < deadline);
+        } while (SystemClock.uptimeMillis() < deadline);
         assertEquals("Native page scrollbar follows fullscreen state", Boolean.valueOf(enabled), actual.get());
     }
 
     /** Waits for window manager's user rotation and the auto-rotate setting. */
     private static void awaitUserRotation(String expected, String autoRotate) throws Exception {
-        long deadline = android.os.SystemClock.uptimeMillis() + 5000;
+        long deadline = SystemClock.uptimeMillis() + 5000;
         for (;;) {
             String actual = shell("cmd window user-rotation");
             String setting = shell("settings get system accelerometer_rotation");
             if (expected.equals(actual) && autoRotate.equals(setting)) return;
             assertTrue("User rotation " + actual + " with accelerometer_rotation " + setting + " must become " + expected
-                + " with " + autoRotate, android.os.SystemClock.uptimeMillis() < deadline);
+                + " with " + autoRotate, SystemClock.uptimeMillis() < deadline);
             Thread.sleep(50);
         }
     }
@@ -344,12 +355,12 @@ public class RotationFullscreenTest {
         // A busy device can resize the WebView before it delivers the
         // activity's configuration change.
         AtomicReference<Integer> orientation = new AtomicReference<>();
-        long deadline = android.os.SystemClock.uptimeMillis() + 5000;
+        long deadline = SystemClock.uptimeMillis() + 5000;
         do {
             onMain(main, activity -> orientation.set(activity.getResources().getConfiguration().orientation));
             if (orientation.get() == Configuration.ORIENTATION_PORTRAIT) return;
             Thread.sleep(100);
-        } while (android.os.SystemClock.uptimeMillis() < deadline);
+        } while (SystemClock.uptimeMillis() < deadline);
         assertEquals("The activity's configuration follows the portrait WebView",
             Integer.valueOf(Configuration.ORIENTATION_PORTRAIT), orientation.get());
     }

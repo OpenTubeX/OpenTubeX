@@ -5,10 +5,10 @@ import static org.junit.Assert.assertTrue;
 import static org.opentubex.app.WebViewTestHelper.await;
 import static org.opentubex.app.WebViewTestHelper.dismissTutorial;
 import static org.opentubex.app.WebViewTestHelper.evaluate;
+import static org.opentubex.app.WebViewTestHelper.touch;
 import static org.opentubex.app.WebViewTestHelper.webView;
 
 import android.os.SystemClock;
-import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
@@ -101,12 +101,5 @@ public class PlaylistTouchReorderTest {
         assertTrue("Touch point is inside WebView: " + rect + " height=" + dimensions[1] + " ratio=" + ratio,
             y > 0 && y < dimensions[1]);
         return new float[] {origin[0] + (float) rect.getDouble(0) * ratio, origin[1] + y};
-    }
-
-    private static void touch(long downTime, int action, float x, float y) {
-        MotionEvent event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0);
-        event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
-        InstrumentationRegistry.getInstrumentation().getUiAutomation().injectInputEvent(event, true);
-        event.recycle();
     }
 }
