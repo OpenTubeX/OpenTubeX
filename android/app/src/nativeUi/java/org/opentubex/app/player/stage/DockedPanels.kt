@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -75,6 +74,7 @@ import kotlin.math.roundToInt
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.Elevation
 import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.FullscreenDockTheme

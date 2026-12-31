@@ -13,7 +13,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -69,6 +68,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ControlFillScope
 import org.opentubex.app.design.RoundRipple
 import org.opentubex.app.design.lineWidth

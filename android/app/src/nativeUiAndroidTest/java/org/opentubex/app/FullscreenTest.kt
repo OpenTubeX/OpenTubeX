@@ -154,10 +154,12 @@ class FullscreenTest {
         app.player.click(fullscreenButton)
         app.player.awaitPlace(Place.Fullscreen)
         val start = app.player.position
-        for ((width, height) in listOf(1600 to 2560, 2560 to 1600)) {
-            device.resize(width, height, density = 240)
-            app.screen.waitFor("The video over $width by $height pixels") { it.isNamed(app.player.name) && it.bounds == Rect(0, 0, width, height) }
+        // The second only changes the density, like the display size in Android's settings.
+        for ((width, height, density) in listOf(Triple(1600, 2560, 320), Triple(1600, 2560, 240), Triple(2560, 1600, 240))) {
+            device.resize(width, height, density)
+            // First, as the video can still be where the last size had it.
             app.player.awaitProgress()
+            app.screen.waitFor("The video over $width by $height pixels at $density dpi") { it.isNamed(app.player.name) && it.bounds == Rect(0, 0, width, height) }
         }
         assertSame("The app goes on", activity, device.activity)
         assertTrue("The video does not start over", app.player.position > start)

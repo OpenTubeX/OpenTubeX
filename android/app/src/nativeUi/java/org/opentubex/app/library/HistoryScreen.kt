@@ -2,7 +2,6 @@ package org.opentubex.app.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -31,6 +30,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 import org.opentubex.app.core.t
 import org.opentubex.app.design.BesideField
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ButtonSize
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.FtButton

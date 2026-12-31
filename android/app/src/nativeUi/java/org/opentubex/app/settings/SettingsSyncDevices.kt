@@ -3,7 +3,6 @@ package org.opentubex.app.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -57,6 +56,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.design.BoxWithConstraints
 
 private const val SYNC = "Settings.Sync Settings"
 private const val FIRST_ENTRIES = 3

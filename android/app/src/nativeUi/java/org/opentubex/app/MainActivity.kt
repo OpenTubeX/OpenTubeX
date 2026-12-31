@@ -141,6 +141,8 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         startProcess()
         if (wasClosed) startOver()
         CoreHostActivity.shown = this
+        // An activity that ends in a small window never tells that it left it.
+        PlayerSlot.isInPictureInPicture = isInPictureInPictureMode
         if (savedInstanceState == null) SettingsFiles.cancelRequests() else SettingsFiles.moveRequests(activityResultRegistry)
         CoreRequests.startActivity = ::startActivity
         ShellActions.finishApp = ::exit

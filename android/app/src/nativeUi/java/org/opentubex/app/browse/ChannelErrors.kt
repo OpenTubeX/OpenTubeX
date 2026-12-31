@@ -3,7 +3,6 @@ package org.opentubex.app.browse
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
 import org.opentubex.app.core.t
 import org.opentubex.app.core.tCount
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.FtAvatar
 import org.opentubex.app.design.FtButton

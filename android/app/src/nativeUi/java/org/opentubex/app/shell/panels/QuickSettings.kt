@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,6 +61,7 @@ import org.opentubex.app.core.Translations
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
 import org.opentubex.app.design.BesideField
+import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.FieldVariant
 import org.opentubex.app.design.FtSelect
 import org.opentubex.app.design.FtSlider
