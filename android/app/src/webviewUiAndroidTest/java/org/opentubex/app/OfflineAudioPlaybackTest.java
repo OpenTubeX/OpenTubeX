@@ -66,7 +66,8 @@ public class OfflineAudioPlaybackTest {
                     });
                 })()
                 """, JSONObject.quote(videoId), JSONObject.quote(media.getAbsolutePath())));
-            try {
+            // A failure in here must not hide one of the test, which finally would.
+            try (AutoCloseable cleanup = () -> leaveWatchPage(scenario, view)) {
                 await(view, "!!document.querySelector('video')");
                 evaluate(view, "document.querySelector('video').play(); true");
                 await(view, "document.querySelector('video').currentTime > 0.25 && window.__offlineAudioContexts.length > 0");
@@ -142,36 +143,44 @@ public class OfflineAudioPlaybackTest {
                 FailureDiagnostics.shell("wm dismiss-keyguard");
                 scenario.moveToState(Lifecycle.State.RESUMED);
                 await(view, "window.__offlineAudioContexts[0].state === 'running'");
-            } finally {
-                FailureDiagnostics.shell("input keyevent KEYCODE_WAKEUP");
-                FailureDiagnostics.shell("wm dismiss-keyguard");
-                scenario.moveToState(Lifecycle.State.RESUMED);
-                evaluate(view, """
-                    (() => {
-                        document.querySelector('video')?.pause();
-                        const app = document.querySelector('#app').__vue_app__.config.globalProperties;
-                        app.$router.push('/subscriptions');
-                    })()
-                    """);
-                await(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTab?.route.path === '/subscriptions'");
-                // Closing the scenario moves focus away from the app. A WebView frame waits
-                // for a busy renderer, and on a slow emulator tearing down the watch page
-                // can keep it busy long enough for the focus change to time out as an ANR.
-                evaluate(view, """
-                    (() => {
-                        window.__offlineAudioIdle = false;
-                        requestAnimationFrame(() => requestIdleCallback(() => requestAnimationFrame(() =>
-                            requestIdleCallback(() => { window.__offlineAudioIdle = true; }))));
-                    })()
-                    """);
-                await(view, "window.__offlineAudioIdle === true");
             }
         } finally {
             media.delete();
         }
     }
 
+    private static void leaveWatchPage(ActivityScenario<MainActivity> scenario, WebView view) throws Exception {
+        FailureDiagnostics.shell("input keyevent KEYCODE_WAKEUP");
+        FailureDiagnostics.shell("wm dismiss-keyguard");
+        scenario.moveToState(Lifecycle.State.RESUMED);
+        evaluate(view, """
+            (() => {
+                document.querySelector('video')?.pause();
+                const app = document.querySelector('#app').__vue_app__.config.globalProperties;
+                app.$router.push('/subscriptions');
+            })()
+            """);
+        await(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getActiveTab?.route.path === '/subscriptions'");
+        // Closing the scenario moves focus away from the app. A WebView frame waits
+        // for a busy renderer, and on a slow emulator tearing down the watch page
+        // can keep it busy long enough for the focus change to time out as an ANR.
+        // WebView can leave a page that no longer changes without an idle period, so
+        // the callbacks have a timeout, which a busy renderer delays just the same.
+        evaluate(view, """
+            (async () => {
+                window.__offlineAudioSettling = [];
+                for (let round = 0; round < 2; round++) {
+                    await new Promise(resolve => requestAnimationFrame(resolve));
+                    window.__offlineAudioSettling.push('frame');
+                    await new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 }));
+                    window.__offlineAudioSettling.push('idle');
+                }
+            })()
+            """);
+        await(view, "window.__offlineAudioSettling.length === 4");
+    }
+
     private static void await(WebView view, String condition) throws Exception {
-        WebViewTestHelper.await(view, condition, 30000, "JSON.stringify({text:document.body.innerText.slice(-1000),time:document.querySelector('video')?.currentTime,error:document.querySelector('video')?.error?.message,contexts:window.__offlineAudioContexts?.map(c => c.state)})");
+        WebViewTestHelper.await(view, condition, 30000, "JSON.stringify({text:document.body.innerText.slice(-1000),time:document.querySelector('video')?.currentTime,error:document.querySelector('video')?.error?.message,contexts:window.__offlineAudioContexts?.map(c => c.state),visibility:document.visibilityState,settling:window.__offlineAudioSettling})");
     }
 }
