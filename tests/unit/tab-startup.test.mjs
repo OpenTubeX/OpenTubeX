@@ -857,6 +857,17 @@ test('a tab that plays a local file neither syncs nor shares its ID with the pag
   assert.equal(second.activeTabId, moved.id)
   assert.equal(opened.placementOpenerTabId, moved.id)
 
+  // To a window that isn't open here, and then without its former window
+  const unopened = { ...sessions[1], sessionId: 'unopened', tabs: [page], activeTabId: page.id }
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [sessions[0], { ...sessions[1], tabs: [{ ...page, id: 'other' }] }, unopened]), true)
+  const saved = tabSession.all.find(session => session.sessionId === 'unopened')
+  assert.notEqual(saved.tabs[0].id, id)
+  assert.equal(saved.activeTabId, saved.tabs[0].id)
+  first.closeTab('stays')
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [unopened]), true)
+  assert.deepEqual(first.getSyncSession().tabs.map(tab => tab.url), ['app://bundle/index.html#/subscriptions'])
+  assert.equal(first.tabs.get(id).route.fullPath, local.fullPath)
+
   const { updatedAt } = first.getSyncSession()
   t.mock.method(Date, 'now', () => updatedAt + 1000)
   first.createTab({ route: local.fullPath })

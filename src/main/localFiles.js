@@ -43,7 +43,7 @@ async function handleChooseLocalFiles(event, { folder = false, multiple = true }
 
 /** The files that tabs would open again after a restart, also ones that left the recent files. */
 function getOpenFileIds() {
-  return Array.from(TabManager.getAll(), manager => [...manager.tabs.values()].flatMap(tab => getLocalFileId(tab.route.query?.url) ?? [])).flat()
+  return Array.from(TabManager.getAll(), manager => manager._tabsWithHidden().flatMap(tab => getLocalFileId(tab.route.query?.url) ?? [])).flat()
 }
 
 /** @param {() => Promise<object[]>} readQueues the items in the watch queues of all profiles */

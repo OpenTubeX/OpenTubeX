@@ -292,7 +292,14 @@ export class CapacitorTabService {
     const previousTabs = new Map(previous.tabs.map(tab => [tab.id, tab]))
     const readUrls = new Map(readTabs?.map(tab => [tab.id, tab.url]))
     const isChangedSince = tab => readTabs !== undefined && readUrls.get(tab.id) !== syncTabUrl(tab)
-    const tabs = new Map(synced.tabs.map(tab => {
+    // A tab that plays a local file stays, so the page that it had before needs an ID
+    // of its own once another device moved it to the session that shows here now
+    const newIds = new Map(synced.sessionId === previous.syncSessionId
+      ? []
+      : previous.tabs.filter(tab => syncTabUrl(tab) === null).map(tab => [tab.id, window.crypto.randomUUID()]))
+    const renamesTabs = synced.tabs.some(tab => newIds.has(tab.id))
+    const tabs = new Map(synced.tabs.map(syncedTab => {
+      const tab = { ...syncedTab, id: newIds.get(syncedTab.id) ?? syncedTab.id }
       const route = this.router.resolve(getSyncTabRoute(tab.url))
       const title = normalizeLegacyTabTitle(tab.title)
       const isPinned = tab.isPinned === true
@@ -315,7 +322,8 @@ export class CapacitorTabService {
     // The synced session cannot close incognito tabs and those changed while the sync ran, nor pull the user out of one
     const staysHere = tab => tab.isIncognito || syncTabUrl(tab) === null || isChangedSince(tab)
     const localTabs = previous.tabs.filter(tab => !tabs.has(tab.id) && staysHere(tab))
-    const syncedActiveTabId = tabs.has(synced.activeTabId) ? synced.activeTabId : synced.tabs[0].id
+    const syncedTabId = newIds.get(synced.activeTabId) ?? synced.activeTabId
+    const syncedActiveTabId = tabs.has(syncedTabId) ? syncedTabId : tabs.keys().next().value
     const previousActiveTab = previousTabs.get(previous.activeTabId)
     const activeTabId = previousActiveTab && staysHere(previousActiveTab) ? previous.activeTabId : syncedActiveTabId
     const session = loadCapacitorTab({
@@ -335,7 +343,7 @@ export class CapacitorTabService {
     }
 
     // Tabs changed here are newer than the synced session
-    const keepsChanges = previous.tabs.some(tab => !tab.isIncognito && syncTabUrl(tab) !== null && isChangedSince(tab))
+    const keepsChanges = renamesTabs || previous.tabs.some(tab => !tab.isIncognito && syncTabUrl(tab) !== null && isChangedSince(tab))
     this.sessionUpdatedAt = Number.isFinite(synced.updatedAt) && !keepsChanges ? synced.updatedAt : Date.now()
     this.persist()
     return true

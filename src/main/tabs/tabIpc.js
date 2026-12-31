@@ -1,10 +1,12 @@
 // @ts-check
+import { randomUUID } from 'node:crypto'
+
 import { IpcChannels } from '../../constants.js'
 import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
 import { getStoredRememberTabNavigationHistory, loadTabPreferences } from './tabPreferences.js'
-import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
-import { getSyncedTabUrl } from './tabRoutes.js'
+import { loadUnopenedSyncSessions, renameSessionTabs, replaceAllTabSessions } from './TabSessionStore.js'
+import { getSyncedTabUrl, isDeviceTab } from './tabRoutes.js'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
 
@@ -80,7 +82,7 @@ export async function setupTabsIPC(options = {}) {
     // Sync pauses without tabs
     if (!manager || !Array.isArray(sessions) || sessions.length === 0 || !TabManager.areTabsEnabled()) return false
 
-    const validSessions = sessions.filter(session => (
+    let validSessions = sessions.filter(session => (
       session &&
       typeof session.sessionId === 'string' &&
       session.sessionId.length > 0 &&
@@ -111,6 +113,23 @@ export async function setupTabsIPC(options = {}) {
         ? { ...session, updatedAt: Date.now(), tabs: session.tabs.map(tab => ({ ...tab, ...openedPages.get(tab.id) })) }
         : session)
     }
+    /**
+     * The sessions without the IDs of tabs that play a local file. Those stay in their window, also after
+     * another device moved the page that was open in one before, which then needs an ID of its own.
+     * @param {typeof validSessions} sessions
+     */
+    const withoutHeldIds = sessions => {
+      const holders = new Map(Array.from(TabManager.getAll()).flatMap(liveManager => Array.from(liveManager.tabs.values())
+        .filter(isDeviceTab)
+        .map(tab => [tab.id, liveManager.sessionId])))
+      return sessions.map(session => {
+        const ids = new Map(session.tabs
+          .filter(({ id }) => holders.has(id) && holders.get(id) !== session.sessionId)
+          .map(({ id }) => [id, randomUUID()]))
+        return ids.size > 0 ? { ...renameSessionTabs(session, ids), updatedAt: Date.now() } : session
+      })
+    }
+    validSessions = withoutHeldIds(validSessions)
     const remaining = new Map(validSessions.map(session => [session.sessionId, session]))
     const assignments = new Map()
 
@@ -176,7 +195,7 @@ export async function setupTabsIPC(options = {}) {
           validSessions.some(session => session.sessionId === liveManager.sessionId))) return false
 
         // All at once, so the user can't open a page in a tab that has left one window and not reached the other
-        const shownSessions = withOpenedPages(validSessions)
+        const shownSessions = withoutHeldIds(withOpenedPages(validSessions))
         for (const session of shownSessions) {
           await assignedManagers.get(session.sessionId)
             ?.replaceFromSyncData(session, { readTabs, syncedTabIds, restoreNavigationHistory })
