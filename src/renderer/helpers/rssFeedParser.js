@@ -150,12 +150,11 @@ function itemAuthor(item) {
 
 /**
  * Time zone names that feeds use although `Date.parse` only knows the North
- * American ones, without those that name several zones, such as IST.
+ * American ones, without those that name several zones, such as BST and IST.
  */
 const TIME_ZONE_OFFSETS = {
   WET: '+0000',
   WEST: '+0100',
-  BST: '+0100',
   CET: '+0100',
   MET: '+0100',
   CEST: '+0200',

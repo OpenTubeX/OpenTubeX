@@ -41,9 +41,10 @@ test('reads the backups of YTDLnis and the exports of Seal', () => {
   for (const other of ['', '{}', '[]', '{"templates":[]}', 'not an export']) assert.equal(parseDownloaderExport(other), null)
 })
 
+const entry = (videoId, path) => ({ videoId, externalUrl: '', title: videoId, author: '', mode: 'video', duration: 0, completedAt: null, paths: [path] })
+const file = path => ({ path, size: 1, modified: 5 })
+
 test('matches files in any copy of the folder, and never guesses between two of the same name', () => {
-  const entry = (videoId, path) => ({ videoId, externalUrl: '', title: videoId, author: '', mode: 'video', duration: 0, completedAt: null, paths: [path] })
-  const file = path => ({ path, size: 1, modified: 5 })
   const entries = [
     entry('aaaaaaaaaaa', '/storage/emulated/0/Download/Seal/Channel A/Intro.mp4'),
     entry('bbbbbbbbbbb', '/storage/emulated/0/Download/Seal/Channel B/Intro.mp4'),
@@ -65,6 +66,22 @@ test('matches files in any copy of the folder, and never guesses between two of 
     ['fffffffffff', 'Channel A\\Outro.mp4'],
   ])
   assert.equal(plan.downloads[1].completedAt, 5)
+})
+
+test('gives a file to the entry it fits best, whatever the order of the entries', () => {
+  const root = entry('aaaaaaaaaaa', '/storage/emulated/0/Download/Seal/Outro.mp4')
+  const channelA = entry('bbbbbbbbbbb', '/storage/emulated/0/Download/Seal/Channel A/Outro.mp4')
+  const channelB = entry('ccccccccccc', '/storage/emulated/0/Download/Seal/Channel B/Outro.mp4')
+  const owners = (entries, files) => planDownloadImport(entries, files, {}).downloads
+    .filter(({ files }) => files.length > 0).map(({ videoId, files }) => [videoId, ...files])
+  for (const [entries, files, expected] of [
+    [[channelA, root], ['Outro.mp4', 'Channel B\\Outro.mp4'], [['aaaaaaaaaaa', 'Outro.mp4']]],
+    [[channelA, channelB], ['Channel B\\Outro.mp4'], [['ccccccccccc', 'Channel B\\Outro.mp4']]],
+    [[channelA, channelB], ['Outro.mp4'], []],
+  ]) {
+    assert.deepEqual(owners(entries, files.map(path => file(path))), expected)
+    assert.deepEqual(owners([...entries].reverse(), files.map(path => file(path))), expected)
+  }
 })
 
 test('importing again adds nothing twice, and files found later replace the entries without one', () => {
