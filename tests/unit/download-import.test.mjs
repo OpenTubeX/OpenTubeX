@@ -78,6 +78,7 @@ test('gives a file to the entry it fits best, whatever the order of the entries'
     [[channelA, root], ['Outro.mp4', 'Channel B\\Outro.mp4'], [['aaaaaaaaaaa', 'Outro.mp4']]],
     [[channelA, channelB], ['Channel B\\Outro.mp4'], [['ccccccccccc', 'Channel B\\Outro.mp4']]],
     [[channelA, channelB], ['Outro.mp4'], []],
+    [[root, { ...root, videoId: 'ddddddddddd' }], ['Outro.mp4'], []],
   ]) {
     assert.deepEqual(owners(entries, files.map(path => file(path))), expected)
     assert.deepEqual(owners([...entries].reverse(), files.map(path => file(path))), expected)

@@ -87,7 +87,7 @@ function findFileOwners(entries) {
       const difference = owner === undefined ? 1 : matching - owner.matching || owner.depth - depth
       if (difference > 0) {
         owners.set(file, { key, matching, depth, paths: new Set([path]) })
-      } else if (difference === 0 && owner !== undefined && !owner.paths.has(path)) {
+      } else if (difference === 0 && owner !== undefined) {
         // The same media can be listed with several paths
         if (owner.key === key && owner.paths.size > 0) owner.paths.add(path)
         else owner.paths.clear()
