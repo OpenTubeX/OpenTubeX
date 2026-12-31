@@ -164,7 +164,7 @@ async function readUsedLocalFileIds(queue, tabs) {
     if (key === STORAGE_KEY || key.startsWith(`${STORAGE_KEY}:`)) ids.push(...readRecords(key).map(record => record.id))
     if (key === QUEUE_KEY || key.startsWith(`${QUEUE_KEY}:`)) ids.push(...getQueuedIds(readStoredJson(key) ?? []))
   }
-  return [...ids, ...await localFiles?.readNeeded?.() ?? []]
+  return [...ids, ...await localFiles?.readQueued?.() ?? []]
 }
 
 /**

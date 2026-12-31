@@ -892,8 +892,8 @@ export default {
     /** @param {string[]} ids the only files to still find then */
     keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
 
-    /** @returns {Promise<string[]>} the files in the queues of all profiles and the tabs of all windows */
-    readNeeded: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_NEEDED),
+    /** @returns {Promise<string[]>} the files in the queues of all profiles */
+    readQueued: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_QUEUED),
   },
 
   /**

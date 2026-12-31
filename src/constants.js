@@ -266,7 +266,7 @@ const IpcChannels = {
   LOCAL_FILES_GET: 'local-files-get',
   LOCAL_FILES_REMEMBER: 'local-files-remember',
   LOCAL_FILES_KEEP_ONLY: 'local-files-keep-only',
-  LOCAL_FILES_NEEDED: 'local-files-needed',
+  LOCAL_FILES_QUEUED: 'local-files-queued',
   YT_DLP_CHOOSE_BROWSER_PROFILE: 'yt-dlp-choose-browser-profile',
   YT_DLP_CHOOSE_COOKIES: 'yt-dlp-choose-cookies',
   YT_DLP_CLEAR_DOWNLOADS: 'yt-dlp-clear-downloads',
