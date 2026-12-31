@@ -141,10 +141,13 @@ export function addOpenedSubtitles(added, saves) {
 /** @param {{ videoId: string }[]} queue */
 const getQueuedIds = queue => queue.flatMap(item => getLocalFileId(item?.videoId) ?? [])
 
-/** @param {string[]} ids */
+/**
+ * With the subtitle files that are found again after a restart. Those opened in incognito tabs aren't.
+ * @param {string[]} ids
+ */
 function withSubtitles(ids) {
   const saved = readSavedSubtitles()
-  return [...ids, ...ids.flatMap(id => [...openedSubtitles.get(id) ?? [], ...saved.get(id) ?? []].map(subtitle => subtitle.id))]
+  return [...ids, ...ids.flatMap(id => (saved.get(id) ?? []).map(subtitle => subtitle.id))]
 }
 
 /**

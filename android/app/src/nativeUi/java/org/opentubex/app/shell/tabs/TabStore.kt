@@ -525,10 +525,11 @@ object TabStore {
         val changedHere = readTabs != null && current.tabs.any { tab ->
             tab.syncUrl != null && readTabs.none { it.id == tab.id && it.url == tab.syncUrl }
         }
+        val newIds = if (synced.sessionId == null || synced.sessionId == syncSessionId) emptyMap() else current.newIdsFor(synced)
         syncSessionId = synced.sessionId ?: syncSessionId
-        commit(current.applying(synced, readTabs))
+        commit(current.applying(synced, readTabs, newIds))
         // Tabs changed here are newer than the synced session.
-        updatedAt = synced.updatedAt?.takeUnless { changedHere } ?: System.currentTimeMillis()
+        updatedAt = synced.updatedAt?.takeUnless { changedHere || newIds.isNotEmpty() } ?: System.currentTimeMillis()
         datedTabs = undatedTabs()
         return true
     }

@@ -7,6 +7,7 @@ import android.content.UriPermission;
 import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import android.util.AtomicFile;
@@ -38,12 +39,17 @@ public final class LocalFiles {
     private static final String TAG = "OpenTubeXFiles";
     /** Enough for the recent files and some opened folders */
     private static final int MAX_SAVED_FILES = 1000;
+    /** Android keeps the access to 512 files and folders, or 128 before Android 11, and drops the oldest. Downloads need some too. */
+    private static final int MAX_KEPT_ACCESS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? 400 : 100;
     /** A folder such as a whole memory card opens the first of its files only */
     private static final int MAX_FOLDER_FILES = 1000;
     private static LocalFiles instance;
 
     /** @param tree the picked folder that gives access to the file, null for a file of its own */
-    private record Entry(Uri uri, Uri tree) {}
+    private record Entry(Uri uri, Uri tree) {
+        /** What Android gives the access to */
+        Uri access() { return tree == null ? uri : tree; }
+    }
 
     private final Context context;
     private final AtomicFile file;
@@ -162,39 +168,86 @@ public final class LocalFiles {
      * Keeps the access to the files after a restart, as far as the app that shared them allows.
      * @param kept other files that must not make room for them, such as queued ones
      */
-    synchronized void remember(List<String> remembered, List<String> kept) throws IOException, JSONException {
-        Set<Uri> taken = new LinkedHashSet<>();
+    void remember(List<String> remembered, List<String> kept) throws IOException, JSONException {
+        // Not in one lock, as the downloads ask back
+        YtDlpDownloads.get(context).releaseUnused(saveLatest(remembered, kept));
+        keepAccess(remembered);
+    }
+
+    /** @return the access that only those that made room for the files needed */
+    private synchronized Set<Uri> saveLatest(List<String> remembered, List<String> kept) throws IOException, JSONException {
         for (String id : remembered) {
-            Entry entry = entries.get(id);
-            if (entry == null) continue;
+            if (!entries.containsKey(id)) continue;
             saved.remove(id);
             saved.add(id);
-            Uri granted = entry.tree == null ? entry.uri : entry.tree;
-            if (!taken.add(granted)) continue;
+        }
+        Map<Uri, Integer> files = new HashMap<>();
+        for (String id : saved) files.merge(entries.get(id).access(), 1, Integer::sum);
+        Set<Uri> others = persistedAccess();
+        others.removeAll(files.keySet());
+        Set<String> needed = new HashSet<>(remembered);
+        needed.addAll(kept);
+        Set<Uri> unused = new HashSet<>();
+        for (Iterator<String> ids = saved.iterator(); ids.hasNext(); ) {
+            boolean tooManyFiles = saved.size() > MAX_SAVED_FILES;
+            if (!tooManyFiles && files.size() + others.size() <= MAX_KEPT_ACCESS) break;
+            String id = ids.next();
+            Uri access = entries.get(id).access();
+            boolean isLast = files.get(access) == 1;
+            if (needed.contains(id) || (!tooManyFiles && !isLast)) continue;
+            ids.remove();
+            if (isLast) {
+                files.remove(access);
+                unused.add(access);
+            } else {
+                files.merge(access, -1, Integer::sum);
+            }
+        }
+        save();
+        return unused;
+    }
+
+    private synchronized void keepAccess(List<String> remembered) {
+        Set<Uri> persisted = persistedAccess();
+        for (String id : remembered) {
+            // Those of the downloads would make room otherwise
+            if (persisted.size() >= MAX_KEPT_ACCESS) return;
+            if (!saved.contains(id)) continue;
+            Uri access = entries.get(id).access();
+            if (persisted.contains(access)) continue;
             try {
-                context.getContentResolver().takePersistableUriPermission(granted, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                context.getContentResolver().takePersistableUriPermission(access, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                persisted.add(access);
             } catch (SecurityException error) {
                 // Most apps give access until this one is closed only
             }
         }
-        Set<String> needed = new HashSet<>(remembered);
-        needed.addAll(kept);
-        for (Iterator<String> ids = saved.iterator(); saved.size() > MAX_SAVED_FILES && ids.hasNext(); ) if (!needed.contains(ids.next())) ids.remove();
-        save();
+    }
+
+    private Set<Uri> persistedAccess() {
+        Set<Uri> uris = new HashSet<>();
+        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) uris.add(permission.getUri());
+        return uris;
     }
 
     /** Forgets the other files and gives up the access to them, so `kept` has to name those that are open. */
-    synchronized void keepOnly(List<String> kept) throws IOException, JSONException {
-        Set<Uri> forgotten = new LinkedHashSet<>();
-        for (String id : saved) if (!kept.contains(id) && entries.get(id).tree == null) forgotten.add(entries.get(id).uri);
+    void keepOnly(List<String> kept) throws IOException, JSONException {
+        YtDlpDownloads.get(context).releaseUnused(forgetOthers(kept));
+    }
+
+    private synchronized Set<Uri> forgetOthers(List<String> kept) throws IOException, JSONException {
+        Set<Uri> access = new HashSet<>();
+        for (String id : saved) access.add(entries.get(id).access());
         saved.retainAll(kept);
         save();
-        // Imported downloads can need the access to a folder
-        for (UriPermission permission : context.getContentResolver().getPersistedUriPermissions()) {
-            if (forgotten.contains(permission.getUri())) {
-                context.getContentResolver().releasePersistableUriPermission(permission.getUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            }
-        }
+        return access;
+    }
+
+    /** Gives up the access to a file or folder unless a saved file needs it. See YtDlpDownloads.releaseUnused, which asks the downloads too. */
+    synchronized void releaseAccess(Uri access) {
+        for (String id : saved) if (entries.get(id).access().equals(access)) return;
+        try { context.getContentResolver().releasePersistableUriPermission(access, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+        catch (SecurityException ignored) { /* It was revoked already. */ }
     }
 
     private void save() throws IOException, JSONException {

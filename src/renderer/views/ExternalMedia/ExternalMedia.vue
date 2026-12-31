@@ -1262,11 +1262,11 @@ const chaptersSheetOpen = computed(() => mobilePanel.value === 'chapters' && isT
 const transcriptCaptions = computed(() => source.value?.captions.filter(caption => caption.mimeType !== 'application/ttml+xml') ?? [])
 const transcriptAvailable = computed(() => transcriptCaptions.value.length > 0 && !source.value.isLive)
 const transcriptPanelOpen = computed(() => transcriptAvailable.value && showTranscript.value)
-const preferredTranscriptCaptionIndex = computed(() => {
-  const captions = transcriptCaptions.value
+const getPreferredCaptionIndex = captions => {
   const caption = getPreferredCaption(captions, store.getters.getPreferredCaptionLocale || locale.value, store.getters.getEnableCaptionTranslations)
   return caption ? captions.indexOf(caption) : 0
-})
+}
+const preferredTranscriptCaptionIndex = computed(() => getPreferredCaptionIndex(transcriptCaptions.value))
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
 const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
 const nextInQueueTitle = computed(() => getDeArrowTitle(nextInQueue.value?.videoId) ?? nextInQueue.value?.title)

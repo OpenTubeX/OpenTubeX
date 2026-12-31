@@ -64,13 +64,10 @@ public class LocalFilesPlugin extends Plugin {
     }
 
     private static Intent chooserIntent(boolean multiple) {
-        // Android has no type for some of the files, which some file managers then hide
+        // Android and other apps have no type for some of the files, so a filter would hide these
         return new Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
-                "video/*", "audio/*", "application/ogg", "application/x-matroska", "application/x-subrip", "text/vtt", "text/x-ssa"
-            })
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
     }
 

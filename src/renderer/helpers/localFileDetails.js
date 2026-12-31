@@ -7,7 +7,7 @@ import { readMatroskaChapters } from './matroskaChapters.js'
 
 /**
  * @typedef {import('../platform/localFiles').OpenLocalFile} OpenLocalFile
- * @typedef {{ url: string, label: string, language: string, mimeType: string }} Caption
+ * @typedef {{ url: string, label: string, language: string, mimeType: string, isEmbedded?: boolean }} Caption
  *
  * @typedef {object} LocalFileDetails
  * @property {string | null} title
@@ -147,6 +147,7 @@ async function readMatroska(reader, locale) {
         label: [name, track.name].filter(Boolean).join(' – ') || track.language,
         language,
         mimeType: 'text/vtt',
+        isEmbedded: true,
       }
     })
   const [chapters, cover] = await Promise.all([

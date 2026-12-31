@@ -62,3 +62,9 @@ test('files without chapters or with broken ones have none', async () => {
     Buffer.concat([header, element('18538067', element('1043a770', Buffer.alloc(100)))]),
   ]) assert.deepEqual(await readMatroskaChapters(createReader(file)), [])
 })
+
+test('an index that claims to fill the file is not read', async () => {
+  const reader = createReader(Buffer.concat([header, element('18538067', element('114d9b74', Buffer.alloc(9 * 1024 * 1024)))]))
+  assert.deepEqual(await readMatroskaChapters(reader), [])
+  assert.ok(reader.bytesRead < 10_000)
+})

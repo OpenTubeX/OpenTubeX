@@ -28,7 +28,7 @@ import { saveAndroidFile } from '../helpers/androidStorage'
  */
 
 /** Extensions that mobile pickers cannot match, so they let the user select any file */
-export const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.json', '.opml', '.srt', '.vtt', '.ass', '.ssa'])
+export const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.json', '.opml', '.srt', '.vtt'])
 
 /**
  * Electron and desktop Chromium browsers support the File System Access API.

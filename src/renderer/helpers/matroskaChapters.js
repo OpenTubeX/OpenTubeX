@@ -20,7 +20,8 @@ const DISPLAY_TITLE = 0x85
 
 /** The ID and size of an element take up to 4 and 8 bytes */
 const MAX_HEADER = 12
-const MAX_CHAPTERS_BYTES = 8 * 1024 * 1024
+/** A broken file can claim that the index or the chapters fill all of it */
+const MAX_ELEMENT_BYTES = 8 * 1024 * 1024
 
 /** @typedef {{ size: number, read: (at: number, length: number) => Promise<Uint8Array> }} Reader */
 /** @typedef {{ id: number, start: number, end: number }} Element where its content is */
@@ -85,7 +86,7 @@ async function findChapters(reader) {
     const element = await readHeader(at)
     if (!element || element.id === CLUSTER) return null
     if (element.id === CHAPTERS) return element
-    if (element.id === SEEK_HEAD) {
+    if (element.id === SEEK_HEAD && element.end - element.start <= MAX_ELEMENT_BYTES) {
       const bytes = await reader.read(element.start, element.end - element.start)
       for (const seek of readChildren(bytes)) {
         if (seek.id !== SEEK || readNumber(bytes, findChild(bytes, seek, SEEK_ID), 0) !== CHAPTERS) continue
@@ -104,7 +105,7 @@ async function findChapters(reader) {
  */
 export async function readMatroskaChapters(reader) {
   const place = await findChapters(reader)
-  if (!place || place.end - place.start > MAX_CHAPTERS_BYTES) return []
+  if (!place || place.end - place.start > MAX_ELEMENT_BYTES) return []
   const bytes = await reader.read(place.start, place.end - place.start)
   const editions = readChildren(bytes).filter(({ id }) => id === EDITION)
   const edition = editions.find(element => readNumber(bytes, findChild(bytes, element, EDITION_DEFAULT), 0) === 1) ?? editions[0]

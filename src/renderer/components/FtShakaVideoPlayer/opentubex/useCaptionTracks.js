@@ -85,7 +85,13 @@ function loadNativeTrackWhenShown(element, getText, errorMessage) {
     loading = true
     changedWhileLoading = false
     try {
-      const url = createTrackUrl(await getText())
+      const text = await getText()
+      // Another source loaded meanwhile. A removed track never reads the address, which would then stay.
+      if (!element.isConnected) {
+        textTracks.removeEventListener('change', load)
+        return
+      }
+      const url = createTrackUrl(text)
       revokeTrackUrlOnceRead(element, url)
       element.src = url
       textTracks.removeEventListener('change', load)

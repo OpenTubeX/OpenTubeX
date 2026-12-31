@@ -93,6 +93,8 @@ data class CaptionTrack(
     val isDubbed: Boolean = false,
     val isAutotranslated: Boolean = false,
     val translationName: String? = null,
+    /** Whether it is in the media file itself, where the player finds it too. */
+    val isEmbedded: Boolean = false,
 )
 
 /** A part of the video by how often viewers play it again. */

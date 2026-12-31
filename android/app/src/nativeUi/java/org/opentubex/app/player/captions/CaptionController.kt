@@ -140,8 +140,8 @@ class CaptionController internal constructor(
             liveFormats = manifest?.let { runCatching { SabrManifest.parse(it).liveCaptions }.getOrNull() }.orEmpty()
         }
         val live = liveFormats.map { CaptionChoice(it.label ?: it.language.orEmpty(), it.language.orEmpty(), streamId = "sabr-${it.id}", sabrFormat = it.id) }
-        // The page reads the captions of local files itself, also for the transcript
-        val streams = if (media.captions.any { it.url.startsWith(LOCAL_CAPTION_PREFIX) }) state.textTracks.filterNot(TextStream::isMatroska) else state.textTracks
+        // The page reads the captions in local files itself, also for the transcript, unless it can't
+        val streams = if (media.captions.any(CaptionTrack::isEmbedded)) state.textTracks.filterNot(TextStream::isMatroska) else state.textTracks
         val next = live + streams.map { CaptionChoice(it.label ?: it.language?.let(::languageName) ?: it.id, it.language.orEmpty(), streamId = it.id) }
         if (next.size == stream.size && next.zip(stream).all { (a, b) -> a.isSame(b) }) return
         stream = next
@@ -356,8 +356,5 @@ internal fun androidx.media3.common.text.CueGroup.toCues(): List<Cue> = cues.map
         vertical = if (hasLine && !endsAtLine) Cue.Vertical.Top else Cue.Vertical.Bottom,
     )
 }
-
-/** See addLocalCaption in src/renderer/helpers/player/localCaptions.js. */
-private const val LOCAL_CAPTION_PREFIX = "local-caption:"
 
 private fun languageName(tag: String): String = Locale.forLanguageTag(Translations.catalog.locale).let { Locale.forLanguageTag(tag).getDisplayName(it) }

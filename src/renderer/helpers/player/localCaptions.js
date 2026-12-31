@@ -14,6 +14,9 @@ const MIME_TYPES_BY_EXTENSION = Object.freeze({
   ssa: 'text/vtt',
 })
 
+/** The line with the times of an SRT cue, as its text can hold arrows too */
+const SRT_TIMES = /^\s*(?:\d+:)?\d+:\d+(?:[,.]\d*)?\s*-->\s*\d+:\d/
+
 /** @param {string} fileName */
 const getExtension = fileName => fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : ''
 
@@ -51,7 +54,7 @@ export function normalizeLocalCaptionText(fileName, text) {
       if (line.trim() === '') {
         return ''
       }
-      return line.includes('-->') ? line.replaceAll(/(?<!\d)(\d+:\d{2})\.(\d+)/g, '$1,$2') : line
+      return SRT_TIMES.test(line) ? line.replaceAll(/(?<!\d)(\d+:\d{2})\.(\d+)/g, '$1,$2') : line
     })
     .join('\n')
 }
@@ -112,10 +115,9 @@ function ssaToWebVtt(text) {
     const [start, end] = ['start', 'end'].map(name => toVttTimes(values[fields.indexOf(name)]?.trim() ?? ''))
     // The text comes last, as it can hold commas
     const spoken = fields.includes('text') ? values.slice(fields.indexOf('text')).join(',') : ''
-    const cue = /\{[^}]*\\p[1-9]/.test(spoken)
-      ? ''
-      : spoken.replaceAll(/\{[^}]*\}/g, '').replaceAll(/\\[Nn]/g, '\n').replaceAll('\\h', '\u00A0')
-          .split('\n').filter(part => part.trim() !== '').join('\n')
+    // Drawings go on until the scale of `\p` is 0 again
+    const cue = spoken.replaceAll(/\{[^}]*\\p[1-9][^}]*\}.*?(?=\{[^}]*\\p0|$)/g, '').replaceAll(/\{[^}]*\}/g, '').replaceAll(/\\[Nn]/g, '\n').replaceAll('\\h', '\u00A0')
+      .split('\n').filter(part => part.trim() !== '').join('\n')
     if (start && end && cue) cues.push({ start, block: `${start} --> ${end}\n${escapeVttText(cue)}` })
   }
   cues.sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0)
@@ -130,7 +132,7 @@ function ssaToWebVtt(text) {
 export function toWebVtt(fileName, text) {
   const normalized = normalizeLocalCaptionText(fileName, text)
   if (getExtension(fileName) !== 'srt') return normalized
-  return `WEBVTT\n\n${normalized.replace(/^\uFEFF/, '').split('\n').map(line => line.includes('-->')
+  return `WEBVTT\n\n${normalized.replace(/^\uFEFF/, '').split('\n').map(line => SRT_TIMES.test(line)
     // Coordinates can follow, which WebVTT words differently
     ? toVttTimes(line.replace(/(-->\s*\S+).*/, '$1'))
     // SRT files use some HTML, of which WebVTT knows the character references and the same three tags

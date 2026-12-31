@@ -267,14 +267,19 @@ public final class IOSLocalFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentP
             let accessed = access.startAccessingSecurityScopedResource()
             // Waits until a file that is only in the cloud is on the device
             var details: [String: Any]?
-            NSFileCoordinator().coordinate(readingItemAt: file, options: .withoutChanges, error: nil) { details = Self.describe($0) }
+            var place = file
+            NSFileCoordinator().coordinate(readingItemAt: file, options: .withoutChanges, error: nil) {
+                // Another app can have moved it meanwhile
+                place = $0
+                details = Self.describe($0)
+            }
             guard var result = details else {
                 if accessed { access.stopAccessingSecurityScopedResource() }
                 call.resolve([:])
                 return
             }
             DispatchQueue.main.async {
-                let served = IOSNetwork.shared.prepareFile(file)
+                let served = IOSNetwork.shared.prepareFile(place)
                 if accessed { self.playing[served.id] = access }
                 result["id"] = id
                 result["uri"] = served.url

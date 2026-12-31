@@ -54,8 +54,8 @@ test('gives a file loaded again a distinct label', () => {
 
 test('converts SRT with its tags and coordinates to WebVTT', () => {
   assert.equal(
-    toWebVtt('film.srt', '\uFEFF1\r\n0:00:01,5 --> 00:00:02,500 X1:10 X2:20\r\n{\\an8}<font color="red"><I>Tom</I> & 1 < 2 &amp; &lt;b&gt; &#39;</font>\r\n'),
-    'WEBVTT\n\n1\n00:00:01.500 --> 00:00:02.500\n<i>Tom</i> &amp; 1 &lt; 2 &amp; &lt;b&gt; &#39;\n'
+    toWebVtt('film.srt', '\uFEFF1\r\n0:00:01,5 --> 00:00:02,500 X1:10 X2:20\r\n{\\an8}<font color="red"><I>Tom</I> & 1 < 2 &amp; &lt;b&gt; &#39;</font>\r\nTom --> Ann and Bob at 1:23.4\r\n'),
+    'WEBVTT\n\n1\n00:00:01.500 --> 00:00:02.500\n<i>Tom</i> &amp; 1 &lt; 2 &amp; &lt;b&gt; &#39;\nTom --&gt; Ann and Bob at 1:23.4\n'
   )
 })
 
@@ -69,10 +69,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:01:02.50,0:01:04.00,Default,,0,0,0,,{\\an8\\i1}Yes, {\\i0}really\\N1 < 2
 Comment: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,Not shown
 Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\p1}m 0 0 l 100 0{\\p0}
+Dialogue: 0,0:00:02.00,0:00:03.00,Default,,0,0,0,,{\\pos(1,2)\\p1}m 0 0{\\p0}Beside a {\\p2}m 1 1{\\p0}drawing
 Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,First\\hline
 `
   assert.equal(
     toWebVtt('film.ass', ass.replaceAll('\n', '\r\n')),
-    'WEBVTT\n\n00:00:03.000 --> 00:00:04.000\nFirst\u00A0line\n\n00:01:02.500 --> 00:01:04.000\nYes, really\n1 &lt; 2\n\n'
+    'WEBVTT\n\n00:00:02.000 --> 00:00:03.000\nBeside a drawing\n\n00:00:03.000 --> 00:00:04.000\nFirst\u00A0line\n\n00:01:02.500 --> 00:01:04.000\nYes, really\n1 &lt; 2\n\n'
   )
 })
