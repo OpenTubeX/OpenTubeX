@@ -183,6 +183,8 @@ test('file name templates that name the playlist or its index place the files on
     assert.equal(output({ ...remote, filenameTemplate }), expectedRemote)
     assert.equal(output({ ...local, filenameTemplate }), expectedLocal)
   }
+  // A template can also spell out the name of the playlist's folder.
+  assert.equal(output({ ...local, filenameTemplate: 'My List/{id}.{ext}' }), 'My List/%(id)s.%(ext)s')
 })
 
 test('playlists split into processes that keep playlist order and numbering', () => {

@@ -562,7 +562,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     outputTemplate = `${outputTemplate.slice(0, outputTemplate.length - extension.length)} - ` +
       `${String(chapter.number).padStart(3, '0')} ${literalPathPart(shortTitle, 'Chapter', 90)}${extension}`
   }
-  if (payload.isPlaylist === true && !namesPlaylist) {
+  if (payload.isPlaylist === true && !namesPlaylist && !outputTemplate.startsWith(`${localPlaylistTitle}/`)) {
     outputTemplate = isRemotePlaylist
       ? `%(playlist_title)s/%(playlist_index)03d - ${outputTemplate}`
       : `${localPlaylistTitle}/${templateFields.playlist_index} - ${outputTemplate}`
