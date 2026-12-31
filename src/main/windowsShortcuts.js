@@ -32,22 +32,28 @@ export function normalizeWindowsPath(file) {
   return path.win32.resolve(expanded).toLowerCase()
 }
 
+/** @param {string} directory */
+async function listShortcuts(directory) {
+  const names = await asyncFs.readdir(directory, { recursive: true }).catch(() => [])
+  return names.filter(name => name.toLowerCase().endsWith('.lnk')).map(name => path.join(directory, name))
+}
+
 async function updateShortcutAppIds() {
   const target = normalizeWindowsPath(process.execPath)
-  for (const directory of [getPinnedShortcutsDirectory(), getStartMenuDirectory()]) {
-    const names = await asyncFs.readdir(directory).catch(() => [])
-    for (const name of names) {
-      if (!name.startsWith(packageDetails.productName) || !name.toLowerCase().endsWith('.lnk')) continue
-      const file = path.join(directory, name)
-      try {
-        const details = shell.readShortcutLink(file)
-        if (details.appUserModelId !== ELECTRON_APP_ID || normalizeWindowsPath(details.target) !== target) continue
-        if (!shell.writeShortcutLink(file, 'update', { target: details.target, appUserModelId: APP_ID })) {
-          throw new Error('Windows rejected the change')
-        }
-      } catch (error) {
-        console.error(`Unable to update the app ID of ${file}`, error)
+  const files = [
+    ...await listShortcuts(getPinnedShortcutsDirectory()),
+    // Reading a shortcut blocks the app, and the Start menu can hold hundreds.
+    ...(await listShortcuts(getStartMenuDirectory())).filter(file => path.basename(file).startsWith(packageDetails.productName))
+  ]
+  for (const file of files) {
+    try {
+      const details = shell.readShortcutLink(file)
+      if (details.appUserModelId !== ELECTRON_APP_ID || normalizeWindowsPath(details.target) !== target) continue
+      if (!shell.writeShortcutLink(file, 'update', { target: details.target, appUserModelId: APP_ID })) {
+        throw new Error('Windows rejected the change')
       }
+    } catch (error) {
+      console.error(`Unable to update the app ID of ${file}`, error)
     }
   }
 }
