@@ -113,6 +113,10 @@ export const upNextComputed = {
   nextQueuedVideo: function () {
     return this.$store.getters.getNextQueuedVideo
   },
+  /** Whether a Short that the queue played makes way for the next queued video instead of looping */
+  queueContinuesAfterShort: function () {
+    return this.openedFromQueue && this.nextQueuedVideo !== null
+  },
   hideEndScreenRecommendations: function () {
     return this.$store.getters.getHideEndScreenRecommendations
   },
@@ -306,14 +310,15 @@ export const upNextMethods = {
     }
     this.handleWatchProgressAutoSaveWhenProgressEnabled()
     // Standalone YouTube-style Shorts stop for the replay control instead of
-    // advancing, unless the next Short in their feed autoplays. Playlist
-    // Shorts still follow the playlist autoplay setting.
+    // advancing, unless the next Short in their feed autoplays or the queue
+    // that played them goes on. Playlist Shorts still follow the playlist
+    // autoplay setting.
     const youTubeStyleStandaloneShort = this.customShortsPlayerActive && this.isStandaloneShort
     const nextShortAutoplays = youTubeStyleStandaloneShort && this.autoplaysNextShort
     // Queued videos were chosen by the user, unlike autoplay, so bedtime and
     // the daily limit wait until the queue has finished. A limit that blocks
     // playback keeps the queue for later.
-    if (!youTubeStyleStandaloneShort && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
+    if ((!youTubeStyleStandaloneShort || this.queueContinuesAfterShort) && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
       return true
     }
     if (this.showWellbeingPromptAtEnd()) {

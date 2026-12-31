@@ -124,6 +124,9 @@ internal fun DownloadsScreen() {
                 // 28 dp apart, of which the last row above has 2.
                 Row(Modifier.fillMaxWidth().padding(top = (if (index == 0) 0.dp else 26.dp) + (if (isFinished) 20.dp else 0.dp), bottom = 20.dp + end), verticalAlignment = Alignment.CenterVertically) {
                     Text(section.title, Modifier.weight(1f).semantics { heading() }, style = Otx.type.pageTitle.copy(lineHeight = 31.sp))
+                    if (isFinished && state.playAll != null) Box(Modifier.requiredHeight(31.dp).wrapContentHeight(unbounded = true)) {
+                        FtButton(state.playAll, { Effects.call("downloads.playAll", PageInput(CORE_PAGE), actions.navigator) }, icon = "play", variant = ButtonVariant.Tonal)
+                    }
                     // What it takes for touches is not part of the row, nor of the page's margin.
                     if (isFinished && state.filters != null) Box(Modifier.offset(x = 4.dp).requiredHeight(31.dp).wrapContentHeight(unbounded = true)) {
                         FtIconButton("filter", t("Search Filters.Search Filters"), { showsFilters = !showsFilters }, variant = IconButtonVariant.Accent, selected = showsFilters || state.filters.isFiltered)

@@ -340,3 +340,23 @@ test('all queues include that of a profile no window has shown yet', async t => 
   add(restarted, 'shared')
   assert.deepEqual((await restarted.readAll()).map(item => item.videoId).toSorted(), ['other profile', 'shared'])
 })
+
+test('a batch at the front replaces queued items the same way in every window', async () => {
+  const shared = sharedWindows()
+  const [first, second] = [shared.window(), shared.window()]
+  await settle()
+  for (const id of ['one', 'two', 'three']) addVideo(first, id)
+  await settle()
+  shared.deliverUpdates()
+  first.commit('addVideosToWatchQueue', {
+    videos: [{ videoId: 'new' }, { videoId: 'two' }],
+    playNext: true,
+    replacedItemIds: [first.getters.getWatchQueue[1].queueItemId],
+  })
+  await settle()
+  shared.deliverUpdates()
+  const items = store => store.getters.getWatchQueue.map(item => [item.videoId, item.queueItemId])
+  assert.deepEqual(items(first).map(([id]) => id), ['new', 'two', 'one', 'three'])
+  assert.deepEqual(items(second), items(first))
+  assert.deepEqual(await shared.restored(), ['new', 'two', 'one', 'three'])
+})

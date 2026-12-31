@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createStore } from 'vuex'
 
 import {
   cardDownloadId,
@@ -11,8 +12,10 @@ import {
   localEpisodeDownloadIds,
   localPlaybackDownloadIds,
   playDownloadedFile,
+  playDownloadsInOrder,
   refreshDownloadRecords
 } from '../../src/renderer/helpers/downloadPlayback.js'
+import watchQueue from '../../src/renderer/store/modules/watch-queue.js'
 
 test('queues a downloaded video with its saved-file route and metadata', () => {
   const [video] = downloadQueueVideos({
@@ -269,4 +272,39 @@ test('opens a card with its own download unless the inherited playlist download 
   assert.equal(cardDownloadId(downloads, 'gone', '1', 2), '2')
   assert.equal(cardDownloadId(downloads, 'second', '1', undefined), '1')
   assert.equal(cardDownloadId(downloads, 'second', '', undefined), '')
+})
+
+test('plays downloads in the given order before the queue, and moves those that were queued', async () => {
+  const saved = (id, ...files) => ({ id, title: `Download ${id}`, status: 'completed', mode: 'video', files: files.map(file => ({ videoId: file, path: `/${file}.mp4`, extension: 'mp4' })) })
+  const records = [
+    saved(1, 'one'),
+    { ...saved(2, 'two', 'three'), playlistId: 'playlist' },
+    { ...saved(3, 'gone'), files: [{ videoId: 'gone', path: '/gone.mp4', available: false }] },
+    { ...saved(4, 'subtitles'), mode: 'subtitles' },
+    saved(5, 'one'),
+  ]
+  const store = createStore({ modules: { watchQueue } })
+  store.commit('addVideosToWatchQueue', { videos: [{ videoId: 'other' }, ...downloadQueueVideos(records[1]), { videoId: 'one' }] })
+  const opened = []
+  const options = {
+    store,
+    refreshDownloads: async ids => records.filter(({ id }) => ids.includes(id)),
+    navigate: route => opened.push(route),
+    fileNotFound: () => opened.push('missing'),
+  }
+  const queued = () => store.getters.getWatchQueue.map(({ videoId, route }) => [videoId, route?.query.downloadId])
+
+  await playDownloadsInOrder([5, 3, 4, 2, 1], options)
+  assert.deepEqual([opened[0].path, opened[0].query], ['/watch/one', { downloadId: '5', downloadFilePath: '/one.mp4' }])
+  assert.deepEqual(queued(), [['two', '2'], ['three', '2'], ['one', '1'], ['other', undefined], ['one', undefined]])
+  // The rest of the playlist must not play again after the queue
+  assert.equal(store.getters.getWatchQueue.some(({ route }) => route?.query.playlistId), false)
+
+  await playDownloadsInOrder([1, 2], options)
+  assert.equal(opened[1].query.downloadId, '1')
+  assert.deepEqual(queued(), [['two', '2'], ['three', '2'], ['other', undefined], ['one', undefined]])
+
+  await playDownloadsInOrder([3], options)
+  assert.equal(opened[2], 'missing')
+  assert.equal(queued().length, 4)
 })

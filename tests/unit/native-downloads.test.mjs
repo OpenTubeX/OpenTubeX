@@ -241,3 +241,26 @@ test('swipes save and link what a download is of, also without its files', async
   assert.equal(await swipe('share', downloads.own), null)
   assert.equal(await swipe('addToPlaylist', downloads.running), null)
 })
+
+test('plays the list as it is filtered and sorted, all of it or from one download on', async () => {
+  const { ytDlp } = await import('../../src/renderer/helpers/ytDlp.js')
+  const listDownloads = ytDlp.ytDlpListDownloads
+  ytDlp.ytDlpListDownloads = async (ids = []) => ids.map(id => store.getters.getYtDlpDownloads[id])
+  for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
+  store.commit('clearWatchQueue')
+  for (const [id, title] of [[101, 'Song B'], [102, 'Song A'], [103, 'Talk'], [104, 'Song C']]) {
+    store.commit('upsertYtDlpDownload', { id, title, videoId: `orderly${id}`, status: 'completed', mode: 'video', sizeBytes: 1, files: [{ videoId: `orderly${id}`, path: `/${id}.mp4`, extension: 'mp4' }] })
+  }
+  const input = { page: 'playAll' }
+  const page = downloadSlices['downloads.page'].open(input)
+  await core.call('downloads.setFilter', { ...input, query: 'song', sort: 'title-asc' })
+  assert.equal(page.read().playAll, 'Play all')
+  const queued = () => store.getters.getWatchQueue.map(({ title }) => title)
+  assert.match((await core.call('downloads.playAll', input)).route, /^\/watch\/orderly102\?/)
+  assert.deepEqual(queued(), ['Song B', 'Song C'])
+  const menu = await core.call('downloads.menu', { ...input, id: 101 })
+  const item = menu.items.find(({ label }) => label === 'Play from here')
+  assert.match((await core.call('menu.run', { menu: menu.id, item: item.id })).route, /^\/watch\/orderly101\?/)
+  assert.deepEqual(queued(), ['Song C'])
+  ytDlp.ytDlpListDownloads = listDownloads
+})

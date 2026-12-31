@@ -95,14 +95,24 @@
     >
       <div class="downloadSectionHeading">
         <h2>{{ t('Downloads.Downloaded') }}</h2>
-        <FtIconButton
-          v-if="completedDownloads.length > 0"
-          :title="t('Search Filters.Search Filters')"
-          :icon="['fas', 'filter']"
-          :aria-expanded="showDownloadFilters"
-          theme="secondary"
-          @click="showDownloadFilters = !showDownloadFilters"
-        />
+        <div class="downloadSectionActions">
+          <!-- iOS plays downloads in its own player, which has no queue -->
+          <FtButton
+            v-if="!IS_IOS && visibleFinishedDownloads.some(canPlayDownload)"
+            :label="t('Downloads.Play All')"
+            :icon="['fas', 'play']"
+            variant="tonal"
+            @click="playDownloadsFrom(0)"
+          />
+          <FtIconButton
+            v-if="completedDownloads.length > 0"
+            :title="t('Search Filters.Search Filters')"
+            :icon="['fas', 'filter']"
+            :aria-expanded="showDownloadFilters"
+            theme="secondary"
+            @click="showDownloadFilters = !showDownloadFilters"
+          />
+        </div>
       </div>
       <div
         v-if="showDownloadFilters"
@@ -164,6 +174,7 @@
         @clear="clearDownloads([download.id])"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
+        @play-from-here="playDownloadsFrom(visibleFinishedDownloads.findIndex(({ id }) => id === download.id))"
         @queue="queueDownload(download)"
         @queue-next="queueDownload(download, true)"
         @remove="pendingRemoval = download"
@@ -309,8 +320,8 @@ import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { localFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
-import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
-import { downloadFormats, filterCompletedDownloads } from '../../helpers/downloadFilters'
+import { canPlayDownload, downloadQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
 import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { showToast } from '../../helpers/utils'
@@ -339,7 +350,6 @@ const formatFilter = ref('')
 const dateFilter = ref('')
 const sortOrder = ref('date-desc')
 const dateValues = ['', 'week', 'month', 'year']
-const sortValues = ['date-desc', 'date-asc', 'size-desc', 'size-asc']
 // Only adding or removing downloads changes the keys, so the newest first order
 // is sorted once for them. Progress updates replace a download under its key.
 const downloadKeys = computed(() => Object.keys(store.getters.getYtDlpDownloads).sort((a, b) => Number(b) - Number(a)))
@@ -372,7 +382,9 @@ const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(dow
 const formatValues = computed(() => ['', ...new Set(completedDownloads.value.flatMap(downloadFormats))].sort((a, b) => a.localeCompare(b)))
 const formatNames = computed(() => formatValues.value.map(format => format === '' ? t('Downloads.All Formats') : format.toUpperCase()))
 const dateNames = computed(() => [t('Search Filters.Time.Any Time'), t('Search Filters.Time.This Week'), t('Search Filters.Time.This Month'), t('Search Filters.Time.This Year')])
-const sortNames = computed(() => [t('Subscriptions.Newest First'), t('Subscriptions.Oldest First'), t('Downloads.Largest First'), t('Downloads.Smallest First')])
+const sortOrders = computed(() => downloadSortOrders(t))
+const sortValues = computed(() => sortOrders.value.map(({ value }) => value))
+const sortNames = computed(() => sortOrders.value.map(({ label }) => label))
 const visibleCompletedDownloads = computed(() => filterCompletedDownloads(completedDownloads.value, {
   query: downloadQuery.value,
   format: formatFilter.value,
@@ -524,16 +536,23 @@ async function queueDownload(download, playNext = false) {
   for (const video of playNext ? videos.toReversed() : videos) store.commit('addVideoToWatchQueue', { video, playNext })
   showToast({ message: playNext ? t('Video.Added to Play Next') : t('Video.Added to Queue'), icon: ['fas', 'queue'] })
 }
+const playbackActions = {
+  refreshDownloads,
+  navigate: route => {
+    store.dispatch('hideSettingsWindow')
+    return router.push(route)
+  },
+  fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
+}
 async function playDownload(download) {
   return playDownloadedFile(download.id, null, {
-    refreshDownloads,
+    ...playbackActions,
     playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: route => {
-      store.dispatch('hideSettingsWindow')
-      return router.push(route)
-    },
-    fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
   })
+}
+/** Plays the list as it is filtered and sorted. @param {number} index the first download to play */
+async function playDownloadsFrom(index) {
+  return playDownloadsInOrder(visibleFinishedDownloads.value.slice(index).map(({ id }) => id), { ...playbackActions, store })
 }
 async function retryDownload(download) {
   if (retryingDownloadIds.value.includes(download.id)) return

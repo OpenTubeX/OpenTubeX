@@ -14,7 +14,7 @@ import {
 } from '../../renderer/helpers/downloadActivity'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../renderer/helpers/downloadErrors'
 import { downloadFormats } from '../../renderer/helpers/downloadFilters'
-import { isDownloadPlaybackSupported, playsDownloadFile } from '../../renderer/helpers/downloadPlayback'
+import { canPlayDownload } from '../../renderer/helpers/downloadPlayback'
 import { recordingStatusText } from '../../renderer/helpers/downloadRecording'
 import { downloadTemplateName } from '../../renderer/helpers/downloadTemplates'
 import { UNFINISHED_DOWNLOAD_STATUSES } from '../../renderer/helpers/downloadStatuses'
@@ -45,11 +45,6 @@ export function canRetryDownload(download) {
 /** Whether files of the download can be shared or opened. @param {any} download */
 export function hasDownloadFiles(download) {
   return ['completed', 'failed'].includes(download.status) && Boolean(download.destination) && download.availability !== 'missing'
-}
-
-/** @param {any} download */
-export function canPlayDownload(download) {
-  return isDownloadPlaybackSupported(download) && Array.isArray(download.files) && download.files.some((/** @type {any} */ file) => playsDownloadFile(download, file))
 }
 
 /**

@@ -797,7 +797,7 @@ export default defineComponent({
       return this.isLive && !this.localFilePlayback
     },
     autoplayEnabled: function () {
-      if (this.isStandaloneShort) { return this.autoplaysNextShort }
+      if (this.isStandaloneShort && !this.queueContinuesAfterShort) { return this.autoplaysNextShort }
       return !!this.nextQueuedVideo || this.autoplayToggleEnabled
     },
     thumbnailPreference: function () {

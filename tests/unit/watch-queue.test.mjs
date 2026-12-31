@@ -205,6 +205,28 @@ for (const [name, route, expected] of [
   })
 }
 
+test('a Short that the queue played makes way for the next queued video', async () => {
+  const { computed } = await loadWatch({})
+  const watch = {
+    ...await watchMethods(),
+    isPlaybackPresented: () => true,
+    handleWatchProgressAutoSaveWhenProgressEnabled() {},
+    playNextQueuedVideo: () => true,
+    $store: { getters: { getWellbeingPlaybackBlock: () => null }, commit() {} },
+    customShortsPlayerActive: true,
+    isStandaloneShort: true,
+    autoplaysNextShort: false,
+    nextQueuedVideo: video('next'),
+  }
+  for (const [openedFromQueue, continues] of [[true, true], [false, false]]) {
+    watch.openedFromQueue = openedFromQueue
+    watch.queueContinuesAfterShort = computed.queueContinuesAfterShort.call(watch)
+    // The player loops a Short unless this is on
+    assert.equal(computed.autoplayEnabled.call(watch), continues)
+    assert.equal(watch.continueAfterVideoEnded(), continues)
+  }
+})
+
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
   const prompts = []
   const watch = {
