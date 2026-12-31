@@ -71,6 +71,19 @@ class PictureInPictureWindowTest {
         app.player.awaitProgress()
     }
 
+    @Test fun theAppFillsTheScreenAfterItEndedInAWindow() {
+        play()
+        val route = app.route
+        device.goHome()
+        app.player.awaitPlace(Place.PictureInPicture)
+        app.leave()
+
+        app.launch()
+        app.open(route)
+        app.player.awaitPlaying()
+        assertEquals(Place.Inline, app.player.place)
+    }
+
     @Test fun aPausedVideoOpensNoWindow() {
         play()
         app.player.click(label("Video.Player.Controls.Pause"))
