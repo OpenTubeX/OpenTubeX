@@ -3546,6 +3546,7 @@ Downloads:
   Subtitle Languages: Ngôn ngữ phụ đề
   Subtitle Languages Help: 'Bộ chọn ngôn ngữ yt-dlp phân tách bằng dấu phẩy, ví dụ: en.*,de.*'
   No Subtitles Available: Không có phụ đề
+  Details Not Loaded: Không thể tải các định dạng, kích thước tệp và ngôn ngữ phụ đề.
   Audio Track:
     Original: '{language} (gốc)'
     Dubbed: '{language} (lồng tiếng)'

@@ -164,6 +164,10 @@
   text-wrap: pretty;
 }
 
+.compact .statusMessageDescription {
+  flex: 1 1 100%;
+}
+
 .compact .statusMessageActions {
   margin-block-start: 0;
 }

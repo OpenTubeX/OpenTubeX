@@ -3502,6 +3502,7 @@ Downloads:
   Subtitle Languages: لغات الترجمة
   Subtitle Languages Help: 'محددات لغة yt-dlp مفصولة بفواصل، على سبيل المثال: en.*,de.*'
   No Subtitles Available: لا تتوفر ترجمات
+  Details Not Loaded: تعذر تحميل الصيغ وأحجام الملفات ولغات الترجمة.
   Audio Track:
     Original: '{language} (الأصلي)'
     Dubbed: '{language} (مدبلج)'

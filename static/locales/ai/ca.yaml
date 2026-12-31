@@ -4206,6 +4206,7 @@ Downloads:
   Subtitle Languages: Llengües dels subtítols
   Subtitle Languages Help: 'Selectors de llengua de yt-dlp separats per comes, per exemple: en.*,de.*'
   No Subtitles Available: No hi ha subtítols disponibles
+  Details Not Loaded: 'No s''han pogut carregar els formats, les mides dels fitxers ni les llengües dels subtítols.'
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (doblat)'

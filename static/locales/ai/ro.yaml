@@ -3532,6 +3532,7 @@ Downloads:
   Subtitle Languages: Limbile subtitrărilor
   Subtitle Languages Help: 'Selectoare de limbă yt-dlp separate prin virgule, de exemplu: en.*,de.*'
   No Subtitles Available: Nu există subtitrări disponibile
+  Details Not Loaded: Formatele, dimensiunile fișierelor și limbile subtitrărilor nu au putut fi încărcate.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (dublat)'

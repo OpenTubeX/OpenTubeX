@@ -67,6 +67,8 @@ test('keeps the extractor reason for missing formats', () => {
   assert.deepEqual(parseYtDlpPlaybackInfo(`${JSON.stringify(media)}\n`, stderr), { ...media, noFormatsReason: '[Instagram] There is no video in this post' })
   assert.equal(parseYtDlpPlaybackInfo(`${JSON.stringify(media)}\n`, 'WARNING: This video is DRM protected').noFormatsReason, 'This video is DRM protected')
   assert.equal(parseYtDlpPlaybackInfo(`${JSON.stringify(media)}\n`, 'WARNING: No video formats found!').noFormatsReason, undefined)
+  // YouTube's bot check can leave the storyboards.
+  assert.equal(parseYtDlpPlaybackInfo(`${JSON.stringify(media)}\n`, 'WARNING: [youtube] Sign in to confirm you’re not a bot.\nWARNING: Only images are available for download. use --list-formats to see them').noFormatsReason, '[youtube] Sign in to confirm you’re not a bot.')
 })
 
 test('builds seekbar thumbnails from the highest-resolution yt-dlp storyboard', () => {

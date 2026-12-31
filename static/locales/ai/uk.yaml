@@ -3530,6 +3530,7 @@ Downloads:
   Subtitle Languages: Мови субтитрів
   Subtitle Languages Help: 'Розділені комами селектори мов yt-dlp, наприклад: en.*,de.*'
   No Subtitles Available: Немає доступних субтитрів
+  Details Not Loaded: Не вдалося завантажити формати, розміри файлів і мови субтитрів.
   Audio Track:
     Original: '{language} (оригінал)'
     Dubbed: '{language} (дубляж)'

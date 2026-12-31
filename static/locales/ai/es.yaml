@@ -3486,6 +3486,7 @@ Downloads:
   Subtitle Languages: Idiomas de los subtítulos
   Subtitle Languages Help: 'Selectores de idioma de yt-dlp separados por comas, por ejemplo: en.*,de.*'
   No Subtitles Available: No hay subtítulos disponibles
+  Details Not Loaded: No se pudieron cargar los formatos, los tamaños de archivo ni los idiomas de los subtítulos.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (doblado)'

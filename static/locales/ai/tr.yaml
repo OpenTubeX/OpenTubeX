@@ -3526,6 +3526,7 @@ Downloads:
   Subtitle Languages: Alt Yazı Dilleri
   Subtitle Languages Help: 'Virgülle ayrılmış yt-dlp dil seçicileri, örneğin: en.*,de.*'
   No Subtitles Available: Kullanılabilir altyazı yok
+  Details Not Loaded: Biçimler, dosya boyutları ve alt yazı dilleri yüklenemedi.
   Audio Track:
     Original: '{language} (orijinal)'
     Dubbed: '{language} (dublaj)'

@@ -237,7 +237,7 @@ export function isDeniedCustomArgument(argument) {
   if (argument === '--') return true
   return matchesOption(argument, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, ALLOWED_PREFIXES)
 }
-function matchesOption(argument, longOptions, shortOptions, allowedPrefixes = []) {
+export function matchesOption(argument, longOptions, shortOptions, allowedPrefixes = []) {
   if (/^-[^-]/.test(argument)) {
     for (const option of argument.slice(1)) {
       if (shortOptions.includes(option)) return true

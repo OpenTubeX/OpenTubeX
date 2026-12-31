@@ -3978,6 +3978,7 @@ Downloads:
   Subtitle Languages: 자막 언어
   Subtitle Languages Help: '쉼표로 구분한 yt-dlp 언어 선택자. 예: en.*,de.*'
   No Subtitles Available: 사용 가능한 자막 없음
+  Details Not Loaded: 형식, 파일 크기, 자막 언어를 불러올 수 없습니다.
   Audio Track:
     Original: '{language} (원본)'
     Dubbed: '{language} (더빙)'

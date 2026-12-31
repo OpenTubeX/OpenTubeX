@@ -3526,6 +3526,7 @@ Downloads:
   Subtitle Languages: Feliratok nyelve
   Subtitle Languages Help: 'Vesszővel elválasztott yt-dlp nyelvválasztók, például: en.*,de.*'
   No Subtitles Available: Nincs elérhető felirat
+  Details Not Loaded: A formátumok, a fájlméretek és a feliratok nyelvei nem tölthetők be.
   Audio Track:
     Original: '{language} (eredeti)'
     Dubbed: '{language} (szinkronizált)'

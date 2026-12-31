@@ -3603,6 +3603,7 @@ Downloads:
   Subtitle Languages: துணைத்தலைப்பு மொழிகள்
   Subtitle Languages Help: 'காற்புள்ளியால் பிரித்த yt-dlp மொழித் தேர்விகள். எடுத்துக்காட்டு: en.*,de.*'
   No Subtitles Available: வசனங்கள் எதுவும் கிடைக்கவில்லை
+  Details Not Loaded: வடிவங்கள், கோப்பு அளவுகள் மற்றும் துணைத்தலைப்பு மொழிகளை ஏற்ற முடியவில்லை.
   Audio Track:
     Original: '{language} (அசல்)'
     Dubbed: '{language} (டப்பிங்)'

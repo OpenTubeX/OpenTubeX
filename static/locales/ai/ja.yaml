@@ -3526,6 +3526,7 @@ Downloads:
   Subtitle Languages: 字幕言語
   Subtitle Languages Help: 'コンマ区切りのyt-dlp言語セレクター。例: en.*,de.*'
   No Subtitles Available: 利用できる字幕はありません
+  Details Not Loaded: 形式、ファイルサイズ、字幕言語を読み込めませんでした。
   Audio Track:
     Original: '{language}（オリジナル）'
     Dubbed: '{language}（吹き替え）'

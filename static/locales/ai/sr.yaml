@@ -3611,6 +3611,7 @@ Downloads:
   Subtitle Languages: Језици титлова
   Subtitle Languages Help: 'yt-dlp бирачи језика раздвојени запетама, на пример: en.*,de.*'
   No Subtitles Available: Нема доступних титлова
+  Details Not Loaded: Формати, величине датотека и језици титлова нису могли да се учитају.
   Audio Track:
     Original: '{language} (оригинал)'
     Dubbed: '{language} (синхронизовано)'

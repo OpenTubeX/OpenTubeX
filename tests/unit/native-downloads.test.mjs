@@ -10,6 +10,10 @@ let clear = () => {}
 let download = () => ({})
 /** What yt-dlp prints for a video. @type {object} */
 let extracted = {}
+/** What yt-dlp prints when it fails. @type {string | null} */
+let extractionError = null
+/** Its warnings when it succeeds. */
+let warnings = ''
 Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
 Capacitor.PluginHeaders.push({ name: 'LocalNotifications', methods: [{ name: 'checkPermissions', rtype: 'promise' }] })
 Capacitor.nativePromise = async (plugin, method, options) => {
@@ -17,7 +21,8 @@ Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
   if (method === 'download') return download(options.payload)
-  if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: '' }
+  if (method === 'extract' && extractionError !== null) throw new Error(extractionError)
+  if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: warnings }
   return { ok: true, downloads: [], ytDlp: { version: '2026.12.12' } }
 }
 
@@ -148,6 +153,46 @@ test('only the chosen chapters download, and another try leaves out those that s
   assert.equal(prompt.read().chapters.count, 1)
   await core.call('downloads.prompt.toggleChapters', { ...input, positions: 'none' })
   assert.equal(prompt.read().canStart, false)
+})
+
+test('the prompt tells why the formats are missing and loads them on another try', async () => {
+  extractionError = 'WARNING: Retrying\nERROR: [generic] video-1: Unable to download webpage: HTTP Error 429: Too Many Requests (caused by <HTTPError 429: Too Many Requests>)\n'
+  const input = { page: 'retry', videoId: '', externalUrl: 'https://media.example/retry', title: 'Video' }
+  const prompt = downloadSlices['downloads.prompt'].open(input)
+  const set = (option, value) => core.call('downloads.prompt.set', { ...input, option, value })
+  await set('mode', 'video')
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, 'Unable to download webpage: HTTP Error 429: Too Many Requests')
+  assert.equal(prompt.read().options.qualities[0].size, undefined)
+
+  // YouTube's bot check only leaves the formats out.
+  extractionError = null
+  extracted = { formats: [] }
+  warnings = 'WARNING: [youtube] Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication.\nWARNING: No video formats found!'
+  await core.call('downloads.prompt.retryLookup', input)
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, 'Sign in to confirm you’re not a bot.')
+
+  warnings = ''
+  extracted = {
+    duration: 180,
+    formats: [{ format_id: '360p', protocol: 'https', url: 'https://media.example/360p.mp4', ext: 'mp4', vcodec: 'avc1.4D401E', acodec: 'mp4a.40.2', width: 640, height: 360, filesize: 10000000 }],
+  }
+  await core.call('downloads.prompt.retryLookup', input)
+  await until(() => !prompt.read().loadingSizes)
+  assert.equal(prompt.read().lookupError, null)
+  const { size } = prompt.read().options.qualities[0]
+  assert.ok(size)
+
+  // Arguments that keep the streams keep their sizes, and those for the container only hide that.
+  await set('customArgs', '--write-description --sub-langs "en.*,-live_chat"')
+  assert.deepEqual([prompt.read().options.qualities[0].size, prompt.read().options.containers[0].detail], [size, 'MP4'])
+  await set('customArgs', '--remux-video mkv')
+  assert.deepEqual([prompt.read().options.qualities[0].size, prompt.read().options.containers[0].detail], [size, undefined])
+  for (const args of ['-f best', '-Sres:480', '--download-sections=*0-10', '-kx']) {
+    await set('customArgs', args)
+    assert.equal(prompt.read().options.qualities[0].size, undefined, args)
+  }
 })
 
 test('chapters that only the feed of an episode lists are cut out, as yt-dlp cannot split the file at them', async () => {

@@ -40,6 +40,25 @@ export function downloadErrorMessage(error, translate) {
 }
 
 /**
+ * Why the lookup before a download found no formats, or null when it found some or there are none yet.
+ * @param {{ error?: string, formats?: object[], noFormatsReason?: string | null, liveStatus?: string | null } | null} info
+ * @param {(key: string) => string} translate
+ * @returns {string | null} empty when yt-dlp gave no reason
+ */
+export function downloadLookupError(info, translate) {
+  if (info?.formats?.length || info?.liveStatus === 'is_upcoming') return null
+  // A bot check, for example, is no error to yt-dlp, which then only finds no formats
+  const error = info?.error || info?.noFormatsReason
+  if (!error) return ''
+  if (error === 'ENOENT') return translate('Downloads.yt-dlp Not Found')
+  // Android and iOS pass on all of yt-dlp's output, which ends with the error. Only its reason
+  // fits above the options, without the extractor, the ID, the exception and advice for the command line.
+  return downloadErrorMessage(error.trim(), translate).split('\n').at(-1)
+    .replace(/^(?:ERROR: )?(?:\[[^\]]+\] (?:\S+: )?)?/, '')
+    .replace(/(?: \(caused by |; please report this issue on | Use --cookies).*$/, '')
+}
+
+/**
  * The toast for a download that could not start. Names the rejected option when the
  * custom arguments contain one.
  * @param {{ error?: string } | null} result

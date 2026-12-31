@@ -3619,6 +3619,7 @@ Downloads:
   Subtitle Languages: Undertekstsprog
   Subtitle Languages Help: 'Kommaseparerede sprogvælgere til yt-dlp, f.eks.: en.*,de.*'
   No Subtitles Available: Ingen undertekster tilgængelige
+  Details Not Loaded: Formater, filstørrelser og undertekstsprog kunne ikke indlæses.
   Audio Track:
     Original: '{language} (original)'
     Dubbed: '{language} (eftersynkroniseret)'

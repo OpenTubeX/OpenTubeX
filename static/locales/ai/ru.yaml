@@ -3492,6 +3492,7 @@ Downloads:
   Subtitle Languages: Языки субтитров
   Subtitle Languages Help: 'Разделённые запятыми селекторы языков yt-dlp, например: en.*,de.*'
   No Subtitles Available: Нет доступных субтитров
+  Details Not Loaded: Не удалось загрузить форматы, размеры файлов и языки субтитров.
   Audio Track:
     Original: '{language} (оригинал)'
     Dubbed: '{language} (дубляж)'

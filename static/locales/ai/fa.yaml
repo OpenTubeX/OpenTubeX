@@ -3633,6 +3633,7 @@ Downloads:
   Subtitle Languages: زبان‌های زیرنویس
   Subtitle Languages Help: 'انتخابگرهای زبان yt-dlp با جداکننده ویرگول، برای مثال: en.*,de.*'
   No Subtitles Available: زیرنویسی در دسترس نیست
+  Details Not Loaded: قالب‌ها، اندازهٔ فایل‌ها و زبان‌های زیرنویس بارگذاری نشدند.
   Audio Track:
     Original: '{language} (اصلی)'
     Dubbed: '{language} (دوبله)'

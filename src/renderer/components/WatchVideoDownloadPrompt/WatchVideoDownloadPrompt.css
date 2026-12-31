@@ -69,6 +69,10 @@
   padding-block: 10px;
 }
 
+.lookupError {
+  margin-block: 7px;
+}
+
 .fixedTemplateSection {
   --settings-control-margin: 7px 0;
 

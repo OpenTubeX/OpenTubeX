@@ -78,6 +78,7 @@ import org.opentubex.app.design.FtLinearProgress
 import org.opentubex.app.design.FtLoader
 import org.opentubex.app.design.FtMultiSelect
 import org.opentubex.app.design.FtSelect
+import org.opentubex.app.design.FtStatusMessage
 import org.opentubex.app.design.FtSwitch
 import org.opentubex.app.design.FtTextField
 import org.opentubex.app.design.IconButtonVariant
@@ -171,7 +172,13 @@ private fun ColumnScope.Options(page: String, state: DownloadPrompt, close: () -
                 if (picksVideos) act("downloads.prompt.loadVideos", PageInput(page))
             }) { Parts(selection, videos) { act("downloads.prompt.toggleVideos", ToggleParts(page, it)) } }
         }
-        item("format") { Format(page, state, ::set) }
+        item("format") {
+            Column {
+                // In this item, as the list would keep its place below an item that appears above.
+                state.lookupError?.let { LookupError(page, it) }
+                Format(page, state, ::set)
+            }
+        }
         item("advanced") {
             Expandable(t("Settings.Categories.Advanced"), showsAdvanced, { showsAdvanced = !showsAdvanced }) { Advanced(page, state, chapters, ::set) }
         }
@@ -274,6 +281,12 @@ private fun Parts(selection: PartSelection, parts: ItemList?, onToggle: (JsonEle
     selection.notice?.let { Text(it, Modifier.padding(top = 8.dp), Otx.colors.textSecondary, style = Otx.type.supporting) }
     selection.error?.let { Text(it, Modifier.padding(top = 8.dp), Otx.colors.errorText, style = Otx.type.supporting) }
 }
+
+@Composable
+private fun LookupError(page: String, reason: String) = FtStatusMessage(
+    t("Downloads.Details Not Loaded"), Modifier.padding(vertical = 7.dp), description = reason.ifEmpty { null }, isError = true, compact = true,
+    actions = { FtButton(t("User Playlists.SinglePlaylistView.Retry"), { act("downloads.prompt.retryLookup", PageInput(page)) }, icon = "arrows-rotate") },
+)
 
 private fun options(choices: List<Choice>) = choices.map { choice ->
     SelectOption(choice.value, choice.label, choice.icon, detail = listOfNotNull(choice.detail, choice.size?.let { "≈ $it" }).joinToString(" • ").ifEmpty { null })

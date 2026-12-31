@@ -2684,6 +2684,7 @@ Downloads:
   Subtitle Languages: Języki napisów
   Subtitle Languages Help: 'Selektory języków yt-dlp rozdzielone przecinkami, na przykład: en.*,de.*'
   No Subtitles Available: Brak dostępnych napisów
+  Details Not Loaded: Nie udało się wczytać formatów, rozmiarów plików i języków napisów.
   Audio Track:
     Original: '{language} (oryginał)'
     Dubbed: '{language} (dubbing)'

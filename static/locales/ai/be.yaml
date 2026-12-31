@@ -3637,6 +3637,7 @@ Downloads:
   Subtitle Languages: Мовы субцітраў
   Subtitle Languages Help: 'Раздзеленыя коскамі селектары моў yt-dlp, напрыклад: en.*,de.*'
   No Subtitles Available: Няма субтытраў
+  Details Not Loaded: Не ўдалося загрузіць фарматы, памеры файлаў і мовы субцітраў.
   Audio Track:
     Original: '{language} (арыгінал)'
     Dubbed: '{language} (дубляж)'
