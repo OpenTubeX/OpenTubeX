@@ -16,6 +16,7 @@ const STREAM_ARGS = [
   '--format-sort',
   '--format-sort-force',
   '--format-sort-reset',
+  '--no-audio-multistreams',
   '--no-download',
   '--prefer-free-formats',
   '--preset-alias',
@@ -39,7 +40,7 @@ export function customArgumentEffects(customArguments) {
   const args = customArguments.flatMap(value => splitArguments(value || ''))
   return {
     streams: args.some(argument => matchesOption(argument, STREAM_ARGS, SHORT_STREAM_ARGS)),
-    container: args.some(argument => matchesOption(argument, [...CONTAINER_ARGS, '--embed-thumbnail'], ''))
+    container: args.some(argument => matchesOption(argument, [...CONTAINER_ARGS, '--embed-thumbnail', '--no-embed-thumbnail'], ''))
   }
 }
 
