@@ -40,6 +40,8 @@ data class ListItem(
     val deArrow: DeArrow? = null,
     val channel: ItemChannel? = null,
     val badge: Badge? = null,
+    /** Absent unless the video is in the quick bookmark playlist. */
+    val quickBookmark: QuickBookmarkBadge? = null,
     val contentType: ContentType? = null,
     /** SponsorBlock's label of the whole video. */
     val label: ItemLabel? = null,
@@ -125,6 +127,11 @@ data class PlatformName(val id: String, val name: String, val icon: String? = nu
 @Immutable
 @Serializable
 data class Badge(val text: String = "", val regular: String? = null, val kind: String = "duration", val downloaded: Boolean = false, val music: Boolean = false)
+
+/** The icon of the quick bookmark playlist, on the thumbnails of its videos. [label] is its name. */
+@Immutable
+@Serializable
+data class QuickBookmarkBadge(val icon: String, val label: String = "")
 
 @Immutable
 @Serializable

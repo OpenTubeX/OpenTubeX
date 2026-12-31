@@ -157,6 +157,10 @@
                   :seconds-at-speed="getSecondsAtStartingSpeed(item)"
                 />
               </span>
+              <FtQuickBookmarkBadge
+                v-if="!store.getters.getHidePlaylists && store.getters.getQuickBookmarkVideoIds.has(item.videoId)"
+                class="queueQuickBookmark"
+              />
               <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
               <FtEmbeddedProgress
                 v-if="externalProgress(item) > 0"
@@ -224,6 +228,7 @@ import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'

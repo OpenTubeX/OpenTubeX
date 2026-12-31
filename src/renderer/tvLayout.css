@@ -51,7 +51,7 @@
 }
 
 /* Holding the center opens the item's menu, which has these actions too. */
-:root.appTvLayout .ft-list-item :is(.playlistIcons, .externalPlayerIcon, .optionsButton) {
+:root.appTvLayout .ft-list-item :is(.externalPlayerIcon, .optionsButton) {
   display: none;
 }
 

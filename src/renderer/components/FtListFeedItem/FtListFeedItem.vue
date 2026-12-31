@@ -149,6 +149,7 @@
         >
           {{ t('Video.Watched') }}
         </div>
+        <FtQuickBookmarkBadge v-if="showQuickBookmarkBadge" />
         <FtActionIconButton
           v-if="canOpenInExternalPlayer && !externalPlayerIsDefaultViewingMode"
           :title="externalPlayerItem.label"
@@ -447,6 +448,7 @@ import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 
@@ -1105,7 +1107,10 @@ const playlistSaving = useMediaPlaylistSaving(() => playlistEntry.value, () => t
 const showQuickBookmarkButton = computed(() => playlistSaving.quickBookmarkEnabled.value && props.quickBookmarkButtonEnabled)
 const showQuickRemoveButton = computed(() => props.playlistRowMenu && inUserPlaylist.value && props.canRemoveFromPlaylist)
 const phoneLayout = usePhoneLayout()
-const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
+// Phones and TVs have the buttons of the thumbnail in the menu instead.
+const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value || store.state.settings.tvLayout)
+const showQuickBookmarkBadge = computed(() => useMobileThumbnailActions.value && showQuickBookmarkButton.value &&
+  playlistSaving.isQuickBookmarked.value)
 const mobilePlaylistPickerOpen = ref(false)
 const verticalMoveControls = computed(() => props.layout === 'list')
 const playlistIconPadding = computed(() => props.appearance === 'watchPlaylistItem' ? 5 : 6)

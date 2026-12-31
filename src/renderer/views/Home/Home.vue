@@ -181,6 +181,7 @@
                     @click.capture="activateExistingContinueWatchingTab($event, video)"
                   >
                     <HomeMediaTile
+                      :video-id="video.videoId"
                       :thumbnail="videoThumbnail(video)"
                       :title="video.title"
                       :subtitle="video.author"
@@ -345,6 +346,7 @@
                         @auxclick="recordRecommendationClick(video, $event)"
                       >
                         <HomeMediaTile
+                          :video-id="video.videoId"
                           :thumbnail="videoThumbnail(video)"
                           :title="video.title"
                           :subtitle="video.author"
@@ -450,6 +452,7 @@
                           :data-tab-title="video.title"
                         >
                           <HomeMediaTile
+                            :video-id="video.videoId"
                             :thumbnail="videoThumbnail(video)"
                             :title="video.title"
                             :subtitle="video.author"
@@ -510,6 +513,7 @@
                       :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
                     >
                       <HomeMediaTile
+                        :video-id="item.entry.videoId ?? null"
                         :thumbnail="item.entry.videoId ? videoThumbnail(item.entry) : null"
                         :title="newSubscriptionEntryTitle(item.entry)"
                         :subtitle="item.entry.author"
@@ -567,6 +571,7 @@
                     @click="playQueuedVideo(video, $event)"
                   >
                     <HomeMediaTile
+                      :video-id="video.videoId"
                       :thumbnail="videoThumbnail(video)"
                       :title="video.title"
                       :subtitle="video.author"

@@ -121,7 +121,7 @@
     }
   }
 
-  > :where(.playlistIcons) {
+  > :where(.playlistIcons, .quickBookmarkBadge) {
     grid-column: 2;
   }
 }
