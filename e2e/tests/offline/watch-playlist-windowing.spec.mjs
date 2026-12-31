@@ -38,8 +38,8 @@ const playlist = {
 
 const rowOf = (scroller, index) => scroller.locator(`.playlistItem[data-playlist-item-id="long-item-${index}"]`)
 
-async function openLongPlaylist(app, page) {
-  await setWindowSize(app, page, { width: 1500, height: 1000 })
+async function openLongPlaylist(app, page, uiScale) {
+  await setWindowSize(app, page, { width: 1500, height: 1000 }, uiScale)
   await mockPlayableWatchPage(app, page)
   await goTo(page, 'userplaylists')
   await page.getByText('Long playlist', { exact: true }).click()
@@ -174,8 +174,9 @@ test.describe('in a custom order', () => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('long').videos[0].playlistItemId)).toBe('long-item-1')
   })
 
-  test('a dragged row passes the rows that were rendered when the drag started', async ({ app, page }) => {
-    const scroller = await openLongPlaylist(app, page)
+  test('a dragged row passes the rows that were rendered when the drag started', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+    // Keep the playlist beside the video at every UI scale, so its rows are in the window.
+    const scroller = await openLongPlaylist(app, page, uiScale)
     const firstRow = () => scroller.evaluate(element => Number(element.dataset.firstRow))
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(firstRow).toBeGreaterThan(0)
