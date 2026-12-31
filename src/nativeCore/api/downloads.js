@@ -148,6 +148,8 @@ export const downloadsApi = {
   'downloads.setFilter': input => downloads.get(input).setFilter(input),
   /** @param {PageInput & { action: 'pause-all' | 'resume-all' | 'retry-all' | 'clear' }} input */
   'downloads.bulk': input => downloads.get(input).bulk(input.action),
+  /** Plays the finished downloads as they are filtered and sorted. @param {PageInput} input */
+  'downloads.playAll': input => downloads.get(input).playAll(),
   /** @param {PageInput & Download} input */
   'downloads.menu': input => {
     const menu = downloads.get(input).menu(input.id)

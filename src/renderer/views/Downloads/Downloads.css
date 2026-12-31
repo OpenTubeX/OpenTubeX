@@ -67,10 +67,22 @@
   margin-block-start: 28px;
 }
 
-.downloadSectionHeading {
+.downloadSectionHeading,
+.downloadSectionActions {
   align-items: center;
   display: flex;
+}
+
+.downloadSectionHeading {
   justify-content: space-between;
+}
+
+.downloadSectionActions {
+  gap: 8px;
+}
+
+.downloadSectionActions :deep(.btn) {
+  margin: 0;
 }
 
 .downloadSearch {

@@ -30,6 +30,8 @@ const { default: store } = await import('../../src/renderer/store/index.js')
 const { downloadsApi, downloadSlices } = await import('../../src/nativeCore/api/downloads.js')
 const { playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
 const { menuApi } = await import('../../src/nativeCore/actions/menus.js')
+const { resolveRoute } = await import('../../src/nativeCore/watch/router.js')
+const { takeQueuedPlayback } = await import('../../src/renderer/helpers/queuedPlayback.js')
 const core = await connectNativeCore({ ...downloadsApi, ...menuApi })
 
 test('a template never replaces another one with the name it is saved under', async () => {
@@ -285,4 +287,30 @@ test('swipes save and link what a download is of, also without its files', async
   // A user playlist has no address, also when only one of its videos was downloaded, and a running one lacks some of its videos.
   assert.equal(await swipe('share', downloads.own), null)
   assert.equal(await swipe('addToPlaylist', downloads.running), null)
+})
+
+test('plays the list as it is filtered and sorted, all of it or from one download on', async () => {
+  const { ytDlp } = await import('../../src/renderer/helpers/ytDlp.js')
+  const listDownloads = ytDlp.ytDlpListDownloads
+  ytDlp.ytDlpListDownloads = async (ids = []) => ids.map(id => store.getters.getYtDlpDownloads[id])
+  for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
+  store.commit('clearWatchQueue')
+  for (const [id, title] of [[101, 'Song B'], [102, 'Song A'], [103, 'Talk'], [104, 'Song C']]) {
+    store.commit('upsertYtDlpDownload', { id, title, videoId: `orderly${id}`, status: 'completed', mode: 'video', sizeBytes: 1, files: [{ videoId: `orderly${id}`, path: `content://documents/tree/root%2F${id}.mp4`, extension: 'mp4' }] })
+  }
+  const input = { page: 'playAll' }
+  const page = downloadSlices['downloads.page'].open(input)
+  await core.call('downloads.setFilter', { ...input, query: 'song', sort: 'title-asc' })
+  assert.ok(page.read().playAll)
+  const queued = () => store.getters.getWatchQueue.map(({ title }) => title)
+  const { route } = await core.call('downloads.playAll', input)
+  assert.match(route, /^\/watch\/orderly102\?/)
+  // Its Watch page starts for the address it is opened with, whose file has characters that addresses encode
+  assert.equal(takeQueuedPlayback(store.getters.getPresentedTabId ?? store.getters.getActiveTabId, resolveRoute(route).fullPath), true)
+  assert.deepEqual(queued(), ['Song B', 'Song C'])
+  const menu = await core.call('downloads.menu', { ...input, id: 101 })
+  const item = menu.items.find(({ label }) => label === 'Play from here')
+  assert.match((await core.call('menu.run', { menu: menu.id, item: item.id })).route, /^\/watch\/orderly101\?/)
+  assert.deepEqual(queued(), ['Song C'])
+  ytDlp.ytDlpListDownloads = listDownloads
 })

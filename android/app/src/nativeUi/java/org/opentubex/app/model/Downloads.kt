@@ -11,6 +11,8 @@ data class DownloadsPage(
     val refreshing: Boolean = false,
     val isEmpty: Boolean = false,
     val totalSize: String? = null,
+    /** The label of the button for `downloads.playAll`, null while no finished download can play. */
+    val playAll: String? = null,
     /** For `downloads.bulk`. */
     val actions: List<LinkAction> = emptyList(),
     /** `active`, `queue`, `finished` and `canceled`, as far as they have entries. */

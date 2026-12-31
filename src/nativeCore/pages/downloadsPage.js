@@ -2,10 +2,10 @@
 // The list of downloads: the running ones, the queue, and the finished ones with their filters.
 import { computed, reactive, ref, watch } from 'vue'
 import store from '../../renderer/store/index'
-import { downloadFormats, filterCompletedDownloads } from '../../renderer/helpers/downloadFilters'
+import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '../../renderer/helpers/downloadFilters'
 import { downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
-import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
+import { canPlayDownload, downloadQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history'
 import { removeWatchedVideoNotifications } from '../../renderer/helpers/notificationHistory'
@@ -16,7 +16,6 @@ import { openPage, openSheet } from '../actions/effects.js'
 import { removeDownloadQuestion } from '../actions/menus.js'
 import { showError, showToast } from '../actions/toasts.js'
 import {
-  canPlayDownload,
   canRetryDownload,
   formatDownload,
   hasDownloadFiles,
@@ -24,13 +23,13 @@ import {
   isUnfinished,
   isWaiting,
 } from '../format/downloads.js'
+import { routeText } from '../format/routes.js'
 import { locale, t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 
 /** @typedef {import('../actions/effects.js').Effect} Effect */
 
 const PERIODS = ['', 'week', 'month', 'year']
-const SORTS = ['date-desc', 'date-asc', 'size-desc', 'size-asc']
 
 /** @param {number[]} [ids] only these, or all */
 export const refreshDownloads = ids => refreshDownloadRecords(ytDlp, store, ids)
@@ -101,6 +100,22 @@ export async function playDownload(download) {
   return effect
 }
 
+/** @param {any[]} downloads @returns {Promise<Effect | null>} */
+async function playDownloads(downloads) {
+  /** @type {Effect | null} */
+  let effect = null
+  await playDownloadsInOrder(downloads.map(({ id }) => id), {
+    store,
+    refreshDownloads,
+    toFullPath: (/** @type {any} */ route) => /** @type {string} */ (routeText(route)),
+    navigate: (/** @type {any} */ route, /** @type {any} */ video) => {
+      effect = openPage(route, { title: video.title, thumbnail: video.thumbnail ?? null })
+    },
+    fileNotFound,
+  })
+  return effect
+}
+
 /** @param {any} download @param {boolean} [playNext] */
 async function queueDownload(download, playNext = false) {
   const refreshed = (await refreshDownloads([download.id])).find((/** @type {any} */ record) => record.id === download.id)
@@ -121,8 +136,13 @@ async function handOver(download, method) {
   fileNotFound()
 }
 
-/** The menu of a row. @param {any} download @param {{ index: number, count: number }} place in the queue */
-function menuItems(download, { index, count }) {
+/**
+ * The menu of a row.
+ * @param {any} download
+ * @param {{ index: number, count: number }} place in the queue
+ * @param {() => Promise<Effect | null>} playFromHere
+ */
+function menuItems(download, { index, count }, playFromHere) {
   const move = (/** @type {number} */ offset) => ytDlp.ytDlpControlDownload(download.id, 'move', offset)
   const items = [{ label: t('Channel.About.Details'), icon: ['fas', 'circle-info'], run: () => /** @type {any} */ (openSheet('downloadDetails', { id: download.id })) }]
   const log = download.hasLog === true ? [{ label: t('Downloads.Log.Show'), icon: ['fas', 'terminal'], run: () => /** @type {any} */ (openSheet('downloadLog', { id: download.id })) }] : []
@@ -137,7 +157,12 @@ function menuItems(download, { index, count }) {
   }
   const playable = canPlayDownload(download)
   if (playable && canRetryDownload(download)) items.push(/** @type {any} */ ({ label: t('Downloads.Retry Download'), icon: ['fas', 'arrows-rotate'], enabled: !retrying.has(download.id), run: () => retryDownload(download) }))
-  if (playable) items.push(/** @type {any} */ ({ label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => queueDownload(download) }))
+  if (playable) {
+    items.push(
+      /** @type {any} */ ({ label: t('Downloads.Play From Here'), icon: ['fas', 'queue'], run: playFromHere }),
+      /** @type {any} */ ({ label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => queueDownload(download) })
+    )
+  }
   if (hasDownloadFiles(download)) {
     items.push(
       /** @type {any} */ ({ label: t('Downloads.Share'), icon: ['fas', 'share-nodes'], run: () => handOver(download, 'ytDlpShareDownload') }),
@@ -247,6 +272,7 @@ export function createDownloadsPage(_input, page) {
   const completed = computed(previous => keepUnchanged(/** @type {any} */ (previous), downloads.value.filter(download => download.status === 'completed')))
   const otherFinished = computed(() => downloads.value.filter(download => !isUnfinished(download) && !['cancelled', 'completed'].includes(download.status)))
   const shownCompleted = computed(() => filterCompletedDownloads(completed.value, { ...filter, locale: locale() }))
+  const shownFinished = computed(() => [...shownCompleted.value, ...otherFinished.value])
   watch(() => completed.value.length === 0, none => { if (none) Object.assign(filter, { query: '', format: '', period: '', sort: 'date-desc' }) })
 
   // Files can be deleted while the page is closed.
@@ -272,7 +298,7 @@ export function createDownloadsPage(_input, page) {
   const lists = {
     active: section('active', () => active.value),
     queue: section('queue', () => waiting.value, true),
-    finished: section('finished', () => [...shownCompleted.value, ...otherFinished.value]),
+    finished: section('finished', () => shownFinished.value),
     canceled: section('canceled', () => canceled.value),
   }
   const clearable = () => downloads.value.filter(download => ['failed', 'cancelled', 'skipped'].includes(download.status) || (download.status === 'completed' && download.availability === 'missing'))
@@ -292,6 +318,7 @@ export function createDownloadsPage(_input, page) {
         enabled: store.getters.getEnableDownloads,
         refreshing: refreshing.value,
         isEmpty: downloads.value.length === 0,
+        playAll: shownFinished.value.some(canPlayDownload) ? t('Downloads.Play All') : null,
         totalSize: size > 0 ? formatBytes(size) : null,
         actions: bulk.filter(Boolean),
         sections: [
@@ -305,7 +332,7 @@ export function createDownloadsPage(_input, page) {
               ...filter,
               formats: [{ value: '', label: t('Downloads.All Formats') }, ...formats.map(value => ({ value, label: value.toUpperCase() }))],
               periods: PERIODS.map(value => ({ value, label: periodLabel(value) })),
-              sorts: SORTS.map(value => ({ value, label: sortLabel(value) })),
+              sorts: downloadSortOrders(t),
               isFiltered: filter.query !== '' || filter.format !== '' || filter.period !== '',
               noMatches: shownCompleted.value.length === 0 ? t('Downloads.No Matching Downloads') : null,
             }
@@ -325,13 +352,15 @@ export function createDownloadsPage(_input, page) {
       await ytDlp.ytDlpQueueAction(action)
       await refreshDownloads()
     },
+    playAll: () => playDownloads(shownFinished.value),
     /** @param {number} id */
     menu(id) {
       const download = findDownload(id)
       if (!download) return null
       const queue = waiting.value
       const index = queue.findIndex(entry => entry.id === id)
-      return { title: download.title ?? '', thumbnail: download.thumbnail, actions: [], items: menuItems(download, { index, count: queue.length }) }
+      const playFromHere = () => playDownloads(shownFinished.value.slice(shownFinished.value.findIndex(entry => entry.id === id)))
+      return { title: download.title ?? '', thumbnail: download.thumbnail, actions: [], items: menuItems(download, { index, count: queue.length }, playFromHere) }
     },
     /** @param {number} id @param {'left' | 'right'} direction */
     swipe(id, direction) {
@@ -348,15 +377,5 @@ function periodLabel(value) {
     case 'month': return t('Search Filters.Time.This Month')
     case 'year': return t('Search Filters.Time.This Year')
     default: return t('Search Filters.Time.Any Time')
-  }
-}
-
-/** @param {string} value */
-function sortLabel(value) {
-  switch (value) {
-    case 'date-asc': return t('Subscriptions.Oldest First')
-    case 'size-desc': return t('Downloads.Largest First')
-    case 'size-asc': return t('Downloads.Smallest First')
-    default: return t('Subscriptions.Newest First')
   }
 }

@@ -3163,8 +3163,14 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   takePlayedQueueItem()
 }, { immediate: true })
 // Playing the open media again from the queue or another playlist entry doesn't load it
-watch(() => store.state.watchQueue.playedVideo, () => {
-  if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
+watch(() => store.state.watchQueue.playedVideo, video => {
+  if (video?.videoId !== historyId.value) return
+  // Downloads also plays the file that is open, even from behind another page
+  const plays = takeQueuedPlayback(tabId, route.fullPath)
+  if ((plays || (isTabPresented?.value ?? true)) && takePlayedQueueItem()) saveReplayedPlaylist()
+  if (!plays) return
+  if (player.value?.hasLoaded) player.value.play()
+  else queuedAutoplay.value = true
 })
 watch([() => route.query.playlistId, () => route.query.playlistItemId], ([playlistId]) => {
   // Playing on its own afterwards keeps this playlist

@@ -47,6 +47,49 @@ for (const restart of [false, true]) {
   })
 }
 
+test.describe('several downloads', () => {
+  test.use({
+    seed: {
+      settings: { landingPage: 'history', enableDownloads: true, autoplayVideos: false },
+      downloads: [['offline0001', 'Bravo'], ['offline0002', 'Charlie'], ['offline0003', 'Alpha']]
+        .map(([videoId, title], index) => finishedDownload(index + 1, videoId, title)),
+    },
+  })
+
+  test('play one after another in the order of the list, all of them or from one on', async ({ page }) => {
+    await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
+    await setOnline(page, false)
+    await goTo(page, 'downloads')
+    await page.locator('.downloadSectionHeading').getByRole('button', { name: 'Search Filters' }).click()
+    await page.getByRole('combobox', { name: 'Sort by' }).click()
+    await page.getByRole('option', { name: 'Title (A-Z)', exact: true }).click()
+    await expect(page.locator('.downloadRow h3')).toHaveText(['Alpha', 'Bravo', 'Charlie'])
+
+    const video = page.locator('video').first()
+    const finish = () => video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    // The buttons start the list even though videos don't start automatically
+    const expectPlaying = () => expect.poll(() => video.evaluate(element => !element.paused && element.currentTime > 0)).toBe(true)
+    await page.getByRole('button', { name: 'Play all', exact: true }).click()
+    for (const [id, videoId] of [[3, 'offline0003'], [1, 'offline0001'], [2, 'offline0002']]) {
+      await expect(video).toHaveJSProperty('currentSrc', downloadSource(id, videoId, DEMO_MEDIA_PATH))
+      await expectPlaying()
+      if (id !== 2) await finish()
+    }
+
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Bravo' }).getByRole('button', { name: 'Play from here' }).click()
+    await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'offline0001', DEMO_MEDIA_PATH))
+    await expectPlaying()
+    expect(await page.evaluate(() => window.$store.getters.getWatchQueue.map(({ title }) => title))).toEqual(['Charlie'])
+
+    // The open file plays on, although its page doesn't load again
+    await video.evaluate(element => element.pause())
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').filter({ hasText: 'Bravo' }).getByRole('button', { name: 'Play from here' }).click()
+    await expectPlaying()
+  })
+})
+
 test.describe('download with unreachable YouTube', () => {
   test.use({
     seed: {

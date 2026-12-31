@@ -2,6 +2,7 @@ import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
 import { hasDownloadSectionsArgument, parseDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
 import { getExternalMediaHistoryId } from './externalMediaHistory.js'
+import { requestQueuedPlayback } from './queuedPlayback.js'
 import { withTabTitle } from './tabTitles.js'
 
 const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4v', 'm4a', 'mp3', 'mov', 'aac'])
@@ -266,6 +267,56 @@ function downloadFileRoute(download, file) {
   return isExternalMediaDownload(download)
     ? externalMediaDownloadRoute(download, file.path)
     : downloadWatchRoute(download, file.videoId, file.path)
+}
+
+/** Whether the app itself can play a file of the download. */
+export function canPlayDownload(download) {
+  return isDownloadPlaybackSupported(download) && Array.isArray(download.files) &&
+    download.files.some(file => playsDownloadFile(download, file))
+}
+
+/** Names the file that a queued video plays, null when it isn't one of a download. */
+function queuedFileKey({ route }) {
+  const { downloadId, downloadFilePath } = route?.query ?? {}
+  return downloadId === undefined ? null : JSON.stringify([downloadId, downloadFilePath, route.path])
+}
+
+/**
+ * Plays downloads one after another. The first file opens, and the others go
+ * before what is queued already. Those that were queued move there.
+ * @param {number[]} downloadIds
+ * @param {object} options
+ * @param {import('vuex').Store} options.store
+ * @param {(ids: number[]) => Promise<object[]>} options.refreshDownloads
+ * @param {(route: object) => string} options.toFullPath the address that the page of the first file opens with
+ * @param {(route: object, video: object) => unknown} options.navigate opens the first file
+ * @param {() => void} options.fileNotFound
+ */
+export async function playDownloadsInOrder(downloadIds, { store, refreshDownloads, toFullPath, navigate, fileNotFound }) {
+  const records = new Map((await refreshDownloads(downloadIds)).map(record => [record.id, record]))
+  const videos = downloadIds.flatMap(id => {
+    const download = records.get(id)
+    return download && canPlayDownload(download) ? downloadQueueVideos(download) : []
+  }).map(({ route, ...video }) => {
+    // The list decides what plays next, not the playlist that a video was downloaded from
+    const { playlistId, playlistType, ...query } = route.query
+    return { ...video, route: { ...route, query } }
+  })
+  if (videos.length === 0) {
+    fileNotFound()
+    return
+  }
+  const [first, ...rest] = videos
+  const files = new Set(videos.map(queuedFileKey))
+  const replacedItemIds = store.getters.getWatchQueue.filter(item => files.has(queuedFileKey(item))).map(item => item.queueItemId)
+  if (rest.length > 0 || replacedItemIds.length > 0) {
+    store.commit('addVideosToWatchQueue', { videos: rest, playNext: true, replacedItemIds })
+  }
+  // Keeps another download of the same video that follows it
+  store.commit('setPlayedQueueVideo', first)
+  // Like the rest of the queue, it starts even where videos don't start automatically
+  requestQueuedPlayback(store.getters.getPresentedTabId ?? store.getters.getActiveTabId, toFullPath(first.route))
+  return navigate(withTabTitle(first.route, first.title), first)
 }
 
 export function downloadQueueVideos(download) {

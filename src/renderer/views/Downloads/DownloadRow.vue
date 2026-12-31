@@ -299,7 +299,14 @@
             @click="emit('play')"
           />
           <FtIconButton
-            v-if="canPlay && !IS_IOS"
+            v-if="canPlay"
+            :title="t('Downloads.Play From Here')"
+            :icon="['fas', 'queue']"
+            theme="secondary"
+            @click="emit('play-from-here')"
+          />
+          <FtIconButton
+            v-if="canPlay"
             :title="t('Video.Add to Queue')"
             :icon="['fas', 'add-to-queue']"
             theme="secondary"
@@ -451,7 +458,7 @@ import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
-import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
+import { canPlayDownload, downloadQueueVideos } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { savesTwitchChat } from '../../../ytDlpArguments'
 import { recordingStatusText } from '../../helpers/downloadRecording'
@@ -471,7 +478,7 @@ const props = defineProps({
   /** Whether a windowed row can be on screen right away, so it renders with the list */
   firstScreen: { type: Boolean, default: true }
 })
-const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'queue', 'queue-next', 'remove', 'resume', 'retry', 'share', 'stop'])
+const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'play-from-here', 'queue', 'queue-next', 'remove', 'resume', 'retry', 'share', 'stop'])
 const IS_IOS = !!process.env.IS_IOS
 // desktop keeps the full rows; phones get compact rows with an actions menu
 const COMPACT = !!process.env.IS_CAPACITOR
@@ -493,7 +500,12 @@ const menuItems = computed(() => {
     items.push({ label: t('Downloads.Cancel Download'), icon: ['fas', 'xmark'], run: cancelDownload })
   } else {
     if (canRetry.value && canPlay.value) items.push({ label: t('Downloads.Retry Download'), icon: ['fas', 'arrows-rotate'], enabled: !props.retrying, run: () => emit('retry') })
-    if (canPlay.value && !IS_IOS) items.push({ label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => emit('queue') })
+    if (canPlay.value && !IS_IOS) {
+      items.push(
+        { label: t('Downloads.Play From Here'), icon: ['fas', 'queue'], run: () => emit('play-from-here') },
+        { label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => emit('queue') }
+      )
+    }
     if (canAccessFiles.value) {
       items.push({ label: t('Downloads.Share'), icon: ['fas', 'share-nodes'], run: () => emit('share') })
       // Android hands the file to another app instead of revealing its folder;
@@ -683,11 +695,7 @@ const canAccessFiles = computed(() => (
 const canRemoveFiles = computed(() => canAccessFiles.value && props.download.imported !== true)
 const chatMissing = computed(() => props.download.status === 'completed' && props.download.availability !== 'missing' &&
   !props.download.chatFile && savesTwitchChat(props.download.retryPayload))
-const canPlay = computed(() => (
-  isDownloadPlaybackSupported(props.download) &&
-  Array.isArray(props.download.files) &&
-  props.download.files.some(file => playsDownloadFile(props.download, file))
-))
+const canPlay = computed(() => canPlayDownload(props.download))
 const modeLabel = computed(() => {
   switch (props.download.mode) {
     case 'video':

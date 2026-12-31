@@ -797,7 +797,7 @@ export default defineComponent({
       return this.isLive && !this.localFilePlayback
     },
     autoplayEnabled: function () {
-      if (this.isStandaloneShort) { return this.autoplaysNextShort }
+      if (this.isStandaloneShort && !this.queueContinuesAfterShort) { return this.autoplaysNextShort }
       return !!this.nextQueuedVideo || this.autoplayToggleEnabled
     },
     thumbnailPreference: function () {
@@ -1308,9 +1308,15 @@ export default defineComponent({
     },
     // Playing the open video from the queue loads no page that takes the item.
     '$store.state.watchQueue.playedVideo'(video) {
-      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      if (video?.videoId !== this.videoId) return
+      // Downloads also plays the file that is open, even from behind another page
+      const plays = takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)
+      if (!plays && !this.isCurrentlyPresented()) return
       this.$store.commit('setPlayedQueueVideo', null)
       this.handleQueuedReplay(video)
+      if (!plays) return
+      if (this.videoPlayerLoaded) this.$refs.player?.play()
+      else this.queuedPlaybackVideoId = this.videoId
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1545,7 +1551,8 @@ export default defineComponent({
         this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
-      if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
+      if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = requestedVideoId
+      else if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
       // Opening anything but the route the queue opened, even the same video from
       // another playlist, leaves the interrupted playlist behind. Before the first
       // await, so a skip during the load cannot go back to it.
