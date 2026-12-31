@@ -95,7 +95,7 @@
   font-size: 12px;
 }
 
-/* Secondary text can match the hover background, as in Hot Pink. */
+/* Secondary text can match the hover background of a custom theme. */
 .notificationRow:hover :is(.entryAction, .notificationKind, .notificationText time),
 .notificationRow:has(.notificationEntry:focus-visible) :is(.entryAction, .notificationKind, .notificationText time) {
   color: inherit;

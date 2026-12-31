@@ -53,11 +53,6 @@
   will-change: transform;
 }
 
-/* Any lighter tint of Hot Pink's card drops its white text below 4.5:1. */
-.hotPink .text {
-  background-color: var(--card-bg-color);
-}
-
 .text.open {
   display: block;
   opacity: 1;

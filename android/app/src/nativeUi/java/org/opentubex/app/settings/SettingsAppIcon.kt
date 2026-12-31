@@ -73,7 +73,10 @@ internal fun AppIconPage() {
     val activity = LocalActivity.current
     val pixels = with(LocalDensity.current) { ICON_SIZE.roundToPx() }
     val presets = SettingsTree.loaded?.row("appIconPreset")?.options.orEmpty()
-    var selected by remember { mutableStateOf(runCatching { SettingsSystem.appIcon(context) }.getOrNull()) }
+    // The launcher of a removed preset shows the default icon.
+    fun current() = runCatching { SettingsSystem.appIcon(context) }.getOrNull()
+        ?.let { name -> if (presets.any { it.value.text == name }) name else "default" }
+    var selected by remember { mutableStateOf(current()) }
     var failed by remember { mutableStateOf(selected == null) }
     val icons by produceState<Map<String, ImageBitmap>>(emptyMap()) {
         value = withContext(Dispatchers.IO) {
@@ -85,7 +88,7 @@ internal fun AppIconPage() {
         if (activity == null || name == selected) return
         failed = runCatching { SettingsSystem.selectAppIcon(activity, name) }.isFailure
         // A failed change can still have taken effect in part.
-        selected = runCatching { SettingsSystem.appIcon(context) }.getOrNull()
+        selected = current()
         if (failed) return
         scope.overlays.prompt(
             title = t("App Icon.Title"),

@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -50,7 +49,6 @@ fun FtSwitchTrack(checked: Boolean, interactions: InteractionSource, modifier: M
     val track = lerp(trackOff, trackOn, on)
     val border = lerp(colors.token("switch-border-off", colors.textSecondary), trackOn, on)
     val thumb = lerp(colors.token("switch-thumb-off", colors.textSecondary), colors.token("switch-thumb-on", colors.onAccent), on)
-    val thumbOutline = colors.token("toggle-thumb-outline-color", Color.Transparent)
     val halo = colors.accent.copy(alpha = 0.12f)
     val glyph = remember(checked, Icons.current) { Icons.glyph(if (checked) "check" else "minus") }
     val glyphColor = if (checked) trackOn else colors.token("switch-icon-off", colors.card)
@@ -66,7 +64,6 @@ fun FtSwitchTrack(checked: Boolean, interactions: InteractionSource, modifier: M
         val diameter = thumbSize.toPx()
         if (hovered && enabled) drawCircle(halo, diameter / 2 + 6.dp.toPx(), center)
         drawCircle(thumb, diameter / 2, center)
-        if (thumbOutline.alpha > 0f) drawCircle(thumbOutline, diameter / 2 - 0.5.dp.toPx(), center, style = Stroke(1.dp.toPx()))
         // 0.8 of the thumb as text, whose icons are 1.2 as large
         val icon = 24.dp.toPx() * 0.96f
         glyph?.let { drawGlyph(it, center - Offset(icon / 2, icon / 2), Size(icon, icon), glyphColor) }

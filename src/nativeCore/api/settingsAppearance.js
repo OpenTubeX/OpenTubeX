@@ -2,7 +2,7 @@
 // The theme gallery's modes, custom themes and the themes that others shared,
 // like ThemeGallery.vue, CustomThemeEditor.vue and ThemeDiscovery.vue. The
 // colors of themes come from api/theme.js.
-import { getThemeClassification, hasFixedThemeColors } from '../../appearanceSettings.js'
+import { getThemeClassification, hasFixedThemeColors, toEditableCustomTheme } from '../../appearanceSettings.js'
 import { BUILTIN_BASE_THEME_TRANSLATION_KEYS, BUILTIN_BASE_THEME_VALUES } from '../../constants.js'
 import {
   cloneDefaultCustomTheme, CUSTOM_THEME_BLURS, CUSTOM_THEME_COLORS, CUSTOM_THEME_EDITABLE_COLORS,
@@ -157,13 +157,13 @@ export const settingAppearanceApi = {
     const themes = await loadCustomThemes()
     store.commit('setCustomThemes', themes)
     const saved = id === undefined ? undefined : themes.find((/** @type {any} */ theme) => theme.id === id)
-    if (saved) return { theme: normalizeCustomTheme(saved), saved: true, needsColors: false }
+    if (saved) return { theme: toEditableCustomTheme(saved), saved: true, needsColors: false }
     const base = store.getters.getBaseTheme
     const shown = base === 'system' ? (systemIsDark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme) : base
     const template = themes.find((/** @type {any} */ theme) => theme.id === customThemeIdFromValue(shown))
     const theme = { ...cloneDefaultCustomTheme(), id: crypto.randomUUID() }
     if (template) {
-      return { theme: normalizeCustomTheme({ ...template, id: theme.id, name: theme.name }), saved: false, needsColors: false }
+      return { theme: toEditableCustomTheme({ ...template, id: theme.id, name: theme.name }), saved: false, needsColors: false }
     }
     return {
       theme: normalizeCustomTheme({
@@ -210,7 +210,7 @@ export const settingAppearanceApi = {
   'settings.importCustomTheme': async ({ uri, text }) => {
     try {
       const content = uri === undefined ? text ?? '' : await (await readPickedFile(uri)).text()
-      const theme = { ...normalizeCustomTheme(JSON.parse(content)), id: crypto.randomUUID() }
+      const theme = { ...toEditableCustomTheme(JSON.parse(content)), id: crypto.randomUUID() }
       toastDone(t('Settings.Theme Settings.Custom Theme.Theme Imported'))
       return theme
     } catch (error) {

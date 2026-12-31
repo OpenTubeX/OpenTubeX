@@ -399,6 +399,7 @@ body,
 
   /* Headers use the base theme's interaction colors. */
   --header-button-hover-color: var(--side-nav-hover-color);
+  --side-nav-hover-text-color: var(--primary-text-color);
   --header-button-hover-text-color: var(--side-nav-hover-text-color);
   --header-button-pressed-color: var(--side-nav-active-color);
   --header-button-pressed-text-color: var(--side-nav-active-text-color);
@@ -653,15 +654,9 @@ input[type='radio']:focus-visible:not(:disabled) {
 
 /*************** RULE TWEAKS ***************/
 
-/* Default sidenav hover text color not needed to be changed for most themes */
-/* stylelint-disable-next-line selector-no-qualifying-type */
-body:not(.hotPink) {
-  --side-nav-hover-text-color: var(--primary-text-color);
-}
-
 /* Default side nav active text color and scrollbar text color hover not needed to be changed for most themes */
 /* stylelint-disable-next-line selector-no-qualifying-type */
-body:not(.hotPink, .pastelPink) {
+body:not(.pastelPink) {
   --side-nav-active-text-color: var(--primary-text-color);
   --scrollbar-text-color-hover: var(--primary-text-color);
 }
@@ -672,26 +667,6 @@ body:not(.hotPink, .pastelPink) {
    below. FtLogoFull (the About page) inherits --logo-*-color from the body
    defaults (--primary-text-color), so it stays monochrome and theme-aware
    across every theme. */
-
-/* Given that the Hot Pink theme does not need link underlining due to meeting
-WCAG 2 Level AA (https://webaim.org/resources/linkcontrastchecker/?fcolor=FFFFFF&bcolor=DE1C85&lcolor=000000),
-it can be safely elided. This looks quite pleasant on this theme. Links follow
-the link underline setting instead, which underlines them on hover by default. */
-.hotPink .navOption:hover,
-.hotPink .navOption:focus,
-.hotPink :not(a, :hover, :focus) {
-  text-decoration: none;
-}
-
-.hotPink .shaka-range-container {
-  --primary-color: #fff;
-}
-
-/* Pressed phone cards turn white with black text (phonePanelCard.css), so
-   their chips need a light surface instead of the translucent black one. */
-.hotPink .phonePanelCard:is(:active, :has(> summary:active)) {
-  --secondary-card-bg-color: rgb(0 0 0 / 12%);
-}
 
 
 /*************** DARK THEME ADJUSTMENTS ***************/
@@ -706,7 +681,6 @@ the link underline setting instead, which underlines them on hover by default. *
 .custom[data-custom-theme='dark'],
 .dracula,
 .catppuccinMocha,
-.hotPink,
 .nordic,
 .solarizedDark,
 .gruvboxDark,
@@ -967,57 +941,6 @@ the link underline setting instead, which underlines them on hover by default. *
   --search-bar-color: #244766;
   --logo-icon: url('../../_icons/iconGraySmall.svg');
   --logo-text: url('../../_icons/textGraySmall.svg');
-}
-
-.hotPink {
-  /* Its black main color darkens tints, keeping the white text readable. */
-  --tint-lightness: 0;
-
-  /* No red stands out on its pink cards, so destructive icons and error text
-     use the text color. */
-  --destructive-icon-color: currentcolor;
-  --error-text-color: var(--primary-text-color);
-  --toggle-track-color: #ddd;
-  --toggle-thumb-color: #fff;
-  --toggle-checked-thumb-color: #fff;
-  --toggle-thumb-outline-color: #000;
-  --slider-track-color: #fff;
-  --primary-text-color: #ffff;
-  --secondary-text-color: #ffff;
-  --tertiary-text-color: #ffff;
-  --title-color: #000;
-  --bg-color: #dd197f;
-  --favorite-icon-color: #6eaa73;
-  --card-bg-color: #de1c85;
-  --secondary-card-bg-color: rgb(0 0 0 / 75%);
-  --scrollbar-color: #fff;
-  --scrollbar-color-hover: #c0f6ff;
-  --scrollbar-text-color-hover: #000;
-  --side-nav-color: #dd197f;
-  --side-nav-hover-color: #fff;
-  --side-nav-hover-text-color: #000;
-  --side-nav-active-color: #959595;
-  --side-nav-active-text-color: #000;
-  --inactive-tab-color: #bc156c;
-  --search-bar-color: #9c2d5d;
-  --logo-icon: url('../../_icons/iconWhiteSmall.svg');
-  --logo-text: url('../../_icons/textWhiteSmall.svg');
-
-  /* The hot pink theme does not have a great color contrast with
-  many other colors than black and white. This means that the primary and
-  secondary theme colors are forced here to be black so as to avoid any
-  accessibility concerns. */
-  --primary-color: #000 !important;
-  --primary-color-hover: #000 !important;
-  --primary-color-active: #000 !important;
-  --text-with-main-color: #fff !important;
-  --text-with-accent-color: #fff !important;
-  --accent-color: #000 !important;
-  --accent-color-hover: #000 !important;
-  --accent-color-active: #000 !important;
-  --accent-color-light: #000 !important;
-  --accent-color-opacity2: rgb(0 0 0 / 12%) !important;
-  --accent-color-opacity3: rgb(255 255 255 / 16%) !important;
 }
 
 .pastelPink {

@@ -93,8 +93,9 @@ useScrollClamp(subpageScroller, contentRef)
 
 async function refresh() {
   const result = await AppIcon.getName()
-  selected.value = result.value
-  confirmed = result.value
+  // The launcher of a removed preset shows the default icon.
+  confirmed = APP_ICON_PRESETS.some(({ id }) => id === result.value) ? result.value : 'default'
+  selected.value = confirmed
   variant.value = result.variant
 }
 

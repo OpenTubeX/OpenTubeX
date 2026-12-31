@@ -171,7 +171,7 @@ import {
   hexColorToRgbComponents,
   normalizeCustomTheme,
 } from '../../../customTheme'
-import { getThemeClassification } from '../../../appearanceSettings'
+import { getThemeClassification, toEditableCustomTheme } from '../../../appearanceSettings'
 import { BUILTIN_BASE_THEME_VALUES } from '../../../constants'
 import {
   applyThemeToDocument,
@@ -258,15 +258,15 @@ watch(() => props.open, async (open) => {
     store.commit('setCustomThemes', themes)
     const theme = themes.find(({ id }) => id === props.themeId)
     if (theme) {
-      savedTheme.value = normalizeCustomTheme(theme)
-      showTheme(theme)
+      savedTheme.value = toEditableCustomTheme(theme)
+      showTheme(savedTheme.value)
     } else {
       const newTheme = cloneDefaultCustomTheme()
       newTheme.id = crypto.randomUUID()
       const selectedTheme = resolveSelectedTheme(store.getters.getBaseTheme)
       const selectedCustomTheme = themes.find(({ id }) => id === customThemeIdFromValue(selectedTheme))
       if (selectedCustomTheme) {
-        showTheme(normalizeCustomTheme({
+        showTheme(toEditableCustomTheme({
           ...selectedCustomTheme,
           id: newTheme.id,
           name: newTheme.name
@@ -562,7 +562,7 @@ async function importThemeFromClipboard() {
 }
 
 function importThemeContent(content) {
-  const importedTheme = normalizeCustomTheme(JSON.parse(content))
+  const importedTheme = toEditableCustomTheme(JSON.parse(content))
   importedTheme.id = crypto.randomUUID()
   keepSystemThemeOnSave = false
   showTheme(importedTheme)

@@ -120,10 +120,10 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
   /* Mixing two relative colors equals a relative color of their mix here, since
      both share chroma and hue. Chromium 119 (Android 8's WebView) can crash the
      renderer on a relative color whose origin is a color-mix(). */
-  color: var(--destructive-icon-color, var(--destructive-tinted-icon-color));
+  color: var(--destructive-tinted-icon-color);
 
   @supports (color: rgb(from red r g b)) {
-    color: var(--destructive-icon-color, color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg)));
+    color: color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg));
   }
 }
 
