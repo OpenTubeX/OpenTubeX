@@ -879,6 +879,11 @@ const props = defineProps({
     type: String,
     default: null
   },
+  // The previous player's fullscreen that turned to landscape with the device continues so.
+  startInDeviceLandscape: {
+    type: Boolean,
+    default: false
+  },
   startInFullwindow: {
     type: Boolean,
     default: false
@@ -1938,6 +1943,7 @@ const rotationFullscreen = useAndroidRotationFullscreen({
   getFullWindowListenerReady: () => fullWindow.getFullWindowListenerReady(),
   mobileAdjustmentsVisible,
   pictureInPictureActive,
+  setStartInFullscreen: value => presentationModes.setStartInFullscreen(value),
   setStartInFullwindow: value => presentationModes.setStartInFullwindow(value),
   syncFullscreenButtonState: (...args) => fullscreenButtonSync.syncFullscreenButtonState(...args),
 })
@@ -2550,6 +2556,7 @@ onMounted(async () => {
   const controls = ui.getControls()
   captionDisplay.bindCaptionLayout(videoElement)
   platformFullscreen.bindPlatformFullscreen(controls, videoElement)
+  rotationFullscreen.applyMissedDeviceRotation()
 
   player = controls.getPlayer()
   // Its text displayer settings apply before following the configuration,
@@ -2684,6 +2691,8 @@ onMounted(async () => {
   // iOS fullscreen is full-window, which a next video already restored above,
   // before this listener heard of it.
   if (process.env.IS_IOS && presentation.fullWindowEnabled.value) presentationModes.fullscreenChangeHandler()
+  // Turning the device back can end the previous video's fullscreen before this listener.
+  if (process.env.IS_ANDROID && presentation.isFullscreen.value && !presentation.isNativeFullscreenActive()) presentationModes.fullscreenChangeHandler()
   window.addEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility, { signal })
   // Use event delegation on document with capture phase to catch events before shaka-no-propagation stops them from bubbling
   document.addEventListener('click', menuClicks.handlePlaybackRateMenuClick, { capture: true, signal })
@@ -2979,6 +2988,7 @@ let playerDestruction = null
  *   startNextVideoInFullscreen: boolean,
  *   startNextVideoInPortraitFullscreen: boolean,
  *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
+ *   startNextVideoInDeviceLandscape: boolean,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -3031,6 +3041,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
     startNextVideoInFullscreen: false,
     startNextVideoInPortraitFullscreen: false,
     startNextVideoInFullscreenOrientation: null,
+    startNextVideoInDeviceLandscape: false,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -3050,6 +3061,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         startNextVideoInFullscreenOrientation: presentation.isFullscreen.value || rotationFullscreen.androidRotationFullscreenShown.value
           ? fullscreenOrientation.chosenFullscreenOrientation.value
           : null,
+        startNextVideoInDeviceLandscape: presentation.isFullscreen.value && fullscreenOrientation.deviceTurnedLandscape.value,
         startNextVideoInFullwindow: presentation.fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

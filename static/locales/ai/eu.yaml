@@ -1295,7 +1295,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Aurrekargatu beharreko RSS atal kopurua"
     Concurrent Preloads: "Aldibereko aurrekargak"
     Concurrent Preloads Description: Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua.
-    Ignore System Rotation Lock for Fullscreen: Ez ikusi sistemaren biraketa-blokeoa pantaila osorako
+    Ignore System Rotation Lock for Fullscreen: Biratu pantaila osora biraketa automatikoa desaktibatuta badago ere
     Keep Status Bar Hidden in Fullscreen: "Mantendu egoera-barra ezkutatuta pantaila osoan"
     Swipe Left or Right to Seek in Fullscreen: Irristatu ezkerrera edo eskuinera pantaila osoan aurrera edo atzera egiteko
     Show Swipe to Seek Preview: Erakutsi aurrebista hatza irristatuz aurrera edo atzera egitean
@@ -3235,7 +3235,7 @@ Tooltips:
     Upcoming Videos to Preload: "Hurrengo erreproduzi daitezkeen gehienez horrenbeste bideoren yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu. Ikusteko ilarak lehentasuna du erreprodukzio-zerrenden eta gomendioen aurretik."
     Upcoming RSS Episodes to Preload: "Ikusteko ilaratik edo erreprodukzio-zerrenda batetik hurrengo erreproduzi daitezkeen gehienez horrenbeste RSS atalen yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu, lehenago has daitezen. Podcast ostalariek aurrekargatutako atal bakoitza deskarga gisa zenbatu dezakete."
     Concurrent Preloads: Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute.
-    Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
+    Ignore System Rotation Lock for Fullscreen: Gailuaren biraketa-sentsorea erabiltzen du pantaila osoan sartzeko eta irteteko.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
     Pause Preloading on Metered Networks: Hurrengo bideoen eta RSS atalen aurrekarga pausatzen du datu mugikorretan eta beste sare neurtuetan.

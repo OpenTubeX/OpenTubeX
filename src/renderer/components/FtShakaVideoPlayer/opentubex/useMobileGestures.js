@@ -199,6 +199,7 @@ export function useMobileGestures({
         // Only the mobile apps rotate the screen, so elsewhere the fullscreen button exits.
         fullscreenOrientation.swipePortraitFullscreen.value = !!process.env.IS_CAPACITOR && store.getters.getFullscreenLandscapeRotation === 'button'
         fullscreenOrientation.chosenFullscreenOrientation.value = null
+        fullscreenOrientation.deviceTurnedLandscape.value = false
       }
       try {
         await controls.toggleFullScreen()

@@ -1295,7 +1295,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "先読みする RSS エピソード数"
     Concurrent Preloads: "同時先読み数"
     Concurrent Preloads Description: 動画や RSS エピソードの先読みに同時使用する yt-dlp プロセスの最大数です。
-    Ignore System Rotation Lock for Fullscreen: 全画面表示ではシステムの回転ロックを無視する
+    Ignore System Rotation Lock for Fullscreen: 自動回転がオフでも端末の回転で全画面表示にする
     Keep Status Bar Hidden in Fullscreen: "全画面表示でステータスバーを非表示のままにする"
     Swipe Left or Right to Seek in Fullscreen: 全画面で左右にスワイプしてシーク
     Show Swipe to Seek Preview: スワイプでシークするときにプレビューを表示
@@ -3225,7 +3225,7 @@ Tooltips:
     Upcoming Videos to Preload: "次に再生可能な動画のうち、この数までの yt-dlp ストリーム URL を取得してキャッシュします。視聴キューは再生リストやおすすめより優先されます。"
     Upcoming RSS Episodes to Preload: "視聴キューや再生リストから次に再生可能な RSS エピソードのうち、この数までの yt-dlp ストリーム URL を取得してキャッシュし、再生をすばやく開始できるようにします。ポッドキャストのホストは、先読みしたエピソードごとにダウンロードとしてカウントする場合があります。"
     Concurrent Preloads: 値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。
-    Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
+    Ignore System Rotation Lock for Fullscreen: 端末の回転センサーを使って全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
     Pause Preloading on Metered Networks: モバイルデータやその他の従量制ネットワークでは、次の動画や RSS エピソードの先読みを一時停止します。

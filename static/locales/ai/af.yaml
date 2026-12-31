@@ -1544,7 +1544,7 @@ Settings:
         Clipboard: Kopieer na knipbord
       Legacy Formats: Verouderde formate
       Modern Formats: Moderne formate
-    Ignore System Rotation Lock for Fullscreen: Ignoreer stelsel se rotasieslot vir volskerm
+    Ignore System Rotation Lock for Fullscreen: Draai na volskerm selfs wanneer outodraai af is
     Keep Status Bar Hidden in Fullscreen: "Hou statusbalk versteek in volskerm"
     Swipe Left or Right to Seek in Fullscreen: Swiep links of regs om in volskerm te spoel
     Show Swipe to Seek Preview: Wys voorskou vir swiep-om-te-spoel
@@ -3536,7 +3536,7 @@ Tooltips:
     Upcoming Videos to Preload: Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel video’s wat volgende kan speel. Die kyktou kry voorrang bo afspeellyste en aanbevelings.
     Upcoming RSS Episodes to Preload: "Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel RSS-episodes wat volgende uit die kyktou of ’n afspeellys kan speel, sodat hulle gouer begin. Podsendinggashere kan elke vooraf gelaaide episode as ’n aflaai tel."
     Concurrent Preloads: Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte.
-    Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
+    Ignore System Rotation Lock for Fullscreen: Gebruik die toestel se rotasiesensor om volskerm te betree en te verlaat.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
     Pause Preloading on Metered Networks: Onderbreek die vooraflaai van komende video’s en RSS-episodes op mobiele data en ander gemeterde netwerke.

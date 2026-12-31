@@ -328,6 +328,7 @@ export default defineComponent({
       startNextVideoInFullscreen: false,
       startNextVideoInPortraitFullscreen: false,
       startNextVideoInFullscreenOrientation: null,
+      startNextVideoInDeviceLandscape: false,
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
@@ -4019,6 +4020,7 @@ export default defineComponent({
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
         this.startNextVideoInPortraitFullscreen = uiState.startNextVideoInPortraitFullscreen
         this.startNextVideoInFullscreenOrientation = uiState.startNextVideoInFullscreenOrientation
+        this.startNextVideoInDeviceLandscape = uiState.startNextVideoInDeviceLandscape
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
         this.miniPlayerStartHeight = miniPlayerStartHeight

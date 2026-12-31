@@ -46,6 +46,9 @@ export function useFullscreenOrientation({
   // rotating the device no longer ends fullscreen, until fullscreen ends.
   /** @type {import('vue').Ref<'portrait' | 'landscape' | null>} */
   const chosenFullscreenOrientation = ref(props.startFullscreenOrientation)
+  // The device was turned sideways in native fullscreen, which the system's
+  // rotation lock would keep in portrait.
+  const deviceTurnedLandscape = ref(props.startInDeviceLandscape)
 
   const fullscreenAspectRatio = computed(() => {
     if (musicAudio.audioOnlyMedia.value) return null
@@ -68,7 +71,7 @@ export function useFullscreenOrientation({
     configurePlayerControls(() => getUi().configure({ enableFullscreenOnRotation: newValue }))
   }, { flush: 'sync' })
 
-  watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation], () => {
+  watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation, deviceTurnedLandscape], () => {
     if (!presentation.isNativeFullscreenActive()) return
     requestFullscreenOrientation(true)
   })
@@ -77,9 +80,10 @@ export function useFullscreenOrientation({
   function requestFullscreenOrientation(fullscreen) {
     // Locked touch controls keep the orientation they locked, even when the video resizes.
     if (fullscreen && touchControlsLock.touchControlsLocked.value) return
-    if (fullscreen && chosenFullscreenOrientation.value) {
-      androidFullscreenRotationRequested ||= chosenFullscreenOrientation.value === 'landscape'
-      return requestOrientation(chosenFullscreenOrientation.value).catch(() => {})
+    const orientation = chosenFullscreenOrientation.value ?? (deviceTurnedLandscape.value ? 'landscape' : null)
+    if (fullscreen && orientation) {
+      androidFullscreenRotationRequested ||= orientation === 'landscape'
+      return requestOrientation(orientation).catch(() => {})
     }
     // Keep this until exit finishes: unlocking after a preference/metadata
     // change can still have a rotation in flight when fullscreen closes.
@@ -99,6 +103,7 @@ export function useFullscreenOrientation({
     swipePortraitFullscreen,
     rotateFullscreenToLandscape,
     chosenFullscreenOrientation,
+    deviceTurnedLandscape,
     fullscreenAspectRatio,
     enableMobileFullscreenSwipe,
     fullscreenOnRotationEnabled,

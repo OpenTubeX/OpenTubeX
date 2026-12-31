@@ -1434,7 +1434,7 @@ Settings:
         Clipboard: کلپ بورڈ میں کاپی کریں
       Legacy Formats: پرانے فارمیٹس
       Modern Formats: جدید فارمیٹس
-    Ignore System Rotation Lock for Fullscreen: فل اسکرین کے لیے سسٹم روٹیشن لاک کو نظر انداز کریں
+    Ignore System Rotation Lock for Fullscreen: خودکار گردش بند ہونے پر بھی گھما کر فل اسکرین میں جائیں
     Keep Status Bar Hidden in Fullscreen: "فل اسکرین میں اسٹیٹس بار کو چھپا رکھیں"
     Swipe Left or Right to Seek in Fullscreen: فل اسکرین میں سیک کرنے کے لیے بائیں یا دائیں سوائپ کریں
     Show Swipe to Seek Preview: سوائپ سے سیک کا پیش نظارہ دکھائیں
@@ -3402,7 +3402,7 @@ Tooltips:
     Upcoming Videos to Preload: اگلی چلنے والی زیادہ سے زیادہ اتنی ویڈیوز کے yt-dlp اسٹریم URLs حاصل کر کے کیش کرتا ہے۔ دیکھنے کی قطار کو پلے لسٹس اور تجاویز پر ترجیح حاصل ہے۔
     Upcoming RSS Episodes to Preload: "دیکھنے کی قطار یا کسی پلے لسٹ سے اگلی چلنے والی زیادہ سے زیادہ اتنی RSS اقساط کے yt-dlp اسٹریم URLs حاصل کر کے کیش کرتا ہے، تاکہ وہ جلدی شروع ہوں۔ پوڈکاسٹ ہوسٹس ہر پہلے سے لوڈ کی گئی قسط کو ایک ڈاؤن لوڈ شمار کر سکتے ہیں۔"
     Concurrent Preloads: زیادہ قدریں زیادہ CPU، میموری اور نیٹ ورک بینڈوڈتھ استعمال کرتی ہیں۔
-    Ignore System Rotation Lock for Fullscreen: Android کی خودکار گردش بند ہونے پر بھی فل اسکرین میں جانے اور نکلنے کے لیے ڈیوائس کی جسمانی گردش استعمال کریں۔
+    Ignore System Rotation Lock for Fullscreen: فل اسکرین میں جانے اور نکلنے کے لیے ڈیوائس کا گردش سینسر استعمال کرتا ہے۔
     Keep Status Bar Hidden in Fullscreen: "اسٹیٹس بار صرف اس وقت دکھائیں جب آپ اسکرین کے کنارے سے سوائپ کریں، اور کچھ دیر بعد اسے دوبارہ چھپا دیں۔ پلیئر کو تھپتھپانے سے اب یہ ظاہر نہیں ہوتا۔"
     Ask Before Preloading Large Playlists: "{count} سے زیادہ ویڈیوز والی پلے لسٹ کی تمام ویڈیوز پہلے سے لوڈ کرنے سے پہلے تصدیق مانگتا ہے۔"
     Pause Preloading on Metered Networks: موبائل ڈیٹا اور دیگر میٹرڈ نیٹ ورکس پر آنے والی ویڈیوز اور RSS اقساط کو پہلے سے لوڈ کرنا روک دیتا ہے۔

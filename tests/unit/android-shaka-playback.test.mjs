@@ -133,6 +133,65 @@ test('Android can rotate to fullscreen with the system rotation lock when explic
   assert.ok(calls.includes('orientation:false'))
 })
 
+test('Android turns portrait fullscreen with the device under the system rotation lock and exits when turned back', async () => {
+  const requests = []
+  let nativeFullscreen = true
+  let exits = 0
+  const requestOrientation = async orientation => { requests.push(orientation) }
+  const { context, isPopoverOpen } = await androidRotationHarness({
+    fullscreenRotationIgnoresSystemLock: { value: true },
+    isNativeFullscreenActive: () => nativeFullscreen,
+    deviceTurnedLandscape: { value: false },
+    requestOrientation,
+    document: { exitFullscreen: async () => { exits++ } },
+  })
+  context.handleAndroidRotation(true)
+  assert.equal(context.deviceTurnedLandscape.value, true)
+  assert.equal(isPopoverOpen(), false)
+  context.handleAndroidRotation(false)
+  assert.equal(exits, 1)
+
+  // The next video continues it, also one that would not turn the screen itself.
+  const next = await runPlayerComposables(['useFullscreenOrientation'], {
+    requestOrientation,
+    touchControlsLocked: { value: false },
+    props: { startFullscreenOrientation: null, startInDeviceLandscape: true, videoAspectRatio: 9 / 16 },
+  })
+  next.requestFullscreenOrientation(true)
+  assert.deepEqual(requests.splice(0), ['landscape'])
+
+  // Fullscreen in the popover, such as from the default viewing mode
+  nativeFullscreen = false
+  context.enterAndroidRotationFullscreen(false)
+  assert.deepEqual(requests, [])
+  context.handleAndroidRotation(true)
+  assert.deepEqual(requests, ['landscape'])
+  context.handleAndroidRotation(false)
+  assert.equal(isPopoverOpen(), false)
+
+  // Turned back while the next video, which lost native fullscreen, still loads
+  context.deviceTurnedLandscape.value = context.startInFullscreen = true
+  context.handleAndroidRotation(false)
+  assert.equal(context.deviceTurnedLandscape.value, false)
+  assert.equal(context.startInFullscreen, false)
+
+  // Turned back before that player existed, whose Shaka doesn't know the fullscreen host yet
+  let deviceLandscape = true
+  const { context: late } = await androidRotationHarness({
+    fullscreenRotationIgnoresSystemLock: { value: true },
+    isNativeFullscreenActive: () => false,
+    isAndroidDeviceLandscape: () => deviceLandscape,
+    deviceTurnedLandscape: { value: true },
+    document: { fullscreenElement: {}, exitFullscreen: async () => { exits++ } },
+    props: { startInDeviceLandscape: true },
+  })
+  late.applyMissedDeviceRotation()
+  assert.equal(exits, 1)
+  deviceLandscape = false
+  late.applyMissedDeviceRotation()
+  assert.equal(exits, 2)
+})
+
 test('Android keeps rotation fullscreen in portrait while the touch controls are locked', async () => {
   const { context, isPopoverOpen } = await androidRotationHarness({
     fullscreenRotationIgnoresSystemLock: { value: true },

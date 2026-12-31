@@ -1705,7 +1705,7 @@ Settings:
       English: Englisch
       Kazakh: Kasachisch
     Parallel Segment Loading: Paralleles Laden von Segmenten
-    Ignore System Rotation Lock for Fullscreen: System-Drehsperre für Vollbild ignorieren
+    Ignore System Rotation Lock for Fullscreen: Auch bei ausgeschalteter automatischer Drehung durch Drehen zum Vollbild wechseln
     Keep Status Bar Hidden in Fullscreen: Statusleiste im Vollbild ausgeblendet lassen
     Swipe Left or Right to Seek in Fullscreen: Zum Spulen im Vollbild nach links oder rechts wischen
     Show Swipe to Seek Preview: Vorschau beim Wischen zum Spulen anzeigen
@@ -4056,7 +4056,7 @@ Tooltips:
     Ask Before Preloading Large Playlists: Fragt nach einer Bestätigung, bevor alle Videos einer Playlist mit mehr als {count} Videos vorgeladen werden.
     Pause Preloading on Metered Networks: Pausiert das Vorladen anstehender Videos und RSS-Folgen bei mobilen Daten und in anderen getakteten Netzwerken.
     Rotate Wide Videos to Landscape in Fullscreen: Mit „Nur mit Vollbild-Schaltfläche“ öffnet Wischen nach oben das Vollbild im Hochformat. Tippe dort auf die Vollbild-Schaltfläche, um ins Querformat zu drehen.
-    Ignore System Rotation Lock for Fullscreen: Durch Drehen des Geräts zum Vollbild wechseln und es verlassen, auch wenn die automatische Drehung in Android ausgeschaltet ist.
+    Ignore System Rotation Lock for Fullscreen: Nutzt den Drehsensor des Geräts, um zum Vollbild zu wechseln und es zu verlassen.
     Keep Status Bar Hidden in Fullscreen: Die Statusleiste nur beim Wischen vom Bildschirmrand einblenden und nach kurzer Zeit wieder ausblenden. Tippen auf den Player blendet sie nicht mehr ein.
   External Player Settings:
     Custom External Player Arguments: Alle benutzerdefinierten Befehlszeilenargumente, die an den externen Video-Player übergeben werden sollen.

@@ -1498,7 +1498,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Iš anksto įkeliamų RSS epizodų skaičius"
     Concurrent Preloads: "Vienalaikiai išankstiniai įkėlimai"
     Concurrent Preloads Description: Didžiausias yt-dlp procesų, vienu metu naudojamų vaizdo įrašams ir RSS epizodams iš anksto įkelti, skaičius.
-    Ignore System Rotation Lock for Fullscreen: Nepaisyti sistemos sukimo užrakto visam ekranui
+    Ignore System Rotation Lock for Fullscreen: Pasukus įjungti visą ekraną, net kai automatinis sukimas išjungtas
     Keep Status Bar Hidden in Fullscreen: "Viso ekrano režimu laikyti būsenos juostą paslėptą"
     Swipe Left or Right to Seek in Fullscreen: Perbraukite į kairę arba dešinę, kad persuktumėte viso ekrano režimu
     Show Swipe to Seek Preview: Rodyti peržiūrą persukant braukimu
@@ -3638,7 +3638,7 @@ Tooltips:
     Upcoming Videos to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek vaizdo įrašų, kurie gali būti paleisti toliau. Žiūrėjimo eilė yra svarbesnė už grojaraščius ir rekomendacijas."
     Upcoming RSS Episodes to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek RSS epizodų, kurie gali būti paleisti toliau iš žiūrėjimo eilės ar grojaraščio, kad jie prasidėtų greičiau. Tinklalaidžių talpinimo paslaugos kiekvieną iš anksto įkeltą epizodą gali skaičiuoti kaip atsisiuntimą."
     Concurrent Preloads: Didesnės reikšmės naudoja daugiau procesoriaus, atminties ir tinklo pralaidumo.
-    Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
+    Ignore System Rotation Lock for Fullscreen: Naudoja įrenginio sukimo jutiklį visam ekranui įjungti ir išjungti.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
     Pause Preloading on Metered Networks: Pristabdo būsimų vaizdo įrašų ir RSS epizodų išankstinį įkėlimą naudojant mobiliuosius duomenis ir kitus matuojamus tinklus.

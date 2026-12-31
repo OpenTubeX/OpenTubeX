@@ -305,6 +305,7 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
           startNextVideoInFullscreen: false,
           startNextVideoInPortraitFullscreen: false,
           startNextVideoInFullscreenOrientation: null,
+          startNextVideoInDeviceLandscape: false,
           startNextVideoInFullwindow: false,
           startNextVideoInPip: false,
           autoPictureInPictureState: null,

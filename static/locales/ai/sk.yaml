@@ -1295,7 +1295,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Počet epizód RSS na prednačítanie"
     Concurrent Preloads: "Súbežné prednačítania"
     Concurrent Preloads Description: Maximálny počet procesov yt-dlp použitých na súbežné prednačítanie videí a epizód RSS.
-    Ignore System Rotation Lock for Fullscreen: Ignorovať systémový zámok otáčania pre celú obrazovku
+    Ignore System Rotation Lock for Fullscreen: Otočením prejsť na celú obrazovku aj pri vypnutom automatickom otáčaní
     Keep Status Bar Hidden in Fullscreen: "Ponechať stavový riadok skrytý na celej obrazovke"
     Swipe Left or Right to Seek in Fullscreen: Potiahnutím doľava alebo doprava posúvať prehrávanie na celej obrazovke
     Show Swipe to Seek Preview: Zobraziť náhľad pri pretáčaní potiahnutím
@@ -3225,7 +3225,7 @@ Tooltips:
     Upcoming Videos to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet videí, ktoré sa môžu prehrať ako ďalšie. Front pozerania má prednosť pred zoznamami skladieb a odporúčaniami."
     Upcoming RSS Episodes to Preload: "Načíta a uloží do vyrovnávacej pamäte adresy streamov yt-dlp až pre tento počet epizód RSS, ktoré sa môžu prehrať ako ďalšie z frontu pozerania alebo zoznamu skladieb, aby sa spustili rýchlejšie. Hostingy podcastov môžu každú prednačítanú epizódu započítať ako stiahnutie."
     Concurrent Preloads: Vyššie hodnoty využívajú viac procesora, pamäte a šírky pásma siete.
-    Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zariadenia zapnete a vypnete celú obrazovku, aj keď je automatické otáčanie v Androide vypnuté.
+    Ignore System Rotation Lock for Fullscreen: Na zapnutie a vypnutie celej obrazovky používa senzor otočenia zariadenia.
     Keep Status Bar Hidden in Fullscreen: "Zobraziť stavový riadok len pri potiahnutí od okraja obrazovky a po chvíli ho znova skryť. Ťuknutie na prehrávač ho už nezobrazí."
     Ask Before Preloading Large Playlists: "Pred prednačítaním všetkých videí playlistu s viac ako {count} videami požiada o potvrdenie."
     Pause Preloading on Metered Networks: Pozastaví prednačítanie nadchádzajúcich videí a epizód RSS na mobilných dátach a v iných meraných sieťach.

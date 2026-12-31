@@ -1296,7 +1296,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Jumlah episode RSS yang dipramuat"
     Concurrent Preloads: "Prapemuatan serentak"
     Concurrent Preloads Description: Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan.
-    Ignore System Rotation Lock for Fullscreen: Abaikan kunci rotasi sistem untuk layar penuh
+    Ignore System Rotation Lock for Fullscreen: Putar ke layar penuh meskipun rotasi otomatis dimatikan
     Keep Status Bar Hidden in Fullscreen: "Tetap sembunyikan bilah status dalam layar penuh"
     Swipe Left or Right to Seek in Fullscreen: Geser ke kiri atau kanan untuk mencari posisi dalam layar penuh
     Show Swipe to Seek Preview: Tampilkan pratinjau saat menggeser untuk mencari posisi
@@ -3242,7 +3242,7 @@ Tooltips:
     Upcoming Videos to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini video yang dapat diputar berikutnya. Antrean tontonan didahulukan dari daftar putar dan rekomendasi."
     Upcoming RSS Episodes to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini episode RSS yang dapat diputar berikutnya dari antrean tontonan atau daftar putar, agar dapat dimulai lebih cepat. Penyedia hosting podcast mungkin menghitung setiap episode yang dipramuat sebagai satu unduhan."
     Concurrent Preloads: Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan.
-    Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
+    Ignore System Rotation Lock for Fullscreen: Menggunakan sensor rotasi perangkat untuk masuk dan keluar layar penuh.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
     Pause Preloading on Metered Networks: Menjeda pramuat video dan episode RSS berikutnya pada data seluler dan jaringan terukur lainnya.

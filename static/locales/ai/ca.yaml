@@ -1577,7 +1577,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Episodis RSS següents per precarregar"
     Concurrent Preloads: "Precàrregues simultànies"
     Concurrent Preloads Description: El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora.
-    Ignore System Rotation Lock for Fullscreen: Ignora el bloqueig de rotació del sistema per a la pantalla completa
+    Ignore System Rotation Lock for Fullscreen: Gira a pantalla completa encara que la rotació automàtica estigui desactivada
     Keep Status Bar Hidden in Fullscreen: "Mantén la barra d'estat amagada a pantalla completa"
     Swipe Left or Right to Seek in Fullscreen: Llisca cap a l’esquerra o la dreta per avançar o retrocedir a pantalla completa
     Show Swipe to Seek Preview: Mostra la previsualització en lliscar per cercar
@@ -3794,7 +3794,7 @@ Tooltips:
     Upcoming Videos to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre de vídeos que es poden reproduir a continuació. La cua de visualització té prioritat sobre les llistes de reproducció i les recomanacions."
     Upcoming RSS Episodes to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre d'episodis RSS que es poden reproduir a continuació des de la cua de visualització o una llista de reproducció, perquè comencin abans. Els allotjaments de pòdcasts poden comptar cada episodi precarregat com una baixada."
     Concurrent Preloads: Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa.
-    Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
+    Ignore System Rotation Lock for Fullscreen: Utilitza el sensor de rotació del dispositiu per entrar i sortir de la pantalla completa.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
     Pause Preloading on Metered Networks: Posa en pausa la precàrrega dels vídeos i episodis RSS següents amb dades mòbils i altres xarxes amb límit de dades.

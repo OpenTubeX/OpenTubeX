@@ -3,6 +3,7 @@ import { androidRotationFullscreenHandoffs } from '../../../helpers/player/andro
 import store from '../../../store/index'
 import { isLandscapeLocked, isRequestedTurnPending, requestOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
 import {
+  isAndroidDeviceLandscape,
   observeAndroidDisplayRotation,
   observeAndroidDeviceRotation,
   setAndroidNavigationBarVisible,
@@ -32,6 +33,7 @@ function closePopover(host) {
  *   getFullWindowListenerReady: () => boolean,
  *   mobileAdjustmentsVisible: import('vue').Ref<boolean>,
  *   pictureInPictureActive: import('vue').Ref<boolean>,
+ *   setStartInFullscreen: (value: boolean) => void,
  *   setStartInFullwindow: (value: boolean) => void,
  *   syncFullscreenButtonState: () => void,
  * }} options
@@ -52,6 +54,7 @@ export function useAndroidRotationFullscreen({
   getFullWindowListenerReady,
   mobileAdjustmentsVisible,
   pictureInPictureActive,
+  setStartInFullscreen,
   setStartInFullwindow,
   syncFullscreenButtonState,
 }) {
@@ -96,17 +99,42 @@ export function useAndroidRotationFullscreen({
       // fullscreen that was entered again since. Physical rotation is current.
       else if (presentation.isNativeFullscreenActive() && (store.getters.getFullscreenRotationIgnoresSystemLock || !isLandscapeLocked())) {
         document.exitFullscreen().catch(() => {})
+      } else if (!presentation.isNativeFullscreenActive() && fullscreenOrientation.deviceTurnedLandscape.value && !fullscreenOrientation.chosenFullscreenOrientation.value) {
+        // This player still starts. It would continue the previous one's
+        // fullscreen once the video has loaded, or already does so before Shaka
+        // knows the fullscreen host.
+        fullscreenOrientation.deviceTurnedLandscape.value = false
+        setStartInFullscreen(false)
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
       }
       return
     }
     // Resume can deliver portrait before the visibility event reaches the renderer.
     if (!mobileAdjustmentsVisible.value) return
+    // Fullscreen that is still in portrait turns with the device, as it does
+    // when the system rotates the screen.
+    if (store.getters.getFullscreenRotationIgnoresSystemLock) {
+      if (presentation.isNativeFullscreenActive()) {
+        fullscreenOrientation.deviceTurnedLandscape.value = true
+        return
+      }
+      if (androidRotationFullscreen) {
+        if (!androidRotationOrientationLocked) lockAndroidRotationFullscreenOrientation()
+        return
+      }
+    }
     // Use display rotation by default; physical rotation is an explicit opt-in.
     if (!store.getters.getEnterFullscreenOnDisplayRotate) return
     // Fullscreen would cover them.
     if (store.getters.getSettingsWindowOpen || store.getters.isAnyPromptOpen) return
     fullscreenOrientation.chosenFullscreenOrientation.value = null
     enterAndroidRotationFullscreen(store.getters.getFullscreenRotationIgnoresSystemLock)
+  }
+
+  // The sensor reports each turn once, so this player misses one that came
+  // while it replaced the previous one, whose fullscreen it continues.
+  function applyMissedDeviceRotation() {
+    if (props.startInDeviceLandscape && isAndroidDeviceLandscape() === false) handleAndroidRotation(false)
   }
 
   // Unlike native fullscreen, this needs no user activation, so it also serves
@@ -222,6 +250,7 @@ export function useAndroidRotationFullscreen({
     getAndroidRotationOrientationLocked: () => androidRotationOrientationLocked,
     exitAndroidRotationFullscreen,
     handleAndroidRotationPopoverToggle,
+    applyMissedDeviceRotation,
     enterAndroidRotationFullscreen,
     lockAndroidRotationFullscreenOrientation,
     rotateScreen,

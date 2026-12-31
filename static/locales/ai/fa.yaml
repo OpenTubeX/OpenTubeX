@@ -1340,7 +1340,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "تعداد قسمت‌های RSS برای پیش‌بارگیری"
     Concurrent Preloads: "پیش‌بارگذاری‌های هم‌زمان"
     Concurrent Preloads Description: بیشترین تعداد فرایندهای yt-dlp که برای پیش‌بارگذاری هم‌زمان ویدیوها و قسمت‌های RSS استفاده می‌شوند.
-    Ignore System Rotation Lock for Fullscreen: نادیده گرفتن قفل چرخش سیستم برای تمام‌صفحه
+    Ignore System Rotation Lock for Fullscreen: چرخش به تمام‌صفحه حتی وقتی چرخش خودکار خاموش است
     Keep Status Bar Hidden in Fullscreen: "پنهان نگه داشتن نوار وضعیت در حالت تمام‌صفحه"
     Swipe Left or Right to Seek in Fullscreen: برای جلو یا عقب بردن در حالت تمام‌صفحه، به چپ یا راست بکشید
     Show Swipe to Seek Preview: نمایش پیش‌نمایش هنگام جلو و عقب بردن با کشیدن
@@ -3328,7 +3328,7 @@ Tooltips:
     Upcoming Videos to Preload: "نشانی‌های جریان yt-dlp را برای حداکثر همین تعداد ویدیویی که می‌توانند بعداً پخش شوند دریافت و ذخیره می‌کند. صف تماشا بر فهرست‌های پخش و پیشنهادها اولویت دارد."
     Upcoming RSS Episodes to Preload: "نشانی‌های جریان yt-dlp را برای حداکثر همین تعداد قسمت RSS که می‌توانند بعداً از صف تماشا یا یک فهرست پخش پخش شوند دریافت و ذخیره می‌کند تا زودتر شروع شوند. میزبان‌های پادکست ممکن است هر قسمت پیش‌بارگیری‌شده را یک بارگیری حساب کنند."
     Concurrent Preloads: مقادیر بالاتر از پردازنده، حافظه و پهنای باند شبکه بیشتری استفاده می‌کنند.
-    Ignore System Rotation Lock for Fullscreen: با چرخاندن فیزیکی دستگاه وارد حالت تمام‌صفحه شوید یا از آن خارج شوید، حتی وقتی چرخش خودکار اندروید خاموش است.
+    Ignore System Rotation Lock for Fullscreen: از حسگر چرخش دستگاه برای ورود به حالت تمام‌صفحه و خروج از آن استفاده می‌کند.
     Keep Status Bar Hidden in Fullscreen: "نوار وضعیت فقط هنگام کشیدن انگشت از لبهٔ صفحه نمایش داده شود و پس از لحظه‌ای دوباره پنهان شود. ضربه زدن روی پخش‌کننده دیگر آن را نشان نمی‌دهد."
     Ask Before Preloading Large Playlists: "پیش از پیش‌بارگیری همهٔ ویدیوهای فهرست پخشی با بیش از {count} ویدیو، تأیید می‌خواهد."
     Pause Preloading on Metered Networks: پیش‌بارگیری ویدیوها و قسمت‌های RSS بعدی را در دادهٔ تلفن همراه و دیگر شبکه‌های محدود متوقف می‌کند.

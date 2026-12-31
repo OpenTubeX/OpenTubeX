@@ -854,7 +854,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "Liczba odcinków RSS do wstępnego wczytania"
     Concurrent Preloads: "Jednoczesne wstępne ładowanie"
     Concurrent Preloads Description: Maksymalna liczba procesów yt-dlp używanych do jednoczesnego wstępnego ładowania filmów i odcinków RSS.
-    Ignore System Rotation Lock for Fullscreen: Ignoruj systemową blokadę obrotu dla pełnego ekranu
+    Ignore System Rotation Lock for Fullscreen: Obracaj do pełnego ekranu nawet przy wyłączonym automatycznym obracaniu
     Keep Status Bar Hidden in Fullscreen: "Ukrywaj pasek stanu na pełnym ekranie"
     Swipe Left or Right to Seek in Fullscreen: Przesuń w lewo lub w prawo, aby przewijać na pełnym ekranie
     Show Swipe to Seek Preview: Pokazuj podgląd podczas przewijania przesunięciem
@@ -2422,7 +2422,7 @@ Tooltips:
     Upcoming Videos to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu filmów, które mogą zostać odtworzone jako następne. Kolejka oglądania ma pierwszeństwo przed playlistami i rekomendacjami."
     Upcoming RSS Episodes to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu odcinków RSS, które mogą zostać odtworzone jako następne z kolejki oglądania lub playlisty, aby szybciej się uruchamiały. Serwisy hostujące podcasty mogą liczyć każdy wstępnie wczytany odcinek jako pobranie."
     Concurrent Preloads: Wyższe wartości zużywają więcej procesora, pamięci i przepustowości sieci.
-    Ignore System Rotation Lock for Fullscreen: Obróć fizycznie urządzenie, aby włączyć lub wyłączyć pełny ekran, nawet gdy automatyczne obracanie w Androidzie jest wyłączone.
+    Ignore System Rotation Lock for Fullscreen: Używa czujnika obrotu urządzenia, aby włączać i wyłączać pełny ekran.
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
     Pause Preloading on Metered Networks: Wstrzymuje wstępne wczytywanie kolejnych filmów i odcinków RSS w sieci komórkowej i innych sieciach z pomiarem użycia danych.

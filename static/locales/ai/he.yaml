@@ -1314,7 +1314,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "מספר פרקי ה־RSS לטעינה מראש"
     Concurrent Preloads: "טעינות מראש במקביל"
     Concurrent Preloads Description: המספר המרבי של תהליכי yt-dlp המשמשים לטעינה מראש של סרטונים ופרקי RSS בו־זמנית.
-    Ignore System Rotation Lock for Fullscreen: התעלמות מנעילת סיבוב המערכת עבור מסך מלא
+    Ignore System Rotation Lock for Fullscreen: סיבוב למסך מלא גם כשהסיבוב האוטומטי כבוי
     Keep Status Bar Hidden in Fullscreen: "השארת שורת המצב מוסתרת במסך מלא"
     Swipe Left or Right to Seek in Fullscreen: החלקה שמאלה או ימינה כדי לדלג במסך מלא
     Show Swipe to Seek Preview: הצגת תצוגה מקדימה בעת דילוג בהחלקה
@@ -3284,7 +3284,7 @@ Tooltips:
     Upcoming Videos to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של סרטונים שיכולים להתנגן בהמשך. לתור הצפייה יש עדיפות על רשימות השמעה והמלצות."
     Upcoming RSS Episodes to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של פרקי RSS שיכולים להתנגן בהמשך מתור הצפייה או מרשימת השמעה, כדי שיתחילו מהר יותר. שירותי אחסון פודקאסטים עשויים לספור כל פרק שנטען מראש כהורדה."
     Concurrent Preloads: ערכים גבוהים יותר משתמשים ביותר מעבד, זיכרון ורוחב פס רשת.
-    Ignore System Rotation Lock for Fullscreen: סובבו את המכשיר כדי להיכנס למסך מלא ולצאת ממנו, גם כשהסיבוב האוטומטי של Android כבוי.
+    Ignore System Rotation Lock for Fullscreen: משתמש בחיישן הסיבוב של המכשיר כדי להיכנס למסך מלא ולצאת ממנו.
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
     Pause Preloading on Metered Networks: משהה את הטעינה מראש של הסרטונים ופרקי ה־RSS הבאים בחבילת גלישה סלולרית וברשתות אחרות עם הגבלת נתונים.

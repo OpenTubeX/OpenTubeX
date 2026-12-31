@@ -1220,7 +1220,7 @@ Settings:
     Upcoming RSS Episodes to Preload: "عدد حلقات RSS المراد تحميلها مسبقًا"
     Concurrent Preloads: "عمليات التحميل المسبق المتزامنة"
     Concurrent Preloads Description: الحد الأقصى لعدد عمليات yt-dlp المستخدمة لتحميل مقاطع الفيديو وحلقات RSS مسبقًا في الوقت نفسه.
-    Ignore System Rotation Lock for Fullscreen: تجاهل قفل دوران النظام لملء الشاشة
+    Ignore System Rotation Lock for Fullscreen: التدوير إلى ملء الشاشة حتى عند إيقاف التدوير التلقائي
     Keep Status Bar Hidden in Fullscreen: "إبقاء شريط الحالة مخفيًا في وضع ملء الشاشة"
     Swipe Left or Right to Seek in Fullscreen: اسحب إلى اليسار أو اليمين للتقديم أو الترجيع في وضع ملء الشاشة
     Show Swipe to Seek Preview: إظهار معاينة السحب للتقديم أو الترجيع
@@ -3199,7 +3199,7 @@ Tooltips:
     Upcoming Videos to Preload: "يجلب روابط بث yt-dlp ويخزنها مؤقتًا لعدد يصل إلى هذا العدد من الفيديوهات التي يمكن تشغيلها تاليًا. لقائمة انتظار المشاهدة الأولوية على قوائم التشغيل والاقتراحات."
     Upcoming RSS Episodes to Preload: "يجلب روابط بث yt-dlp ويخزنها مؤقتًا لعدد يصل إلى هذا العدد من حلقات RSS التي يمكن تشغيلها تاليًا من قائمة انتظار المشاهدة أو من قائمة تشغيل، حتى تبدأ بسرعة أكبر. قد تحتسب خدمات استضافة البودكاست كل حلقة محمّلة مسبقًا على أنها تنزيل."
     Concurrent Preloads: تستخدم القيم الأعلى مزيدًا من وحدة المعالجة المركزية والذاكرة وعرض النطاق الترددي للشبكة.
-    Ignore System Rotation Lock for Fullscreen: استخدم دوران الجهاز الفعلي للدخول إلى ملء الشاشة والخروج منه حتى عند إيقاف التدوير التلقائي في أندرويد.
+    Ignore System Rotation Lock for Fullscreen: يستخدم مستشعر دوران الجهاز للدخول إلى ملء الشاشة والخروج منه.
     Keep Status Bar Hidden in Fullscreen: "إظهار شريط الحالة فقط عند السحب من حافة الشاشة، ثم إخفاؤه مجددًا بعد لحظة. لم يعد النقر على المشغّل يُظهره."
     Ask Before Preloading Large Playlists: "يطلب التأكيد قبل التحميل المسبق لكل فيديوهات قائمة تشغيل تحتوي على أكثر من {count} فيديو."
     Pause Preloading on Metered Networks: يوقف مؤقتًا التحميل المسبق للفيديوهات وحلقات RSS القادمة على بيانات الجوال والشبكات المحدودة الأخرى.

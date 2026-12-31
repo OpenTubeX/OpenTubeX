@@ -1317,7 +1317,7 @@ Settings:
     Reorder Playback Speed: Oynatma sürətinin yerini dəyişmək üçün sürükləyin
     Playback Speed: Oynatma sürəti
     Parallel Segment Loading: Seqmentlərin paralel yüklənməsi
-    Ignore System Rotation Lock for Fullscreen: Tam ekran üçün sistemin fırlanma kilidini nəzərə alma
+    Ignore System Rotation Lock for Fullscreen: Avtomatik fırlanma söndürülsə belə, çevirərək tam ekrana keç
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda status panelini gizli saxla"
     Swipe Left or Right to Seek in Fullscreen: Tam ekranda irəli və ya geri keçmək üçün sola və ya sağa sürüşdürün
     Show Swipe to Seek Preview: Sürüşdürərək keçid önizləməsini göstər
@@ -3257,7 +3257,7 @@ Tooltips:
     Upcoming Videos to Preload: Növbəti oynadıla biləcək bu qədər videoya qədər yt-dlp axın URL-lərini alır və keşdə saxlayır. Baxış növbəsinə pleylistlər və tövsiyələrdən daha çox üstünlük verilir.
     Upcoming RSS Episodes to Preload: "Baxış növbəsindən və ya pleylistdən növbəti oynadıla biləcək bu qədər RSS epizoduna qədər yt-dlp axın URL-lərini alır və keşdə saxlayır ki, onlar daha tez başlasın. Podkast hostinqləri əvvəlcədən yüklənmiş hər epizodu bir yükləmə kimi saya bilər."
     Concurrent Preloads: Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir.
-    Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
+    Ignore System Rotation Lock for Fullscreen: Tam ekrana keçmək və çıxmaq üçün cihazın fırlanma sensorundan istifadə edir.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
     Pause Preloading on Metered Networks: Mobil internetdə və digər limitli şəbəkələrdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır.

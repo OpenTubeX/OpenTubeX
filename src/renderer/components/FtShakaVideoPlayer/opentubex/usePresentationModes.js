@@ -82,7 +82,8 @@ export function usePresentationModes({
           // Native fullscreen would need a user gesture, which has expired by now.
           startInFullscreen = false
           if (!touchControlsLock.touchControlsLocked.value) {
-            rotationFullscreen.enterAndroidRotationFullscreen(shouldRotateFullscreenToLandscape(true, video.value, fullscreenOrientation.rotateFullscreenToLandscape.value, fullscreenOrientation.fullscreenAspectRatio.value))
+            rotationFullscreen.enterAndroidRotationFullscreen(fullscreenOrientation.deviceTurnedLandscape.value ||
+              shouldRotateFullscreenToLandscape(true, video.value, fullscreenOrientation.rotateFullscreenToLandscape.value, fullscreenOrientation.fullscreenAspectRatio.value))
           }
         }
       } else if (startInFullscreen && hasLoaded.value && process.env.IS_ELECTRON) {
@@ -119,6 +120,7 @@ export function usePresentationModes({
     if (!fullscreen) {
       fullscreenOrientation.swipePortraitFullscreen.value = false
       fullscreenOrientation.chosenFullscreenOrientation.value = null
+      fullscreenOrientation.deviceTurnedLandscape.value = false
     }
     presentation.isFullscreen.value = fullscreen
     // Shaka's button updates on this event too, after this handler once Shaka
