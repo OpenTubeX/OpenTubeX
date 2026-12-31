@@ -144,5 +144,8 @@ export function getLocalFilePosition(file) {
 
 /** @param {PlayedLocalFile} file @param {{ position: number, duration: number | null }} progress @param {boolean} incognito */
 export function saveLocalFilePosition(file, progress, incognito) {
-  if (savesLocalFiles(incognito) && file.scope === getDataScope()) saveLocalFileProgress(file.scope, file.id, progress)
+  if (!savesLocalFiles(incognito) || file.scope !== getDataScope()) return
+  // It could not take its record over if the history was off when it started
+  if (findLocalFileRecord(file.scope, file)?.id === file.previousId) markLocalFilePlayed(file, incognito)
+  saveLocalFileProgress(file.scope, file.id, progress)
 }
