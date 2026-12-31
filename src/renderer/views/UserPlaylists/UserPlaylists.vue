@@ -151,7 +151,6 @@
         :can-move-video-up="canReorder"
         :can-move-video-down="canReorder"
         :playlist-items-length="activeData.length"
-        :is-video-dragging="draggedPlaylistId != null"
         :disable-move-transition="draggedPlaylistId != null"
         :thumbnail-rows="getPlaylistGridRows"
         @pointerdown.capture="startPlaylistDrag"

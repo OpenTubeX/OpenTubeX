@@ -34,7 +34,6 @@
       :playlist-type="playlistType"
       :playlist-sort-order="playlistSortOrder"
       :playlist-item-id="result.playlistItemId"
-      :is-video-dragging="isVideoDragging"
       :video-dragging-possible="videoDraggingPossible"
       @move-video-up="moveVideoUp"
       @move-video-down="moveVideoDown"
@@ -162,10 +161,6 @@ const props = defineProps({
   playlistSortOrder: {
     type: String,
     default: ''
-  },
-  isVideoDragging: {
-    type: Boolean,
-    default: false,
   },
   videoDraggingPossible: {
     type: Boolean,
