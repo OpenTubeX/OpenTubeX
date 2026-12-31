@@ -1,9 +1,8 @@
 ---
 category: improvement
-platforms: [android, ios, web]
 ---
 
-On phones and TVs, thumbnails now show the icon of your quick bookmark playlist on videos you saved there.
+Thumbnails now show the icon of your quick bookmark playlist on videos you saved there, also on phones, on TVs, and on Home, where you could not see it before.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/4248a6d6-34d2-4f89-a82e-1ff562981881">
