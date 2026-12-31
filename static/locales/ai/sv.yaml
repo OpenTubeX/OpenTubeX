@@ -4236,3 +4236,17 @@ Restart Confirmation:
   Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'
 Video Hidden From Lists: Videon döljs i sökningar, rekommendationer och prenumerationer
 Video Shown In Lists Again: Videon visas i sökningar, rekommendationer och prenumerationer igen
+Local Files:
+  Open File: 'Öppna fil'
+  Description: 'Filer stannar på den här enheten och visas aldrig i din historik.'
+  Choose Files: 'Välj filer'
+  Choose File: 'Välj fil'
+  Open Folder: 'Öppna mapp'
+  Recent Files: 'Senaste filer'
+  Clear Recent Files: 'Rensa senaste filer'
+  No Media Files: 'Inga video- eller ljudfiler hittades'
+  File Gone: 'Den här filen är inte längre tillgänglig. Välj den igen för att fortsätta spela upp den.'
+  Cannot Play: 'Den här filen kan inte spelas upp. Formatet kanske inte stöds.'
+  Media Files: 'Video- och ljudfiler'
+  All Files: 'Alla filer'
+  Drop Files: 'Släpp filer för att spela upp dem'

@@ -334,6 +334,11 @@
     <FtCreatePlaylistPrompt
       v-if="showCreatePlaylistPrompt"
     />
+    <OpenFilePrompt
+      v-if="localFiles && store.getters.getShowOpenFilePrompt"
+      @close="store.commit('setShowOpenFilePrompt', false)"
+    />
+    <FileDropTarget v-if="localFiles && !isCapacitor" />
     <FtContextMenu v-if="contextMenuMounted" />
     <FtMobileContextMenu
       ref="mobileContextMenu"
@@ -393,12 +398,15 @@ import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
 
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
+import FileDropTarget from './components/FileDropTarget/FileDropTarget.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
 import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
+import { openLocalFiles } from './helpers/localFiles'
+import { localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
@@ -492,6 +500,7 @@ const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
 const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('./components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
 const FtCreatePlaylistPrompt = defineAsyncComponent(() => import('./components/FtCreatePlaylistPrompt/FtCreatePlaylistPrompt.vue'))
+const OpenFilePrompt = defineAsyncComponent(() => import('./components/OpenFilePrompt/OpenFilePrompt.vue'))
 const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearchFilters/FtSearchFilters.vue'))
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
@@ -1797,6 +1806,12 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
+  if (localFiles && matchesKeyboardShortcut(event, shortcuts.OPEN_FILE)) {
+    event.preventDefault()
+    store.commit('setShowOpenFilePrompt', true)
+    return
+  }
+
   if (findbarVisible.value && findBar.value.handleNavigationShortcut(event)) {
     return
   }
@@ -2721,6 +2736,10 @@ async function handleYoutubeLink(href, {
 function enableOpenUrl() {
   const removeOpenUrl = window.ftElectron.handleOpenUrl(async (url, tabId) => {
     if (!url) return
+    if (Array.isArray(url)) {
+      await openLocalFiles(url, tabId)
+      return
+    }
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
       const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')

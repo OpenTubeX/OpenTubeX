@@ -11,6 +11,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
       'HISTORY_FORWARD_ALT_MAC',
     ]],
     [t('KeyboardShortcutPrompt.Navigate to Settings'), ['NAVIGATE_TO_SETTINGS']],
+    [t('Local Files.Open File'), ['OPEN_FILE']],
     [t('Downloads.Open Downloads'), ['NAVIGATE_TO_DOWNLOADS']],
     [t('KeyboardShortcutPrompt.Navigate to History'), ['NAVIGATE_TO_HISTORY', 'NAVIGATE_TO_HISTORY_MAC']],
     [t('KeyboardShortcutPrompt.Refresh Subscriptions'), ['REFRESH_SUBSCRIPTIONS']],

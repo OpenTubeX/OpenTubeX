@@ -4244,3 +4244,17 @@ Restart Confirmation:
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
 Video Hidden From Lists: Video axtarışdan, tövsiyələrdən və abunəliklərdən gizlədildi
 Video Shown In Lists Again: Video yenidən axtarışda, tövsiyələrdə və abunəliklərdə göstərilir
+Local Files:
+  Open File: 'Fayl aç'
+  Description: 'Fayllar bu cihazda qalır və heç vaxt tarixçənizdə görünmür.'
+  Choose Files: 'Fayllar seç'
+  Choose File: 'Fayl seç'
+  Open Folder: 'Qovluq aç'
+  Recent Files: 'Son fayllar'
+  Clear Recent Files: 'Son faylları təmizlə'
+  No Media Files: 'Video və ya səs faylı tapılmadı'
+  File Gone: 'Bu fayl artıq əlçatan deyil. Oxutmağa davam etmək üçün onu yenidən seçin.'
+  Cannot Play: 'Bu fayl oxudula bilmir. Formatı dəstəklənməyə bilər.'
+  Media Files: 'Video və səs faylları'
+  All Files: 'Bütün fayllar'
+  Drop Files: 'Oxutmaq üçün faylları bura buraxın'

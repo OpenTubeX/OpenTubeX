@@ -1,3 +1,5 @@
+import { getLocalFileId } from '../../localFiles.js'
+
 const PAGE_ICONS = [
   [/^\/home(?:\/|$)/, ['fas', 'house']],
   [/^\/$|^\/subscriptions(?:\/|$)/, ['fas', 'subscriptions']],
@@ -59,6 +61,7 @@ export function getExternalMediaPlatformIcon(tab) {
 export function getTabPageIcon(tab) {
   const path = tab?.route?.path ?? ''
   if (/^\/external-media(?:\/|$)/.test(path)) {
+    if (getLocalFileId(tab.route.query?.url) !== null) return ['fas', 'file-video']
     return getExternalMediaPlatformIcon(tab) ?? ['fas', 'globe']
   }
   return PAGE_ICONS.find(([pattern]) => pattern.test(path))?.[1] ?? null

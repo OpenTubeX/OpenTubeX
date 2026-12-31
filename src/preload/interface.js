@@ -1,5 +1,5 @@
 // @ts-check
-import { ipcRenderer, webFrame } from 'electron/renderer'
+import { ipcRenderer, webFrame, webUtils } from 'electron/renderer'
 import { DBActions, IpcChannels } from '../constants.js'
 import { SEEN_MARKS_SYNC_EVENT } from '../datastores/opentubex/protocol.js'
 import { sharedSubscription, subscribe } from './ipcSubscriptions.js'
@@ -861,6 +861,41 @@ export default {
     return ipcRenderer.invoke(IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, names)
   },
 
+  localFiles: {
+    /**
+     * Opens the picker for media files, or for a folder of them.
+     * @param {{ folder?: boolean, multiple?: boolean }} [options]
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[] | null>} null when it was canceled
+     */
+    choose: (options) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_CHOOSE, options),
+
+    /**
+     * Opens files and folders that the user dropped on the page. Files that a
+     * page made itself have no path.
+     * @param {File[]} files
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile[]>}
+     */
+    add: (files) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_ADD, files.map(file => webUtils.getPathForFile(file))),
+
+    /**
+     * @param {string} id
+     * @returns {Promise<import('../main/localFileRegistry').LocalFile | null>} null when it is gone
+     */
+    get: (id) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_GET, id),
+
+    /**
+     * @param {string[]} ids the files to find again after a restart
+     * @param {string[]} kept other files that must not make room for them
+     */
+    remember: (ids, kept) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_REMEMBER, ids, kept),
+
+    /** @param {string[]} ids the only files to still find then */
+    keepOnly: (ids) => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_KEEP_ONLY, ids),
+
+    /** @returns {Promise<string[]>} the files in the queues of all profiles */
+    readQueued: () => ipcRenderer.invoke(IpcChannels.LOCAL_FILES_QUEUED),
+  },
+
   /**
    * Lists downloads from another app.
    * @param {import('../renderer/helpers/downloadImportPlan').ImportedDownload[]} downloads
@@ -1192,6 +1227,12 @@ export default {
   }),
 
   /**
+   * @param {() => void} handler
+   * @returns {() => void}
+   */
+  handleShowOpenFilePrompt: handler => subscribe(IpcChannels.SHOW_OPEN_FILE_PROMPT, handler),
+
+  /**
    * @param {(view: 'downloads' | 'profile' | null, toggle: boolean) => void} handler
    * @returns {() => void}
    */
@@ -1206,7 +1247,7 @@ export default {
   handleSyncServerOidcCallback: handler => subscribe(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, handler),
 
   /**
-   * @param {(url: string, tabId?: string) => void} handler
+   * @param {(url: import('../main/openUrl').OpenTarget, tabId?: string) => void} handler files instead of a URL when the system opens the app with them
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {

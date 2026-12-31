@@ -2,6 +2,7 @@ import { getFocusedControlPath, restoreControlFocus } from '../../../helpers/pla
 import { isRebuildingControls } from './customControlRegistry'
 import { computed, nextTick, ref, watch } from 'vue'
 import shaka from 'shaka-player'
+import { getLocalFileId } from '../../../../localFiles.js'
 import store from '../../../store/index'
 import { usesInvidiousInstance } from '../../../../apiBackends'
 import {
@@ -17,6 +18,7 @@ import {
 } from '../../../helpers/player/playbackRates'
 import { hasCoarsePointer, hasTouchScreen } from '../../../helpers/touchScreen'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
+import { takesTimestampNotes } from './takesTimestampNotes'
 
 const TrackLabelFormat = shaka.ui.Overlay.TrackLabelFormat
 
@@ -110,6 +112,9 @@ export function usePlayerUiConfiguration({
       'ft_loop',
       'ft_copy_youtube_video_url'
     ]
+
+    // Files of this device have no link
+    if (getLocalFileId(props.externalUrl) !== null) return ['ft_loop', 'ft_stats']
 
     // A moment of a live stream doesn't stay where the link names it
     if (props.externalUrl) return [...elements, ...(props.isLive ? [] : ['ft_copy_youtube_video_url_at_current_time']), 'ft_stats']
@@ -315,8 +320,7 @@ export function usePlayerUiConfiguration({
     }
 
     const audioOnly = musicAudio.audioOnlyMedia.value
-    // A live stream has no stable time to link to
-    const takesNotes = store.getters.getEnableTimestampNotes && !isLive.value
+    const takesNotes = takesTimestampNotes(props, isLive)
     const usesVr = playerConfig.useVrMode.value
     /** @type {Record<string, boolean>} whether the controls that can be missing work for this video and these settings */
     const available = {

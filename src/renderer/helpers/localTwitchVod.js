@@ -1,7 +1,7 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
-import { withTimeoutFallback } from '../../sharedUtils.js'
 import { formatDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isPlayableDownloadFile } from './downloadPlayback.js'
+import { probeMedia } from './mediaProbe.js'
 import { openTwitchChatFile } from './twitchChatFile.js'
 
 /**
@@ -25,7 +25,6 @@ import { openTwitchChatFile } from './twitchChatFile.js'
  * @property {string} endTime
  */
 
-const MEDIA_TIMEOUT_MS = 20_000
 /** Other tools cut videos at the segments of the stream, which last some seconds */
 const CUT_TOLERANCE_SECONDS = 30
 
@@ -40,27 +39,7 @@ export async function readLocalMedia({ name, url }) {
   if (!Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension) || !isPlayableDownloadFile({ extension })) {
     throw new Error('The file is not a video')
   }
-  const video = document.createElement('video')
-  video.preload = 'metadata'
-  video.muted = true
-  const loaded = new Promise((resolve, reject) => {
-    video.onloadedmetadata = () => resolve({
-      duration: Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null,
-      width: video.videoWidth,
-      height: video.videoHeight
-    })
-    video.onerror = () => reject(new Error(video.error?.message || 'The file can not be played'))
-  })
-  video.src = url
-  return await withTimeoutFallback(loaded, MEDIA_TIMEOUT_MS, null).then(info => {
-    if (info === null) throw new Error('The file did not load')
-    return info
-  }).finally(() => {
-    video.onloadedmetadata = null
-    video.onerror = null
-    video.removeAttribute('src')
-    video.load()
-  })
+  return await probeMedia(url)
 }
 
 /**

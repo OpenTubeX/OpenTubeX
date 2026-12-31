@@ -9,10 +9,12 @@ import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { UnsupportedPlayerActions } from '../constants'
 import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 import { isVideoId } from '../sharedUtils'
+import { getLocalFileId } from '../localFiles'
+import { getLocalFiles } from './localFiles'
 
 /**
  * @typedef ExternalPlayerPayload
- * @property {string | undefined | null} [url] media from another site, which replaces the video and playlist
+ * @property {string | undefined | null} [url] media from another site or a file of this device, which replaces the video and playlist
  * @property {string | undefined | null} [videoId]
  * @property {string | undefined | null} [playlistId]
  * @property {number | undefined | null} [startTime]
@@ -70,7 +72,9 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const refused = { externalPlayer, unsupportedActions: [], isPlaylist: false, status: 'failed' }
 
   // Like yt-dlp, players only get web addresses without credentials from other sites
-  const hasValidUrl = isYtDlpMediaUrl(payload.url)
+  const localFileId = getLocalFileId(payload.url)
+  const localFile = localFileId === null ? null : await getLocalFiles().getPath(localFileId)
+  const hasValidUrl = localFile !== null || isYtDlpMediaUrl(payload.url)
   const hasValidVideoId = !hasValidUrl && isVideoId(payload.videoId)
   const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
 
@@ -80,7 +84,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
 
   const hasVideo = hasValidUrl || hasValidVideoId
   // The parsed form, so no stray characters reach the player
-  const videoUrl = hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
+  const videoUrl = localFile !== null ? localFile : hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
 
   if (externalPlayerCmdArgs.size === 0) {
     await loadExternalPlayerData()
@@ -222,7 +226,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
     })
     child.unref()
   } catch (error) {
-    console.error('Could not start the external player', error)
+    // The error also holds the arguments, which can name a local file
+    console.error('Could not start the external player', error.message)
     launchFailed = true
   }
 

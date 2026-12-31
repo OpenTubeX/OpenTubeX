@@ -4202,3 +4202,17 @@ Restart Confirmation:
   Message: 'Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim? | Downloads ainda em andamento: {count}. Reiniciar o OpenTubeX mesmo assim?'
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das inscrições
 Video Shown In Lists Again: Vídeo exibido novamente na pesquisa, nas recomendações e nas inscrições
+Local Files:
+  Open File: 'Abrir arquivo'
+  Description: 'Os arquivos ficam neste dispositivo e nunca aparecem no seu histórico.'
+  Choose Files: 'Escolher arquivos'
+  Choose File: 'Escolher arquivo'
+  Open Folder: 'Abrir pasta'
+  Recent Files: 'Arquivos recentes'
+  Clear Recent Files: 'Limpar arquivos recentes'
+  No Media Files: 'Nenhum arquivo de vídeo ou áudio encontrado'
+  File Gone: 'Este arquivo não está mais disponível. Escolha-o novamente para continuar a reprodução.'
+  Cannot Play: 'Não é possível reproduzir este arquivo. O formato pode não ser compatível.'
+  Media Files: 'Arquivos de vídeo e áudio'
+  All Files: 'Todos os arquivos'
+  Drop Files: 'Solte arquivos para reproduzi-los'

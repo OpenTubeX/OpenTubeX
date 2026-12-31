@@ -19,8 +19,10 @@ import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
 import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { findLastActiveTabId } from '../../lastActiveTab.js'
 import { readStoredJson } from '../helpers/deviceStorage.js'
 import { buildFullPath } from '../../tabRouteParts.js'
+import { getShareableRoute } from '../../localFiles.js'
 import { normalizeRoute } from './routes.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-tabs'
@@ -119,6 +121,7 @@ export class CapacitorTabService {
       }
     }
     this.commitSession(session, session.activeTabId)
+    this.activationHistory.push(...session.tabs.map(tab => tab.id).filter(id => id === persisted?.syncedActiveTabId && id !== session.activeTabId))
     this.store.commit('setPresentedTab', session.activeTabId)
     tabMediaCoordinator.setPresented(session.activeTabId)
     this.initialized = true
@@ -262,12 +265,12 @@ export class CapacitorTabService {
   getSyncSessions() {
     this.flushPersistence()
     const session = this.currentSession()
-    // Incognito tabs never leave this device
-    const tabs = session.tabs.filter(tab => !tab.isIncognito)
+    // Incognito tabs and local files never leave this device
+    const tabs = session.tabs.filter(tab => !tab.isIncognito && syncTabUrl(tab) !== null)
     return [{
       sessionId: this.syncSessionId,
       updatedAt: this.sessionUpdatedAt,
-      activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
+      activeTabId: findLastActiveTabId([session.activeTabId, ...this.activationHistory], tabs),
       tabs: tabs.map(tab => ({
         id: tab.id,
         url: syncTabUrl(tab),
@@ -291,16 +294,23 @@ export class CapacitorTabService {
     const previousTabs = new Map(previous.tabs.map(tab => [tab.id, tab]))
     const readUrls = new Map(readTabs?.map(tab => [tab.id, tab.url]))
     const isChangedSince = tab => readTabs !== undefined && readUrls.get(tab.id) !== syncTabUrl(tab)
-    const tabs = new Map(synced.tabs.map(tab => {
+    // A tab that plays a local file stays, so the page that it had before needs an ID
+    // of its own once another device moved it to the session that shows here now
+    const newIds = new Map(synced.sessionId === previous.syncSessionId
+      ? []
+      : previous.tabs.filter(tab => syncTabUrl(tab) === null).map(tab => [tab.id, window.crypto.randomUUID()]))
+    const renamesTabs = synced.tabs.some(tab => newIds.has(tab.id))
+    const tabs = new Map(synced.tabs.map(syncedTab => {
+      const tab = { ...syncedTab, id: newIds.get(syncedTab.id) ?? syncedTab.id }
       const route = this.router.resolve(getSyncTabRoute(tab.url))
       const title = normalizeLegacyTabTitle(tab.title)
       const isPinned = tab.isPinned === true
       const current = previousTabs.get(tab.id)
-      if (current && isChangedSince(current)) return [tab.id, { ...current, isPinned }]
+      if (current && (isChangedSince(current) || syncTabUrl(current) === null)) return [tab.id, { ...current, isPinned }]
       // Makes the store follow the synced page and title
       const syncedNavigationRevision = (current?.syncedNavigationRevision ?? 0) + 1
       // Unchanged pages stay as they are, also mounted ones
-      if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned, syncedNavigationRevision }]
+      if (current && getShareableRoute(current.route.fullPath) === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned, syncedNavigationRevision }]
       return [tab.id, {
         ...createCapacitorTab(route, title, tab.id),
         isPinned,
@@ -312,9 +322,10 @@ export class CapacitorTabService {
       }]
     }))
     // The synced session cannot close incognito tabs and those changed while the sync ran, nor pull the user out of one
-    const staysHere = tab => tab.isIncognito || isChangedSince(tab)
+    const staysHere = tab => tab.isIncognito || syncTabUrl(tab) === null || isChangedSince(tab)
     const localTabs = previous.tabs.filter(tab => !tabs.has(tab.id) && staysHere(tab))
-    const syncedActiveTabId = tabs.has(synced.activeTabId) ? synced.activeTabId : synced.tabs[0].id
+    const syncedTabId = newIds.get(synced.activeTabId) ?? synced.activeTabId
+    const syncedActiveTabId = tabs.has(syncedTabId) ? syncedTabId : tabs.keys().next().value
     const previousActiveTab = previousTabs.get(previous.activeTabId)
     const activeTabId = previousActiveTab && staysHere(previousActiveTab) ? previous.activeTabId : syncedActiveTabId
     const session = loadCapacitorTab({
@@ -333,8 +344,11 @@ export class CapacitorTabService {
       return false
     }
 
+    // The synced selection is what this device sends on once a tab that stays here is active
+    this.activationHistory = [...new Set([activeTabId, syncedActiveTabId, ...this.activationHistory])]
+
     // Tabs changed here are newer than the synced session
-    const keepsChanges = previous.tabs.some(tab => !tab.isIncognito && isChangedSince(tab))
+    const keepsChanges = renamesTabs || previous.tabs.some(tab => !tab.isIncognito && syncTabUrl(tab) !== null && isChangedSince(tab))
     this.sessionUpdatedAt = Number.isFinite(synced.updatedAt) && !keepsChanges ? synced.updatedAt : Date.now()
     this.persist()
     return true
@@ -697,7 +711,8 @@ export class CapacitorTabService {
       const session = {
         ...toPersistedSession(
           this.sessionWithHiddenTabs(),
-          this.store.getters.getRememberTabNavigationHistory === true
+          this.store.getters.getRememberTabNavigationHistory === true,
+          this.activationHistory
         ),
         syncSessionId: this.syncSessionId
       }
@@ -728,9 +743,13 @@ export class CapacitorTabService {
   }
 }
 
-/** Desktop versions before this one only open their own kind of URL. */
+/**
+ * Desktop versions before this one only open their own kind of URL.
+ * @returns {string | null} null for a tab that plays a local file
+ */
 function syncTabUrl(tab) {
-  return `app://bundle/index.html#${tab.route.fullPath}`
+  const route = getShareableRoute(tab.route.fullPath)
+  return route === null ? null : `app://bundle/index.html#${route}`
 }
 
 function singleTabSession(session, tabId = session.activeTabId) {
@@ -789,7 +808,7 @@ function toPersistedRoute(route) {
   return normalizeRoute({ ...route, query, fullPath: buildFullPath(route.path, query, route.hash) })
 }
 
-function toPersistedSession(session, rememberHistory) {
+function toPersistedSession(session, rememberHistory, activationHistory) {
   const serializeTab = (tab, includeLoadState) => ({
     id: tab.id,
     title: tab.title,
@@ -805,9 +824,14 @@ function toPersistedSession(session, rememberHistory) {
 
   // Incognito tabs are not restored
   const tabs = session.tabs.filter(tab => !tab.isIncognito)
+  const recentTabIds = [session.activeTabId, ...activationHistory]
+  const activeTabId = findLastActiveTabId(recentTabIds, tabs)
+  const syncedTabs = tabs.filter(tab => syncTabUrl(tab) !== null)
   return {
     tabs: tabs.map(tab => serializeTab(tab, true)),
     closedTabs: session.closedTabs.map(tab => serializeTab(tab, false)),
-    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
+    activeTabId,
+    // Other devices keep the selection from before a tab that they don't get
+    ...(tabs.length > 0 && !syncedTabs.some(tab => tab.id === activeTabId) && { syncedActiveTabId: findLastActiveTabId(recentTabIds, syncedTabs) })
   }
 }

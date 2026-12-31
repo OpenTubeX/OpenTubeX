@@ -38,6 +38,7 @@
 !macro customHeader
   !ifndef BUILD_UNINSTALLER
     !include "${BUILD_RESOURCES_DIR}\installer-translations.nsh"
+    !include "${BUILD_RESOURCES_DIR}\installer-file-types.nsh"
 
     # With a changeable installation directory, electron-builder keeps the
     # existing shortcuts only for runs with --updated, which only
@@ -119,13 +120,24 @@
   FunctionEnd
 !macroend
 
+# Lists the app under "Open with", without taking over any file type.
+!define APPLICATION_REGISTRY_KEY "Software\Classes\Applications\${APP_EXECUTABLE_FILENAME}"
+
 !macro customInstall
+  WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}" "FriendlyAppName" "${PRODUCT_NAME}"
+  # Windows otherwise refuses to open more than 15 files at once.
+  WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}\shell\open" "MultiSelectModel" "Player"
+  WriteRegStr SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}\shell\open\command" "" '"$appExe" "%1"'
+  !insertmacro WriteSupportedFileTypes
+  System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
+
   ${if} $preserveDesktopShortcut == "true"
     Call CreateDesktopShortcut
   ${endif}
 !macroend
 
 !macro customUnInstall
+  DeleteRegKey SHELL_CONTEXT "${APPLICATION_REGISTRY_KEY}"
   ${ifNot} ${isKeepShortcuts}
     !insertmacro CheckDesktopShortcut "$oldDesktopLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" $0
     ${if} $0 == "true"

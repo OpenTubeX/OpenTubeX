@@ -1,0 +1,22 @@
+.fileDropTarget {
+  background-color: rgb(0 0 0 / 60%);
+  display: grid;
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  place-items: center;
+  z-index: 1000;
+}
+
+.fileDropHint {
+  align-items: center;
+  background-color: var(--card-bg-color);
+  border: 2px dashed var(--primary-color);
+  border-radius: var(--shape-corner-small);
+  color: var(--primary-text-color);
+  display: flex;
+  font-size: 1.125rem;
+  gap: 12px;
+  padding-block: 24px;
+  padding-inline: 32px;
+}

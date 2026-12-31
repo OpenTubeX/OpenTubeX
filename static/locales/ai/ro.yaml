@@ -4241,3 +4241,17 @@ Restart Confirmation:
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
 Video Hidden From Lists: Videoclip ascuns din căutare, recomandări și abonamente
 Video Shown In Lists Again: Videoclipul apare din nou în căutare, recomandări și abonamente
+Local Files:
+  Open File: 'Deschide fișier'
+  Description: 'Fișierele rămân pe acest dispozitiv și nu apar niciodată în istoric.'
+  Choose Files: 'Alege fișiere'
+  Choose File: 'Alege fișier'
+  Open Folder: 'Deschide dosar'
+  Recent Files: 'Fișiere recente'
+  Clear Recent Files: 'Șterge fișierele recente'
+  No Media Files: 'Nu s-au găsit fișiere video sau audio'
+  File Gone: 'Acest fișier nu mai este disponibil. Alege-l din nou pentru a continua redarea.'
+  Cannot Play: 'Acest fișier nu poate fi redat. Este posibil ca formatul să nu fie acceptat.'
+  Media Files: 'Fișiere video și audio'
+  All Files: 'Toate fișierele'
+  Drop Files: 'Plasează fișiere pentru a le reda'

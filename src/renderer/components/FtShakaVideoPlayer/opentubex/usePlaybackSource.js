@@ -230,7 +230,12 @@ export function usePlaybackSource({
     loadingPlayer.configure({ streaming: playerConfig.bufferingConfig.value })
     loadedPlaybackSource.value = url
     try {
-      const load = loadingPlayer.load(url, startTime, mimeType)
+      // Chromium plays QuickTime files, and older versions Matroska ones,
+      // while it tells Shaka that it can't, so those load as MP4 files.
+      const loadedType = props.localFilePlayback && playerConfig.progressivePlayback.value && mediaElement.canPlayType(mimeType) === ''
+        ? mimeType.replace(/\/.*/, '/mp4')
+        : mimeType
+      const load = loadingPlayer.load(url, startTime, loadedType)
       const settle = () => { if (pendingSourceLoad === settled) pendingSourceLoad = null }
       const settled = load.then(settle, settle)
       pendingSourceLoad = settled

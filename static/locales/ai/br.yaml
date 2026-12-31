@@ -4245,3 +4245,17 @@ Restart Confirmation:
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
 Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
 Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù
+Local Files:
+  Open File: 'Digeriñ ur restr'
+  Description: 'Chom a ra ar restroù war an trevnad-mañ ha biken ne zeuont war wel en ho roll istor.'
+  Choose Files: 'Dibab restroù'
+  Choose File: 'Dibab ur restr'
+  Open Folder: 'Digeriñ un teuliad'
+  Recent Files: 'Restroù nevesañ'
+  Clear Recent Files: 'Skarzhañ ar restroù nevesañ'
+  No Media Files: 'N’eo bet kavet restr video pe son ebet'
+  File Gone: 'N’haller ket kavout ar restr-mañ ken. Dibabit anezhi en-dro evit kenderc’hel da lenn.'
+  Cannot Play: 'N’haller ket lenn ar restr-mañ. Marteze n’eo ket skoret he furmad.'
+  Media Files: 'Restroù video ha son'
+  All Files: 'An holl restroù'
+  Drop Files: 'Laoskit restroù amañ evit o lenn'

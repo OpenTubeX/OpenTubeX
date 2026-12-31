@@ -4246,3 +4246,17 @@ Restart Confirmation:
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
 Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
 Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan
+Local Files:
+  Open File: 'Ireki fitxategia'
+  Description: 'Fitxategiak gailu honetan geratzen dira eta ez dira inoiz zure historian agertzen.'
+  Choose Files: 'Aukeratu fitxategiak'
+  Choose File: 'Aukeratu fitxategia'
+  Open Folder: 'Ireki karpeta'
+  Recent Files: 'Azken fitxategiak'
+  Clear Recent Files: 'Garbitu azken fitxategiak'
+  No Media Files: 'Ez da bideo- edo audio-fitxategirik aurkitu'
+  File Gone: 'Fitxategi hau ez dago jada erabilgarri. Aukeratu berriro erreproduzitzen jarraitzeko.'
+  Cannot Play: 'Ezin da fitxategi hau erreproduzitu. Baliteke formatua bateragarria ez izatea.'
+  Media Files: 'Bideo- eta audio-fitxategiak'
+  All Files: 'Fitxategi guztiak'
+  Drop Files: 'Jaregin fitxategiak erreproduzitzeko'

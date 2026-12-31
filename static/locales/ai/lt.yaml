@@ -4720,3 +4720,17 @@ Restart Confirmation:
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
 Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
 Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose
+Local Files:
+  Open File: 'Atidaryti failą'
+  Description: 'Failai lieka šiame įrenginyje ir niekada nerodomi jūsų istorijoje.'
+  Choose Files: 'Pasirinkti failus'
+  Choose File: 'Pasirinkti failą'
+  Open Folder: 'Atidaryti aplanką'
+  Recent Files: 'Naujausi failai'
+  Clear Recent Files: 'Išvalyti naujausius failus'
+  No Media Files: 'Vaizdo ar garso failų nerasta'
+  File Gone: 'Šis failas nebepasiekiamas. Pasirinkite jį dar kartą, kad tęstumėte atkūrimą.'
+  Cannot Play: 'Šio failo negalima atkurti. Jo formatas gali būti nepalaikomas.'
+  Media Files: 'Vaizdo ir garso failai'
+  All Files: 'Visi failai'
+  Drop Files: 'Vilkite failus čia, kad juos atkurtumėte'

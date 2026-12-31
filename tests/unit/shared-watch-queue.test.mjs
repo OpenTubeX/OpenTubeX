@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { createStore } from 'vuex'
-import { createSharedWatchQueue, createFileWatchQueue } from '../../src/main/watchQueue.js'
+import { createSharedWatchQueue, createFileWatchQueue, createScopedFileWatchQueues } from '../../src/main/watchQueue.js'
 import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/watch-queue.js'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
@@ -294,4 +294,49 @@ test('a reply for the previous profile’s queue keeps the next profile’s pend
   addition.resolve({ revision: 2, items: [{ ...addition.request.payload.video, queueItemId: addition.request.payload.queueItemId }], scope: 'separate' })
   await settle()
   assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['added'])
+})
+
+test('unsaved items stay in their window, where the shared ones move around them', async () => {
+  const { window, restored, deliverUpdates } = sharedWindows()
+  const first = window()
+  const second = window()
+  await settle()
+  addVideo(first, 'one')
+  addVideo(first, 'two')
+  await settle()
+  first.commit('addVideosToWatchQueue', { playNext: true, videos: [{ videoId: 'private', title: 'private', unsaved: true }] })
+  addVideo(second, 'three')
+  await settle()
+  deliverUpdates()
+  await settle()
+  const ids = store => store.getters.getWatchQueue.map(item => item.videoId)
+  assert.deepEqual(ids(first), ['private', 'one', 'two', 'three'])
+
+  const [secret, one, , three] = first.getters.getWatchQueue
+  first.commit('moveVideoInWatchQueue', { queueItemId: three.queueItemId, targetQueueItemId: secret.queueItemId, after: false })
+  first.commit('moveVideoInWatchQueue', { queueItemId: secret.queueItemId, targetQueueItemId: one.queueItemId, after: true })
+  await settle()
+  deliverUpdates()
+  await settle()
+  assert.deepEqual(ids(first), ['three', 'one', 'private', 'two'])
+  assert.deepEqual(ids(second), ['three', 'one', 'two'])
+  assert.deepEqual(await restored(), ['three', 'one', 'two'])
+
+  // The move still counts when another window has removed the item after the target
+  const [moved, target] = first.getters.getWatchQueue
+  second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[2].queueItemId)
+  first.commit('moveVideoInWatchQueue', { queueItemId: moved.queueItemId, targetQueueItemId: target.queueItemId, after: true })
+  await settle()
+  assert.deepEqual(await restored(), ['one', 'three'])
+})
+
+test('all queues include that of a profile no window has shown yet', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'opentubex-queue-test-'))
+  t.after(() => rm(directory, { recursive: true }))
+  const open = () => createScopedFileWatchQueues(directory, scope => `profile-${scope}`)
+  const add = (queues, videoId, scope) => queues.update({ type: 'addVideoToWatchQueue', payload: { video: { videoId } } }, scope)
+  await add(open(), 'other profile', 'other')
+  const restarted = open()
+  add(restarted, 'shared')
+  assert.deepEqual((await restarted.readAll()).map(item => item.videoId).toSorted(), ['other profile', 'shared'])
 })

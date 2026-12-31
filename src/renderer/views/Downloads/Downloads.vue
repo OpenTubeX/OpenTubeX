@@ -16,6 +16,22 @@
           theme="primary"
           @click="showUrlPrompt = true"
         />
+        <template v-if="localFiles">
+          <FtButton
+            class="openFileButton"
+            :label="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            variant="tonal"
+            @click="openFile"
+          />
+          <FtIconButton
+            class="openFileIconButton"
+            :title="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            theme="base-no-default"
+            @click="openFile"
+          />
+        </template>
         <div class="bulkActions">
           <FtButton
             v-for="item in bulkMenuItems"
@@ -187,6 +203,13 @@
         theme="primary"
         @click="showUrlPrompt = true"
       />
+      <FtButton
+        v-if="localFiles"
+        :label="t('Local Files.Open File')"
+        :icon="['fas', 'folder-open']"
+        variant="tonal"
+        @click="openFile"
+      />
     </FtStatusMessage>
     <FtPrompt
       v-if="showUrlPrompt && enableDownloads"
@@ -283,6 +306,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { localFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
@@ -403,6 +427,10 @@ function openDownloadOptions() {
   selectedDownloadUrl.value = downloadUrl.value.trim()
   showUrlPrompt.value = false
   downloadUrl.value = ''
+}
+
+function openFile() {
+  store.commit('setShowOpenFilePrompt', true)
 }
 
 function openLocalVodPrompt() {

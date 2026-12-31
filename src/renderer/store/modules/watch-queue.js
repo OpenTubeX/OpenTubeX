@@ -50,6 +50,10 @@ export function persistWatchQueue(store, storage, sharedQueue) {
     for (const request of pending) {
       if (PERSISTED_MUTATIONS.has(request.type)) watchQueueMutations[request.type](state, request.payload)
     }
+    // The shared queue doesn't know the items that only this page has, which keep their place
+    for (const [index, item] of store.getters.getWatchQueue.entries()) {
+      if (item.unsaved) state.items.splice(index, 0, item)
+    }
     // An item never changes after it is queued, so keep the current object
     // for each ID. Its card then only updates if the item itself is new.
     const current = store.getters.getWatchQueue
@@ -138,15 +142,30 @@ export function persistWatchQueue(store, storage, sharedQueue) {
         const { items } = state.watchQueue
         let payload = mutation.payload
         if (mutation.type === 'addVideoToWatchQueue') {
+          if (payload.video.unsaved) return
           payload = { ...payload, queueItemId: items[payload.playNext ? 0 : items.length - 1].queueItemId }
-        } else if (mutation.type === 'addVideosToWatchQueue' && !payload.queueItemIds) {
-          payload = { ...payload, queueItemIds: items.slice(items.length - payload.videos.length).map(item => item.queueItemId) }
+        } else if (mutation.type === 'addVideosToWatchQueue') {
+          // All of them are, or none
+          if (payload.videos.some(video => video.unsaved)) return
+          const start = payload.playNext ? 0 : items.length - payload.videos.length
+          payload = { queueItemIds: items.slice(start, start + payload.videos.length).map(item => item.queueItemId), ...payload }
+        } else if (mutation.type === 'moveVideoInWatchQueue') {
+          const shared = items.filter(item => !item.unsaved)
+          const index = shared.findIndex(item => item.queueItemId === payload.queueItemId)
+          if (index === -1) return
+          // The shared queue doesn't know an unsaved target, so the new neighbor among the shared items replaces it
+          if (!shared.some(item => item.queueItemId === payload.targetQueueItemId)) {
+            const next = shared[index + 1]
+            const neighbor = next ?? shared[index - 1]
+            if (neighbor === undefined) return
+            payload = { queueItemId: payload.queueItemId, targetQueueItemId: neighbor.queueItemId, after: next === undefined }
+          }
         }
         updateSharedQueue(JSON.parse(JSON.stringify({ type: mutation.type, payload })))
         return
       }
       storage ??= localStorage
-      storage.setItem(storageKey(scope), JSON.stringify(state.watchQueue.items))
+      storage.setItem(storageKey(scope), JSON.stringify(state.watchQueue.items.filter(item => !item.unsaved)))
     } catch (error) {
       console.warn('Could not save the watch queue', error)
     }

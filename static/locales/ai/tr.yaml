@@ -4236,3 +4236,17 @@ Restart Confirmation:
   Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'
 Video Hidden From Lists: Video aramadan, önerilerden ve aboneliklerden gizlendi
 Video Shown In Lists Again: Video aramada, önerilerde ve aboneliklerde yeniden gösteriliyor
+Local Files:
+  Open File: 'Dosya aç'
+  Description: 'Dosyalar bu cihazda kalır ve geçmişinizde hiçbir zaman görünmez.'
+  Choose Files: 'Dosyaları seç'
+  Choose File: 'Dosya seç'
+  Open Folder: 'Klasör aç'
+  Recent Files: 'Son dosyalar'
+  Clear Recent Files: 'Son dosyaları temizle'
+  No Media Files: 'Video veya ses dosyası bulunamadı'
+  File Gone: 'Bu dosya artık kullanılamıyor. Oynatmaya devam etmek için yeniden seçin.'
+  Cannot Play: 'Bu dosya oynatılamıyor. Biçimi desteklenmiyor olabilir.'
+  Media Files: 'Video ve ses dosyaları'
+  All Files: 'Tüm dosyalar'
+  Drop Files: 'Oynatmak için dosyaları bırakın'

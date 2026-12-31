@@ -200,11 +200,13 @@ export const routes = [
     path: '/watch/:id',
     component: Watch
   },
+  // Also plays files of this device, which needs no yt-dlp
+  {
+    path: '/external-media',
+    component: ExternalMedia
+  },
   ...(supportsYtDlp
     ? [{
-        path: '/external-media',
-        component: ExternalMedia
-      }, {
         // Channels and playlists of other platforms, whose items play through yt-dlp
         path: '/external-channel',
         component: ExternalChannel
@@ -223,7 +225,6 @@ export const routes = [
         component: TwitchPage
       }]
     : [
-        { path: '/external-media', redirect: '/' },
         { path: '/external-channel', redirect: '/' },
         { path: '/external-playlist', redirect: '/' },
         { path: '/external-category', redirect: '/' },

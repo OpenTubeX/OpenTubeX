@@ -4253,3 +4253,17 @@ Restart Confirmation:
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
 Video Hidden From Lists: Video disembunyikan dari pencarian, rekomendasi, dan langganan
 Video Shown In Lists Again: Video ditampilkan lagi di pencarian, rekomendasi, dan langganan
+Local Files:
+  Open File: 'Buka berkas'
+  Description: 'Berkas tetap di perangkat ini dan tidak pernah muncul di riwayat Anda.'
+  Choose Files: 'Pilih berkas'
+  Choose File: 'Pilih berkas'
+  Open Folder: 'Buka folder'
+  Recent Files: 'Berkas terbaru'
+  Clear Recent Files: 'Hapus daftar berkas terbaru'
+  No Media Files: 'Tidak ada berkas video atau audio yang ditemukan'
+  File Gone: 'Berkas ini tidak lagi tersedia. Pilih lagi untuk melanjutkan pemutaran.'
+  Cannot Play: 'Berkas ini tidak dapat diputar. Formatnya mungkin tidak didukung.'
+  Media Files: 'Berkas video dan audio'
+  All Files: 'Semua berkas'
+  Drop Files: 'Lepaskan berkas untuk memutarnya'

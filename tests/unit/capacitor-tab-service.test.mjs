@@ -267,6 +267,24 @@ for (const action of ['openSyncedSession', 'applySyncSessions']) {
   })
 }
 
+test('a tab that plays a local file keeps neither its former page nor its ID from a session that takes its place', async t => {
+  const store = createStore(createLoadedSession())
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  t.after(() => service.dispose())
+  const synced = (sessionId, url) => [{ sessionId, activeTabId: 'tab-a', tabs: [{ id: 'tab-a', url: `app://bundle/index.html#${url}`, title: 'Page' }] }]
+  assert.equal(await service.applySyncSessions(synced('first', '/history')), true)
+  const local = '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e'
+  store.commit('setTabsState', { ...store.runtime, tabs: store.getters.getTabs.map(tab => ({ ...tab, route: { path: '/external-media', fullPath: local, query: {} } })) })
+
+  // The page that this window left for the file stays closed, while one that arrives from another window opens
+  assert.equal(await service.applySyncSessions(synced('first', '/history')), true)
+  assert.deepEqual(store.getters.getTabs.map(tab => tab.route.fullPath), [local])
+  assert.equal(await service.applySyncSessions(synced('second', '/history')), true)
+  assert.deepEqual(store.getters.getTabs.map(tab => tab.route.fullPath), ['/history', local])
+  assert.equal(store.getters.getTabById('tab-a').route.fullPath, local)
+  assert.equal(store.getters.getActiveTabId, 'tab-a')
+})
+
 test('applied sessions keep unchanged pages mounted, load the others once selected, and follow each change', async t => {
   let session = createLoadedSession()
   session = addCapacitorTab(session, createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b'), false, 'end')
@@ -817,4 +835,28 @@ test('disabling mobile tabs preserves the presented page and history during a pe
   assert.equal(store.getters.getTabs.length, 2)
   assert.equal(store.getters.getActiveTabId, presented.id)
   assert.equal(store.getters.getTabs[1].loadState, 'unloaded')
+})
+
+test('opening a local file selects no other tab on other devices, also after a restart of the mobile app', async t => {
+  const local = { path: '/external-media', fullPath: '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e', query: {}, hash: '' }
+  const tabs = [createCapacitorTab(HOME_ROUTE, 'Home', 'tab-a'), createCapacitorTab(WATCH_ROUTE, 'Video', 'tab-b')]
+  const { stored, store, createService } = createSavedServices(t, { tabs, closedTabs: [], activeTabId: 'tab-b' })
+  const service = createService()
+  await service.initialize(HOME_ROUTE)
+  service.commitSession(addCapacitorTab(service.currentSession(), createCapacitorTab(local, 'File', 'local'), true, 'end'))
+  service.persist()
+  assert.equal(service.getSyncSessions()[0].activeTabId, 'tab-b')
+  service.dispose()
+
+  const restarted = createService()
+  await restarted.initialize(HOME_ROUTE)
+  assert.equal(stored.session.activeTabId, 'local')
+  assert.equal(store.getters.getActiveTabId, 'local')
+  const [synced] = restarted.getSyncSessions()
+  assert.equal(synced.activeTabId, 'tab-b')
+
+  // The selection of another device goes on to the others while the file stays open here
+  assert.equal(await restarted.applySyncSessions([{ ...synced, activeTabId: 'tab-a' }]), true)
+  assert.equal(store.getters.getActiveTabId, 'local')
+  assert.equal(restarted.getSyncSessions()[0].activeTabId, 'tab-a')
 })

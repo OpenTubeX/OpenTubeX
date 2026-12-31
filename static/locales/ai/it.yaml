@@ -4235,3 +4235,17 @@ Restart Confirmation:
   Message: 'Un download è ancora in corso. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX? | Download ancora in corso: {count}. Riavviare comunque OpenTubeX?'
 Video Hidden From Lists: Video nascosto dalla ricerca, dai consigli e dalle iscrizioni
 Video Shown In Lists Again: Video di nuovo visibile nella ricerca, nei consigli e nelle iscrizioni
+Local Files:
+  Open File: 'Apri file'
+  Description: 'I file restano su questo dispositivo e non compaiono mai nella cronologia.'
+  Choose Files: 'Scegli file'
+  Choose File: 'Scegli un file'
+  Open Folder: 'Apri cartella'
+  Recent Files: 'File recenti'
+  Clear Recent Files: 'Cancella file recenti'
+  No Media Files: 'Nessun file video o audio trovato'
+  File Gone: 'Questo file non è più disponibile. Sceglilo di nuovo per continuare la riproduzione.'
+  Cannot Play: 'Impossibile riprodurre questo file. Il suo formato potrebbe non essere supportato.'
+  Media Files: 'File video e audio'
+  All Files: 'Tutti i file'
+  Drop Files: 'Rilascia i file per riprodurli'

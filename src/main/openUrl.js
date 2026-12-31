@@ -9,7 +9,7 @@ import { isOpenTubeXUrl } from './utils'
 /**
  * Maps an app or YouTube URL to the app URL that opens it directly, or
  * returns null when the renderer has to resolve it.
- * @param {string | null | undefined} url
+ * @param {OpenTarget | null | undefined} url
  * @param {string} rootAppUrl
  * @returns {string | null}
  */
@@ -209,10 +209,12 @@ export function createAppRouteUrl(rootAppUrl, path, query = {}) {
   return `${rootAppUrl}#${path}${search.length > 0 ? `?${search}` : ''}`
 }
 
+/** @typedef {string | import('./localFileRegistry').LocalFile[]} OpenTarget a link, or files of this device */
+
 /**
- * Opens URLs from deep links, the command line and notifications. A URL with
- * a matching app route opens directly, any other URL is handed to the
- * renderer once it has signalled APP_READY.
+ * Opens URLs from deep links, the command line and notifications, and files
+ * that the system passes. A URL with a matching app route opens directly, any
+ * other URL and files are handed to the renderer once it has signalled APP_READY.
  * @param {object} options
  * @param {string} options.rootAppUrl
  * @param {(options?: object) => Promise<import('electron').BrowserWindow>} options.createWindow
@@ -220,12 +222,12 @@ export function createAppRouteUrl(rootAppUrl, path, query = {}) {
  *   whether to open a URL that the renderer resolves
  */
 export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
-  /** @type {Map<number, Array<{url: string, tabId: string | null}>>} */
+  /** @type {Map<number, Array<{url: OpenTarget, tabId: string | null}>>} */
   const pendingOpenUrlsByWebContentsId = new Map()
   const openUrlReadyWebContentsIds = new Set()
 
   /**
-   * @param {string | null | undefined} url
+   * @param {OpenTarget | null | undefined} url
    * @param {object} [options]
    * @param {boolean} [options.replaceMainWindow]
    * @param {boolean} [options.reuseEmptyRootTab]
@@ -248,7 +250,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
 
   /**
    * @param {import('electron').BrowserWindow | undefined | null} browserWindow
-   * @param {string | null | undefined} url
+   * @param {OpenTarget | null | undefined} url
    * @param {{ reuseEmptyRootTab?: boolean }} [options]
    */
   function openUrlInWindow(browserWindow, url, options = {}) {
@@ -263,12 +265,12 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
 
   /**
    * @param {import('electron').BrowserWindow} browserWindow
-   * @param {string} url
+   * @param {OpenTarget} url
    * @param {{ reuseEmptyRootTab?: boolean }} options
    */
   async function openConfirmedUrlInWindow(browserWindow, url, options) {
     // Links the app maps to its own routes need no confirmation.
-    if (!getDirectOpenUrl(url, rootAppUrl) && !await confirmUrl(url, browserWindow)) return
+    if (typeof url === 'string' && !getDirectOpenUrl(url, rootAppUrl) && !await confirmUrl(url, browserWindow)) return
     if (browserWindow.isDestroyed()) return
 
     await openUrlInTab(TabManager.getForWindow(browserWindow.id), url, options)
@@ -276,7 +278,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
 
   /**
    * @param {TabManager} tabManager
-   * @param {string} url
+   * @param {OpenTarget} url
    * @param {{ reuseEmptyRootTab?: boolean }} options
    */
   async function openUrlInTab(tabManager, url, options) {
@@ -323,7 +325,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
 
   /**
    * @param {import('electron').WebContents} webContents
-   * @param {string} url
+   * @param {OpenTarget} url
    * @param {string} tabId
    */
   function sendOpenUrlToWebContents(webContents, url, tabId) {

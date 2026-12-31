@@ -7,6 +7,7 @@
  */
 import { randomUUID } from 'node:crypto'
 
+import { toSyncedSession } from './tabRoutes.js'
 import * as baseHandlers from '../../datastores/handlers/base.js'
 
 /**
@@ -23,6 +24,7 @@ import * as baseHandlers from '../../datastores/handlers/base.js'
  * @typedef {object} TabSessionData
  * @property {Array<{id: string, url: string, title: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, history?: object[], historyIndex?: number}>} tabs
  * @property {string} activeTabId
+ * @property {string | null} [syncedActiveTabId] the tab that was active before one that other devices don't get
  * @property {TabSessionBounds} [bounds]
  * @property {number} [updatedAt]
  */
@@ -58,10 +60,11 @@ export async function loadUnopenedSyncSessions(getOpenSessionIds, rememberHistor
   return sessions
     .filter(({ sessionId, tabs }) => !openSessionIds.has(sessionId) && Array.isArray(tabs))
     // Window bounds and preview files stay on this device
-    .map(({ sessionId, updatedAt, activeTabId, groups, tabs }) => ({
+    .map(({ sessionId, updatedAt, activeTabId, syncedActiveTabId, groups, tabs }) => toSyncedSession({
       sessionId,
       updatedAt,
       activeTabId,
+      syncedActiveTabId,
       groups: groups ?? [],
       isUnopened: true,
       tabs: tabs.map(({
@@ -130,24 +133,36 @@ export async function replaceAllTabSessions(sessions) {
 }
 
 /**
- * Copies a session under new tab ids and without its session id, for a window
- * whose session another open window already has. Tab ids must be unique across
- * windows, as moving a tab finds its window by the tab id.
- * @template {{ sessionId?: string, tabs: Array<{ id?: string, placementOpenerTabId?: string | null }>, activeTabId?: string }} T
+ * Gives the tabs of a session other ids, and everything in it that names them.
+ * @template {{ tabs: Array<{ id?: string, placementOpenerTabId?: string | null }>, activeTabId?: string, syncedActiveTabId?: string | null }} T
  * @param {T} session
- * @returns {Omit<T, 'sessionId'>}
+ * @param {Map<string | undefined, string>} ids the new ids by the old ones, which other tabs keep
+ * @returns {T}
  */
-export function copyTabSessionWithNewIds({ sessionId: _sessionId, ...session }) {
-  const ids = new Map(session.tabs.map(tab => [tab.id, randomUUID()]))
+export function renameSessionTabs(session, ids) {
+  const known = new Set(session.tabs.map(tab => tab.id))
   return {
     ...session,
     tabs: session.tabs.map(tab => ({
       ...tab,
-      id: ids.get(tab.id),
+      id: ids.get(tab.id) ?? tab.id,
       ...(typeof tab.placementOpenerTabId === 'string' && {
-        placementOpenerTabId: ids.get(tab.placementOpenerTabId) ?? null
+        placementOpenerTabId: ids.get(tab.placementOpenerTabId) ?? (known.has(tab.placementOpenerTabId) ? tab.placementOpenerTabId : null)
       })
     })),
-    ...(typeof session.activeTabId === 'string' && { activeTabId: ids.get(session.activeTabId) })
+    ...(typeof session.activeTabId === 'string' && { activeTabId: ids.get(session.activeTabId) ?? session.activeTabId }),
+    ...(typeof session.syncedActiveTabId === 'string' && { syncedActiveTabId: ids.get(session.syncedActiveTabId) ?? session.syncedActiveTabId })
   }
+}
+
+/**
+ * Copies a session under new tab ids and without its session id, for a window
+ * whose session another open window already has. Tab ids must be unique across
+ * windows, as moving a tab finds its window by the tab id.
+ * @template {{ sessionId?: string, tabs: Array<{ id?: string, placementOpenerTabId?: string | null }>, activeTabId?: string, syncedActiveTabId?: string | null }} T
+ * @param {T} session
+ * @returns {Omit<T, 'sessionId'>}
+ */
+export function copyTabSessionWithNewIds({ sessionId: _sessionId, ...session }) {
+  return renameSessionTabs(session, new Map(session.tabs.map(tab => [tab.id, randomUUID()])))
 }

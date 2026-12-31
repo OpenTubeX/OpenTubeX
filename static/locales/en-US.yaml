@@ -4792,6 +4792,20 @@ CommandPalette:
     Active Tab: This is the active tab
     Active Profile: This is the active profile
     Video: Open a video first
+Local Files:
+  Open File: 'Open file'
+  Description: 'Files stay on this device and never appear in your history.'
+  Choose Files: 'Choose files'
+  Choose File: 'Choose file'
+  Open Folder: 'Open folder'
+  Recent Files: 'Recent files'
+  Clear Recent Files: 'Clear recent files'
+  No Media Files: 'No video or audio files found'
+  File Gone: 'This file isn’t available anymore. Choose it again to keep playing.'
+  Cannot Play: 'This file can’t be played. Its format may not be supported.'
+  Media Files: 'Video and audio files'
+  All Files: 'All files'
+  Drop Files: 'Drop files to play them'
 Downloads:
   Unsupported yt-dlp Option: 'This yt-dlp option is not allowed: {option}'
   File Name Template Invalid: 'Use a relative path inside the download folder without "..", "~", "$", "%", or a prefix such as "thumbnail:".'

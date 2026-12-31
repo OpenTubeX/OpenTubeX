@@ -4236,3 +4236,17 @@ Restart Confirmation:
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
 Video Hidden From Lists: Videó elrejtve a keresésből, az ajánlásokból és a feliratkozásokból
 Video Shown In Lists Again: A videó újra megjelenik a keresésben, az ajánlásokban és a feliratkozásokban
+Local Files:
+  Open File: 'Fájl megnyitása'
+  Description: 'A fájlok ezen az eszközön maradnak, és soha nem jelennek meg az előzményekben.'
+  Choose Files: 'Fájlok kiválasztása'
+  Choose File: 'Fájl kiválasztása'
+  Open Folder: 'Mappa megnyitása'
+  Recent Files: 'Legutóbbi fájlok'
+  Clear Recent Files: 'Legutóbbi fájlok törlése'
+  No Media Files: 'Nem található video- vagy hangfájl'
+  File Gone: 'Ez a fájl már nem érhető el. A lejátszás folytatásához válaszd ki újra.'
+  Cannot Play: 'Ez a fájl nem játszható le. Lehet, hogy a formátuma nem támogatott.'
+  Media Files: 'Video- és hangfájlok'
+  All Files: 'Minden fájl'
+  Drop Files: 'Húzd ide a fájlokat a lejátszáshoz'

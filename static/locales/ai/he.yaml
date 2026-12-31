@@ -4300,3 +4300,17 @@ Restart Confirmation:
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'
 Video Hidden From Lists: הסרטון הוסתר מהחיפוש, מההמלצות ומהמינויים
 Video Shown In Lists Again: הסרטון מוצג שוב בחיפוש, בהמלצות ובמינויים
+Local Files:
+  Open File: 'פתיחת קובץ'
+  Description: 'הקבצים נשארים במכשיר הזה ואף פעם לא מופיעים בהיסטוריה שלך.'
+  Choose Files: 'בחירת קבצים'
+  Choose File: 'בחירת קובץ'
+  Open Folder: 'פתיחת תיקייה'
+  Recent Files: 'קבצים אחרונים'
+  Clear Recent Files: 'ניקוי הקבצים האחרונים'
+  No Media Files: 'לא נמצאו קובצי וידאו או שמע'
+  File Gone: 'הקובץ הזה כבר לא זמין. יש לבחור אותו שוב כדי להמשיך בניגון.'
+  Cannot Play: 'אי אפשר לנגן את הקובץ הזה. ייתכן שהפורמט שלו לא נתמך.'
+  Media Files: 'קובצי וידאו ושמע'
+  All Files: 'כל הקבצים'
+  Drop Files: 'יש לשחרר קבצים כאן כדי לנגן אותם'

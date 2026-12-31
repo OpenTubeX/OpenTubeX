@@ -32,6 +32,10 @@ test('URLs keep their origin and path but lose parameters and opaque segments', 
     'app://bundle/index.html#/watch/<redacted> app://bundle/index.html#/search/<redacted> app://bundle/index.html#/history'
   )
   assert.equal(
+    redactDiagnosticText('downloadmedia://file/7/aB3dE_fG-h1?path=%2Fmnt%2Falice%2Fclip.mp4'),
+    'downloadmedia://file/7/<redacted>?<redacted>'
+  )
+  assert.equal(
     redactDiagnosticText('see (https://example.com/a?filters[]=private&q=(secret)) and [https://[2001:db8::5]/watch?account=alice].'),
     'see (https://example.com/a?<redacted>) and [https://[<ip>]/watch?<redacted>].'
   )

@@ -4236,3 +4236,17 @@ Restart Confirmation:
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
 Video Hidden From Lists: 動画を検索、おすすめ、登録チャンネルに表示しないようにしました
 Video Shown In Lists Again: 動画を検索、おすすめ、登録チャンネルに再び表示するようにしました
+Local Files:
+  Open File: 'ファイルを開く'
+  Description: 'ファイルはこのデバイスに残り、履歴に表示されることはありません。'
+  Choose Files: 'ファイルを選択'
+  Choose File: 'ファイルを選択'
+  Open Folder: 'フォルダーを開く'
+  Recent Files: '最近のファイル'
+  Clear Recent Files: '最近のファイルを消去'
+  No Media Files: '動画または音声のファイルが見つかりませんでした'
+  File Gone: 'このファイルは利用できなくなりました。再生を続けるには、もう一度選択してください。'
+  Cannot Play: 'このファイルは再生できません。対応していない形式の可能性があります。'
+  Media Files: '動画と音声のファイル'
+  All Files: 'すべてのファイル'
+  Drop Files: 'ファイルをドロップして再生'
