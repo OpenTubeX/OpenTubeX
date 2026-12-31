@@ -108,6 +108,7 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
       state.update(getPresentation())
       let destroyed = false
       let played = false
+      let hasReported = false
       let recoverySourceSwitch = false
       /** @type {(() => void) | null} */
       let retryOnline = null
@@ -186,12 +187,15 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
       const startsAtNormalSpeed = () => props.isLive || props.videoIsMusic || store.getters.getTabMusicMode(tabId) ||
         sponsorBlock.shared.hasSponsorBlockMusicOfftopicSegment.value
 
-      /** The player's state for the one that replaces it after a reload or engine switch. */
-      const getPlayerHandoffState = () => ({
-        playbackRate: report.rate,
-        ...report.handoff,
-        wasPlaying: !report.paused || report.intended,
-      })
+      /** The player's state for the one that replaces it after a reload or engine switch, or null before the app reported any. */
+      function getPlayerHandoffState() {
+        if (!hasReported) return null
+        return {
+          playbackRate: report.rate,
+          ...report.handoff,
+          wasPlaying: !report.paused || report.intended,
+        }
+      }
 
       function cancelOnlineRetry() {
         if (retryOnline) window.removeEventListener('online', retryOnline)
@@ -242,7 +246,10 @@ export function createPlayerComponent({ command: send, getSource, getPresentatio
       function handleEvent(name, data, reported) {
         if (destroyed) return
         const wasBuffering = report.buffering
-        if (reported) state.update(reported)
+        if (reported) {
+          hasReported = true
+          state.update(reported)
+        }
         if (report.buffering && !wasBuffering && !report.paused) emit('waiting')
         settleSeek()
         switch (name) {

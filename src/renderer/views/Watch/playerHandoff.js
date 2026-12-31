@@ -30,7 +30,9 @@ export const playerHandoffMethods = {
   keepPlayerStateForNextPlayer() {
     const player = this.$refs.player
     if (!player) return
-    this.setPlayerHandoffState(player.getPlayerHandoffState())
+    const state = player.getPlayerHandoffState()
+    // Without one, such as after an early error, the next player starts like this one did
+    if (state) this.setPlayerHandoffState(state)
     this.keepPlaybackPositionForNextPlayer()
   },
 

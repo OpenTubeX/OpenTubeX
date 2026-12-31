@@ -345,9 +345,9 @@ export const downloadedPlaybackMethods = {
       return
     }
 
-    const player = this.$refs.player
+    const state = this.$refs.player?.getPlayerHandoffState()
     // The download's quality says nothing about the one to stream
-    if (player) this.setPlayerHandoffState({ ...player.getPlayerHandoffState(), videoQuality: this.currentVideoQuality })
+    if (state) this.setPlayerHandoffState({ ...state, videoQuality: this.currentVideoQuality })
     this.preserveTitleOnNextReload = true
 
     const query = { ...this.tabRoute.query }
