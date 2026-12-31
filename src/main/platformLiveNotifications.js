@@ -199,7 +199,7 @@ export function createPlatformLiveNotifier({
         if (!target) continue
         try {
           await show({
-            title: configuration.title.replaceAll('{channel}', channel.name),
+            title: configuration.title.replaceAll('{channel}', () => channel.name),
             body: stream.title,
             url: target.query.url,
             ...(stream.thumbnail ? { thumbnail: stream.thumbnail } : {}),

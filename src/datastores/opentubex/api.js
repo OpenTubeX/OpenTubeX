@@ -199,9 +199,10 @@ export const profiles = defineDatastoreApi('profile', {
   batchUpdateChannelSettings: {
     // Explicit undefined overrides reset a setting, which JSON would drop.
     send: (updates, profileIds) => [
-      updates.map(({ channelId, settings, updatedAt }) => ({
+      updates.map(({ channelId, settings, updatedAt, fromSync }) => ({
         channelId,
         updatedAt,
+        ...(fromSync ? { fromSync } : {}),
         settings: Object.fromEntries(Object.entries(settings).map(([key, value]) => [
           key, Array.isArray(value) ? [...value] : value
         ]))

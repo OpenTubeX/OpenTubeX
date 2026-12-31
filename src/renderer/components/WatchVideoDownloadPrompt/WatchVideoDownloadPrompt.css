@@ -281,8 +281,22 @@
     overflow: hidden;
   }
 
+  /* The save button stays beside the template */
+  .templateControls {
+    flex-wrap: nowrap;
+  }
+
+  .templateControls .fullWidth {
+    min-inline-size: 0;
+  }
+
   .downloadFolderRow {
     flex-wrap: wrap;
+  }
+
+  /* Leaves room for the icon before it, so that a long path wraps beside the icon */
+  .downloadFolderRow > span {
+    max-inline-size: calc(100% - 28px);
   }
 
   .chooseFolderButton {
@@ -329,6 +343,7 @@
   }
 
   .downloadFolderRow > span {
+    max-inline-size: none;
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;

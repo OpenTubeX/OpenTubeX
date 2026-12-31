@@ -1699,17 +1699,19 @@ async function getChannelVideosLocalMore() {
 /**
  * Loads the first page of a tab from Invidious, or the next one.
  * @param {'videos' | 'shorts' | 'live'} tab
- * @param {typeof getInvidiousChannelVideos} getPage
+ * @param {(id: string, sortBy: string, continuation: string | null, signal: AbortSignal | undefined) => ReturnType<typeof getInvidiousChannelVideos>} getPage
  * @param {import('vue').Ref<string>} sortBy
+ * @param {() => void} loadFromLocal
  */
-async function loadInvidiousVideoTab(tab, getPage, sortBy) {
+async function loadInvidiousVideoTab(tab, getPage, sortBy, loadFromLocal) {
   const isCurrentRequest = startElementListRequest(tab)
   const { list, continuation } = listTabs[tab]
   const more = !!continuation.value
   if (!more) setElementListLoading(tab, true)
 
   try {
-    const response = await getPage(id.value, sortBy.value, continuation.value)
+    // Only the first page falls back
+    const response = await getPage(id.value, sortBy.value, continuation.value, more ? undefined : invidiousFallbackSignal())
     if (!isCurrentRequest()) return
     if (tab === 'shorts') withChannelShortsContext(response.videos)
     list.value = more ? list.value.concat(response.videos) : response.videos
@@ -1722,13 +1724,16 @@ async function loadInvidiousVideoTab(tab, getPage, sortBy) {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading(tab, false)
-    showInvidiousError(err)
-    if (!more) failedTabs.add(tab)
+    if (more) {
+      showInvidiousError(err)
+    } else {
+      failInvidiousTab(tab, err, loadFromLocal)
+    }
   }
 }
 
-const channelInvidiousVideos = () => loadInvidiousVideoTab('videos', getInvidiousChannelVideos, videoSortBy)
+const channelInvidiousVideos = () => loadInvidiousVideoTab('videos',
+  (id, sortBy, continuation, signal) => getInvidiousChannelVideos(id, sortBy, continuation, { signal }), videoSortBy, getChannelVideosLocal)
 
 const latestShorts = shallowRef([])
 const shortContinuationData = shallowRef(null)
@@ -1822,7 +1827,7 @@ async function getChannelShortsLocalMore() {
   }
 }
 
-const channelInvidiousShorts = () => loadInvidiousVideoTab('shorts', getInvidiousChannelShorts, shortSortBy)
+const channelInvidiousShorts = () => loadInvidiousVideoTab('shorts', getInvidiousChannelShorts, shortSortBy, getChannelShortsLocal)
 
 const latestLive = shallowRef([])
 const liveContinuationData = shallowRef(null)
@@ -1892,7 +1897,7 @@ async function getChannelLiveLocalMore() {
   }
 }
 
-const channelInvidiousLive = () => loadInvidiousVideoTab('live', getInvidiousChannelLive, liveSortBy)
+const channelInvidiousLive = () => loadInvidiousVideoTab('live', getInvidiousChannelLive, liveSortBy, getChannelLiveLocal)
 
 const latestPlaylists = shallowRef([])
 const playlistContinuationData = shallowRef(null)
@@ -3171,7 +3176,8 @@ for (const [tab, sortBy] of Object.entries({ videos: videoSortBy, shorts: shortS
     listTabs[tab].list.value = []
     listTabs[tab].continuation.value = null
 
-    const loaders = process.env.SUPPORTS_LOCAL_API && apiUsed === 'local' ? localTabLoaders : invidiousTabLoaders
+    // A tab that fell back to the local API sorts there too, as Yattee servers can't sort
+    const loaders = process.env.SUPPORTS_LOCAL_API && (apiUsed === 'local' || tabApiUsed.get(tab) === 'local') ? localTabLoaders : invidiousTabLoaders
     loaders[tab]()
   })
 }

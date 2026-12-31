@@ -137,6 +137,21 @@ function isDependentSettingShown(key, getters) {
 /** @typedef {'performance' | 'new'} SettingsSearchTag what `#` followed by the tag's name filters by */
 
 /**
+ * The tags of settings by the message key of their label.
+ * @param {Set<string>} unseenNewSettings the new settings that still have their dot
+ * @returns {Record<string, SettingsSearchTag[]>}
+ */
+export function getSettingsSearchTags(unseenNewSettings) {
+  /** @type {Record<string, SettingsSearchTag[]>} */
+  const tags = { ...process.env.SETTINGS_SEARCH_TAGS }
+  for (const [settingKey, messageKeys] of Object.entries(process.env.NEW_SETTINGS)) {
+    if (!unseenNewSettings.has(settingKey)) continue
+    for (const key of messageKeys) tags[key] = [...(tags[key] ?? []), 'new']
+  }
+  return tags
+}
+
+/**
  * Builds the localized setting labels used by both Settings search and the
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
@@ -463,6 +478,7 @@ const VISIBILITY_RULES = {
       'Quality Limit While Roaming',
       'Ignore Headphone Controls'
     ], onAndroid),
+    'Unrestricted Battery Use': context => onAndroid(context) && !context.getters.getTelevisionDevice,
     'Seek With Headphone Controls': context => onAndroid(context) && !context.getters.getIgnoreHeadphoneControls,
     // Shaka offers side double taps wherever there is a touch screen.
     'Double-Tap the Sides to Skip': ({ isCapacitor, touchScreen }) => isCapacitor || touchScreen,
@@ -510,6 +526,7 @@ const VISIBILITY_RULES = {
   'download-templates': { '*': withMediaDownloads },
   download: {
     ...each(['Download Settings', 'Enable Downloads'], always),
+    'Download Only on Unmetered Networks': context => context.isCapacitor && context.getters.getEnableDownloads,
     '*': ({ getters }) => getters.getEnableDownloads
   },
   'general-sections': {
@@ -596,6 +613,9 @@ const VISIBILITY_RULES = {
   },
   'return-youtube-dislike': {
     'Return YouTube Dislike Url': ({ getters }) => getters.getUseReturnYouTubeDislikes
+  },
+  'ai-slop-list': {
+    'Label AI Slop Channels': ({ getters }) => getters.getUseAiSlopList
   },
   proxy: {
     'IP Block Recovery Script Path': onDesktop,

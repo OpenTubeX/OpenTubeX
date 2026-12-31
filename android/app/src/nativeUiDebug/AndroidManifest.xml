@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Started with adb, see GalleryActivity. -->
+        <activity
+            android:name="org.opentubex.app.design.GalleryActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:label="Controls"
+            android:theme="@style/AppTheme.NoActionBar" />
+        <!-- Calls the core with adb, see CoreCallReceiver. -->
+        <receiver
+            android:name="org.opentubex.app.CoreCallReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

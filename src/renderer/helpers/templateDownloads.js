@@ -34,6 +34,21 @@ export function getRssEpisodeDownloadFields(externalUrl) {
 }
 
 /**
+ * The chapters of a podcast episode that only its feed knows.
+ * @param {string} externalUrl
+ * @param {number | null | undefined} duration
+ */
+export async function getRssEpisodeChapters(externalUrl, duration) {
+  try {
+    const rssFeeds = await import('./rssFeeds.js')
+    return await rssFeeds.getRssEpisodeChapters(externalUrl, duration)
+  } catch (error) {
+    console.warn('Could not load the chapters of the episode', error)
+    return []
+  }
+}
+
+/**
  * What to download, described like the download prompt's props.
  * @typedef DownloadTarget
  * @property {string} title
@@ -113,6 +128,17 @@ export function openDownloadsButton(t) {
 }
 
 /**
+ * @param {{ waitingFor?: 'unmetered' | null }} result
+ * @param {string} title
+ * @param {(key: string, values: Record<string, string>) => string} t
+ */
+export function downloadStartedMessage(result, title, t) {
+  return result.waitingFor === 'unmetered'
+    ? t('Downloads.Download Waiting for Unmetered Network', { title })
+    : t('Downloads.Download Started', { title })
+}
+
+/**
  * Starts a download with a template's options, without the download prompt.
  * @param {string} templateValue
  * @param {DownloadTarget} target
@@ -159,7 +185,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
 
   if (result != null && 'id' in result) {
     showToast({
-      message: t('Downloads.Download Started', { title: target.title }),
+      message: downloadStartedMessage(result, target.title, t),
       icon: ['fas', 'download'],
       buttons: [openDownloadsButton(t)]
     })
@@ -175,7 +201,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
  * @param {string} locale
  * @param {{ remember?: boolean, askNotificationPermission?: boolean }} [options]
  *   `remember` marks the template as the last used one, as picking it from a menu does.
- * @returns {Promise<{ result: { id: number } | { error: string } | null, options: object } | null>}
+ * @returns {Promise<{ result: { id: number, waitingFor?: 'unmetered' | null } | { error: string } | null, options: object } | null>}
  *   null when the template no longer exists
  */
 export async function downloadWithTemplate(templateValue, target, locale, { remember = true, askNotificationPermission = true } = {}) {

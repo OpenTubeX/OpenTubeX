@@ -1,12 +1,13 @@
 import { computed, shallowRef, toValue } from 'vue'
-import { useI18n } from 'vue-i18n'
 
+import i18n from '../i18n/index'
 import store from '../store/index'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../helpers/uploadNotifications'
 import { showToast } from '../helpers/utils'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../helpers/restricted-playback'
 import {
   formatSubscriptionDailyVideoLimit,
+  getSelectedState,
   getSubscriptionFeedTypeOptions,
   getUpdatedSubscriptionFeedTypes,
   normalizeSubscriptionChannelSettings,
@@ -49,7 +50,7 @@ function settingsKey(profileId, channelId) {
  *   the channels that the `selected` and `updateSelected…` members change
  */
 export function useSubscriptionChannelSettings(selected) {
-  const { t } = useI18n()
+  const { t } = i18n.global
 
   const uploadNotificationsAvailable = computed(() => uploadNotificationsSupported && store.getters.getNotificationMode !== 'off')
   const restrictedPlaybackConfigured = computed(() => (
@@ -106,19 +107,6 @@ export function useSubscriptionChannelSettings(selected) {
   }
 
   /**
-   * @param {(channel: SubscriptionChannel) => boolean} isEnabled
-   * @param {SubscriptionChannel[]} [channels]
-   * @returns {boolean | 'mixed'}
-   */
-  function selectedState(isEnabled, channels = selectedChannels.value) {
-    const enabledCount = channels.filter(isEnabled).length
-
-    if (enabledCount === 0) return false
-    if (enabledCount === channels.length) return true
-    return 'mixed'
-  }
-
-  /**
    * Notifications only apply to channels that show the feed type.
    * @param {'videos' | 'shorts' | 'live' | 'posts'} feedType
    * @param {'feedTypes' | 'notificationFeedTypes'} key
@@ -135,9 +123,9 @@ export function useSubscriptionChannelSettings(selected) {
    * @returns {boolean | 'mixed'}
    */
   function selectedFeedTypeState(feedType, key = 'feedTypes') {
-    return selectedState(channel => (
+    return getSelectedState(selectedChannelsForFeedType(feedType, key), channel => (
       isFeedTypeEnabled(channel, feedType, key)
-    ), selectedChannelsForFeedType(feedType, key))
+    ))
   }
 
   const selectedFeedTypeStates = computed(() => Object.fromEntries(
@@ -146,10 +134,10 @@ export function useSubscriptionChannelSettings(selected) {
   const selectedNotificationFeedTypeStates = computed(() => Object.fromEntries(
     feedTypes.value.map(({ id }) => [id, selectedFeedTypeState(id, 'notificationFeedTypes')])
   ))
-  const selectedMembersOnlyState = computed(() => selectedState(channel => (
+  const selectedMembersOnlyState = computed(() => getSelectedState(selectedChannels.value, channel => (
     channelSettings(channel).showMembersOnly
   )))
-  const selectedTrackRemovedVideosState = computed(() => selectedState(channel => (
+  const selectedTrackRemovedVideosState = computed(() => getSelectedState(selectedChannels.value, channel => (
     channelSettings(channel).trackRemovedVideos
   )))
   const selectedDailyVideoLimit = computed(() => {

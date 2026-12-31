@@ -74,9 +74,8 @@ extension AppTests {
         let release = DispatchSemaphore(value: 0)
         // Two more downloads run while the copy is held
         let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Held"), reached: copied, release: release, timeout: 180)
-        let oldDelegate = FileManager.default.delegate
-        FileManager.default.delegate = observer
-        defer { release.signal(); FileManager.default.delegate = oldDelegate }
+        CopyDelegate.observer = observer
+        defer { release.signal(); CopyDelegate.observer = nil }
         try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 3])
         let origin = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
         func start(_ file: String, in subfolder: String) async throws -> Int {
@@ -130,9 +129,8 @@ extension AppTests {
         let copied = expectation(description: "Export copy reached")
         let release = DispatchSemaphore(value: 0)
         let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Playlist/Subfolder"), reached: copied, release: release)
-        let oldDelegate = FileManager.default.delegate
-        FileManager.default.delegate = observer
-        defer { release.signal(); FileManager.default.delegate = oldDelegate }
+        CopyDelegate.observer = observer
+        defer { release.signal(); CopyDelegate.observer = nil }
         try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({args:['--no-playlist','--output','Playlist/Subfolder/fixture.%(ext)s',url],payload:{mode:'video',externalUrl:url,title:'Export cancellation regression'}})", arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"]) as? [String: Any]
         let id = try XCTUnwrap(response?["id"] as? Int)
@@ -159,7 +157,7 @@ extension AppTests {
         let status = try await waitForDownload(id) { $0["status"] as? String == interrupted }["status"] as? String
         let report = status == interrupted ? "" : await downloads()
         XCTAssertEqual(status, interrupted, report)
-        FileManager.default.delegate = oldDelegate
+        CopyDelegate.observer = nil
         if action == "pause" {
             XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["keep.mp4"])
             let resumed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.control({id,action:'resume'})).ok", arguments: ["id": id]) as? Bool
@@ -919,6 +917,63 @@ extension AppTests {
         XCTAssertTrue(removedLog == nil || removedLog is NSNull, String(describing: removedLog))
     }
 
+    func testYtDlpDownloadsWaitForAnUnmeteredNetwork() async throws {
+        try await openApplication()
+        let media = Data(repeating: 42, count: 512 * 1024)
+        let lock = NSLock()
+        var resumed = false
+        let listener = try await loopbackServer { header, connection in
+            let range = header.range(of: #"(?i)range: bytes=(\d+)-"#, options: .regularExpression).map { header[$0] }
+            let offset = range.flatMap { Int($0.filter(\.isNumber)) } ?? 0
+            if offset > 0 { lock.withLock { resumed = true } }
+            let status = offset > 0 ? "206 Partial Content\r\nContent-Range: bytes \(offset)-\(media.count - 1)/\(media.count)" : "200 OK"
+            let headers = "HTTP/1.1 \(status)\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count - offset)\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n"
+            func sendChunk(_ start: Int) {
+                guard start < media.count else { connection.cancel(); return }
+                let end = min(start + 16 * 1024, media.count)
+                connection.send(content: media.subdata(in: start..<end), completion: .contentProcessed { error in
+                    if error != nil { connection.cancel(); return }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { sendChunk(end) }
+                })
+            }
+            connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
+                if error != nil || header.hasPrefix("HEAD ") { connection.cancel() } else { sendChunk(offset) }
+            })
+        }
+        defer { listener.cancel() }
+        let (_, reference) = try downloadFolder("unmetered")
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1, "requireUnmetered": true])
+        let bridge = try XCTUnwrap((rootController as? OpenTubeXViewController)?.bridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp") as? IOSYtDlpPlugin)
+        plugin.networkChanged(.metered)
+        defer { plugin.networkChanged(.unmetered) }
+        let started = try await webView.callPageScript(
+            "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Unmetered'}})",
+            arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"]) as? [String: Any]
+        let id = try XCTUnwrap(started?["id"] as? Int, String(describing: started))
+        XCTAssertEqual(started?["waitingFor"] as? String, "unmetered")
+
+        plugin.networkChanged(.unmetered)
+        var record = try await waitForDownload(id) { ($0["percent"] as? Double ?? 0) > 0 || $0["status"] as? String == "failed" }
+        XCTAssertEqual(record["status"] as? String, "downloading", String(describing: record))
+        plugin.networkChanged(nil)
+        record = try await waitForDownload(id) { _ in true }
+        XCTAssertEqual(record["status"] as? String, "downloading", "A lost connection alone does not stop it")
+        plugin.networkChanged(.metered)
+        record = try await waitForDownload(id) { _ in true }
+        XCTAssertEqual(record["status"] as? String, "queued", String(describing: record))
+        XCTAssertEqual(record["waitingFor"] as? String, "unmetered")
+
+        // The stopped run still ends meanwhile, which the next one waits for
+        plugin.networkChanged(.unmetered)
+        record = try await waitForDownload(id)
+        XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
+        XCTAssertTrue(lock.withLock { resumed }, "It did not continue from the partial file")
+        let destination = try XCTUnwrap(record["destination"] as? String)
+        XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+    }
+
     func testYtDlpCancellationAndRetry() async throws {
         try await openApplication()
         let media = Data(repeating: 42, count: 2 * 1024 * 1024)
@@ -1286,7 +1341,27 @@ extension AppTests {
     }
 }
 
-private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
+/// Stays the delegate once a test needs it. The app can still delete files in the background when a test ends,
+/// and FileManager crashes when its delegate is replaced meanwhile.
+private final class CopyDelegate: NSObject, FileManagerDelegate {
+    private static let shared: CopyDelegate = {
+        let delegate = CopyDelegate()
+        FileManager.default.delegate = delegate
+        return delegate
+    }()
+    private let lock = NSLock()
+    private var observer: BlockingCopyObserver?
+    static var observer: BlockingCopyObserver? {
+        get { shared.lock.withLock { shared.observer } }
+        set { shared.lock.withLock { shared.observer = newValue } }
+    }
+    func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
+        Self.observer?.willCopy(to: dstURL)
+        return true
+    }
+}
+
+private final class BlockingCopyObserver {
     let target: URL
     let reached: XCTestExpectation
     let release: DispatchSemaphore
@@ -1300,7 +1375,7 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
     init(target: URL, reached: XCTestExpectation, release: DispatchSemaphore, timeout: TimeInterval = 60) {
         self.target = target; self.reached = reached; self.release = release; self.timeout = timeout
     }
-    func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
+    func willCopy(to dstURL: URL) {
         if dstURL.deletingLastPathComponent().standardizedFileURL == target.standardizedFileURL {
             lock.lock(); copiedOnMain = Thread.isMainThread; holding = !copiedOnMain; lock.unlock()
             reached.fulfill()
@@ -1309,6 +1384,5 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
             if !Thread.isMainThread { _ = release.wait(timeout: .now() + timeout) }
             lock.lock(); holding = false; lock.unlock()
         }
-        return true
     }
 }

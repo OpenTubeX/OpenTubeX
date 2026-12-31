@@ -1,4 +1,5 @@
 // Run with: ./android/gradlew -p android -I ../tests/android/build-identity.init.gradle verifyBuildIdentity
+// Repeat with -PnativeUi for the Compose interface, whose nightlies are the alpha.
 // Repeat with -PtestBuildType=nightly or release to check optimized instrumentation.
 def variants = [:]
 gradle.beforeProject { app ->
@@ -10,6 +11,7 @@ gradle.beforeProject { app ->
         app.tasks.register('verifyBuildIdentity') {
             doLast {
                 def lite = app.hasProperty('lite')
+                def nativeUi = app.hasProperty('nativeUi')
                 def liteIdSuffix = lite ? '.lite' : ''
                 def liteName = lite ? ' Lite' : ''
                 assert variants.release.applicationId.get() == "org.opentubex.app${liteIdSuffix}"
@@ -27,8 +29,8 @@ gradle.beforeProject { app ->
                     ],
                     [
                         variant: 'nightly',
-                        suffix: 'nightly',
-                        label: "OpenTubeX Nightly${liteName}",
+                        suffix: nativeUi ? 'alpha' : 'nightly',
+                        label: "OpenTubeX ${nativeUi ? 'Alpha' : 'Nightly'}${liteName}",
                         resources: 'src/debug/res',
                         generatedResources: 'android/debug/res'
                     ]
@@ -43,6 +45,10 @@ gradle.beforeProject { app ->
                     assert variant.resValues.get()[variant.makeResValueKey('string', 'app_name')]?.value == entry.label
                     assert buildType.signingConfig.storeFile == app.rootProject.file('nightly.keystore')
                     println "Verified ${variant.applicationId.get()}: ${entry.label}, isolated from production"
+                }
+                if (app.hasProperty('splitApks') && !app.hasProperty('testAbi')) {
+                    def published = variants.nightly.outputs.collect { it.filters.find()?.identifier ?: 'universal' } as Set
+                    assert published == (nativeUi ? ['arm64-v8a', 'armeabi-v7a'] : ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64', 'universal']) as Set
                 }
                 def testedVariant = variants[app.android.testBuildType]
                 assert testedVariant.androidTest.applicationId.get() == "${testedVariant.applicationId.get()}.test"

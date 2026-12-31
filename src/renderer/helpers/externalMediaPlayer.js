@@ -1,7 +1,29 @@
 import store from '../store/index'
 import { canMarkHistoryEntryAsWatched } from '../../history.js'
+import { getLocalFileId } from '../../localFiles.js'
 import { isExternalMediaHistoryId } from './externalMediaHistory'
+import { getLocalFilePosition, markLocalFilePlayed, openLocalFile } from './localFiles'
 import { openInExternalPlayer } from './utils'
+
+const savesProgress = () => ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
+
+/**
+ * Files of this device never join the history, so they resume from the recent files.
+ * @param {string} id
+ * @param {string} url
+ * @param {boolean} incognito
+ */
+async function openLocalFileInExternalPlayer(id, url, incognito) {
+  const file = await openLocalFile(id)
+  const resumes = file !== null && savesProgress()
+  const opened = await openInExternalPlayer({
+    url,
+    startTime: resumes ? getLocalFilePosition(file) ?? 0 : 0,
+    playbackRate: store.getters.getDefaultPlayback,
+  })
+  if (opened && file !== null) markLocalFilePlayed(file, incognito)
+  return opened
+}
 
 /**
  * Opens media from another site in the external player where its saved
@@ -13,13 +35,14 @@ import { openInExternalPlayer } from './utils'
  * @returns {Promise<boolean>} whether the player started
  */
 export async function openExternalMediaInExternalPlayer(video, incognito) {
+  const localFileId = getLocalFileId(video.videoId)
+  if (localFileId !== null) return await openLocalFileInExternalPlayer(localFileId, video.videoId, incognito)
   await store.dispatch('ensureHistoryEntries', [video.videoId])
   const history = store.getters.getHistoryCacheById[video.videoId]
-  const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const live = video.isLive === true
   const opened = await openInExternalPlayer({
     url: video.videoId,
-    startTime: saveProgress && !live ? history?.watchProgress ?? 0 : 0,
+    startTime: savesProgress() && !live ? history?.watchProgress ?? 0 : 0,
     playbackRate: live ? null : store.getters.getDefaultPlayback,
   })
   if (opened && store.getters.getRememberHistory && !incognito && canMarkHistoryEntryAsWatched(video)) {

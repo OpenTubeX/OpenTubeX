@@ -78,7 +78,7 @@ test('keeps an allowed Up Next recommendation rendered through loading and filte
     await view.$store.dispatch('updateForbiddenTitles', '[]')
     await view.$nextTick()
   })
-  await expect(page.locator(`${activeTab} .watchVideoRecommendations .ft-list-video`)).toHaveCount(5)
+  await expect(page.locator(`${activeTab} .watchVideoRecommendations .title`, { hasText: hiddenTitles[0] }).first()).toBeVisible()
 
   await watchView.evaluate(async (view, titles) => {
     await view.$store.dispatch('updateForbiddenTitles', JSON.stringify(titles))

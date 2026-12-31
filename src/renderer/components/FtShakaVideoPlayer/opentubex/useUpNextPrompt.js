@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import store from '../../../store/index'
 import { createCleanupSignal } from '../../../helpers/abortable'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
+import { getDeArrowTitle } from '../../../helpers/sponsorblock'
 import { SPONSORBLOCK_TERMINAL_OUTRO_TOLERANCE_SECONDS } from './useSponsorBlockPlayback'
 
 // Videos without an end screen or an outro segment offer the next video this long before they end.
@@ -78,7 +79,7 @@ export function useUpNextPrompt({ currentTime, getDuration, getSegments, hidden,
     }
   )
 
-  const upNextPromptTitle = computed(() => preferredTitle.value ?? props.upNextVideo?.title ?? '')
+  const upNextPromptTitle = computed(() => getDeArrowTitle(props.upNextVideo?.videoId) ?? preferredTitle.value ?? props.upNextVideo?.title ?? '')
 
   function dismissUpNextPrompt() {
     dismissedKey.value = promptKey.value

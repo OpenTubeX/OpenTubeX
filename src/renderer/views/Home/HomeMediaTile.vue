@@ -15,6 +15,10 @@
     />
     <!-- @slot Overlays of the thumbnail -->
     <slot />
+    <FtQuickBookmarkBadge
+      v-if="videoId !== null && !store.getters.getHidePlaylists && store.getters.getQuickBookmarkVideoIds.has(videoId)"
+      class="savedBadge"
+    />
   </span>
   <span class="mediaDetails">
     <strong
@@ -26,6 +30,7 @@
 </template>
 
 <script setup>
+import FtQuickBookmarkBadge from '../../components/FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import store from '../../store/index'
 
@@ -44,6 +49,11 @@ defineProps({
   subtitle: {
     type: String,
     default: undefined
+  },
+  /** `null` for tiles of something other than a video */
+  videoId: {
+    type: String,
+    default: null
   }
 })
 </script>
@@ -70,6 +80,14 @@ defineProps({
 .mediaThumbnail .blur {
   filter: blur(12px) var(--content-filter,);
   scale: 1.1;
+}
+
+/* Not in the corner of the list cards, where long names of the content type reach. */
+.savedBadge {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 4px;
+  font-size: 12px;
 }
 
 .mediaDetails {

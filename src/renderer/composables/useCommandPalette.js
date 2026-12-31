@@ -31,7 +31,7 @@ import { useWatchPageLayoutEditor } from './useWatchPageLayout'
  * @param {(section: string) => void} options.openSettingsSection
  * @param {(section: string, match: object) => void} options.openSettingsSearchResult
  * @param {(view: string) => void} options.openSettingsView
- * @param {() => void} options.openFindbar
+ * @param {(() => void) | null} options.openFindbar null in browsers that can't show the matches
  * @param {() => Promise<boolean>} options.closeShortcutTabs
  * @param {() => string[]} options.getShortcutTabIds
  * @param {(tabId: string) => Promise<void>} options.prepareAndReloadTab
@@ -91,10 +91,10 @@ export function useCommandPalette({
     playDownloadedVideo: playDownloadedVideoFromCommandPalette,
     playQueuedVideo: playQueuedVideoFromCommandPalette,
     removeQueuedVideo: id => {
-      const videoId = store.getters.getWatchQueue.find(item => item.queueItemId === id)?.videoId
+      const video = store.getters.getWatchQueue.find(item => item.queueItemId === id)
       store.commit('removeVideoFromWatchQueue', id)
       // The command palette removes a queued video to play it
-      if (videoId) store.commit('setPlayedQueueVideoId', videoId)
+      if (video) store.commit('setPlayedQueueVideo', video)
     },
   }))
   const commandPaletteCommands = computed(() => {
@@ -188,8 +188,6 @@ export function useCommandPalette({
   function playQueuedVideoFromCommandPalette(location) {
     const currentRoute = store.getters.getTabById(presentedTabId.value)?.route
     if (currentRoute && routeWithoutQuery(router.resolve(location).fullPath, 'timestamp') === routeWithoutQuery(currentRoute.fullPath, 'timestamp')) {
-      // No Watch page loads to take the marker, and the current video was already checked.
-      store.commit('setPlayedQueueVideoId', null)
       tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, presentedTabId.value)
       tabMediaCoordinator.dispatchAction('play', {}, presentedTabId.value)
       return

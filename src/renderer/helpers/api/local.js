@@ -46,7 +46,7 @@ import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVi
 import { encodeNestedProtoParams, encodeProtoParams } from './protobufParams.js'
 import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
+import { anyRequestSignal, fetchFromBackend, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
@@ -104,7 +104,7 @@ export async function localApiFetch(input, init) {
     // The browser extension allows any origin to read YouTube's responses,
     // which browsers only accept for requests without credentials. It also
     // keeps the browser's YouTube cookies out of these requests.
-    response = await fetch(input, { ...init, headers, credentials: 'omit' })
+    response = await fetchFromBackend(input, { ...init, headers, credentials: 'omit' })
   } else {
     response = await fetch(input, init)
   }
@@ -1282,6 +1282,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       fallbackVideoCodec: store.getters.getFallbackVideoCodec,
       networkQualityLimit,
       audioLanguage: typeof audioLanguage === 'string' ? audioLanguage : null,
+      stableVolume: store.getters.getPreferStableVolume,
     }).catch(() => {})
     return
   }
@@ -2719,9 +2720,39 @@ export async function getLocalRelatedVideos(id, safetyMode = false, signal) {
     signal,
   })
   const response = await innertube.actions.execute('/next', { videoId: id, parse: true })
-  return parseInRequestLanguage(innertube, () => response.contents_memo?.getType(YTNodes.CompactVideo, YTNodes.CompactMovie, YTNodes.LockupView)
-    .filter(video => video.type !== 'LockupView' || ['VIDEO', 'STATION', 'MOVIE'].includes(video.content_type))
-    .map(parseLocalWatchNextVideo).filter(Boolean) ?? [])
+  return parseInRequestLanguage(innertube, () => parseLocalWatchNextFeed(
+    response.contents_memo?.getType(YTNodes.CompactVideo, YTNodes.CompactMovie, YTNodes.LockupView) ?? []
+  ))
+}
+
+/**
+ * A page of the videos next to a video. YouTube has several of them, about 20 videos each.
+ * @typedef {{ videos: object[], loadNext: (() => Promise<LocalWatchNextPage>) | null }} LocalWatchNextPage
+ *   `loadNext` is null after the last page
+ */
+
+/**
+ * The page that the video's info currently holds: the first one, until its `loadNext` replaces it.
+ * @param {import('youtubei.js').YT.VideoInfo} info
+ * @returns {LocalWatchNextPage}
+ */
+export function getLocalWatchNextPage(info) {
+  return {
+    // The settings can change the content language while the page loads
+    videos: parseInRequestLanguage(info, () => parseLocalWatchNextFeed(info.watch_next_feed ?? [])),
+    loadNext: info.wn_has_continuation
+      ? async () => {
+        try {
+          await info.getWatchNextContinuation()
+        } catch (error) {
+          // YouTube answers without any videos where the list ends
+          if (error.message.includes('AppendContinuationItemsAction not found')) return { videos: [], loadNext: null }
+          throw error
+        }
+        return getLocalWatchNextPage(info)
+      }
+      : null,
+  }
 }
 
 const WATCH_NEXT_LOOKUP_CACHE_SIZE = 100
@@ -3399,8 +3430,9 @@ function handleSearchResponse(response) {
 
   const results = response.results
     .filter((item) => {
-      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView'
+      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView' || item.type === 'GridShelfView'
     })
+    .flatMap((item) => item.type === 'GridShelfView' ? item.contents : item)
     .map((item) => {
       const parsedItem = parseListItem(item)
 
@@ -3609,6 +3641,15 @@ function parseListItem(item, channelId, channelName) {
     case 'LockupView':
       return parseLockupView(item, channelId, channelName)
   }
+}
+
+/** @param {import('youtubei.js').Helpers.YTNode[]} items */
+function parseLocalWatchNextFeed(items) {
+  return items
+    .filter(item => item.is(YTNodes.CompactVideo, YTNodes.CompactMovie) ||
+      (item.is(YTNodes.LockupView) && ['VIDEO', 'STATION', 'MOVIE'].includes(item.content_type)))
+    .map(parseLocalWatchNextVideo)
+    .filter(Boolean)
 }
 
 /**
@@ -3876,7 +3917,8 @@ export function parseLocalComment(comment, commentThread = undefined) {
     id: comment.comment_id,
     dataType: 'local',
     authorLink: authorId,
-    author: comment.author?.name ?? '',
+    // YouTube.js names the author N/A when YouTube leaves the name out
+    author: (comment.author?.name !== 'N/A' ? comment.author?.name : comment.author_button_a11y) ?? '',
     authorId,
     ...getAuthorVerification(comment.author),
     authorThumb: comment.author?.best_thumbnail?.url ?? '',

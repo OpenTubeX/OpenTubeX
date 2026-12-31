@@ -47,7 +47,7 @@
 }
 
 .castHeaderIcon {
-  background-color: color-mix(in srgb, var(--primary-color) 18%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 18%, transparent));
   color: var(--primary-color);
 }
 
@@ -206,7 +206,7 @@
 
 .castCaption[aria-pressed='true'] {
   border-color: transparent;
-  background-color: color-mix(in srgb, var(--primary-color) 18%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 18%, transparent));
 }
 
 .castStop {

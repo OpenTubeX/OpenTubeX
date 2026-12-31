@@ -25,19 +25,19 @@ include ':capacitor-haptics'
 project(':capacitor-haptics').projectDir = new File('../node_modules/.pnpm/@capacitor+haptics@9.0.0_@capacitor+core@9.2.1/node_modules/@capacitor/haptics/android')
 
 include ':capacitor-local-notifications'
-project(':capacitor-local-notifications').projectDir = new File('../node_modules/.pnpm/@capacitor+local-notifications@9.0.0_patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220a_aef8807f5cf9f71c257cf8c783a9d3c4/node_modules/@capacitor/local-notifications/android')
+project(':capacitor-local-notifications').projectDir = new File('../node_modules/.pnpm/@capacitor+local-notifications@9.0.1_patch_hash=59d1a3665fb92225eb3e377f2653c476dd7220a_1223d696b964bc92167ea7d5cf49f34c/node_modules/@capacitor/local-notifications/android')
 
 include ':capacitor-share'
-project(':capacitor-share').projectDir = new File('../node_modules/.pnpm/@capacitor+share@9.0.2_patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d_@capacitor+core@9.2.1/node_modules/@capacitor/share/android')
+project(':capacitor-share').projectDir = new File('../node_modules/.pnpm/@capacitor+share@9.0.3_patch_hash=bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d_@capacitor+core@9.2.1/node_modules/@capacitor/share/android')
 
 include ':capawesome-capacitor-app-shortcuts'
-project(':capawesome-capacitor-app-shortcuts').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-app-shortcuts@8.0.2_patch_hash=2581c86d60ce7892c0b3136523994591d2_bc41df3d3beebbe88de94ced988a5bc9/node_modules/@capawesome/capacitor-app-shortcuts/android')
+project(':capawesome-capacitor-app-shortcuts').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-app-shortcuts@9.0.0_patch_hash=2581c86d60ce7892c0b3136523994591d2_f162e934c9816eb09f371967e4c425ac/node_modules/@capawesome/capacitor-app-shortcuts/android')
 
 include ':capawesome-capacitor-clipboard'
-project(':capawesome-capacitor-clipboard').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-clipboard@0.1.2_patch_hash=729c6071cbf0e196e2212b015677cdd162c287_16d0c12e0eb01dbd957e8195e3255db1/node_modules/@capawesome/capacitor-clipboard/android')
+project(':capawesome-capacitor-clipboard').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-clipboard@9.0.0_patch_hash=729c6071cbf0e196e2212b015677cdd162c287_89766e38c1149719c9dd4286d7355bdf/node_modules/@capawesome/capacitor-clipboard/android')
 
 include ':capawesome-capacitor-screen-orientation'
-project(':capawesome-capacitor-screen-orientation').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-screen-orientation@8.0.4_patch_hash=553715b02413090d0d1cbc8d8039e_0744a5d576a90dca24b6c4b17dba8eef/node_modules/@capawesome/capacitor-screen-orientation/android')
+project(':capawesome-capacitor-screen-orientation').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-screen-orientation@9.0.0_patch_hash=553715b02413090d0d1cbc8d8039e_32ddd8cfc66ebc5d6a91505a60c8a760/node_modules/@capawesome/capacitor-screen-orientation/android')
 
 include ':capawesome-capacitor-settings-launcher'
 project(':capawesome-capacitor-settings-launcher').projectDir = new File('../node_modules/.pnpm/@capawesome+capacitor-settings-launcher@9.0.0_@capacitor+core@9.2.1/node_modules/@capawesome/capacitor-settings-launcher/android')

@@ -118,18 +118,40 @@ class SelectingYoutubeDL(FakeYoutubeDL):
 class PartYoutubeDL(FakeYoutubeDL):
     calls = []
     barrier = None
+    progress = None
 
     def download(self, urls):
         PartYoutubeDL.calls.append((self.options.get('playlist_items'), self.options.get('autonumber_start'), urls))
+        folder = Path(self.options['paths']['home'])
+        if self.options.get('playlist_items') in (None, '1::2') and self.options.get('autonumber_start') == 1:
+            self.options['postprocessor_hooks'][0]({'status': 'started', 'postprocessor': 'Merger', 'info_dict': {}})
+            PartYoutubeDL.progress = json.loads((folder / 'progress.json').read_text())
         # Every part must be running before any of them finishes.
         PartYoutubeDL.barrier.wait(timeout=10)
-        folder = Path(self.options['paths']['home'])
         name = f"{self.options.get('playlist_items') or self.options.get('autonumber_start')}.mp4".replace(':', '_')
         folder.joinpath(name).write_bytes(b'media')
         self.options['postprocessor_hooks'][0]({
             'status': 'finished', 'postprocessor': 'MoveFiles', 'info_dict': {'filepath': str(folder / name)},
         })
         return 0
+
+
+class RetriedYoutubeDL(FakeYoutubeDL):
+    """Downloads the available videos of a playlist and fails for the others."""
+    available = ()
+    control = None
+
+    def download(self, _urls):
+        folder = Path(self.options['paths']['home'])
+        for name in RetriedYoutubeDL.available:
+            folder.joinpath(name).write_bytes(b'media')
+            if RetriedYoutubeDL.control is not None:
+                RetriedYoutubeDL.control.touch()
+            self.options['postprocessor_hooks'][0]({
+                'status': 'finished', 'postprocessor': 'MoveFiles', 'info_dict': {'filepath': str(folder / name)},
+            })
+        self.options['logger'].error('ERROR: Video unavailable')
+        return 1
 
 
 class ActivityYoutubeDL(FakeYoutubeDL):
@@ -186,7 +208,45 @@ class IOSYtDlpPythonTest(unittest.TestCase):
                 })
                 self.assertEqual(sorted(PartYoutubeDL.calls, key=str), sorted(expected, key=str))
                 self.assertEqual(len(result['files']), 2)
-                self.assertEqual(json.loads((stage / 'progress.json').read_text())['activeParts'], 0)
+                # The second part, which has no video yet, still needs the network
+                self.assertEqual(PartYoutubeDL.progress['status'], 'processing')
+                self.assertTrue(PartYoutubeDL.progress['usesNetwork'])
+                progress = json.loads((stage / 'progress.json').read_text())
+                self.assertEqual(progress['activeParts'], 0)
+                self.assertFalse(progress['usesNetwork'])
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', RetriedYoutubeDL)
+    def test_continued_playlist_keeps_videos_that_became_unavailable(self):
+        url = 'https://www.youtube.com/playlist?list=PL1234567890'
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp) / 'stage'
+
+            def download(available, args):
+                RetriedYoutubeDL.available = available
+                return bridge._download({
+                    'payload': {'mode': 'video', 'isPlaylist': True, 'playlistId': 'PL1234567890'}, 'args': [*args, url],
+                    'staging': str(stage), 'progressFile': str(stage / 'progress.json'), 'controlFile': str(stage / 'control'),
+                })
+
+            def files(available, args):
+                result = download(available, args)
+                self.assertTrue(result['filesListed'])
+                return result['files']
+
+            self.assertEqual(files(['A.mp4'], []), ['A.mp4'])
+            self.assertEqual(files(['B.mp4'], []), ['A.mp4', 'B.mp4'])
+            self.assertEqual(files(['C.m4a'], ['--extract-audio']), ['C.m4a'])
+            # Told to stop while it finished a video
+            RetriedYoutubeDL.control = stage / 'control'
+            self.addCleanup(setattr, RetriedYoutubeDL, 'control', None)
+            with self.assertRaises(bridge.yt_dlp.utils.DownloadError):
+                download(['D.m4a'], ['--extract-audio'])
+            RetriedYoutubeDL.control.unlink()
+            RetriedYoutubeDL.control = None
+            self.assertEqual(files([], ['--extract-audio']), ['C.m4a', 'D.m4a'])
+            # Files that another run would not know about are not worth waiting for
+            (stage / 'saved-files.tmp').mkdir()
+            self.assertFalse(download(['E.m4a'], ['--extract-audio'])['filesListed'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', SelectingYoutubeDL)
     def test_default_downloads_select_ios_playable_tracks(self):
@@ -318,6 +378,7 @@ print(context.cert_store_stats()['x509_ca'])
             result = bridge._download(request)
         self.assertEqual(result, {'files': ['Stream [v1].chat.json.gz', 'Stream [v1].mp4'], 'chatFile': 'Stream [v1].chat.json.gz'})
         self.assertEqual((ChatYoutubeDL.progress['step'], ChatYoutubeDL.progress['percent']), ('OpenTubeXTwitchChat', 42.5))
+        self.assertTrue(ChatYoutubeDL.progress['usesNetwork'])
         self.assertEqual(ChatYoutubeDL.stages, ['before_dl', 'after_move'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)

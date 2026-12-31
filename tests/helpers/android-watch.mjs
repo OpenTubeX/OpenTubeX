@@ -121,5 +121,5 @@ export async function openCastMenu(page) {
   await page.locator('.videoOptions .moreActions > button').click()
   // The sheet's actions move while it slides in.
   await waitForBottomSheet(page)
-  await page.locator('.moreActionsList').getByRole('button', { name: 'Cast', exact: true }).click()
+  await page.locator('.mobileLinkActions').getByRole('menuitemcheckbox', { name: 'Cast', exact: true }).click()
 }

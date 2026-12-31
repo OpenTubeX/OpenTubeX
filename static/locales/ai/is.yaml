@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} var fært í sæti {position} af {total}.'
   Nothing here yet: Ekkert hér enn
   Empty description: Myndbönd sem þú byrjar á, spilunarlistar sem þú notar, niðurhöl og áminningar birtast hér.
+  All sections hidden: Allir hlutar eru faldir
+  All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
   Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
   Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Búa einnig til á YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
+  Video Moved: '{title} fært í sæti {position} af {total}.'
 History:
   Empty Description: "Myndskeið sem þú horfir á birtast hér."
   History Off: "Áhorfsferill er óvirkur"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Spila og gera hlé"
     Video Title: "Titill myndskeiðs"
     Title and Channel: "Titill og rás"
+    Lock Seek Bar: "Læsa framvindustiku"
     Desktop Hint: "Hnapparnir birtast í þessari röð neðst á smáspilaranum."
     Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
     Desktop Mini Player: "Smáspilari í tölvu"
@@ -637,8 +641,8 @@ Settings:
     Label: Afköst
   Indicators: Vísar
   New Settings:
-    Show New Settings: Merkja stillingar sem bættust við í nýjustu útgáfunni
-    Description: Bætt við í nýjustu útgáfunni
+    Show New Settings: Merkja nýjar stillingar með punkti þar til þú notar þær
+    Description: Ný stilling
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: Ekki tókst að stilla spilunarstýringar.
     yt-dlp Streaming: "yt-dlp-streymi"
     Continue Playback When Screen Is Locked: 'Halda spilun áfram þegar skjárinn er læstur'
+    Unrestricted Battery Use: "Ótakmörkuð rafhlöðunotkun"
     Switch to Audio in Background: 'Skipta yfir í hljóðsnið í bakgrunni'
     Ignore Headphone Controls: 'Hunsa stýringar heyrnartóla'
     Seek With Headphone Controls: "Spóla til baka og áfram með hnöppum heyrnartóla"
@@ -1253,6 +1258,8 @@ Settings:
     Use YouTube-style Shorts: Nota Shorts að hætti YouTube
     Loop Shorts: Endurtaka Shorts-myndbönd
     Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
+    Remember Playback Speed: "Muna spilunarhraða"
+    Remember Playback Speed Description: "Byrjar myndskeið á þeim hraða sem þú valdir síðast í spilaranum"
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
     Enable Skip Silence by Default: Sleppa þögn sjálfgefið
@@ -1348,6 +1355,7 @@ Settings:
       Cast To: Streyma í
       Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
       Rotate Screen Description: Skiptir öllum skjánum milli lóðréttrar og láréttrar stöðu, jafnvel þegar snúningur er læstur
+    Prefer Stable Volume: "Kjósa Stable Volume"
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
     Data Saver:
       Data Saver: "Gagnasparnaður"
@@ -1406,6 +1414,8 @@ Settings:
     Update Managed Tools: Uppfæra
     Managed Tools Download Error Template: 'Ekki tókst að hlaða niður verkfærunum í umsjón OpenTubeX: {errors}'
     Download Folder: Niðurhalsmappa
+    Download Only on Unmetered Networks: Sækja aðeins á ómældum netum
+    Download Only on Unmetered Networks Description: Niðurhal bíður eftir Wi-Fi eða öðru ómældu neti.
     Global Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp
     Concurrent Downloads: Samtímis niðurhöl
     Bandwidth Limit: Bandbreiddarmörk (KiB/s)
@@ -1711,6 +1721,7 @@ Settings:
     Notify About Inactive Channels: Tilkynna um rásir án upphleðslu
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Fela áhorfð myndskeið í leit og meðmælum"
+    Hide Search Shorts: "Fela símamyndir í leitarniðurstöðum"
     Hide Full Screen Video Title: Fela heiti myndbands í heilum glugga eða á öllum skjánum
     Blocked Items:
       Blocked Items: Útilokuð atriði
@@ -1798,6 +1809,7 @@ Settings:
       Sharing Actions: Deiliaðgerðir
       Watched in Subscriptions: Skoðuð myndskeið í áskriftum
       Watched in Search and Recommendations: Skoðuð myndskeið í leit og meðmælum
+      Search Shorts: "Símamyndir í leitarniðurstöðum"
       Startup Splash: Upphafsskjár
       Header Sync Indicator: "Staða samstillingar"
       Featured Channels: Rásir í deiglunni
@@ -1867,6 +1879,7 @@ Settings:
     Profiles and subscriptions: "Notandasnið og áskriftir"
     Backup exported: "Afritun hefur verið flutt út"
     Backup imported: "Afritun innflutt"
+    Backup import incomplete: "Öryggisafritið var ekki flutt inn að fullu. Flyttu það inn aftur."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Flytja inn YouTube Takeout ZIP"
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
@@ -2177,6 +2190,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Fela rásir sem birta léleg gervigreindarmyndskeið"
     Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag.
+    Label AI Slop Channels: "Merkja rásir með lélegum gervigreindarmyndskeiðum í stað þess að fela þær"
     Downloading: Sæki listana…
     Failed to Download: Ekki tókst að sækja listana
     Loaded Status: "Útilokaðar rásir: {blocked} · Merktar rásir: {warned} · Uppfært: {date}"
@@ -2279,6 +2293,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, ritskoðun, milliþjónn"
     Download Settings:
       Enable Downloads: "ónettengt, vista myndskeið, sækja"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, þráðlaust net, farsímagögn
     Password Settings:
       Set Password: "læsa, PIN, verja stillingar, lykilorð"
     Distraction Free Settings:
@@ -2343,7 +2358,6 @@ About:
   Documentation: Skjöl
   Downloads: Niðurhal
   Changelog: Breytingaskrá
-  Commit: Git-vistun
   Matrix: Matrix
   Show tutorial: Sýna kynningu
 Profile:
@@ -2565,6 +2579,15 @@ Video:
     music offtopic: Ekki tónlist
     filler: Útúrdúrar
   Player:
+    Controls:
+      Play: "Spila"
+      Pause: "Gera hlé"
+      Replay: "Spila aftur"
+      Mute: "Þagga"
+      Unmute: "Kveikja á hljóði"
+      Auto: "Sjálfvirkt"
+      Recenter: "Miðja aftur"
+      Toggle stereoscopic: "Víxla þrívíddarsýn"
     Playing in Picture-in-Picture: Spilast í mynd-í-mynd
     Stream Recovery:
       DASH Fallback: "Hljóðstreymið mistókst, skipt yfir í DASH-snið: {error}"
@@ -3171,7 +3194,7 @@ Tooltips:
     Remember Tab Navigation History: Ferill fyrir aftur- og áframflakk hvers flipa er vistaður og endurheimtur þegar OpenTubeX er endurræst.
     Yattee Server: Tilvik yattee-server sem OpenTubeX sækir myndskeið, rásir, spilunarlista og leitarniðurstöður frá. Notandanafnið og lykilorðið eru aðeins geymd á þessu tæki.
     Proxy Videos Through Yattee Server: Beinir mynd- og hljóðstreymum í gegnum netþjóninn. Hafðu kveikt á þessu nema netþjónninn deili nettengingunni þinni, því YouTube afhendir streymi aðeins því vistfangi sem bað um þau. Smámyndir hlaðast alltaf beint frá YouTube.
-    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Með Aðeins í forritinu birtast þær aðeins í OpenTubeX, og bjallan geymir þær sem þú misstir af. Slökkt felur einnig tilkynningavalkostina.
+    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Með Aðeins í forritinu birtast þær aðeins í OpenTubeX, og bjallan geymir þær sem þú misstir af. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: "Tungumálið sem YouTube notar fyrir þýdda titla og lýsingar, dagsetningar og fjölda. Aðeins staðbundna API-ið."
@@ -3183,6 +3206,8 @@ Tooltips:
     Expanded Ambient Mode: "Dreifir bjarmanum yfir allan gluggann og lætur hann skína í gegnum leiðsögnina og spjöldin umhverfis spilarann."
     Navigation Keys Follow Focus: Örvalyklar og aðrir leiðsagnarlyklar stjórna spilaranum, eða skruna síðunni eftir að þú smellir utan hans.
     Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
+    Remember Playback Speed: "Þegar hraði er valinn breytist sjálfgefinn spilunarhraði líka. Rásir með vistaðan hraða halda sínum og hraði sem valinn er fyrir tónlist eða bein streymi er ekki munaður."
+    Scroll Playback Rate While Remembering Speed: "Þegar kveikt er á „{setting}“ fer smellurinn í staðinn aftur í 1x."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
     Normalize Loudness: 'Lækkar í myndskeiðum sem eru háværari en flest, svo hljóðstyrkurinn hoppi ekki milli myndskeiða. Lágvær myndskeið halda sínum hljóðstyrk. Virkar aðeins fyrir myndskeið sem eru hlaðin með staðværa API-kerfisviðmótinu.'
@@ -3190,6 +3215,7 @@ Tooltips:
     Pause When Muted: "Gerir hlé á myndskeiðinu þegar þú tekur hljóðið af eða lækkar hljóðstyrkinn í 0 og heldur áfram þegar þú hækkar hljóðstyrkinn aftur. Í Android og iOS gildir þetta líka um margmiðlunarhljóðstyrk tækisins."
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
     Picture in Picture Buttons: "Hnapparnir við hliðina á Spila og Gera hlé. Ef þeir eru ekki í boði fyrir myndskeið birtast hinir í staðinn."
+    Unrestricted Battery Use: "Getur hjálpað ef síminn stöðvar spilun í bakgrunni."
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
     Seek With Headphone Controls: "Næsta og fyrra á Bluetooth-tækjum, heyrnartólum með snúru og lyklaborðum hoppa áfram og til baka í myndbandinu í stað þess að skipta um myndband. Ef ekki er hægt að spóla í myndbandi, eins og í sumum beinum útsendingum, skipta þeir áfram um myndband. Stýringar í margmiðlunartilkynningunni haldast óbreyttar."
@@ -3221,11 +3247,13 @@ Tooltips:
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
+    Prefer Stable Volume: "Spilar hljóðrásina Stable Volume frá YouTube, sem jafnar háværa og lágværa kafla, þegar myndband hefur hana. Talsett myndbönd skipta yfir á hana stuttu eftir að þau byrja og sjálfvirk gæði verða þá að föstum gæðum, í mesta lagi 1080p. Þú getur áfram valið aðra hljóðrás í spilaranum."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
     Rotate Wide Videos to Landscape in Fullscreen: 'Með „Aðeins með skjáfyllihnappnum“ opnar strok upp skjáfylli í lóðréttri stöðu. Ýttu þar á skjáfyllihnappinn til að snúa í lárétta stöðu.'
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Download Folder iOS: Myndbönd eru vistuð í þessa möppu. Skildu eftir autt til að nota möppu forritsins í Files, sem er eytt ásamt forritinu.
+    Download Only on Unmetered Networks: Þegar netið verður mælt, til dæmis á farsímagögnum, stöðvast niðurhal í gangi og heldur áfram síðar. Á Android lýkur upptökum í beinni og þær eru vistaðar.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
@@ -3245,6 +3273,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg er nauðsynlegt til að sameina aðskilið mynd- og hljóðstreymi og til að umbreyta hljóði. Sjálfgefið gerir OpenTubeX ráð fyrir að FFmpeg finnist með PATH-umhverfisbreytunni. Hér má velja sérsniðna slóð ef þess þarf.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Felur áhorfð myndskeið í leitarniðurstöðum, Næst í spilun á áhorfssíðunni og YouTube-meðmælum á heimasíðunni. Sjálfvirk spilun sleppir þeim líka."
+    Hide Search Shorts: "Leit sem er síuð eftir símamyndum sýnir þær áfram. Invidious- og Yattee-þjónar merkja ekki símamyndir, svo þær eru áfram sýnilegar þar."
     Hide Playlist Stats: Felur fjölda myndskeiða, fjölda áhorfa, dagsetningu síðustu uppfærslu og heildarlengd á síðum spilunarlista.
     Count Watch Time From: "„Öll tæki“ telur öll tæki sem samstilla áhorfstölfræði. „Þetta tæki“ telur aðeins það sem þú horfir á hér."
     When a Limit Is Reached: "„Gera hlé á spilun“ gerir þér kleift að bæta við 15 mínútum eða hunsa hámarkið í dag. „Spila aðeins myndbönd sem passa“ byrjar ekki myndbönd sem færu yfir hámarkið og leyfir myndbandi sem er í spilun að klárast, en beinar útsendingar og myndbönd í lykkju fá samt hlé. Með lykilorði fyrir stillingar geturðu aðeins hækkað hámark í stillingunum."
@@ -3409,6 +3438,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Vista endurspilun spjalls Twitch VOD-a'
   Chat Not Saved: 'Endurspilun spjallsins var ekki vistuð.'
+  Import From App:
+    Title: 'Flytja inn úr Seal eða YTDLnis'
+    Description: 'Veldu öryggisafritið sem þú fluttir út úr hinu forritinu. Til að spila niðurhalið hér skaltu líka velja möppuna sem það er í. Skrárnar verða áfram á sínum stað.'
+    Backup File: 'Öryggisafritsskrá'
+    Downloads Folder: 'Niðurhalsmappa'
+    Saved In: 'Vistað í: {folder}'
+    Invalid Backup: 'Ekkert niðurhal úr Seal eða YTDLnis fannst í þessari skrá.'
+    Files Found: 'Skrár sem fundust: {count}'
+    Files Not Found: 'Engin skrá fannst, undir „Hætt við“ til að sækja aftur: {count}'
+    Already Listed: 'Þegar á listanum: {count}'
+    Unsupported: 'Ekki stutt: {count}'
+    Imported: 'Innflutt niðurhal: {count}'
   Saved Twitch VOD:
     Add: 'Bæta við vistuðu Twitch VOD-i'
     Description: 'Veldu Twitch VOD á þessu tæki og spjall þess, vistað sem JSON með TwitchDownloader, til að spila þau saman. Skrárnar verða áfram á sínum stað.'
@@ -3420,6 +3461,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Þessi yt-dlp valkostur er ekki leyfður: {option}'
   Customize Download: 'Sérsníða…'
   Download Started: 'Byrjað að sækja „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ verður sótt á ómældu neti'
   Already Downloading: 'Nú þegar er verið að sækja „{title}“'
   Stop Recording: "Stöðva upptöku"
   Recording: "Tekur upp"
@@ -3646,7 +3688,7 @@ App Icon:
 App Lock:
   Title: "Forritalás"
   Enable: "Krefjast skjálássins"
-  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Í Android 13 og nýrri er forskoðunin í nýlegum forritum líka falin."
+  Enable Tooltip: "Biður um fingrafar, andlit, PIN-númer, mynstur eða aðgangsorð þegar þú ferð aftur í OpenTubeX. Forskoðunin í nýlegum forritum er líka falin."
   Lock After: "Læsa eftir"
   Immediately: "Strax"
   1 Minute: "1 mínúta"
@@ -3861,6 +3903,8 @@ Download for Arm64: 'Sækja fyrir Arm64'
 Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Update WebView: Uppfæra
 Donation Notice: 'Líkar þér við OpenTubeX? Það er ókeypis og án auglýsinga. Styrkur hjálpar til við að fjármagna þróunina. Þessi skilaboð birtast aðeins einu sinni og koma ekki aftur eftir að þú lokar þeim.'
+Native Alpha Notice: 'Prófaðu OpenTubeX Alpha, nýja innfædda Android-forritið. Það er sett upp sérstaklega, svo þú getur haldið þessu forriti. Ábendingar þínar hjálpa til við að klára það.'
+Try Native Alpha: 'Prófa alfaútgáfuna'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"
@@ -4209,3 +4253,17 @@ Restart Confirmation:
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
 Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
 Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum
+Local Files:
+  Open File: 'Opna skrá'
+  Description: 'Skrár haldast á þessu tæki og birtast aldrei í ferlinum þínum.'
+  Choose Files: 'Velja skrár'
+  Choose File: 'Velja skrá'
+  Open Folder: 'Opna möppu'
+  Recent Files: 'Nýlegar skrár'
+  Clear Recent Files: 'Hreinsa nýlegar skrár'
+  No Media Files: 'Engar mynd- eða hljóðskrár fundust'
+  File Gone: 'Þessi skrá er ekki lengur tiltæk. Veldu hana aftur til að halda áfram að spila.'
+  Cannot Play: 'Ekki er hægt að spila þessa skrá. Snið hennar er hugsanlega ekki stutt.'
+  Media Files: 'Mynd- og hljóðskrár'
+  All Files: 'Allar skrár'
+  Drop Files: 'Slepptu skrám hér til að spila þær'

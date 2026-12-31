@@ -4,6 +4,7 @@ import { extractNumberFromString, calculatePublishedDate, parseViewCountText, es
 import { getYouTubeTextLanguage, isLocalizedCountText, isLocalizedRelativeTime, isPremiereText, parseCompactNumber, parseYouTubeDate } from '../youtube-text.js'
 import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../video-collaborators.js'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
+import { removeTrackingParameters } from '../../../trackingParameters.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
 
@@ -180,14 +181,6 @@ export function getTextVerification(text, iconName) {
  * @param {() => boolean} [preferOriginalChannelNames] use the untranslated name channel pages keep in their microformat
  */
 export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChannelNames = () => false) {
-  const TRACKING_PARAM_NAMES = [
-    'utm_source',
-    'utm_medium',
-    'utm_campaign',
-    'utm_term',
-    'utm_content',
-  ]
-
   /**
    * @param {YT.Channel} channel
    * @param {boolean} onlyIdNameThumbnail
@@ -901,7 +894,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         is3d: video.badges.some(badge => badge.label === '3D'),
         hasCaptions: video.has_captions,
         isMembersOnly,
-        isMusic: hasMusicOverlay(video)
+        isMusic: hasMusicOverlay(video),
+        // Search lists many Shorts as regular videos
+        ...(video.endpoint?.name === 'reelWatchEndpoint' ? { isShort: true } : {})
       }
     }
   }
@@ -1418,21 +1413,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
             default: {
               const url = new URL((endpoint.dialog?.type === 'ConfirmDialog' && endpoint.dialog.confirm_button.endpoint.payload.url) || endpoint.payload.url)
               if (url.hostname === 'www.youtube.com' && url.pathname === '/redirect' && url.searchParams.has('q')) {
-                // remove utm tracking parameters
-                const realURLStr = url.searchParams.get('q')
-                const realURL = new URL(realURLStr)
-                let urlChanged = false
-
-                TRACKING_PARAM_NAMES.forEach((paramName) => {
-                  if (!realURL.searchParams.has(paramName)) { return }
-
-                  realURL.searchParams.delete(paramName)
-                  urlChanged = true
-                })
-
-                // `searchParams.delete` changes query string unnecessarily
-                // Using original unless there is any change
-                const cleanedUrl = urlChanged ? realURL.toString() : realURLStr
+                const cleanedUrl = removeTrackingParameters(url.searchParams.get('q'))
                 parsedRuns.push(parseLocalIconLink(run, text, cleanedUrl, '/') ?? cleanedUrl)
               } else {
                 // this is probably a special YouTube URL like http://www.youtube.com/approachingnirvana

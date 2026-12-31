@@ -12,7 +12,9 @@ const isIos = isCapacitor && process.env.CAPACITOR_PLATFORM === 'ios'
 // Set by webos.config.js
 const isWebos = process.env.IS_WEBOS === 'true'
 const isSelfHosted = !isCapacitor && process.env.OPENTUBEX_SELF_HOSTED === 'true'
-const outputPath = path.join(__dirname, '../../dist', isCapacitor ? 'capacitor' : isWebos ? 'webos/service/web' : 'web')
+// Set by nativeCore.config.js, whose static files belong to its own page
+const isNativeCore = process.env.IS_NATIVE_CORE === 'true'
+const outputPath = path.join(__dirname, '../../dist', isNativeCore ? 'native-core-assets/native-core' : isCapacitor ? 'capacitor' : isWebos ? 'webos/service/web' : 'web')
 
 const config = createRendererConfig({
   name: 'web',

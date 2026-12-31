@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} bölməsi {total} mövqedən {position} mövqeyinə köçürüldü.'
   Nothing here yet: Hələlik burada heç nə yoxdur
   Empty description: Başladığınız videolar, istifadə etdiyiniz pleylistlər, yükləmələr və xatırlatmalar burada görünəcək.
+  All sections hidden: Bütün bölmələr gizlədilib
+  All sections hidden description: Bölməni yenidən göstərmək üçün ana səhifəni fərdiləşdirin.
   Hide subscribed channels: Abunə olunmuş kanalları gizlət
   Hide subscribed channels description: Abunə olduğunuz kanalların videolarını gizlədir ki, yeni kanallara daha çox yer qalsın.
 Subscriptions:
@@ -588,6 +590,7 @@ Settings:
     Play and Pause: "Oynat və fasilə ver"
     Video Title: "Video başlığı"
     Title and Channel: "Başlıq və kanal"
+    Lock Seek Bar: "İrəliləmə zolağını kilidlə"
     Desktop Hint: "Düymələr kiçik oynadıcının aşağısında bu ardıcıllıqla görünür."
     Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
     Desktop Mini Player: "Masaüstü kiçik oynadıcı"
@@ -660,8 +663,8 @@ Settings:
     Label: Performans
   Indicators: Göstəricilər
   New Settings:
-    Show New Settings: Ən son versiyada əlavə edilən ayarları işarələ
-    Description: Ən son versiyada əlavə edilib
+    Show New Settings: Yeni ayarları istifadə edənə qədər nöqtə ilə işarələ
+    Description: Yeni ayar
   General Settings:
     Vim Navigation:
       Label: 'Vim üslubunda naviqasiya'
@@ -1274,12 +1277,15 @@ Settings:
     Upcoming RSS Episodes to Preload: "Əvvəlcədən yüklənəcək növbəti RSS epizodları"
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Concurrent Preloads Description: Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı.
+    Remember Playback Speed: "Oynatma sürətini yadda saxla"
+    Remember Playback Speed Description: "Videoları pleyerdə son seçdiyiniz sürətlə başladır"
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
     Enable Skip Silence by Default: Səssiz hissələri keçməni ilkin olaraq aktivləşdir
     Enable Video Zoom: Videonun yaxınlaşdırılmasını aktivləşdir
     Enable Seek History: "Haradan keçdiyinizi yadda saxla"
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
+    Unrestricted Battery Use: "Məhdudiyyətsiz batareya istifadəsi"
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
     Seek With Headphone Controls: "Qulaqlıq düymələri ilə geri və irəli çək"
@@ -1368,6 +1374,7 @@ Settings:
       Cast To: Yayım hədəfi
       Hide Video Description: Video oynamağa davam edərkən onu qara edir
       Rotate Screen Description: Tam ekranı portret və albom rejimləri arasında dəyişir, fırlanma kilidli olsa belə
+    Prefer Stable Volume: "Stable Volume-a üstünlük ver"
     Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
     Data Saver:
       Data Saver: "Verilənlərə qənaət"
@@ -1426,6 +1433,8 @@ Settings:
     Update Managed Tools: Yenilə
     Managed Tools Download Error Template: 'İdarə olunan vasitələri endirmək mümkün olmadı: {errors}'
     Download Folder: Endirmə qovluğu
+    Download Only on Unmetered Networks: Yalnız limitsiz şəbəkələrdə endir
+    Download Only on Unmetered Networks Description: Endirmələr Wi-Fi və ya başqa limitsiz şəbəkəni gözləyir.
     Global Additional yt-dlp Arguments: Əlavə yt-dlp arqumentləri
     Concurrent Downloads: Eyni vaxtda endirmələr
     Bandwidth Limit: Ötürmə sürəti limiti (KiB/s)
@@ -1731,6 +1740,7 @@ Settings:
     Notify About Inactive Channels: Yükləməsiz kanallar barədə bildiriş göndər
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarışda və tövsiyələrdə gizlət"
+    Hide Search Shorts: "Axtarış nəticələrində Shorts videolarını gizlət"
     Hide Full Screen Video Title: Tam pəncərədə / tam ekranda video başlığını gizlət
     Blocked Items:
       Blocked Items: Bloklanmış elementlər
@@ -1818,6 +1828,7 @@ Settings:
       Sharing Actions: Paylaşım fəaliyyətləri
       Watched in Subscriptions: Abunəliklərdə baxılmış videolar
       Watched in Search and Recommendations: Axtarışda və tövsiyələrdə baxılmış videolar
+      Search Shorts: "Axtarış nəticələrində Shorts"
       Startup Splash: Başlanğıc ekranı
       Header Sync Indicator: "Sinxronizasiya vəziyyəti"
       Featured Channels: Seçilmiş kanallar
@@ -1887,6 +1898,7 @@ Settings:
     Profiles and subscriptions: "Profillər və abunəliklər"
     Backup exported: "Ehtiyat nüsxə uğurla ixrac edildi"
     Backup imported: "Ehtiyat nüsxə uğurla idxal edildi"
+    Backup import incomplete: "Ehtiyat nüsxə tam idxal olunmadı. Onu yenidən idxal edin."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP faylını idxal et"
     Select Takeout data: "İdxal ediləcək məlumatları seçin"
@@ -2193,6 +2205,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlət"
     Hide AI Slop Channels Tooltip: İcma tərəfindən idarə olunan AiSList blok siyahısındakı (aisloplist.com) kanalları axtarış nəticələrindən, trendlərdən və tövsiyələrdən gizlədir, xəbərdarlıq siyahısındakı kanalların videolarını isə etiketləyir. Abunəliklərə təsir etmir. Siyahılar gündə bir dəfə GitHub-dan endirilir.
+    Label AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlətmək əvəzinə işarələ"
     Downloading: Siyahılar endirilir…
     Failed to Download: Siyahılar endirilə bilmədi
     Loaded Status: "Bloklanmış kanallar: {blocked} · İşarələnmiş kanallar: {warned} · Yenilənib: {date}"
@@ -2295,6 +2308,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proksi, senzura, bloklama"
     Download Settings:
       Enable Downloads: "oflayn, yüklə, videoları saxla"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobil internet, mobil data
     Password Settings:
       Set Password: "kilid, PIN, parol, ayarları qoru"
     Distraction Free Settings:
@@ -2359,7 +2373,6 @@ About:
   Documentation: Sənədləşmə
   Downloads: Yükləmələr
   Changelog: Dəyişiklik jurnalı
-  Commit: Kommit
   Matrix: Matrix
   Show tutorial: Təlimatı göstər
 Profile:
@@ -2580,6 +2593,15 @@ Video:
     music offtopic: Musiqisiz hissə
     filler: Mövzudan kənar söhbətlər
   Player:
+    Controls:
+      Play: "Oynat"
+      Pause: "Fasilə"
+      Replay: "Təkrar oynat"
+      Mute: "Səssiz"
+      Unmute: "Səsi aç"
+      Auto: "Avtomatik"
+      Recenter: "Mərkəzə gətir"
+      Toggle stereoscopic: "Stereoskopik rejimi aç/bağla"
     Playing in Picture-in-Picture: Şəkil içində şəkil rejimində oynadılır
     Stream Recovery:
       DASH Fallback: "Səs yayımı uğursuz oldu, DASH formatlarına keçilir: {error}"
@@ -3187,7 +3209,7 @@ Tooltips:
     Remember Tab Navigation History: Hər vərəqnin geri və irəli keçid tarixçəsi saxlanır və OpenTubeX yenidən başladıqda bərpa olunur.
     Yattee Server: OpenTubeX-un videoları, kanalları, pleylistləri və axtarış nəticələrini yüklədiyi yattee-server instansiyası. İstifadəçi adı və parol yalnız bu cihazda saxlanılır.
     Proxy Videos Through Yattee Server: Video və audio axınlarını server vasitəsilə ötürür. Server sizinlə eyni internet bağlantısından istifadə etmirsə, bunu aktiv saxlayın, çünki YouTube axınları yalnız onları sorğulayan ünvana təqdim edir. Miniatürlər həmişə birbaşa YouTube-dan yüklənir.
-    Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Yalnız tətbiqdaxili seçimində bildirişlər yalnız OpenTubeX-in içində görünür və zəng buraxdıqlarınızı saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
+    Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Yalnız tətbiqdaxili seçimində bildirişlər yalnız OpenTubeX-in içində görünür və zəng buraxdıqlarınızı saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
     Ignore System Haptics Setting: Android ayarlarında toxunma rəyi söndürülsə belə, uzun basma və jestlərdə titrə.
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: "YouTube-un tərcümə olunmuş başlıqlar və təsvirlər, tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API."
@@ -3199,6 +3221,8 @@ Tooltips:
     Expanded Ambient Mode: "Parıltını bütün pəncərəyə yayır və onun naviqasiya ilə oynadıcı ətrafındakı kartlardan görünməsinə imkan verir."
     Navigation Keys Follow Focus: Ox və digər naviqasiya düymələri pleyeri idarə edir, pleyerdən kənarda klikləsəniz, səhifəni sürüşdürür.
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
+    Remember Playback Speed: "Sürət seçdikdə ilkin oynatma sürəti də dəyişir. Saxlanmış sürəti olan kanallar öz sürətini saxlayır, musiqi və ya canlı yayımlar üçün seçilən sürətlər isə yadda saxlanmır."
+    Scroll Playback Rate While Remembering Speed: "“{setting}” aktiv olduqda klik sürəti bunun əvəzinə 1x-ə qaytarır."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'
@@ -3215,6 +3239,7 @@ Tooltips:
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Picture in Picture Buttons: "Oynat və Fasilə yanındakı düymələr. Video üçün əlçatan deyillərsə, onların yerinə digərləri görünür."
+    Unrestricted Battery Use: "Telefonunuz arxa fonda oxutmanı dayandırırsa, kömək edə bilər."
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
     Seek With Headphone Controls: "Bluetooth cihazlarında, simli qulaqlıqlarda və klaviaturalarda növbəti və əvvəlki düymələri videonu dəyişmək əvəzinə video daxilində irəli və geri keçir. Video çəkilə bilmirsə, məsələn, bəzi canlı yayımlarda, onlar yenə də videonu dəyişir. Media bildirişindəki idarəetmə vasitələri dəyişmir."
@@ -3237,11 +3262,13 @@ Tooltips:
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
+    Prefer Stable Volume: "Videoda varsa, YouTube-un yüksək və sakit hissələri bərabərləşdirən Stable Volume audio trekini oxudur. Dublyajlı videolar başladıqdan az sonra ona keçir və avtomatik keyfiyyət onda ən çoxu 1080p olan sabit keyfiyyətə çevrilir. Pleyerdə yenə də başqa audio trek seçə bilərsiniz."
     Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
     Rotate Wide Videos to Landscape in Fullscreen: '"Yalnız tam ekran düyməsi ilə" seçildikdə yuxarı sürüşdürmək tam ekranı portret rejimində açır. Albom rejiminə döndərmək üçün orada tam ekran düyməsinə toxunun.'
   Download Settings:
     Download Folder: Videolar bu qovluqda saxlanır. Sistemin Yükləmələr qovluğunu istifadə etmək üçün boş buraxın.
     Download Folder iOS: Videolar bu qovluqda saxlanılır. Fayllar tətbiqindəki tətbiq qovluğundan istifadə etmək üçün boş buraxın; həmin qovluq tətbiqlə birlikdə silinir.
+    Download Only on Unmetered Networks: Şəbəkə limitli olduqda, məsələn, mobil internetdə, davam edən endirmələr dayanır və sonra davam edir. Android-də canlı yayım yazıları bitir və saxlanılır.
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
@@ -3261,6 +3288,7 @@ Tooltips:
     FFmpeg Executable Path: Ayrı video və səs axınlarını birləşdirmək və səs çevirməsi üçün FFmpeg tələb olunur. İlkin olaraq OpenTubeX FFmpeg-in PATH mühit dəyişəni vasitəsilə tapıla biləcəyini qəbul edir. Lazım gələrsə, burada xüsusi yol təyin etmək olar.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarış nəticələrindən, baxış səhifəsindəki Növbəti bölməsindən və Ana səhifədəki YouTube tövsiyələrindən gizlədir. Avtomatik oxutma da onları ötürür."
+    Hide Search Shorts: "Shorts üzrə süzülmüş axtarışlar onları yenə göstərir. Invidious və Yattee serverləri Shorts videolarını işarələmir, buna görə onların nəticələri görünən qalır."
     Hide Playlist Stats: Pleylist səhifələrində video sayını, baxış sayını, son yenilənmə tarixini və ümumi müddəti gizlədir.
     Count Watch Time From: "\"Bütün cihazlar\" baxış statistikasını sinxronlaşdıran hər cihazı sayır. \"Bu cihaz\" yalnız burada baxdıqlarınızı sayır."
     When a Limit Is Reached: "\"Oxutmaya Fasilə Ver\" 15 dəqiqə əlavə etməyə və ya bu gün üçün limiti nəzərə almamağa imkan verir. \"Yalnız Uyğun Gələn Videoları Oxut\" limiti aşacaq videoları başlatmır və oxunan videonun bitməsinə imkan verir, canlı yayımlara və təkrarlanan videolara isə yenə də fasilə verilir. Tənzimləmələr parolu ilə limiti yalnız Tənzimləmələrdə artıra bilərsiniz."
@@ -3425,6 +3453,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VOD-larının söhbət təkrarını saxla'
   Chat Not Saved: 'Söhbət təkrarı saxlanılmadı.'
+  Import From App:
+    Title: 'Seal və ya YTDLnis-dən idxal et'
+    Description: 'Digər tətbiqdən ixrac etdiyiniz ehtiyat nüsxəni seçin. Endirmələrini burada oxutmaq üçün onların olduğu qovluğu da seçin. Fayllar yerində qalır.'
+    Backup File: 'Ehtiyat nüsxə faylı'
+    Downloads Folder: 'Endirmələr qovluğu'
+    Saved In: 'Saxlanılıb: {folder}'
+    Invalid Backup: 'Bu faylda Seal və ya YTDLnis endirmələri tapılmadı.'
+    Files Found: 'Tapılan fayllar: {count}'
+    Files Not Found: 'Fayl tapılmadı, yenidən endirmək üçün “Ləğv edilib” altında göstərilir: {count}'
+    Already Listed: 'Artıq siyahıdadır: {count}'
+    Unsupported: 'Dəstəklənmir: {count}'
+    Imported: 'İdxal edilən endirmələr: {count}'
   Saved Twitch VOD:
     Add: 'Saxlanılmış Twitch VOD əlavə et'
     Description: 'Birlikdə oxutmaq üçün bu cihazdakı Twitch VOD-u və TwitchDownloader ilə JSON kimi saxlanılmış söhbətini seçin. Fayllar öz yerində qalır.'
@@ -3436,6 +3476,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Bu yt-dlp seçiminə icazə verilmir: {option}'
   Customize Download: 'Fərdiləşdir…'
   Download Started: '"{title}" endirilməyə başladı'
+  Download Waiting for Unmetered Network: '"{title}" limitsiz şəbəkədə endiriləcək'
   Already Downloading: '"{title}" artıq endirilir'
   Stop Recording: "Yazmanı dayandır"
   Recording: "Qeydə alınır"
@@ -3638,7 +3679,7 @@ App Icon:
 App Lock:
   Title: "Tətbiq kilidi"
   Enable: "Ekran kilidi tələb et"
-  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir."
+  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Son tətbiqlərdə önizləməsini də gizlədir."
   Lock After: "Bundan sonra kilidlə"
   Immediately: "Dərhal"
   1 Minute: "1 dəqiqə"
@@ -3853,6 +3894,8 @@ Download for Arm64: 'Arm64 üçün endir'
 Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Update WebView: Yenilə
 Donation Notice: 'OpenTubeX xoşunuza gəlir? O, pulsuzdur və reklamsızdır. İanə onun inkişafını maliyyələşdirməyə kömək edir. Bu, birdəfəlik mesajdır və bağladıqdan sonra bir daha görünməyəcək.'
+Native Alpha Notice: 'Yeni yerli Android tətbiqi OpenTubeX Alpha-nı sınayın. O, ayrıca quraşdırılır, ona görə də bu tətbiqi saxlaya bilərsiniz. Rəyiniz onu tamamlamağa kömək edir.'
+Try Native Alpha: 'Alfanı sınayın'
 Digital Wellbeing:
   Watch time limit almost reached: "Gündəlik baxış vaxtı limitinizə {duration} qalıb"
   Shorts limit almost reached: "Gündəlik Shorts limitinizə {duration} qalıb"
@@ -4201,3 +4244,17 @@ Restart Confirmation:
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
 Video Hidden From Lists: Video axtarışdan, tövsiyələrdən və abunəliklərdən gizlədildi
 Video Shown In Lists Again: Video yenidən axtarışda, tövsiyələrdə və abunəliklərdə göstərilir
+Local Files:
+  Open File: 'Fayl aç'
+  Description: 'Fayllar bu cihazda qalır və heç vaxt tarixçənizdə görünmür.'
+  Choose Files: 'Fayllar seç'
+  Choose File: 'Fayl seç'
+  Open Folder: 'Qovluq aç'
+  Recent Files: 'Son fayllar'
+  Clear Recent Files: 'Son faylları təmizlə'
+  No Media Files: 'Video və ya səs faylı tapılmadı'
+  File Gone: 'Bu fayl artıq əlçatan deyil. Oxutmağa davam etmək üçün onu yenidən seçin.'
+  Cannot Play: 'Bu fayl oxudula bilmir. Formatı dəstəklənməyə bilər.'
+  Media Files: 'Video və səs faylları'
+  All Files: 'Bütün fayllar'
+  Drop Files: 'Oxutmaq üçün faylları bura buraxın'

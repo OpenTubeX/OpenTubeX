@@ -186,6 +186,7 @@ async function loadAppNetwork(t, fetch, nativeRequest, options = {}, localNetwor
   const [networkRecovery, { capacitorHttpFetch }] = await loadModules(['src/renderer/helpers/networkRecovery.js', 'src/renderer/helpers/api/capacitor-http.js'], {
     isAppHidden: () => false,
     window,
+    fetch: (...args) => window.fetch(...args),
     navigator,
     location: { href: 'https://localhost/', origin: 'https://localhost' },
     process: { env: { IS_IOS: false, IS_CAPACITOR: !!localNetworkAccess, IS_ANDROID: !!localNetworkAccess } },
@@ -194,9 +195,9 @@ async function loadAppNetwork(t, fetch, nativeRequest, options = {}, localNetwor
     registerPluginOnce: () => plugin,
   })
   networkRecovery.installNetworkFetch(options)
-  const { appRecovery, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery } = networkRecovery
+  const { appRecovery, fetchFromBackend, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery } = networkRecovery
   t.after(() => appRecovery.dispose())
-  return { window, navigator, nativeFetch: capacitorHttpFetch, recovery: appRecovery, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery }
+  return { window, navigator, nativeFetch: capacitorHttpFetch, recovery: appRecovery, fetchFromBackend, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery }
 }
 
 test('a pending WebView request keeps its combined abort signal alive', async t => {
@@ -320,6 +321,33 @@ test('a browser CORS failure checks only GrapheneOS without a native website pro
   assert.equal(app.recovery.state, 'online')
   assert.equal(nativeCalls, 0)
   assert.deepEqual(checkedUrls, [INTERNET_CHECK_URL, INTERNET_CHECK_URL])
+})
+
+test('a browser sends a read to a backend once more after a dropped connection, but never a write', async t => {
+  let drops
+  let calls
+  const app = await loadAppNetwork(t, async () => {
+    calls++
+    if (drops-- > 0) throw new TypeError('Failed to fetch')
+    return new Response('ok')
+  })
+  const post = path => app.fetchFromBackend(`https://www.youtube.com/youtubei/v1/${path}`, { method: 'POST', body: '{}' })
+
+  drops = 1
+  calls = 0
+  assert.equal(await (await post('search')).text(), 'ok')
+  assert.equal(calls, 2)
+
+  // A CORS failure looks the same, but fails again
+  drops = Infinity
+  calls = 0
+  await assert.rejects(post('search'), { message: 'Failed to fetch' })
+  assert.equal(calls, 2)
+
+  drops = 1
+  calls = 0
+  await assert.rejects(post('like/like'), { message: 'Failed to fetch' })
+  assert.equal(calls, 1)
 })
 
 test('a stream server that stops answering is awaited while the internet check still succeeds', async t => {

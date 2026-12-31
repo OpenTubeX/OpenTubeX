@@ -62,6 +62,7 @@ public final class SubscriptionRefreshWebView extends CapacitorWebView {
     static void setPlaybackActive(boolean active) {
         if (playbackActive == active) return;
         playbackActive = active;
+        PlaybackSuspension.setPlaying(active);
         updateActiveView();
     }
 

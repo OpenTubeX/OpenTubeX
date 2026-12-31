@@ -1,5 +1,7 @@
 import { onActivated, onDeactivated } from 'vue'
+import store from '../../../store/index'
 import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
+import { remembersPlaybackSpeed } from '../../../helpers/player/rememberedPlaybackSpeed'
 import { DEFAULT_VIDEO_ZOOM } from '../../../helpers/player/videoZoom'
 
 /**
@@ -122,8 +124,9 @@ export function useShortsNavigation({
     resumeShortsAfterActivation = false
     if (musicMode.value) {
       seeking.setCurrentTime(0)
-      playbackSpeed.applyMusicModePlaybackRate()
     }
+    // The viewer can have picked another speed since
+    if (musicMode.value || remembersPlaybackSpeed(store)) playbackSpeed.applyStartingPlaybackRate()
     mediaSession.registerMediaSessionHandlers()
     if (suspendedShortsSabrReload) {
       const reloadContext = suspendedShortsSabrReload

@@ -257,6 +257,9 @@ const state = createDefaultSettings({
 // be compared with and restored to their original values.
 export const DEFAULT_SETTINGS = Object.freeze(structuredClone(state))
 
+/** @type {Record<string, string[]>} The settings that newer versions added, with the message keys of their labels */
+const NEW_SETTINGS = process.env.NEW_SETTINGS ?? {}
+
 const runLocaleChange = createSettingUpdateQueue()
 
 const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations', 'getEnableLiveChatTranslations']
@@ -371,6 +374,11 @@ const sideEffectHandlers = {
 
   showFamilyFriendlyOnly: ({ commit }) => {
     // Cached search results were requested with the previous restriction
+    commit('setSessionSearchHistory', [])
+  },
+
+  backendPreference: ({ commit }) => {
+    // Cached search results came from the previous backend
     commit('setSessionSearchHistory', [])
   },
 
@@ -766,6 +774,46 @@ export function withSharedSettings(operation) {
   }
 }
 
+/** The settings that the side effects of others change too, see `sideEffectHandlers` */
+const SETTINGS_CHANGED_ALONG = { maxVideoPlaybackRate: ['defaultPlayback'] }
+
+/**
+ * Runs `update`, which dispatches the updaters of the shared settings
+ * `settingIds`, and saves what they save in one transaction. If that fails,
+ * none is saved, and the previous values show again. Desktop windows, whose
+ * main process tells the others about each save, save them one by one.
+ * @param {import('vuex').Store<any>} store
+ * @param {string[]} settingIds
+ * @param {() => Promise<void>} update
+ * @returns {Promise<boolean>} whether they were saved together
+ */
+export async function saveSettingsTogether(store, settingIds, update) {
+  if (typeof DBSettingHandlers.saveTogether !== 'function') {
+    await update()
+    return true
+  }
+  const ids = new Set(settingIds.flatMap(settingId => [settingId, ...SETTINGS_CHANGED_ALONG[settingId] ?? []]))
+  let previous = []
+  try {
+    await DBSettingHandlers.saveTogether([...ids], async () => {
+      // Another import can run until now.
+      previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+      await update()
+      // Updaters don't wait for the settings that their side effects save.
+      await settingWritesSettled()
+    })
+    return true
+  } catch (error) {
+    console.error(error)
+    // All of them first, else a side effect sees a mix of new and previous values and saves from it.
+    for (const [settingId, value] of previous) store.commit(defaultMutationId(settingId), value)
+    for (const [settingId] of previous) applySettingSideEffects(store, settingId, store.state.settings[settingId])
+    // Else sync takes the previous values for new edits.
+    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
+    return false
+  }
+}
+
 /**
  * The profile an update of `settingId` saves to, or null for the shared settings.
  * @param {string} settingId
@@ -1057,6 +1105,12 @@ const customGetters = {
   // that looks up its own entry updates only when that entry's mark changes.
   getSubscriptionSeenVideosById: (_state, getters) => getters.getSubscriptionSeenVideos.byId,
   getSubscriptionSeenPostsById: (_state, getters) => getters.getSubscriptionSeenPosts.byId,
+  /** The settings added by newer versions that the user hasn't interacted with yet */
+  getUnseenNewSettings: (state) => {
+    const unseen = new Set(Object.keys(NEW_SETTINGS))
+    state.seenNewSettings.forEach(settingId => unseen.delete(settingId))
+    return unseen
+  },
   getEnableDownloads: (state) => state.enableDownloads,
   getDisabledPlatforms: (state) => normalizeDisabledPlatforms(state.disabledPlatforms),
   // Its switch hides while Twitch isn't used, and the saved choice stays for when it is again.
@@ -1440,7 +1494,7 @@ const SHARED_LIST_SETTINGS = [
   'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
   'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
-  'channelVolumeBoosts',
+  'channelVolumeBoosts', 'seenNewSettings',
 ]
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()
@@ -1908,6 +1962,12 @@ const customActions = {
     })).then(ok => ok && saved)
   },
 
+  /** @param {Iterable<string>} settingIds settings that are not new are ignored */
+  markNewSettingsSeen: async ({ dispatch, getters }, settingIds) => {
+    const seen = [...settingIds].filter(settingId => getters.getUnseenNewSettings.has(settingId))
+    if (seen.length > 0) await dispatch('updateSeenNewSettings', saved => [...new Set([...saved, ...seen])])
+  },
+
   resetSettingToDefault: ({ dispatch }, settingKey) => {
     if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, settingKey)) {
       return
@@ -1930,7 +1990,7 @@ const customActions = {
     }
   },
 
-  grabUserSettings: async ({ commit, dispatch, state }, { deferSeenMarks = false } = {}) => {
+  grabUserSettings: async ({ commit, dispatch, getters, state }, { deferSeenMarks = false } = {}) => {
     try {
       // Leaves out the sync server snapshot (and optionally large seen-mark
       // blobs on startup, which load in parallel with subscriptions).
@@ -2065,14 +2125,21 @@ const customActions = {
       }
 
       const hasLandingPage = userSettings.some(entry => entry._id === 'landingPage')
+      let isFreshInstallation = false
       if (!hasLandingPage) {
         const profiles = await DBProfileHandlers.find()
-        const isFreshInstallation = userSettings.length === 0 && profiles.length === 0
+        isFreshInstallation = userSettings.length === 0 && profiles.length === 0
         const resolvedLandingPage = resolveDefaultLandingPage(isFreshInstallation)
         commit('setLandingPage', resolvedLandingPage)
         landingPageToInitialize = isFreshInstallation
           ? resolvedLandingPage
           : null
+      }
+
+      // Nothing is new to a new user, or about settings that were already changed.
+      if (!settingsById.has('seenNewSettings')) {
+        const changed = [...settingsById.keys(), ...Object.values(profileSettings).flatMap(settings => Object.keys(settings))]
+        await dispatch('markNewSettingsSeen', isFreshInstallation ? getters.getUnseenNewSettings : changed)
       }
 
       const keyboardShortcutsEntry = userSettings.find(entry => entry._id === 'keyboardShortcuts')
@@ -2495,6 +2562,15 @@ Object.assign(state, customState)
 Object.assign(getters, customGetters)
 Object.assign(mutations, customMutations)
 Object.assign(actions, customActions)
+
+for (const settingId of Object.keys(NEW_SETTINGS)) {
+  const updaterId = defaultUpdaterId(settingId)
+  const update = actions[updaterId]
+  actions[updaterId] = (context, value) => {
+    context.dispatch('markNewSettingsSeen', [settingId])
+    return update(context, value)
+  }
+}
 
 export default {
   state,

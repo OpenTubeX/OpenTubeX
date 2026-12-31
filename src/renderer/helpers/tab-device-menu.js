@@ -1,7 +1,6 @@
 import { computed } from 'vue'
 import store from '../store/index'
 import { isVideoId } from '../../sharedUtils'
-import { openButtonMenu } from './buttonMenu'
 import { getExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { showToast } from './utils'
@@ -17,11 +16,16 @@ import { showToast } from './utils'
 /** The browser and Apple TV versions have no tabs to open a received video in. */
 const PLATFORMS_WITHOUT_TABS = new Set(['web', 'tvos'])
 
+/** The devices that can open a video that they receive. */
+export function getReceivingDevices() {
+  return store.getters.getSyncServerDevices.filter(device => !PLATFORMS_WITHOUT_TABS.has(device.platform))
+}
+
 /**
  * The video a tab's route plays, or null on other pages.
  * @param {string | undefined} fullPath
  */
-function getRouteVideo(fullPath) {
+export function getRouteVideo(fullPath) {
   const url = URL.parse(fullPath ?? '', 'https://app.invalid')
   if (!url) return null
   const watchId = url.pathname.match(/^\/watch\/([^/]+)$/)?.[1]
@@ -64,12 +68,13 @@ async function getPosition({ videoId, tabId, timestamp }) {
  */
 export function getDeviceMenuItem(videos, t) {
   if (!store.getters.getSyncServerEnabled || !store.getters.getSyncServerLiveSupported) return null
-  const devices = store.getters.getSyncServerDevices.filter(device => !PLATFORMS_WITHOUT_TABS.has(device.platform))
+  const devices = getReceivingDevices()
   return {
     label: t('Settings.Sync Settings.Open On Device'),
     icon: ['fas', 'devices'],
     enabled: devices.length > 0,
     submenu: devices.map(device => ({
+      id: device.id,
       label: device.name,
       icon: getSyncServerDeviceIcon(device.platform),
       enabled: true,
@@ -101,7 +106,7 @@ export function getDeviceMenuItem(videos, t) {
 }
 
 /**
- * The toolbar action of a video's page that lists the devices to send it to.
+ * The entry of a video page's More menu whose submenu lists the devices to send it to.
  * @param {() => DeviceVideo | null} getVideo
  * @param {(key: string) => string} t
  * @returns {import('vue').ComputedRef<import('../components/WatchVideoToolbar/WatchVideoToolbar.vue').ToolbarAction>}
@@ -113,13 +118,11 @@ export function useDeviceToolbarAction(getVideo, t) {
     const timestamp = store.getters.getTabById(video?.tabId)?.route.query?.timestamp
     return video && getDeviceMenuItem([{ ...video, timestamp }], t)
   })
-  const devices = computed(() => menuItem.value?.submenu ?? [])
   return computed(() => ({
-    visible: devices.value.length > 0,
+    visible: menuItem.value?.enabled ?? false,
     label: t('Settings.Sync Settings.Open On Device'),
     icon: ['fas', 'devices'],
     menuOnly: true,
-    opensOverlay: true,
-    run: trigger => openButtonMenu(trigger, devices, t('Settings.Sync Settings.Open On Device')),
+    submenu: menuItem.value?.submenu ?? [],
   }))
 }

@@ -81,7 +81,7 @@ import { createSyncScheduler } from '../../helpers/sync-server-scheduler'
 import { catchUpSyncServerSnapshot, isSettingSyncEnabled, readSavedSettingEditTimes, whenSyncServerSnapshotLoaded } from './settings'
 import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../helpers/subscription-seen-videos'
 import { syncRssFeedSeenItems } from '../../helpers/rssFeedSeenItems'
-import { containsWatchStatsDevice, mergeWatchStats, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
+import { containsWatchStatsDevice, mergeWatchStats, ownWatchStatsDays, replaceWatchStatsDevice, persistUploadedWatchStatsReset, savedWatchStatsReset, syncWatchStats, watchStatsDeviceDays } from '../../helpers/sync-watch-stats'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
 import { DBCommentPinsHandlers, DBSearchHistoryHandlers, DBSettingHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
 import { syncLiveReminders } from '../../helpers/sync-live-reminders'
@@ -2470,14 +2470,16 @@ const actions = {
           )
           const devices = remote.data ?? []
           const records = await DBWatchStatsHandlers.find()
+          // Compared with everything saved, also imported time that only the result includes
           const days = Object.fromEntries(records.map(record => [record.date, record.seconds]))
+          const ownDays = ownWatchStatsDays(records, devices, settings.syncServerDeviceId, savedReset)
           const current = devices.find(device => containsWatchStatsDevice(device, settings.syncServerDeviceId))
           const previous = devices.find(device => device.deviceId === source.deviceId)
           assertCurrentAccount(client)
           if (!areJsonValuesEqual(previous, source) || !areJsonValuesEqual(days, localDays) ||
               !areJsonValuesEqual(current?.replacedDevices ?? [], replacedDevices) ||
               !areJsonValuesEqual(savedWatchStatsReset(rootState.settings, dataScope), localReset) ||
-              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, days, localReset) : days, currentDays)) {
+              !areJsonValuesEqual(current ? watchStatsDeviceDays(current, settings.syncServerDeviceId, ownDays, localReset) : ownDays, currentDays)) {
             commit('setSyncedWatchStats', devices)
             throw new Error(i18n.global.t('Stats.Replacement changed'))
           }
@@ -3348,10 +3350,12 @@ const actions = {
     getScheduler(context).resumeHidden()
   },
 
+  /** @returns {Promise<boolean>} whether it was saved */
   async setSyncServerAutoSync({ dispatch }, enabled) {
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerAutoSync', enabled, { root: true })
-    await dispatch(enabled ? 'startSyncServerAutoSync' : 'stopSyncServerAutoSync')
+    const saved = await dispatch('updateSyncServerAutoSync', enabled, { root: true })
+    if (saved !== false) await dispatch(enabled ? 'startSyncServerAutoSync' : 'stopSyncServerAutoSync')
+    return saved
   },
 
   async applySyncServerEnabled({ commit, dispatch, rootState }, enabled) {
@@ -3374,6 +3378,7 @@ const actions = {
     }
   },
 
+  /** @returns {Promise<boolean>} whether it was saved */
   async setSyncServerEnabled({ commit, dispatch }, enabled) {
     // Turning sync off and on quickly must save the last choice. The disable
     // cleanup saves its value later than a following enable would.
@@ -3382,13 +3387,14 @@ const actions = {
         commit('setSyncServerEnabled', false, { root: true })
         await dispatch('applySyncServerEnabled', false)
       }
-      await dispatch('updateSyncServerEnabled', enabled, { root: true })
+      return dispatch('updateSyncServerEnabled', enabled, { root: true })
     })
     syncServerEnabledChange = change.catch(() => {})
-    await change
-    if (enabled) {
+    const saved = await change
+    if (enabled && saved !== false) {
       await dispatch('applySyncServerEnabled', true)
     }
+    return saved
   },
 }
 

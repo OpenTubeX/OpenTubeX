@@ -78,7 +78,7 @@
   max-inline-size: 100%;
   background-color: var(--card-bg-color);
   backdrop-filter: var(--card-bg-blur, none);
-  border: 1px solid var(--primary-border-color);
+  border: 1px solid var(--border-color);
   border-radius: var(--shape-corner-medium);
   padding-block: 8px;
   padding-inline: 12px;
@@ -324,6 +324,7 @@
 
 /* Rows form one segmented list: large outer corners, tight inner ones. */
 .playlistItem {
+  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
   --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
   --icon-button-hover-text-color: var(--primary-text-color);
 
@@ -395,12 +396,21 @@
   padding-block-end: calc(16px * var(--ui-density));
 }
 
+/* Hides the rows it passes over. */
+.playlistItem.reorderDragged {
+  background-color: var(--reorder-row-color);
+}
+
 /* The current video is the only row with the play icon in its index area. */
 .playlistItem:has(> .videoIndexArea .videoIndexIcon) {
+  --reorder-row-color: color-mix(in srgb, var(--primary-color) 24%, var(--card-bg-color));
+}
+
+.playlistItem:not(.reorderDragged):has(> .videoIndexArea .videoIndexIcon) {
   background-color: color-mix(in srgb, var(--primary-color) 24%, transparent);
 }
 
-.playlistItem:has(> .videoIndexArea .videoIndexIcon):hover {
+.playlistItem:not(.reorderDragged):has(> .videoIndexArea .videoIndexIcon):hover {
   background-color: color-mix(in srgb, var(--primary-color) 32%, transparent);
 }
 

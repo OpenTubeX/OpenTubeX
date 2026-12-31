@@ -11,6 +11,20 @@
   gap: 8px;
 }
 
+/* Rows that never mounted estimate a default row; released rows keep their
+   measured height. Without it, the end of the list would show and load more. */
+.recommendationItem.windowedListShell {
+  block-size: 104px;
+}
+
+.recommendationsMore {
+  grid-column: 1 / -1;
+}
+
+.recommendationsLoadMore {
+  margin-inline: auto;
+}
+
 .VideoRecommendationsTopBar {
   display: flex;
   align-items: center;

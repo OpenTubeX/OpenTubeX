@@ -1,7 +1,7 @@
 /* The leading icon of a settings, data or storage row */
 .settingsIconTile {
   align-items: center;
-  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-tint) 18%, transparent));
   block-size: 40px;
   border-radius: var(--shape-corner-medium);
   color: var(--primary-text-color);

@@ -39,14 +39,6 @@ function update(element, callback) {
   callbacks.set(element, callback)
 }
 
-/** Calls the function bound to the element now, as if it had become visible. */
-export function revealFirstVisible(element) {
-  const callback = element && callbacks.get(element)
-  if (!callback) return
-  stop(element)
-  callback()
-}
-
 /**
  * Calls the function once the element first intersects the viewport.
  * @param {Element} element

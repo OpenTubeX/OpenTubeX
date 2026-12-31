@@ -222,6 +222,11 @@ export function getUploadTarget(feedType, id, live = false) {
     if (feedType === 'comment-like') return rest.length === 1 ? getCommentNotificationTarget(feedType, videoId, commentId, rest[0]) : null
     return rest.length === 0 ? getCommentNotificationTarget(feedType, videoId, commentId) : null
   }
+  // and finished downloads, whose ID is the download's, followed by `/videoId` when the player can play it
+  if (feedType === 'download-completed' || feedType === 'download-failed') {
+    const match = /^(\d+)(?:\/([\w-]+))?$/.exec(typeof id === 'string' ? id : '')
+    return match && getDownloadTarget(feedType === 'download-completed' ? 'completed' : 'failed', match[2], Number(match[1]))
+  }
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null
   if (feedType === 'posts') return { kind: 'post', path: `/post/${id}` }
   if (feedType === 'shorts') return { kind: 'short', path: `/watch/${id}`, query: { short: 'true' } }
@@ -287,6 +292,31 @@ export function getLocalNotificationTarget(extra) {
 export function getNotificationOpenFeedItem(url) {
   if (!/^opentubex(?:-nightly)?:\/\/notification\?/.test(url)) return null
   return getFeedItemNotificationTarget(new URL(url).searchParams.get('feedItem'))
+}
+
+/** @typedef {'playlist' | 'queue' | 'watched'} NotificationAction the `ShareAction` a button of a system notification runs */
+
+/**
+ * What the buttons of a system notification do, which only those about videos
+ * and RSS feed items have, and the address they act on. Mirrored by
+ * UploadNotifications.java.
+ * @param {NotificationHistoryTarget | null} target
+ * @returns {{ actions: NotificationAction[], text: string }}
+ */
+export function getNotificationActions(target) {
+  if (target?.kind === 'feed-item') {
+    const query = new URLSearchParams({ feedItem: target.query?.url ?? '' })
+    return { actions: ['playlist', 'queue', 'watched'], text: `opentubex://notification?${query}` }
+  }
+  const videoId = target && ['video', 'short', 'live'].includes(target.kind) && target.path.startsWith('/watch/')
+    ? target.path.slice('/watch/'.length)
+    : null
+  if (!videoId) return { actions: [], text: '' }
+  return {
+    // A stream counts as watched only once it ended.
+    actions: target?.kind === 'live' ? ['playlist', 'queue'] : ['playlist', 'queue', 'watched'],
+    text: `https://www.youtube.com/watch?v=${videoId}`
+  }
 }
 
 /**

@@ -92,6 +92,31 @@ test('plays the picked track, else the channel language, else what the video wou
   assert.deepEqual(getDefaultAudioVariants(unmarked, { channelLanguage: 'de' }), [unmarked[1]])
 })
 
+test('plays the Stable Volume version of the track that would play, unless the user picked one', () => {
+  const original = { language: 'en-US', label: 'English original', audioRoles: ['main'] }
+  const stableVolume = { language: 'en-US', label: 'English original (Stable Volume)', audioRoles: ['main', 'enhanced-audio-intelligibility'] }
+  const voiceBoost = { language: 'en-US', label: 'English original (Voice Boost)', audioRoles: ['voice-boost'] }
+  const germanDub = { language: 'de-DE', label: 'German', audioRoles: ['dubbed-auto'] }
+  const variants = [voiceBoost, original, stableVolume, germanDub]
+  const choose = choice => getDefaultAudioVariants(variants, { stableVolume: true, ...choice })
+
+  assert.deepEqual(choose(), [stableVolume])
+  assert.deepEqual(choose({ channelLanguage: 'original' }), [stableVolume])
+  assert.deepEqual(choose({ channelLanguage: 'de' }), [germanDub], 'The dub has no such version')
+  assert.deepEqual(choose({ dubLanguages: ['de'] }), [germanDub])
+  assert.deepEqual(choose({ picked: { label: 'English original', language: 'original' } }), [original])
+
+  // DASH gives the original's Voice Boost version its role too
+  const boosted = { ...voiceBoost, audioRoles: ['main', 'enhanced-audio-intelligibility'] }
+  assert.deepEqual(getDefaultAudioVariants([boosted, original], { stableVolume: true }), [original])
+  assert.deepEqual(getDefaultAudioVariants([boosted, stableVolume, original]), [original])
+
+  const single = [{ language: 'und', label: 'Original', audioRoles: ['main'] }, { language: 'und', label: 'Stable Volume', audioRoles: ['drc'] }]
+  assert.deepEqual(getDefaultAudioVariants(single, { stableVolume: true }), [single[1]])
+  const unlabeled = [{ language: 'und', label: null, audioRoles: [] }]
+  assert.deepEqual(getDefaultAudioVariants(unlabeled, { stableVolume: true }), unlabeled)
+})
+
 test('saves the original audio or a language only for videos with several languages', () => {
   const original = { language: 'en-US', audioRoles: ['main'] }
   const stableVolume = { language: 'en-US', audioRoles: ['drc'] }

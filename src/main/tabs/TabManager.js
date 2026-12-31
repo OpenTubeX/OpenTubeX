@@ -43,18 +43,22 @@ import {
   formatDefaultTabTitle,
   formatWindowTitle,
   getRouteFromUrl,
+  getSyncedTabUrl,
+  isDeviceTab,
   isLiveAutoplayTab,
   normalizeRoute,
   normalizeRoutePath,
   resolveTabTitle,
   sanitizeNavigationHistory,
-  stripOneTimeTimestampFromUrl
+  stripOneTimeTimestampFromUrl,
+  toSyncedSession
 } from './tabRoutes.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
 import { releaseForegroundLock } from '../backgroundExternalLink.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { findLastActiveTabId } from '../../lastActiveTab.js'
 
 /** @type {Map<number, TabManager>} windowId -> TabManager */
 const tabManagers = new Map()
@@ -2613,7 +2617,7 @@ export class TabManager {
   _updateSessionTimestamp(preserveUpdatedAt = false) {
     const changedAt = this._sessionChangedAt
     this._sessionChangedAt = null
-    const content = JSON.stringify(this._buildSyncSession())
+    const content = JSON.stringify(toSyncedSession(this._buildSyncSession()))
     if (content !== this._lastSyncSessionContent) {
       if (!preserveUpdatedAt) this.sessionUpdatedAt = changedAt ?? Date.now()
       this._lastSyncSessionContent = content
@@ -2673,7 +2677,7 @@ export class TabManager {
 
   getSessionData() {
     this._resolveSessionTimestamp()
-    const { tabs, groups, activeTabId } = this._buildSyncSession()
+    const { tabs, groups, activeTabId, syncedActiveTabId } = this._buildSyncSession()
     const liveTabs = new Map(this._tabsWithHidden().map(tab => [tab.id, tab]))
     return {
       tabs: tabs.map(tabData => {
@@ -2696,6 +2700,7 @@ export class TabManager {
       }),
       groups,
       activeTabId,
+      ...(syncedActiveTabId !== undefined && { syncedActiveTabId }),
       bounds: this._getCurrentBounds(),
       updatedAt: this.sessionUpdatedAt
     }
@@ -2707,7 +2712,7 @@ export class TabManager {
    */
   getSyncSession() {
     this._resolveSessionTimestamp()
-    return { ...this._buildSyncSession(), updatedAt: this.sessionUpdatedAt }
+    return toSyncedSession({ ...this._buildSyncSession(), updatedAt: this.sessionUpdatedAt })
   }
 
   /** What the synced and the saved session share. */
@@ -2742,15 +2747,19 @@ export class TabManager {
           historyIndex: tab.navigationHistoryIndex
         })
       }))
-    const activeTabId = tabs.some(tab => tab.id === this.activeTabId)
-      ? this.activeTabId
-      : tabs[0]?.id ?? null
+    const recentTabIds = [this.activeTabId, ...this.activationHistory]
+    const activeTabId = findLastActiveTabId(recentTabIds, tabs)
+    const activeTab = tabs.find(tab => tab.id === activeTabId)
 
     return {
       sessionId: this.sessionId,
       tabs,
       groups: Array.from(this.tabGroups.values(), group => ({ ...group })),
-      activeTabId
+      activeTabId,
+      // Other devices keep the selection from before a tab that they don't get
+      ...(activeTab && getSyncedTabUrl(activeTab.url) === null && {
+        syncedActiveTabId: findLastActiveTabId(recentTabIds, tabs.filter(tab => getSyncedTabUrl(tab.url) !== null))
+      })
     }
   }
 
@@ -2813,7 +2822,10 @@ export class TabManager {
       const removedTabs = new Set(previousTabs.values())
       /** Tabs that the user opened, or opened a page in, since the sync read them */
       const changedTabs = new Set(Array.from(previousTabs.values())
-        .filter(tab => readTabs !== undefined && readTabs.get(tab.id) !== stripOneTimeTimestampFromUrl(tab.url)))
+        .filter(tab => {
+          const url = getSyncedTabUrl(tab.url)
+          return url === null || (readTabs !== undefined && readTabs.get(tab.id) !== url)
+        }))
 
       for (const tabData of sessionData.tabs) {
         const syncedId = typeof tabData.id === 'string' && tabData.id.length > 0
@@ -2824,7 +2836,7 @@ export class TabManager {
         if (tab) {
           removedTabs.delete(tab)
           const nextUrl = stripOneTimeTimestampFromUrl(tabData.url)
-          if (tab.url !== nextUrl && !changedTabs.has(tab)) {
+          if (getSyncedTabUrl(tab.url) !== nextUrl && !changedTabs.has(tab)) {
             const previewFileName = tab.previewFileName
             const avatarFileName = tab.avatarFileName
             tab.url = nextUrl
@@ -2891,7 +2903,7 @@ export class TabManager {
       // while the sync ran aren't synced, so the remote session cannot close them.
       // Ones already closing still close.
       const localTabs = [...removedTabs].filter(tab => !this._deferredCloseTabIds.has(tab.id) && (
-        tab.isIncognito || isLiveAutoplayTab(tab) || (changedTabs.has(tab) && !syncedTabIds?.has(tab.id))
+        isDeviceTab(tab) || (changedTabs.has(tab) && !syncedTabIds?.has(tab.id))
       ))
       if (localTabs.length > 0) {
         const keptTabIds = new Set([...syncedTabs.keys(), ...localTabs.map(tab => tab.id)])
@@ -2926,7 +2938,7 @@ export class TabManager {
       this.sessionId = sessionData.sessionId
       // Tabs changed here are newer than the synced session
       const keepsChanges = Array.from(changedTabs)
-        .some(tab => this.tabs.has(tab.id) && !tab.isIncognito && !isLiveAutoplayTab(tab))
+        .some(tab => this.tabs.has(tab.id) && !isDeviceTab(tab))
       this.sessionUpdatedAt = Number.isFinite(sessionData.updatedAt) && !keepsChanges
         ? sessionData.updatedAt
         : Date.now()
@@ -2938,6 +2950,10 @@ export class TabManager {
         : this.tabs.has(sessionData.activeTabId)
           ? sessionData.activeTabId
           : this.tabs.keys().next().value
+      // The synced selection is what this device sends on once a tab that stays here is active
+      if (this.tabs.has(sessionData.activeTabId)) {
+        this.activationHistory = [sessionData.activeTabId, ...this.activationHistory.filter(id => id !== sessionData.activeTabId)]
+      }
       if (nextActiveTabId !== this.activeTabId || this.tabs.get(nextActiveTabId)?.loadState === 'unloaded') {
         this.activateTab(nextActiveTabId)
       } else {
@@ -2959,7 +2975,7 @@ export class TabManager {
    */
   removeTabsMovedBySync(tabIds) {
     const moved = Array.from(this.tabs.values())
-      .filter(tab => tabIds.has(tab.id))
+      .filter(tab => tabIds.has(tab.id) && !isDeviceTab(tab))
       // The active tab last, so only a tab that stays takes its place
       .sort((a, b) => Number(a.id === this.activeTabId) - Number(b.id === this.activeTabId))
     if (moved.length === 0) return
@@ -2999,7 +3015,7 @@ export class TabManager {
   }
 
   /**
-   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
+   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, avatarSourceUrl?: string, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string, syncedActiveTabId?: string | null }} sessionData
    * @param {{ loadInactiveTabs?: boolean, restoreTabLoadState?: boolean, loadLandingPage?: boolean }} [options]
    * @returns {Promise<boolean>}
    */
@@ -3120,6 +3136,9 @@ export class TabManager {
           if (firstTabId) {
             this.activateTab(firstTabId)
           }
+        }
+        if (this.tabs.has(sessionData.syncedActiveTabId) && !this.activationHistory.includes(sessionData.syncedActiveTabId)) {
+          this.activationHistory.push(sessionData.syncedActiveTabId)
         }
       })
       // Without tabs, the window shows only the tab it showed, as on mobile.

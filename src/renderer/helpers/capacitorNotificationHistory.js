@@ -18,6 +18,8 @@ import { readStoredJson } from './deviceStorage.js'
 const STORAGE_KEY = 'opentubex-notification-history'
 const DISMISSALS_STORAGE_KEY = 'opentubex-notification-dismissals'
 const listeners = new Set()
+/** Finds the entry about a target. Unlike the keys that sync shares, it also tells the news about this device apart. */
+const getTargetKey = ({ kind, path, query }) => getNotificationKey({ kind, path, query }) ?? JSON.stringify([kind, path, query?.downloadId])
 const dismissalListeners = new Set()
 
 function read() {
@@ -110,12 +112,12 @@ export const capacitorNotificationHistory = {
    * @param {import('../../notificationHistory').NotificationHistoryTarget[]} targets
    */
   markTargetsRead(targets) {
-    const keys = new Set(targets.map(getNotificationKey))
+    const keys = new Set(targets.map(getTargetKey))
     const entries = read()
-    const newlyRead = entries.filter(entry => !entry.read && keys.has(getNotificationKey(entry)))
+    const newlyRead = entries.filter(entry => !entry.read && keys.has(getTargetKey(entry)))
     // Targets without an entry, like reminders shown only by the system, still reach other devices.
-    const listed = new Set(entries.map(getNotificationKey))
-    const unlisted = targets.filter(target => !listed.has(getNotificationKey(target)))
+    const listed = new Set(entries.map(getTargetKey))
+    const unlisted = targets.filter(target => !listed.has(getTargetKey(target)))
     if (newlyRead.length === 0 && unlisted.length === 0) return
     const ids = new Set(newlyRead.map(entry => entry.id))
     const dismissals = readDismissals()

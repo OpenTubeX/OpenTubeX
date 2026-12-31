@@ -592,6 +592,49 @@ test('extracts plain-text chapters', async () => {
     page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
   }, 'disabled')
   assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), ['Intro & setup', 'Main topic'])
+
+  // Avoiding translations reads the original description, which keeps the formatting markers
+  const formatted = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '**0:00** Intro\n*0:10:* 2 * 3 * 4\n__0:20__ - **Bold title**\n_0:30 snake_case and *stars*_\n0:40 Plain *\n**_0:50_** https://example.com/_user_/video\n**1:00**-**1:10** - Range\n1:10:__Title__' },
+    page: [{}],
+  }, 'watch_only')
+  assert.deepEqual(formatted.videoChapters.map(({ startSeconds, title }) => [startSeconds, title]), [
+    [0, 'Intro'], [10, '2 * 3 * 4'], [20, 'Bold title'], [30, 'snake_case and *stars*'], [40, 'Plain *'],
+    [50, 'https://example.com/_user_/video'], [60, 'Range'], [70, 'Title']
+  ])
+})
+
+test('keeps chapters without an original in the description when avoiding translations', async () => {
+  const load = (markerKey, description) => {
+    const value = { chapters: [{ title: { text: 'From YouTube' }, time_range_start_millis: 0, thumbnail: [] }] }
+    const playerBar = { markers_map: [{ marker_key: markerKey, value }] }
+    return loadMetadata({
+      playability_status: { status: 'OK' },
+      basic_info: { short_description: description },
+      page: [{}],
+      player_overlays: { decorated_player_bar: { player_bar: playerBar } },
+    }, 'watch_only')
+  }
+
+  const automatic = await load('AUTO_CHAPTERS', 'No timestamps')
+  assert.deepEqual(automatic.videoChapters.map(chapter => chapter.title), ['From YouTube'])
+  assert.equal(automatic.videoChaptersKind, 'autoChapters')
+
+  const translated = await load('DESCRIPTION_CHAPTERS', '0:00 Original')
+  assert.deepEqual(translated.videoChapters.map(chapter => chapter.title), ['Original'])
+
+  // YouTube can send a loading placeholder instead of the panel's list
+  const loadingPanel = {
+    panel_identifier: 'engagement-panel-macro-markers-auto-chapters',
+    content: new YTNodes.ContentLoading({}),
+  }
+  const loading = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '0:00 Original' },
+    page: [{}, { engagement_panels: [loadingPanel] }],
+  }, 'watch_only')
+  assert.deepEqual(loading.videoChapters.map(chapter => chapter.title), ['Original'])
 })
 
 test('parses links that YouTube shows as an icon and a label', () => {

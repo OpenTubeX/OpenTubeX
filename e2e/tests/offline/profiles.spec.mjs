@@ -978,14 +978,15 @@ test.describe('profile manager', () => {
   })
 
   test.describe('shorthand theme color profiles', () => {
-    test.use({ seed: { settings: { baseTheme: 'hotPink' } } })
+    // Its primary color is the shorthand #fc6.
+    test.use({ seed: { settings: { baseTheme: 'ayuMirage' } } })
 
     test('preserves the theme color when cancelling picker changes', async ({ app, page }) => {
       await openProfileEditor(page, 'All Channels')
       await page.locator('.themeColorOption').click()
 
       const preview = page.locator('.profilePreviewIcon')
-      await expect(preview).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+      await expect(preview).toHaveCSS('background-color', 'rgb(255, 204, 102)')
 
       await page.locator('.profileColorPicker .colorFieldTrigger').click()
       const colorPicker = page.locator('.colorPickerPopover')

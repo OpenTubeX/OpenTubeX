@@ -57,6 +57,17 @@
   pointer-events: none;
 }
 
+/* A locked seek bar still takes its touches, as a swipe meant for something
+   else would skip the video or move the page instead. */
+.mobileMiniBarSeekLocked::after {
+  position: absolute;
+  inset: -8px 0 auto;
+  block-size: 16px;
+  touch-action: none;
+  pointer-events: auto;
+  content: '';
+}
+
 .mobileMiniBarSeek::-webkit-slider-runnable-track {
   block-size: 6px;
   background: transparent;

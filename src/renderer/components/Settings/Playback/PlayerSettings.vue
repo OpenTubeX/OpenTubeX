@@ -99,6 +99,7 @@
             :description="t('Tooltips.Player Settings.Continue Playback When Screen Is Locked')"
             :icon="['fas', 'lock']"
           />
+          <BatteryExemptionRow v-if="!IS_IOS && !store.getters.getTelevisionDevice" />
           <FtSettingSwitchRow
             v-if="continuePlaybackWhenScreenIsLocked"
             setting="switchToAudioInBackground"
@@ -175,6 +176,12 @@
           :title="t('Settings.Player Settings.Normalize Loudness')"
           :tooltip="t('Tooltips.Player Settings.Normalize Loudness')"
           :icon="['fas', 'bars-progress']"
+        />
+        <FtSettingSwitchRow
+          setting="preferStableVolume"
+          :title="t('Settings.Player Settings.Prefer Stable Volume')"
+          :tooltip="t('Tooltips.Player Settings.Prefer Stable Volume')"
+          :icon="['fas', 'sliders']"
         />
         <FtSettingSwitchRow
           setting="pauseWhenMuted"
@@ -309,6 +316,19 @@
           :max-value="maxVideoPlaybackRate"
           :step="PLAYBACK_RATE_SLIDER_STEP"
           value-extension="x"
+        />
+        <FtSettingSwitchRow
+          setting="rememberPlaybackSpeed"
+          :title="t('Settings.Player Settings.Remember Playback Speed')"
+          :description="savesChannelSpeeds
+            ? t('Settings.Turn Off Elsewhere', {
+              setting: t('Settings.Channel Settings.Auto Save Playback Speed'),
+              location: t('Settings.Channel Settings.Channel Settings')
+            })
+            : t('Settings.Player Settings.Remember Playback Speed Description')"
+          :tooltip="t('Tooltips.Player Settings.Remember Playback Speed')"
+          :icon="['fas', 'clock-rotate-left']"
+          :disabled="savesChannelSpeeds"
         />
         <FtSettingSliderRow
           setting="maxVideoPlaybackRate"
@@ -698,7 +718,7 @@
         <FtSettingSwitchRow
           setting="videoPlaybackRateMouseScroll"
           :title="t('Settings.Player Settings.Scroll Playback Rate Over Video Player')"
-          :tooltip="t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player', { modifier: getLocalizedShortcut('ctrl') })"
+          :tooltip="scrollPlaybackRateTooltip"
           :icon="['fas', 'gauge']"
         />
         <FtSettingSwitchRow
@@ -990,6 +1010,7 @@
 <script setup>
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import { displayAndroidPath } from '../../../helpers/androidStorage'
+import { savesChannelPreferenceAutomatically } from '../../../helpers/channel-preferences'
 import { folders } from '../../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, ref, useTemplateRef, watch } from 'vue'
@@ -1002,6 +1023,7 @@ import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import BatteryExemptionRow from './BatteryExemptionRow.vue'
 import DataSaverSettings from './DataSaverSettings.vue'
 import PlayerInterfaceSettings from './PlayerInterfaceSettings.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
@@ -1030,6 +1052,7 @@ import {
 import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../helpers/player/quickPlaybackRateLabel'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
+import { remembersPlaybackSpeed } from '../../../helpers/player/rememberedPlaybackSpeed'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
@@ -1070,6 +1093,14 @@ const videoVolumeMouseScroll = computed(() => !usesMobilePlayer && store.getters
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberVolume = computed(() => store.getters.getRememberVolume)
+
+const savesChannelSpeeds = computed(() => savesChannelPreferenceAutomatically(store, 'playbackSpeed'))
+
+const scrollPlaybackRateTooltip = computed(() => {
+  const tooltip = t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player', { modifier: getLocalizedShortcut('ctrl') })
+  if (!remembersPlaybackSpeed(store)) return tooltip
+  return `${tooltip} ${t('Tooltips.Player Settings.Scroll Playback Rate While Remembering Speed', { setting: t('Settings.Player Settings.Remember Playback Speed') })}`
+})
 
 // The mobile player always shows its center buttons.
 const centerButtonsHidden = computed(() => !usesMobilePlayer && !store.getters.getDisplayVideoPlayButton)
@@ -1147,7 +1178,7 @@ const fullscreenViewingModesSupported = process.env.IS_ELECTRON || process.env.I
 const viewingModes = computed(() => [
   { value: 'default', name: t('Settings.General Settings.Thumbnail Preference.Default'), icon: ['fas', 'circle-play'] },
   { value: 'theatre', name: t('Settings.Player Settings.Default Viewing Mode.Theater'), icon: ['fas', 'theatre-mode'] },
-  ...process.env.IS_CAPACITOR
+  ...usesMobilePlayer
     ? []
     : [
         { value: 'fullwindow', name: t('Video.Player.Full Window'), icon: ['fas', 'full-window'] },

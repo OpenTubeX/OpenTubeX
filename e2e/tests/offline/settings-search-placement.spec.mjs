@@ -166,6 +166,7 @@ test.describe('settings search placement', () => {
           showSkipSilenceButton: true,
           sponsorBlockEnableSubmission: true,
           trackRemovedVideos: true,
+          useAiSlopList: true,
           useQuickPlaybackSpeedBar: true,
           useReturnYouTubeDislikes: true,
           useSponsorBlock: true,

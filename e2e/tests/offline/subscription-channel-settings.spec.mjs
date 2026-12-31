@@ -405,6 +405,56 @@ test('reports subscription setting write failures from the settings manager', as
   await expect(shorts).toHaveAttribute('aria-checked', 'false')
 })
 
+test.describe('with followed channels on other platforms', () => {
+  const followedChannels = [
+    { platform: 'twitch', id: '1001', name: 'Alpha Streamer', url: 'https://www.twitch.tv/alphastreamer', notifications: [] },
+    { platform: 'kick', id: 'bravo', name: 'Bravo Streamer', url: 'https://kick.com/bravo' },
+    { platform: 'odysee', id: '@charlie:1', name: 'Charlie Channel', url: 'https://odysee.com/@charlie:1' }
+  ]
+  test.use({ seed: { settings: { ...baseSettings, twitchLiveNotifications: false, followedChannels }, profiles } })
+
+  test('changes the settings of channels on every platform, one at a time and together', async ({ app, page }) => {
+    const settings = await goToSettingsSection(page, 'channel')
+    await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
+    const chips = (container, name) => container.getByRole('group', { name: 'Notify about new uploads' }).getByRole('checkbox', { name, exact: true })
+    const twitch = page.locator('.channelSettings', { hasText: 'Alpha Streamer' })
+    const kick = page.locator('.channelSettings', { hasText: 'Bravo Streamer' })
+    await expect(chips(twitch, 'Live')).toHaveAttribute('aria-checked', 'false')
+    await expect(chips(kick, 'Live')).toHaveAttribute('aria-checked', 'true')
+    await expect(chips(kick, 'Clips')).toHaveCount(0)
+    // The app doesn't check Odysee for live streams
+    const odysee = page.locator('.channelSettings', { hasText: 'Charlie Channel' })
+    await expect(chips(odysee, 'Live')).toHaveCount(0)
+    await chips(odysee, 'Videos').click()
+    await expect(chips(odysee, 'Videos')).toHaveAttribute('aria-checked', 'true')
+    const limit = container => container.getByRole('group', { name: 'Videos per day' })
+    await expect(limit(odysee).getByRole('button', { name: 'Use global setting' })).toHaveAttribute('aria-pressed', 'true')
+    await limit(odysee).getByRole('button', { name: 'More videos per day' }).click()
+    await expect(limit(odysee).getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await chips(twitch, 'Clips').click()
+    await expect(chips(twitch, 'Clips')).toHaveAttribute('aria-checked', 'true')
+
+    for (const card of [twitch, kick, page.locator('.channelSettings', { hasText: 'Alpha Channel' })]) {
+      await card.locator('.channelSelectionOption label').click()
+    }
+    const bulk = page.locator('.bulkFeedTypeSettings')
+    const platforms = bulk.getByRole('group', { name: 'Twitch Kick', exact: true })
+    await expect(chips(platforms, 'Live')).toHaveAttribute('aria-checked', 'mixed')
+    await chips(platforms, 'Live').click()
+    await chips(platforms, 'Videos').click()
+    await expect(chips(platforms, 'Videos')).toHaveAttribute('aria-checked', 'true')
+    await limit(platforms).getByRole('button', { name: '1', exact: true }).click()
+    await chips(bulk.getByRole('group', { name: 'YouTube', exact: true }), 'Videos').click()
+
+    // Each part only changes the channels it names
+    await expect.poll(() => {
+      const saved = readDatastore(app.userDataDir, 'settings').find(({ _id }) => _id === 'followedChannels').value
+      const root = readDatastore(app.userDataDir, 'profiles').find(({ _id }) => _id === 'allChannels')
+      return [...saved.map(channel => [channel.notifications, channel.dailyVideoLimit]), root.subscriptions.filter(channel => channel.notificationFeedTypes).map(channel => [channel.id, channel.notificationFeedTypes])]
+    }).toEqual([[['live', 'videos', 'clips'], 1], [['live', 'videos'], 1], [['videos'], 2], [[CHANNEL_ID, ['videos']]]])
+  })
+})
+
 test('shows refresh errors again for channels whose errors are hidden', async ({ page }) => {
   const subscriptionSettings = await goToSettingsSection(page, 'channel')
   await subscriptionSettings.getByRole('button', { name: 'Subscription settings', exact: true }).click()

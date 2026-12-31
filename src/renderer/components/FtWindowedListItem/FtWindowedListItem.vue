@@ -4,6 +4,7 @@
     ref="row"
     :class="{ windowedListShell: !visible }"
     :style="visible ? undefined : { boxSizing: 'border-box', blockSize: shellHeight ? `${shellHeight}px` : undefined }"
+    @focusin="revealWindowedNeighbors(row)"
   >
     <slot v-if="visible" />
   </component>
@@ -12,7 +13,8 @@
 <script setup>
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
-import { observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { hasOpenPopup, observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 
 // A row of a long list inside its own scroller, such as the watch queue.
 // Distant rows keep only an empty shell with their measured border box, or
@@ -34,23 +36,30 @@ const shellHeight = ref(0)
 const row = useTemplateRef('row')
 
 let windowItem = null
+let stopNeighborFocus = null
 let mountWhenThawed = false
+function mount() {
+  if (props.frozen) mountWhenThawed = true
+  else visible.value = true
+}
 watch(row, element => {
   windowItem?.dispose()
   windowItem = null
+  stopNeighborFocus?.()
+  stopNeighborFocus = element ? onWindowedNeighborFocus(element, mount) : null
   if (!element) return
   windowItem = observeNestedWindowedListItem(element, {
-    mount: () => {
-      if (props.frozen) mountWhenThawed = true
-      else visible.value = true
-    },
+    mount,
     unmount: height => { shellHeight.value = height; visible.value = false },
     isMounted: () => visible.value,
     isProtected: () => props.keepMounted || props.frozen || element.contains(document.activeElement) ||
-      !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+      isNextToFocus(element) || hasOpenPopup(element),
   })
 }, { flush: 'post' })
-onBeforeUnmount(() => windowItem?.dispose())
+onBeforeUnmount(() => {
+  windowItem?.dispose()
+  stopNeighborFocus?.()
+})
 watch(() => props.keepMounted, keep => { if (keep) visible.value = true })
 watch(() => props.frozen, frozen => {
   if (frozen || !mountWhenThawed) return

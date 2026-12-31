@@ -222,7 +222,7 @@
 }
 
 .videoTagLink {
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
   backdrop-filter: var(--secondary-card-bg-blur, none);
   color: var(--primary-text-color);
   border-radius: var(--shape-corner-small);
@@ -232,7 +232,7 @@
 }
 
 .videoTagLink:hover {
-  background-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+  background-color: var(--tonal-container-hover-color);
 }
 
 .videoTagLink:active {

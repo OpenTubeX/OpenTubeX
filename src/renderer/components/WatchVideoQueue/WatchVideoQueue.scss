@@ -211,6 +211,13 @@
   pointer-events: none;
 }
 
+.queueQuickBookmark {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  font-size: 12px;
+}
+
 .queueThumbnailImage {
   display: block;
   inline-size: 100%;

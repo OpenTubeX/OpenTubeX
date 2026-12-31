@@ -20,6 +20,12 @@
     <string name="media_mark">Markierung hinzufügen</string>
     <string name="notification_channel_downloads_name">Downloads</string>
     <string name="notification_channel_downloads_description">Fortschritt von Video- und Audiodownloads</string>
+    <plurals name="more_downloads">
+        <item quantity="one">%d weiterer Download</item>
+        <item quantity="other">%d weitere Downloads</item>
+    </plurals>
+    <string name="notification_channel_finished_downloads_name">Abgeschlossene Downloads</string>
+    <string name="notification_channel_finished_downloads_description">Benachrichtigungen, wenn ein Download abgeschlossen wurde oder fehlgeschlagen ist</string>
     <string name="notification_channel_new_uploads_name">Neue Uploads</string>
     <string name="notification_channel_new_uploads_description">Benachrichtigungen, wenn abonnierte Kanäle neue Inhalte veröffentlichen</string>
     <string name="notification_channel_comment_replies_name">Antworten, Herzen und Likes für Kommentare</string>

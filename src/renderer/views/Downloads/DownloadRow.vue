@@ -430,13 +430,15 @@ import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
-import { observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { hasOpenPopup, observeNestedWindowedListItem } from '../../helpers/windowedList'
 import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
+import { downloadLinkSwipeAction } from '../../helpers/downloadLinkSwipes'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
@@ -522,7 +524,9 @@ function getThumbnailSwipeAction(direction) {
       t, cancel: cancelDownload, remove: () => emit('remove'),
     })
   }
-  if (!canPlay.value) return null
+  const linkAction = downloadLinkSwipeAction(actionId, props.download, t,
+    videos => store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
+  if (linkAction || !canPlay.value) return linkAction
   const videos = downloadQueueVideos(props.download)
   if (['addToQueue', 'playNext'].includes(actionId) && !IS_IOS) {
     return queueSwipeAction(actionId, videos, store.getters.getWatchQueue, {
@@ -582,6 +586,7 @@ function getThumbnailSwipeAction(direction) {
               explicitFields: !watched && fully ? ['watchProgress'] : [],
             })
         if (saved === false) failed.push(listed.videoId)
+        else if (!watched) removeWatchedVideoNotifications([listed.videoId])
       }
       if (failed.length > 0) {
         console.error('The history could not be updated for', failed)
@@ -597,6 +602,9 @@ const {
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
+  // Like video cards, long lists only resolve the action once a swipe starts.
+  isEnabled: () => store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
+    store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: () => {},
   suppressClick: () => {},
 })
@@ -623,7 +631,7 @@ if (windowed) {
       // The details prompt and swipes keep their row.
       isProtected: () => showDetails.value || showLog.value || thumbnailSwipe.value != null ||
         element.contains(document.activeElement) || isNextToFocus(element) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+        hasOpenPopup(element),
     })
     stopNeighborFocus = onWindowedNeighborFocus(element, () => { contentShown.value = true })
   }, { flush: 'post' })
@@ -765,8 +773,6 @@ const statusText = computed(() => {
   if (activity !== '') return activity
   switch (props.download.status) {
     case 'queued':
-      if (props.download.waitingFor === 'unmetered') return t('Downloads.Waiting for Unmetered Network')
-      if (props.download.waitingFor === 'charging') return t('Downloads.Waiting for Charging')
       return props.queuePosition > 0
         ? t('Downloads.Queued Position', { position: props.queuePosition })
         : t('Downloads.Queued')

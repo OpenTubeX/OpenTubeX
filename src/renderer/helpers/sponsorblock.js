@@ -1,5 +1,8 @@
+import { toRaw } from 'vue'
+
 import store from '../store/index'
 import packageDetails from '../../../package.json'
+import { isVideoId } from '../../sharedUtils.js'
 import { createSharedRequest } from './api/sharedRequest'
 import { selectSponsorBlockFullVideoLabel } from './player/sponsorBlockFullVideo'
 
@@ -234,7 +237,7 @@ export async function deArrowData(videoId, signal) {
  * requests leave the cache empty so the next lookup retries. Cards showing the
  * same video, for example on overlapping home shelves, share one lookup.
  * @param {string} videoId
- * @param {AbortSignal} signal
+ * @param {AbortSignal} [signal]
  * @returns {Promise<boolean>} whether the cache now has an entry for the video
  */
 export function loadDeArrowBranding(videoId, signal) {
@@ -251,6 +254,44 @@ export function loadDeArrowBranding(videoId, signal) {
     pendingDeArrowBrandings.set(videoId, waitForBranding)
   }
   return waitForBranding(signal).catch(() => false)
+}
+
+/** Whether DeArrow's thumbnails replace YouTube's */
+export function usesDeArrowThumbnails() {
+  return store.getters.getUseDeArrowThumbnails && store.getters.getThumbnailPreference !== 'hidden'
+}
+
+/**
+ * Looks up what DeArrow replaces of a video, as far as the settings use it and
+ * the cache lacks it.
+ * @param {string | undefined} videoId
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<boolean>} false when a request failed
+ */
+export async function loadDeArrowDetails(videoId, signal) {
+  const thumbnails = usesDeArrowThumbnails()
+  // Media from other sites has no DeArrow details
+  if ((!store.getters.getUseDeArrowTitles && !thumbnails) || !isVideoId(videoId)) return true
+  if (!store.getters.getDeArrowCache[videoId] && !await loadDeArrowBranding(videoId, signal)) return false
+  const entry = store.getters.getDeArrowCache[videoId]
+  if (!thumbnails || !entry || entry.thumbnail != null) return true
+  return loadDeArrowThumbnail(toRaw(entry), signal)
+}
+
+/**
+ * @param {string | undefined} videoId
+ * @returns {string | null} null when DeArrow has none, or it isn't looked up yet
+ */
+export function getDeArrowTitle(videoId) {
+  return (store.getters.getUseDeArrowTitles && store.getters.getDeArrowCache[videoId]?.title) || null
+}
+
+/**
+ * @param {string | undefined} videoId
+ * @returns {string | null} null when DeArrow has none, or it isn't looked up yet
+ */
+export function getDeArrowThumbnail(videoId) {
+  return (usesDeArrowThumbnails() && store.getters.getDeArrowCache[videoId]?.thumbnail) || null
 }
 
 /**
@@ -285,24 +326,42 @@ async function storeDeArrowBranding(videoId, signal) {
   return true
 }
 
+/** @type {Map<string, (signal?: AbortSignal) => Promise<boolean>>} */
+const pendingDeArrowThumbnails = new Map()
+
 /**
  * Looks up the thumbnail for a video's DeArrow cache entry and adds it to the
- * cache, also when the card that needs it shows another video by then.
+ * cache, also when the card that needs it shows another video by then. Cards
+ * and the player showing the same video share one lookup.
  * @param {{ videoId: string, thumbnailTimestamp: number | null }} cacheEntry
- * @param {AbortSignal} signal
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<boolean>} whether the server answered, also without a thumbnail
  */
 export function loadDeArrowThumbnail(cacheEntry, signal) {
   const { videoId, thumbnailTimestamp } = cacheEntry
-  createSharedRequest(store.getters.getDeArrowThumbnailGeneratorUrl, async requestSignal => {
-    const thumbnail = await deArrowThumbnail(videoId, thumbnailTimestamp, requestSignal)
-    if (thumbnail) store.commit('addThumbnailToDeArrowCache', { ...cacheEntry, thumbnail })
-  }, () => {})(signal).catch(() => {})
+  let waitForThumbnail = pendingDeArrowThumbnails.get(videoId)
+  if (!waitForThumbnail) {
+    const forget = () => {
+      if (pendingDeArrowThumbnails.get(videoId) === waitForThumbnail) pendingDeArrowThumbnails.delete(videoId)
+    }
+    waitForThumbnail = createSharedRequest(
+      store.getters.getDeArrowThumbnailGeneratorUrl,
+      requestSignal => deArrowThumbnail(videoId, thumbnailTimestamp, requestSignal).then(thumbnail => {
+        if (thumbnail) store.commit('addThumbnailToDeArrowCache', { ...cacheEntry, thumbnail })
+        return thumbnail !== null
+      }).finally(forget),
+      forget
+    )
+    pendingDeArrowThumbnails.set(videoId, waitForThumbnail)
+  }
+  return waitForThumbnail(signal).catch(() => false)
 }
 
 /**
  * @param {string} videoId
  * @param {number | null} timestamp
  * @param {AbortSignal} signal
+ * @returns {Promise<string | null | undefined>} undefined when the video has none, null when the server failed
  */
 async function deArrowThumbnail(videoId, timestamp, signal) {
   let requestUrl = `${store.getters.getDeArrowThumbnailGeneratorUrl}/api/v1/getThumbnail?videoID=` + videoId
@@ -325,7 +384,7 @@ async function deArrowThumbnail(videoId, timestamp, signal) {
     // this usually means that a thumbnail was not generated on the server yet so we'll log the error but otherwise ignore it.
     const json = await response.json()
     console.error(json)
-    return undefined
+    return null
   } catch (error) {
     if (!signal.aborted) console.error('failed to fetch DeArrow data', requestUrl, error)
     throw error

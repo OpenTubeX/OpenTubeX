@@ -157,6 +157,10 @@
                   :seconds-at-speed="getSecondsAtStartingSpeed(item)"
                 />
               </span>
+              <FtQuickBookmarkBadge
+                v-if="!store.getters.getHidePlaylists && store.getters.getQuickBookmarkVideoIds.has(item.videoId)"
+                class="queueQuickBookmark"
+              />
               <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
               <FtEmbeddedProgress
                 v-if="externalProgress(item) > 0"
@@ -224,6 +228,7 @@ import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
@@ -248,7 +253,6 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
   fullscreenOverlay: { type: Boolean, default: false },
   // The video the Watch page shows, which a click on its queued copy doesn't reload
-  currentVideoId: { type: String, default: null },
 })
 const emit = defineEmits(['pause-player', 'close'])
 const { t } = useI18n()
@@ -300,10 +304,10 @@ function externalProgress(item) {
 
 function playQueuedVideo(queueItemId, opensWatchPage = true) {
   emit('pause-player')
-  const videoId = items.value.find(item => item.queueItemId === queueItemId)?.videoId
+  const video = items.value.find(item => item.queueItemId === queueItemId)
   remove(queueItemId)
-  // External players, native download playback and the current video load no Watch page to take it.
-  if (videoId && opensWatchPage && videoId !== props.currentVideoId) store.commit('setPlayedQueueVideoId', videoId)
+  // External players and native download playback have no page to take it.
+  if (video && opensWatchPage) store.commit('setPlayedQueueVideo', video)
 }
 
 const isIncognitoTab = useIncognitoTab()
@@ -366,7 +370,17 @@ function setQueueItemMenuButton(queueItemId, component) {
     queueItemMenuButtons.set(queueItemId, component)
   } else {
     queueItemMenuButtons.delete(queueItemId)
+    if (queueItemId === openMenuQueueItemId.value) closeReleasedQueueItemMenu(queueItemId)
   }
+}
+
+/**
+ * Closes the menu when scrolling releases its row. Renders also clear the
+ * button for a moment, before they set it again.
+ */
+async function closeReleasedQueueItemMenu(queueItemId) {
+  await nextTick()
+  if (queueItemId === openMenuQueueItemId.value && !queueItemMenuButtons.has(queueItemId)) closeQueueItemMenu()
 }
 
 function openQueueItemMenu(queueItemId) {

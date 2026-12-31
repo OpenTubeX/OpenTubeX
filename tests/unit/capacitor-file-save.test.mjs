@@ -211,6 +211,6 @@ test('Android can select files whose extensions it has no MIME types for', async
   // OPML exports from podcast apps such as AntennaPod
   await pick('OPML file', { 'application/xml': ['.xml', '.opml'] })
   // Other imports keep filtering by their file types
-  await pick('Backups', { 'application/json': '.json', 'application/zip': '.zip' })
-  assert.deepEqual(accepts, ['', '', '.json,.zip'])
+  await pick('Backups', { 'text/csv': '.csv', 'application/zip': '.zip' })
+  assert.deepEqual(accepts, ['', '', '.csv,.zip'])
 })

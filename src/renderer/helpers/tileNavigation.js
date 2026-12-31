@@ -1,6 +1,7 @@
 // @ts-check
 import { KeyboardShortcuts } from '../../constants.js'
 import { matchesKeyboardShortcut } from './keyboardShortcuts.js'
+import { getPinnedBarsEdge } from './pinnedBars.js'
 import { isRendered } from './rendered.js'
 
 /**
@@ -261,7 +262,7 @@ export function focusFirstVisibleVideo() {
   if (pageTiles.length === 0) return false
 
   const pageRects = pageTiles.map(tile => tile.getBoundingClientRect())
-  const top = getStickyHeaderBottom(pageTiles[0], (pageRects[0].left + pageRects[0].right) / 2) - ROW_TOLERANCE
+  const top = getPinnedBarsEdge(pageTiles[0], (pageRects[0].left + pageRects[0].right) / 2) - ROW_TOLERANCE
   const bottom = window.innerHeight + ROW_TOLERANCE
   /** @param {DOMRect} rect */
   const isInView = rect => rect.top >= top && rect.bottom <= bottom
@@ -288,7 +289,7 @@ export function focusFirstVisibleVideo() {
  */
 function revealTile(tile) {
   const rect = tile.getBoundingClientRect()
-  const top = getStickyHeaderBottom(tile, (rect.left + rect.right) / 2) + SCROLL_MARGIN
+  const top = getPinnedBarsEdge(tile, (rect.left + rect.right) / 2) + SCROLL_MARGIN
   const bottom = window.innerHeight - SCROLL_MARGIN
   if (rect.top < top) {
     window.scrollBy({ top: rect.top - top, behavior: 'instant' })
@@ -296,41 +297,4 @@ function revealTile(tile) {
     // A tile taller than the space keeps its top in view.
     window.scrollBy({ top: Math.min(rect.bottom - bottom, rect.top - top), behavior: 'instant' })
   }
-}
-
-/**
- * The bottom edge of the sticky or fixed headers stacked at the top of the
- * window above the given column.
- * @param {Element} tile
- * @param {number} x
- * @returns {number}
- */
-function getStickyHeaderBottom(tile, x) {
-  let bottom = 0
-  // Stacked headers, such as the top navigation and a page header below it.
-  for (let depth = 0; depth < 4; depth++) {
-    const element = document.elementFromPoint(x, bottom + ROW_TOLERANCE)
-    const header = element === null ? null : getStickyAncestor(element, tile)
-    if (header === null) break
-    bottom = header.getBoundingClientRect().bottom
-  }
-  return bottom
-}
-
-/**
- * @param {Element} element
- * @param {Element} tile
- * @returns {Element | null}
- */
-function getStickyAncestor(element, tile) {
-  /** @type {Element | null} */
-  let current = element
-  while (current !== null && !current.contains(tile)) {
-    const position = getComputedStyle(current).position
-    if (position === 'sticky' || position === 'fixed') {
-      return current
-    }
-    current = current.parentElement
-  }
-  return null
 }

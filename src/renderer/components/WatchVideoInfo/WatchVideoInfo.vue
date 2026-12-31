@@ -227,7 +227,6 @@
       <WatchVideoToolbar
         :actions="toolbarActions"
         :overflow-order="OVERFLOW_ORDER"
-        :dropdown-portal="channelSettingDropdownPortal"
         :labeled="phone"
       >
         <template
@@ -791,14 +790,12 @@ const toolbarActions = computed(() => ({
     label: t('Video.Player.Cast'),
     icon: ['fas', 'cast'],
     active: props.casting,
-    opensOverlay: true,
     run: trigger => emit('open-cast-menu', trigger)
   },
   channelSettings: {
     visible: props.phone && Boolean(channelSettingsButton.value?.hasActions),
     label: t('Video.Save Channel Setting'),
     icon: ['fas', 'floppy-disk'],
-    opensOverlay: true,
     run: trigger => channelSettingsButton.value?.openMenu(trigger)
   },
   sponsorBlock: {
@@ -806,7 +803,6 @@ const toolbarActions = computed(() => ({
     label: sponsorBlockInfoTitle.value,
     icon: ['fas', 'shield-halved'],
     active: props.sponsorBlockPanelOpen,
-    opensOverlay: !props.sponsorBlockPanelOpen,
     run: () => emit('toggle-sponsorblock-info')
   },
   liveChat: {
@@ -814,7 +810,6 @@ const toolbarActions = computed(() => ({
     label: liveChatToggleTitle.value,
     icon: ['fas', 'message'],
     active: props.liveChatOpen,
-    opensOverlay: !props.liveChatOpen,
     run: () => emit('toggle-live-chat')
   },
   transcript: {
@@ -822,14 +817,12 @@ const toolbarActions = computed(() => ({
     label: props.transcriptOpen ? t('Video.Transcript.Hide') : t('Video.Transcript.Show'),
     icon: ['fas', 'file-lines'],
     active: props.transcriptOpen,
-    opensOverlay: !props.transcriptOpen,
     run: () => emit('toggle-transcript')
   },
   metadataHistory: {
     visible: !!props.metadataHistory,
     label: t('Settings.Privacy Settings.Cache Video Metadata'),
     icon: ['fas', 'clock-rotate-left'],
-    opensOverlay: true,
     run: () => { showMetadataHistory.value = true }
   },
   externalPlayer: {
@@ -842,7 +835,6 @@ const toolbarActions = computed(() => ({
     visible: !props.isUpcoming && (!props.offline || props.localPlaybackDownloads.length > 0),
     label: t('Change Format.Change Media Formats'),
     icon: ['fas', 'file-video'],
-    opensOverlay: true,
     run: openFormatPrompt
   },
   saveThumbnail: {

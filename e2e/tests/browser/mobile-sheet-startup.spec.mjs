@@ -27,6 +27,7 @@ test('restored phone panels mount their contents before they are opened', async 
     const lockBodyScroll = () => {}
     const unlockBodyScroll = () => {}
     const updateMobileSheetRootClass = () => {}
+    const getReturnFocus = () => document.activeElement
   `
   const vue = await readFile(new URL('../../../node_modules/vue/dist/vue.esm-browser.js', import.meta.url), 'utf8')
   await page.route('http://sheet.test/**', route => {

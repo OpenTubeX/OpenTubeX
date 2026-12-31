@@ -122,7 +122,8 @@ test('warns when video playback falls back to the direct extractor', async ({ ap
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   const warnings = page.getByRole('status').filter({ hasText: warning })
   await expect(warnings).toHaveCount(1)
-  await expect(warnings).toBeVisible()
+  // The pointer keeps the warning open on a machine that takes longer to load the video
+  await warnings.hover()
   await expect.poll(() => page.locator('video').evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
   expect(directRequests).toBeGreaterThan(0)
   await expect(warnings).toHaveCount(1)

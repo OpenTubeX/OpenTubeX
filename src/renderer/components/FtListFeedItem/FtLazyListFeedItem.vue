@@ -9,7 +9,7 @@
     }"
     :style="!visible && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
     :data-feed-item-key="itemKey"
-    @focusin="revealNeighbors"
+    @focusin="revealWindowedNeighbors(shell)"
   >
     <FtBlockedItem
       v-if="visible"
@@ -37,9 +37,10 @@ import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
 import { feedItemRevealKey } from '../../helpers/blockedItems'
-import { revealFirstVisible, vFirstVisible } from '../../helpers/firstVisible'
+import { vFirstVisible } from '../../helpers/firstVisible'
 import {
   getRememberedListItemHeight,
+  hasOpenPopup,
   observeWindowedListItem,
   rememberListItemHeight,
   WINDOWED_LIST_OVERSCAN_PX
@@ -116,7 +117,7 @@ function startWindowing(element) {
       }
       // Menus, the download prompt and swipes keep their row.
       return nearViewport || element.contains(document.activeElement) || isNextToFocus(element) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"], .videoSwipeActive')
+        hasOpenPopup(element) || !!element.querySelector('.videoSwipeActive')
     },
     suspended: isSuspended(),
   })
@@ -148,24 +149,6 @@ onBeforeUnmount(() => windowItem?.dispose())
 
 function onFirstVisible() {
   visible.value = true
-}
-
-// Tab and Shift+Tab skip rows that have not mounted, which leaves the list
-// early. Rows below or above the viewport mount next to the focused one.
-// Enough for the row above and below in a grid, where a remote moves up and down.
-const REVEALED_REMOTE_NEIGHBORS = 8
-
-function revealNeighbors() {
-  revealWindowedNeighbors(shell.value)
-  let previous = shell.value?.previousElementSibling
-  let next = shell.value?.nextElementSibling
-  const count = store.getters.getTelevision ? REVEALED_REMOTE_NEIGHBORS : 1
-  for (let revealed = 0; revealed < count && (previous || next); revealed++) {
-    revealFirstVisible(previous)
-    revealFirstVisible(next)
-    previous = previous?.previousElementSibling
-    next = next?.nextElementSibling
-  }
 }
 </script>
 

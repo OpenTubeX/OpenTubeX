@@ -334,6 +334,11 @@
     <FtCreatePlaylistPrompt
       v-if="showCreatePlaylistPrompt"
     />
+    <OpenFilePrompt
+      v-if="localFiles && store.getters.getShowOpenFilePrompt"
+      @close="store.commit('setShowOpenFilePrompt', false)"
+    />
+    <FileDropTarget v-if="localFiles && !isCapacitor" />
     <FtContextMenu v-if="contextMenuMounted" />
     <FtMobileContextMenu
       ref="mobileContextMenu"
@@ -387,17 +392,21 @@ import { useManagedExternalSoftware } from './composables/useManagedExternalSoft
 import { useAppUpdates } from './composables/useAppUpdates'
 import { useCommandPalette } from './composables/useCommandPalette'
 import { useBackgroundServices } from './composables/useBackgroundServices'
+import { useVisibleSubscriptionTabs } from './composables/useVisibleSubscriptionTabs'
 import { useI18n } from 'vue-i18n'
 import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
 
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
+import FileDropTarget from './components/FileDropTarget/FileDropTarget.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
 import AmbientBackdrop from './components/AmbientBackdrop/AmbientBackdrop.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
+import { openLocalFiles } from './helpers/localFiles'
+import { localFiles } from './platform/localFiles'
 import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtMobileContextMenu from './components/FtMobileContextMenu/FtMobileContextMenu.vue'
@@ -435,6 +444,7 @@ import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
 } from './helpers/progressPresentation'
+import { removeTrackingParameters } from '../trackingParameters'
 import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
@@ -459,8 +469,10 @@ import {
   markTutorialCompleted,
   setLastUsedVersion,
 } from './helpers/tutorialState'
-import { reportOutdatedWebViewStart, scheduleDonationNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, scheduleDonationNotice, showNativeAlphaNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
+import { readStored } from './helpers/deviceStorage'
+import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from './helpers/subscriptionTabs'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
@@ -489,6 +501,7 @@ const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
 const FtSubscriptionGroupPrompt = defineAsyncComponent(() => import('./components/FtSubscriptionGroupPrompt/FtSubscriptionGroupPrompt.vue'))
 const FtCreatePlaylistPrompt = defineAsyncComponent(() => import('./components/FtCreatePlaylistPrompt/FtCreatePlaylistPrompt.vue'))
+const OpenFilePrompt = defineAsyncComponent(() => import('./components/OpenFilePrompt/OpenFilePrompt.vue'))
 const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearchFilters/FtSearchFilters.vue'))
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
@@ -741,6 +754,9 @@ const tutorialStep = computed(() => store.getters.getTutorialStep)
 const showTutorial = computed(() => tutorialStep.value !== null)
 const findBar = useTemplateRef('findBar')
 const findbarVisible = computed(() => findBar.value?.visible ?? false)
+// Firefox marks the matches from version 140
+const supportsFindbar = 'Highlight' in window
+const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
 const tabSwitcher = useTemplateRef('tabSwitcher')
 const FtContextMenu = defineAsyncComponent(() => import('./components/FtContextMenu/FtContextMenu.vue'))
 const contextMenuMounted = ref(false)
@@ -1045,7 +1061,7 @@ onMounted(async () => {
     tabsReady = settingsReady.then(() => capacitorTabService.initialize(route))
     // Register native listeners and read the launch URL right away so their
     // bridge round-trips overlap with settings and tabs initialization.
-    capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady)
+    capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady, () => startupHistoryReady)
   } else if (webTab) {
     tabsReady = settingsReady.then(() => webTab.initialize())
   }
@@ -1104,11 +1120,16 @@ onMounted(async () => {
     if (process.env.IS_ELECTRON) store.dispatch('setupProfileListenerToSyncWindows')
     const path = getInitialPath()
     // Pages without the subscription feed open with the startup snapshot, and
-    // feed pages when it holds what they show.
-    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
+    // feed pages when it holds what they show. It keeps every new entry, so it
+    // is enough for the New feed of any profile and group. A link to a group
+    // can open another tab and shows only that group's part of the snapshot.
+    const { tab, group } = store.getters.getActiveTab?.route.query ?? {}
+    const tabs = visibleSubscriptionTabs.value
+    const openedTab = [tab, readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)].find(id => tabs.includes(id)) ?? tabs[0]
+    const opensNewFeed = path === '/subscriptions' && openedTab === 'new'
+    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || (group === undefined && (opensNewFeed ||
       ((path === '/subscriptions' || path === '/home') &&
-        (store.getters.getCurrentSubTab === 'new' ||
-          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
+        store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without
@@ -1133,13 +1154,15 @@ onMounted(async () => {
     }
     return { path, needsHistory, needsPlaylists }
   })
+  const startupHistoryReady = initialRouteCheck.then(({ needsHistory }) =>
+    dataScopeReady.then(() => !needsHistory || store.dispatch('grabHistory')))
   const initialLibraryReady = Promise.all([
     subscriptionsReady,
     seenMarksReady,
     initialRouteCheck.then(async ({ path, needsHistory, needsPlaylists }) => {
       const blocking = []
       if (needsHistory) {
-        blocking.push(dataScopeReady.then(() => store.dispatch('grabHistory')))
+        blocking.push(startupHistoryReady)
       } else if (path === '/subscriptions') {
         blocking.push(Promise.all([subscriptionsReady, seenMarksReady]).then(() => {
           const candidateIds = getStartupFeedHistoryVideoIds(store)
@@ -1302,6 +1325,7 @@ onMounted(async () => {
     reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)
     scheduleDonationNotice(store, t, openDonatePage)
+    showNativeAlphaNotice(store, t, () => handleExternalLink('https://github.com/OpenTubeX/OpenTubeX/discussions/4954'))
 
     setTimeout(() => {
       checkForNewUpdates()
@@ -1612,7 +1636,7 @@ const {
   openSettingsSection,
   openSettingsSearchResult,
   openSettingsView,
-  openFindbar,
+  openFindbar: supportsFindbar ? openFindbar : null,
   closeShortcutTabs,
   getShortcutTabIds,
   prepareAndReloadTab,
@@ -1766,18 +1790,26 @@ function handleKeyboardShortcuts(event) {
   }
 
   if (matchesKeyboardShortcut(event, shortcuts.FIND_IN_PAGE)) {
-    event.preventDefault()
     store.dispatch('showOutlines')
     if (findbarVisible.value || settingsWindowOpen.value ||
       window.dispatchEvent(new CustomEvent(LOCAL_SEARCH_EVENT, { cancelable: true }))) {
+      // The browser's own find bar opens instead
+      if (!supportsFindbar) return
       openFindbar()
     }
+    event.preventDefault()
     return
   }
 
   if (supportsYtDlp && matchesKeyboardShortcut(event, shortcuts.NAVIGATE_TO_DOWNLOADS)) {
     event.preventDefault()
     store.dispatch('showSettingsWindow', 'downloads')
+    return
+  }
+
+  if (localFiles && matchesKeyboardShortcut(event, shortcuts.OPEN_FILE)) {
+    event.preventDefault()
+    store.commit('setShowOpenFilePrompt', true)
     return
   }
 
@@ -2473,6 +2505,7 @@ function handleAuxClick(event) {
  * @param {boolean} [options.background] keep the app in front of the browser, as for middle-clicks
  */
 function handleExternalLink(href, { background = false } = {}) {
+  href = removeTrackingParameters(href)
   if (externalLinkHandling.value === 'doNothing') {
     showToast({
       message: t('External link opening has been disabled in Settings → Privacy'),
@@ -2704,6 +2737,10 @@ async function handleYoutubeLink(href, {
 function enableOpenUrl() {
   const removeOpenUrl = window.ftElectron.handleOpenUrl(async (url, tabId) => {
     if (!url) return
+    if (Array.isArray(url)) {
+      await openLocalFiles(url, tabId)
+      return
+    }
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
       const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')

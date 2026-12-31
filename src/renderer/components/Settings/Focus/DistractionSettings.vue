@@ -256,6 +256,9 @@ const videoListChips = computed(() => [
   }),
   chip('hideWatchedInSearchAndRecommendations', t('Settings.Distraction Free Settings.Hide Watched in Search and Recommendations'), t('Settings.Distraction Free Settings.Chips.Watched in Search and Recommendations'), {
     tooltip: t('Tooltips.Distraction Free Settings.Hide Watched in Search and Recommendations')
+  }),
+  chip('hideSearchShorts', t('Settings.Distraction Free Settings.Hide Search Shorts'), t('Settings.Distraction Free Settings.Chips.Search Shorts'), {
+    tooltip: t('Tooltips.Distraction Free Settings.Hide Search Shorts')
   })
 ])
 
@@ -526,7 +529,10 @@ async function verifyChannelsHidden() {
     if ((tag.preferredName === '' || !tag.icon) && checkYoutubeChannelId(tag.name)) {
       channelHiderDisabled.value = true
 
-      const { preferredName, icon, iconHref, invalidId } = await findChannelTagInfoWrapper(tag.name)
+      const { preferredName, icon, iconHref, invalidId, err } = await findChannelTagInfoWrapper(tag.name)
+      // Keep what is saved, such as a name without an avatar
+      if (err) continue
+
       const info = invalidId
         ? { name: tag.name, invalid: invalidId }
         : { name: tag.name, preferredName, icon, iconHref }

@@ -4,6 +4,8 @@ import { areWindowedListsHeld, onWindowedListsReleased } from '../helpers/window
 
 // Playlists up to this length render every row.
 const MAX_FULLY_RENDERED_ROWS = 400
+// How many rows join at a time while the others must stay, so that a drag doesn't stall
+const JOINING_ROWS = 100
 // Rows render well before they come into view, at least this far and twice the list's height.
 const MIN_RENDER_DISTANCE = 1600
 // How many more rows than the margin stay on each side while scrolling, and from how many on they are trimmed
@@ -30,9 +32,9 @@ const PLACEHOLDER_ROW_SIZE = 40 + ROW_GAP
  * @param {string} options.rowSelector
  * @param {() => number} options.currentIndex the row a new list shows
  * @param {() => number} options.margin how many rows to render on each side
- * @param {() => boolean} options.isFrozen whether the rendered rows must stay as they are
+ * @param {() => boolean} options.keepsRows whether the rendered rows must stay, such as during a drag, so that rows only join them
  */
-export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, currentIndex, margin, isFrozen }) {
+export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, currentIndex, margin, keepsRows }) {
   const range = shallowRef({ start: 0, end: 0 })
   const isPartlyRendered = computed(() => range.value.end - range.value.start < items.value.length)
   /** The sizes that rendered rows last had, with their gaps. Always read together with `range`, which changes after it. @type {Map<string, number>} */
@@ -113,7 +115,7 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
    * @param {number} index
    */
   function renderRow(index) {
-    if (isFrozen()) return
+    if (keepsRows()) return
     const { length } = items.value
     const { start, end } = range.value
     if (index < 0 || index >= length || end - start === length) return
@@ -152,7 +154,7 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
 
   /** Renders the rows around the ones in view, for a list that scrolled or changed its layout. */
   function renderVisibleRows() {
-    if (!isPartlyRendered.value || isFrozen() || areWindowedListsHeld()) return
+    if (!isPartlyRendered.value || areWindowedListsHeld()) return
     const { start, end } = range.value
     const { length } = items.value
     const rows = rowElements()
@@ -161,8 +163,17 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
     if (rows.length === 0 || !parent || firstRow() !== start || rows.length !== end - start) return
     const view = parent.getBoundingClientRect()
     if (view.height === 0) return
-    const renderedTop = rows[0].getBoundingClientRect().top
-    const renderedBottom = rows.at(-1).getBoundingClientRect().bottom
+    // A drag translates rows, which their offsets leave out.
+    const listTop = scroller.value.getBoundingClientRect().top + scroller.value.clientTop - scroller.value.scrollTop
+    const renderedTop = listTop + rows[0].offsetTop
+    const renderedBottom = listTop + rows.at(-1).offsetTop + rows.at(-1).offsetHeight
+    const distance = Math.max(MIN_RENDER_DISTANCE, view.height * 2)
+    const nearStart = view.top - renderedTop < distance
+    const nearEnd = renderedBottom - view.bottom < distance
+    if (keepsRows()) {
+      setRange(nearStart ? start - JOINING_ROWS : start, nearEnd ? end + JOINING_ROWS : end)
+      return
+    }
 
     // Jumped past the rendered rows, such as by dragging the scrollbar
     if (view.bottom < renderedTop) {
@@ -180,16 +191,15 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
 
     // Trims also a focused row, as one that was clicked would keep every row
     // after it. It is far out of view, and Tab continues in the list.
-    const distance = Math.max(MIN_RENDER_DISTANCE, view.height * 2)
     const rowsAbove = countRowsAbove(rows, view.top)
     const rowsBelow = rows.length - countRowsAbove(rows, view.bottom)
     const kept = margin() + KEPT_ROWS
     const trimmed = margin() + TRIMMED_ROWS
     let nextStart = start
     let nextEnd = end
-    if (view.top - renderedTop < distance) nextStart -= margin()
+    if (nearStart) nextStart -= margin()
     else if (rowsAbove > trimmed) nextStart += rowsAbove - kept
-    if (renderedBottom - view.bottom < distance) nextEnd += margin()
+    if (nearEnd) nextEnd += margin()
     else if (rowsBelow > trimmed) nextEnd -= rowsBelow - kept
     setRange(nextStart, nextEnd)
   }

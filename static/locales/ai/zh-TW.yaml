@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section}已移至第 {position} 位，共 {total} 位。'
   Nothing here yet: 這裡還沒有內容
   Empty description: 您開始觀看的影片、使用的播放清單、下載項目和提醒會顯示在這裡。
+  All sections hidden: 所有區塊均已隱藏
+  All sections hidden description: 自訂首頁以重新顯示區塊。
   Hide subscribed channels: 隱藏已訂閱的頻道
   Hide subscribed channels description: 隱藏你已訂閱頻道的影片，讓新頻道有更多空間。
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '正在檢查 {playlistName} 中無法使用的影片 ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
+  Video Moved: 已將 {title} 移至第 {position} 位，共 {total} 部影片。
 History:
   Empty Description: "你觀看的影片會顯示在這裡。"
   History Off: "觀看紀錄已關閉"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "播放和暫停"
     Video Title: "影片標題"
     Title and Channel: "標題和頻道"
+    Lock Seek Bar: "鎖定進度列"
     Desktop Hint: "按鈕會依此順序顯示在迷你播放器底部。"
     Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
     Desktop Mini Player: "桌面版迷你播放器"
@@ -637,8 +641,8 @@ Settings:
     Label: 效能
   Indicators: 指示標記
   New Settings:
-    Show New Settings: 標示最新版本中新增的設定
-    Description: 最新版本中新增
+    Show New Settings: 以圓點標示新設定，直到你使用它們
+    Description: 新設定
   General Settings:
     Vim Navigation:
       Label: 'Vim 風格導覽'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: 無法調整播放控制項。
     yt-dlp Streaming: "yt-dlp 串流"
     Continue Playback When Screen Is Locked: '螢幕鎖定時繼續播放'
+    Unrestricted Battery Use: "無限制使用電池"
     Switch to Audio in Background: '在背景時切換為音訊格式'
     Ignore Headphone Controls: '忽略耳機控制'
     Seek With Headphone Controls: "使用耳機按鈕倒帶和快轉"
@@ -1251,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: 使用 YouTube 樣式的 Shorts
     Loop Shorts: 循環播放 Shorts
     Autoplay Next Short: 自動播放下一部 Shorts
+    Remember Playback Speed: "記住播放速度"
+    Remember Playback Speed Description: "以您上次在播放器中選擇的速度開始播放影片"
     Remember Volume: 記住音量
     Skip Silence: 跳過靜音片段
     Enable Skip Silence by Default: 預設啟用跳過靜音片段
@@ -1346,6 +1353,7 @@ Settings:
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
       Rotate Screen Description: 即使已鎖定螢幕旋轉，也能在全螢幕時切換直向和橫向
+    Prefer Stable Volume: "優先使用 Stable Volume"
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
     Data Saver:
       Data Saver: "數據節省模式"
@@ -1404,6 +1412,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '無法下載由應用程式管理的工具：{errors}'
     Download Folder: 下載資料夾
+    Download Only on Unmetered Networks: 僅在非計量付費網路上下載
+    Download Only on Unmetered Networks Description: 下載會等待 Wi-Fi 或其他非計量付費網路。
     Global Additional yt-dlp Arguments: 附加 yt-dlp 參數
     Concurrent Downloads: 同時下載數量
     Bandwidth Limit: 頻寬限制 (KiB/s)
@@ -1709,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: 通知無上傳的頻道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"
+    Hide Search Shorts: "在搜尋結果中隱藏短片"
     Hide Full Screen Video Title: 在全視窗／全螢幕模式隱藏影片標題
     Blocked Items:
       Blocked Items: 已封鎖的項目
@@ -1796,6 +1807,7 @@ Settings:
       Sharing Actions: 分享動作
       Watched in Subscriptions: 訂閱中已觀看的影片
       Watched in Search and Recommendations: 搜尋和推薦中已觀看的影片
+      Search Shorts: "搜尋結果中的短片"
       Startup Splash: 啟動畫面
       Header Sync Indicator: "同步狀態"
       Featured Channels: 精選頻道
@@ -1865,6 +1877,7 @@ Settings:
     Profiles and subscriptions: "設定檔與訂閱"
     Backup exported: "備份已成功匯出"
     Backup imported: "備份已成功匯入"
+    Backup import incomplete: "備份未完整匯入。請重新匯入。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "匯入 YouTube Takeout ZIP"
     Select Takeout data: "選取要匯入的資料"
@@ -2171,6 +2184,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "隱藏發布粗製濫造 AI 影片的頻道"
     Hide AI Slop Channels Tooltip: 在搜尋結果、發燒影片和推薦內容中隱藏社群維護的 AiSList 封鎖清單（aisloplist.com）上的頻道，並為其警告清單上頻道的影片加上標籤。不會影響訂閱內容。清單每天從 GitHub 下載一次。
+    Label AI Slop Channels: "為發布粗製濫造 AI 影片的頻道加上標籤，而非隱藏"
     Downloading: 正在下載清單…
     Failed to Download: 無法下載清單
     Loaded Status: 已封鎖頻道：{blocked} · 已標記頻道：{warned} · 更新時間：{date}
@@ -2273,6 +2287,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 審查, 代理伺服器"
     Download Settings:
       Enable Downloads: "離線, 儲存影片, 下載"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 無線網路, 行動數據, 行動網路
     Password Settings:
       Set Password: "鎖定, PIN 碼, 保護設定, 密碼"
     Distraction Free Settings:
@@ -2337,7 +2352,6 @@ About:
   Documentation: 文件
   Downloads: 下載
   Changelog: 變更紀錄
-  Commit: 提交版本
   Matrix: Matrix
   Show tutorial: 顯示教學
 Profile:
@@ -2552,6 +2566,15 @@ Video:
   Sponsor Block category:
     hook: 開場／問候
   Player:
+    Controls:
+      Play: "播放"
+      Pause: "暫停"
+      Replay: "重播"
+      Mute: "靜音"
+      Unmute: "取消靜音"
+      Auto: "自動"
+      Recenter: "重新置中"
+      Toggle stereoscopic: "切換立體影像"
     Playing in Picture-in-Picture: 正在以子母畫面模式播放
     Stream Recovery:
       DASH Fallback: "音訊串流失敗，正在切換至 DASH 格式：{error}"
@@ -3158,7 +3181,7 @@ Tooltips:
     Remember Tab Navigation History: 儲存每個分頁的上一頁與下一頁瀏覽記錄，並在 OpenTubeX 重新啟動時還原。
     Yattee Server: OpenTubeX 用來載入影片、頻道、播放清單和搜尋結果的 yattee-server 站台。使用者名稱和密碼只會儲存在此裝置上。
     Proxy Videos Through Yattee Server: 透過伺服器轉送影片和音訊串流。除非伺服器與您使用同一個網際網路連線，否則請保持開啟，因為 YouTube 只會將串流提供給提出要求的位址。縮圖一律直接從 YouTube 載入。
-    Notifications: 選擇 OpenTubeX 如何通知你直播、新上傳內容和自動下載。選擇「系統和應用程式內」時，使用 OpenTubeX 期間通知會顯示在應用程式內，其他時候則顯示為系統通知，並保存在鈴鐺中。選擇「僅應用程式內」時，通知只會顯示在 OpenTubeX 內，錯過的通知會保存在鈴鐺中。「關閉」也會隱藏通知選項。
+    Notifications: 選擇 OpenTubeX 如何通知你直播、新上傳內容和下載。選擇「系統和應用程式內」時，使用 OpenTubeX 期間通知會顯示在應用程式內，其他時候則顯示為系統通知，並保存在鈴鐺中。選擇「僅應用程式內」時，通知只會顯示在 OpenTubeX 內，錯過的通知會保存在鈴鐺中。「關閉」也會隱藏通知選項。
     Ignore System Haptics Setting: 即使在 Android 設定中關閉了觸控回饋，長按和手勢時仍會震動。
     Share Menu Playlist: 系統分享選單中的播放清單項目會將影片儲存至此播放清單。
     Content Language: "YouTube 用於翻譯後的標題和說明、日期及數量的語言。僅限本機 API。"
@@ -3170,6 +3193,8 @@ Tooltips:
     Expanded Ambient Mode: "將光暈延伸至整個視窗，並讓它透過導覽列和播放器周圍的卡片顯現。"
     Navigation Keys Follow Focus: 方向鍵等導覽鍵會控制播放器；在播放器外點擊後，則會捲動頁面。
     Video Volume Interval: "每次按向上或向下方向鍵或捲動以調整音量時，音量升高或降低的幅度。"
+    Remember Playback Speed: "選擇速度也會變更預設播放速度。已儲存速度的頻道會保留各自的速度，為音樂或直播選擇的速度不會被記住。"
+    Scroll Playback Rate While Remembering Speed: "開啟「{setting}」時，點擊會恢復為 1x。"
     Rewind on Resume: "恢復播放已暫停的影片時倒轉這麼多秒，讓你能再次看到最後的片段。設為 0 即可關閉。"
     Minimum Pause Before Rewinding: "僅在影片暫停至少這麼久時才倒轉。設為 0 則每次暫停後都會倒轉。"
     Normalize Loudness: '降低比多數影片更大聲的影片音量，避免切換影片時音量忽大忽小。較安靜的影片會維持原本的音量。僅適用於透過本機 API 載入的影片。'
@@ -3177,6 +3202,7 @@ Tooltips:
     Pause When Muted: "將影片靜音或把音量調到 0 時暫停影片，再次調高音量時繼續播放。在 Android 和 iOS 上，這也適用於裝置的媒體音量。"
     Continue Playback When Screen Is Locked: '在背景繼續播放音訊並提供 Android 媒體控制項。關閉此選項後，應用程式不再顯示時將暫停播放。'
     Picture in Picture Buttons: "播放和暫停旁邊的按鈕。如果影片不支援這些按鈕，則會顯示另一組按鈕。"
+    Unrestricted Battery Use: "如果手機會停止背景播放，開啟此項可能有幫助。"
     Switch to Audio in Background: '在應用程式於背景執行或螢幕關閉時播放音訊格式，以節省數據用量與電量。子母畫面會保留影片。重新開啟應用程式後會恢復影片。需要開啟「螢幕鎖定時繼續播放」。'
     Ignore Headphone Controls: '忽略來自藍牙裝置、有線耳機和鍵盤媒體鍵的播放、暫停和跳過指令，避免誤觸耳機中斷播放。應用程式內和媒體通知中的控制項仍可正常使用。'
     Seek With Headphone Controls: "藍牙裝置、有線耳機和鍵盤上的下一個和上一個按鈕會在影片內快轉和倒帶，而不是切換影片。如果影片無法快轉或倒帶（例如某些直播），這些按鈕仍會切換影片。媒體通知中的控制項維持不變。"
@@ -3208,11 +3234,13 @@ Tooltips:
     Enable Timestamp Notes: '新增播放器按鈕，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。兩者也都有鍵盤快速鍵。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
     Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
+    Prefer Stable Volume: "當影片提供 YouTube 的 Stable Volume 音軌時播放該音軌，它會平衡響亮與安靜的部分。有配音的影片會在開始後不久切換到該音軌，此時自動畫質會變為最高 1080p 的固定畫質。你仍可在播放器中選擇其他音軌。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
     Rotate Wide Videos to Landscape in Fullscreen: '選擇「僅限全螢幕按鈕」時，向上滑動會以直向進入全螢幕。在該處輕觸全螢幕按鈕即可旋轉為橫向。'
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
     Download Folder iOS: 影片會儲存到此資料夾。留空則使用「檔案」中的應用程式資料夾，該資料夾會隨應用程式一併刪除。
+    Download Only on Unmetered Networks: 當網路變為計量付費時（例如使用行動數據），進行中的下載會停止，稍後再繼續。在 Android 上，直播錄製會結束並儲存。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
@@ -3232,6 +3260,7 @@ Tooltips:
     FFmpeg Executable Path: 合併分開的影片與音訊串流及轉換音訊時需要 FFmpeg。OpenTubeX 預設會假設可透過 PATH 環境變數找到 FFmpeg。如有需要，可在此設定自訂路徑。
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋結果、播放頁面的「觀看其他類似影片」和首頁的 YouTube 推薦中隱藏已觀看的影片。自動播放也會略過這些影片。"
+    Hide Search Shorts: "篩選為短片的搜尋仍會顯示它們。Invidious 和 Yattee 伺服器不會標示短片，因此其結果中的短片仍會顯示。"
     Hide Playlist Stats: 在播放清單頁面上隱藏影片數量、觀看次數、最後更新日期和總長度。
     Count Watch Time From: "「所有裝置」會計算每台同步觀看統計資料的裝置。「此裝置」只計算你在這裡觀看的內容。"
     When a Limit Is Reached: "「暫停播放」可讓你再看 15 分鐘或今天忽略上限。「僅播放不超過上限的影片」不會開始會超出上限的影片，並讓正在播放的影片播完，但直播和循環播放的影片仍會暫停。若設有設定密碼，只能在設定中提高上限。"
@@ -3396,6 +3425,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: '儲存 Twitch VOD 的聊天重播'
   Chat Not Saved: '聊天重播未儲存。'
+  Import From App:
+    Title: '從 Seal 或 YTDLnis 匯入'
+    Description: '選擇從另一個應用程式匯出的備份。若要在此播放其下載內容，請一併選擇存放它們的資料夾。檔案會保留在原位置。'
+    Backup File: '備份檔案'
+    Downloads Folder: '下載資料夾'
+    Saved In: '儲存位置：{folder}'
+    Invalid Backup: '在此檔案中找不到 Seal 或 YTDLnis 的下載內容。'
+    Files Found: '找到的檔案：{count}'
+    Files Not Found: '找不到檔案，列於「已取消」以便重新下載：{count}'
+    Already Listed: '已在清單中：{count}'
+    Unsupported: '不支援：{count}'
+    Imported: '已匯入的下載：{count}'
   Saved Twitch VOD:
     Add: '新增已儲存的 Twitch VOD'
     Description: '選擇此裝置上的 Twitch VOD 及其聊天記錄（以 TwitchDownloader 儲存為 JSON），即可一起播放。檔案會留在原處。'
@@ -3407,6 +3448,7 @@ Downloads:
   Unsupported yt-dlp Option: '不允許使用此 yt-dlp 選項：{option}'
   Customize Download: '自訂…'
   Download Started: '已開始下載「{title}」'
+  Download Waiting for Unmetered Network: '「{title}」將在非計量付費網路上下載'
   Already Downloading: '「{title}」已在下載中'
   Stop Recording: "停止錄製"
   Recording: "正在錄製"
@@ -3633,7 +3675,7 @@ App Icon:
 App Lock:
   Title: "應用程式鎖定"
   Enable: "要求螢幕鎖定"
-  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。在 Android 13 及更新版本中，也會在最近使用的應用程式中隱藏其預覽。"
+  Enable Tooltip: "返回 OpenTubeX 時，會要求驗證指紋、臉部、PIN 碼、圖案或密碼。也會在最近使用的應用程式中隱藏其預覽。"
   Lock After: "鎖定時間"
   Immediately: "立即"
   1 Minute: "1 分鐘"
@@ -3848,6 +3890,8 @@ Download for Arm64: '下載 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
 Update WebView: 更新
 Donation Notice: '喜歡 OpenTubeX 嗎？它免費且沒有廣告。捐款有助於資助它的開發。此訊息僅顯示一次，關閉後不會再出現。'
+Native Alpha Notice: '試試 OpenTubeX Alpha，全新的原生 Android 應用程式。它會單獨安裝，因此您可以保留此應用程式。您的意見有助於讓它更完善。'
+Try Native Alpha: '試用 Alpha 版'
 Digital Wellbeing:
   Watch time limit almost reached: "距離每日觀看時間上限還剩 {duration}"
   Shorts limit almost reached: "距離每日 Shorts 上限還剩 {duration}"
@@ -4196,3 +4240,17 @@ Restart Confirmation:
   Message: '仍有 {count} 個下載正在進行。仍要重新啟動 OpenTubeX 嗎？'
 Video Hidden From Lists: 已在搜尋、推薦和訂閱內容中隱藏此影片
 Video Shown In Lists Again: 已在搜尋、推薦和訂閱內容中重新顯示此影片
+Local Files:
+  Open File: '開啟檔案'
+  Description: '檔案會保留在此裝置上，絕不會出現在您的歷史記錄中。'
+  Choose Files: '選擇檔案'
+  Choose File: '選擇檔案'
+  Open Folder: '開啟資料夾'
+  Recent Files: '最近的檔案'
+  Clear Recent Files: '清除最近的檔案'
+  No Media Files: '找不到影片或音訊檔案'
+  File Gone: '此檔案已無法使用。請重新選擇以繼續播放。'
+  Cannot Play: '無法播放此檔案。其格式可能不受支援。'
+  Media Files: '影片和音訊檔案'
+  All Files: '所有檔案'
+  Drop Files: '拖放檔案即可播放'

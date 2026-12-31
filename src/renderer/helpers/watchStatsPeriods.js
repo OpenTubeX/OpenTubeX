@@ -118,3 +118,26 @@ export function watchStatsBucketKey(date, unit, weekStartsOn) {
   if (unit === 'month') return `${date.slice(0, 7)}-01`
   return toDateKey(startOfWeek(fromDateKey(date), weekStartsOn))
 }
+
+/**
+ * Two weeks of weekdays only fit with two or three letters each. In some
+ * languages these are the same for most days, such as the article in Arabic,
+ * so this takes the shortest form that tells the most days apart.
+ * @param {string | string[]} locales
+ * @returns {(date: Date) => string}
+ */
+export function createDayLabels(locales) {
+  const { format } = new Intl.DateTimeFormat(locales, { weekday: 'short' })
+  // Scripts such as Tamil write one letter with several code units.
+  const segmenter = new Intl.Segmenter(locales, { granularity: 'grapheme' })
+  const letters = (/** @type {Date} */ date, /** @type {number} */ count) =>
+    Array.from(segmenter.segment(format(date)), ({ segment }) => segment).slice(0, count).join('')
+  const forms = [
+    (/** @type {Date} */ date) => letters(date, 2),
+    (/** @type {Date} */ date) => letters(date, 3),
+    new Intl.DateTimeFormat(locales, { weekday: 'narrow' }).format,
+  ]
+  const week = Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 4 + day))
+  const distinctDays = (/** @type {(date: Date) => string} */ form) => new Set(week.map(date => form(date))).size
+  return forms.reduce((best, form) => distinctDays(form) > distinctDays(best) ? form : best)
+}

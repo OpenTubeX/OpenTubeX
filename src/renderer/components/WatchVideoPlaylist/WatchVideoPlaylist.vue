@@ -266,7 +266,6 @@
               :can-remove-from-playlist="isUserPlaylist"
               :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
               :is-sort-order-custom="isSortOrderCustom"
-              :is-video-dragging="isVideoDragging"
               appearance="watchPlaylistItem"
               nested-scroller
               :initial-shell-height="height"
@@ -319,6 +318,12 @@
         :disabled="fullscreenOverlay || phonePanel || playlistCollapsed"
       />
     </template>
+    <p
+      class="visuallyHidden"
+      role="status"
+    >
+      {{ moveAnnouncement }}
+    </p>
   </FtCard>
 </template>
 
@@ -689,6 +694,7 @@ const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
   withPendingOrder,
+  moveAnnouncement,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,
@@ -1657,9 +1663,9 @@ const {
   scroller: playlistScroller,
   rowSelector: '.playlistItem',
   currentIndex: () => currentVideoIndexZeroBased.value,
-  // A drag only reaches the rendered rows, so it gets more of them.
+  // Rows that join during a drag slow it down, so it starts with more of them.
   margin: () => canMoveVideos.value ? 500 : 100,
-  isFrozen: () => isVideoDragging.value,
+  keepsRows: () => isVideoDragging.value,
 })
 
 const renderedRows = computed(() => {

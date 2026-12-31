@@ -4,7 +4,7 @@
       <div
         class="commandPaletteBackdrop"
         @pointerdown.self.stop
-        @click.self.stop="close"
+        @click.self.stop="isBackdropClick($event) && close()"
         @keydown.esc="close"
       >
         <section
@@ -190,6 +190,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { filterCommandPaletteCommands, highlightCommandText } from '../../helpers/commandPalette'
 import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../helpers/commandPaletteVideos'
 import { findIndexedVideos } from '../../helpers/channelIndex'

@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, toRaw, watch } from 'vue'
 import store from '../store/index'
 import { buildRecommendationProfileAsync, rankRecommendationCandidatesAsync, recommendationSubscriptionIds, getRecommendationLearningEntries } from '../helpers/recommendations'
 import { runCooperatively } from '../helpers/cooperativeTask'
@@ -131,7 +131,7 @@ const rankingContext = computed(() => JSON.stringify({
   hiddenChannels: [...(store.getters.getActiveChannelsHiddenNames ?? [])],
   hiddenVideos: [...(store.getters.getActiveVideosHiddenIds ?? [])],
   // The update time stands in for the list contents, which are too large to serialize
-  aiSlopList: [store.getters.getUseAiSlopList, store.getters.getAiSlopListFetchedAt],
+  aiSlopList: [store.getters.getUseAiSlopList, store.getters.getLabelAiSlopInsteadOfHiding, store.getters.getAiSlopListFetchedAt],
   forbiddenTitles: store.getters.getActiveForbiddenTitles,
   membersOnlyChannels: [...store.getters.getMembersOnlyChannelIdSet],
 }))
@@ -498,8 +498,12 @@ export function useHomeRecommendations(visible) {
   watch(() => store.getters.getActiveVideosHiddenIds, backfill)
   watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)
-  watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
-  onBeforeUnmount(cancelRequest)
+  watch([
+    () => store.getters.getUseAiSlopList,
+    () => store.getters.getLabelAiSlopInsteadOfHiding,
+    () => store.getters.getAiSlopListFetchedAt,
+  ], updateRanking)
+  onScopeDispose(cancelRequest)
   return {
     enabled,
     hasHistory,

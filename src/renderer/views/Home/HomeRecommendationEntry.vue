@@ -4,6 +4,7 @@
     :class="{ windowedListShell: !visible }"
     :style="!visible && shellHeight ? { blockSize: `${shellHeight}px` } : undefined"
     :data-feed-item-key="data.videoId"
+    @focusin="revealWindowedNeighbors(shell)"
   >
     <slot v-if="visible" />
   </div>
@@ -14,8 +15,9 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
-import { observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
+import { hasOpenPopup, observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
 import { getViewportHeight } from '../../helpers/viewport'
+import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import { observeRecommendationImpressions } from './recommendationImpressions'
 
 // A recommendation card. Like the rows of other feeds, cards far from the
@@ -54,6 +56,10 @@ onMounted(() => {
 onBeforeUnmount(() => stopImpressions?.())
 
 let windowItem = null
+let stopNeighborFocus = null
+function mount() {
+  visible.value = true
+}
 const isSuspended = useBrowsingSuspension({
   suspend: () => windowItem?.suspend(),
   resume: () => windowItem?.resume()
@@ -61,9 +67,11 @@ const isSuspended = useBrowsingSuspension({
 watch(shell, element => {
   windowItem?.dispose()
   windowItem = null
+  stopNeighborFocus?.()
+  stopNeighborFocus = element ? onWindowedNeighborFocus(element, mount) : null
   if (!element) return
   windowItem = observeWindowedListItem(element, {
-    mount: () => { visible.value = true },
+    mount,
     unmount: height => { shellHeight.value = height; visible.value = false },
     isMounted: () => visible.value,
     isProtected: () => {
@@ -71,8 +79,8 @@ watch(shell, element => {
       // KeepAlive can report an old intersection as Home reattaches.
       const bounds = element.getBoundingClientRect()
       return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX) ||
-        element.contains(document.activeElement) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
+        element.contains(document.activeElement) || isNextToFocus(element) ||
+        hasOpenPopup(element)
     },
     suspended: isSuspended(),
   })
@@ -90,5 +98,8 @@ watch(
   () => windowItem?.remeasure(),
   { flush: 'post' }
 )
-onBeforeUnmount(() => windowItem?.dispose())
+onBeforeUnmount(() => {
+  windowItem?.dispose()
+  stopNeighborFocus?.()
+})
 </script>

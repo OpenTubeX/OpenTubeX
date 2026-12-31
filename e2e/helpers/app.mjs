@@ -33,6 +33,8 @@ const BASE_SETTINGS = {
   confirmCloseWindowWithMultipleTabs: false,
   confirmQuitWithRunningDownloads: false,
   useAITranslationCompletions: false,
+  // Settings that a later version adds would otherwise get a dot in every test.
+  showNewSettingIndicators: false,
   // Desktop-sized window so the responsive layout doesn't collapse into
   // its mobile variant (which hides the search bar, among other things).
   bounds: { x: 0, y: 0, width: 1600, height: 900, maximized: false }
@@ -1628,26 +1630,41 @@ async function openQuickSettings(page) {
 }
 
 /**
+ * Clicks an element unless it is hidden or removed before the click.
+ * @param {import('@playwright/test').Locator} locator
+ * @returns {Promise<boolean>} whether it was clicked
+ */
+async function clickIfPresent(locator) {
+  const [element] = await locator.filter({ visible: true }).elementHandles()
+  if (!element) return false
+  try {
+    // Unlike a locator, a handle fails as soon as its element is removed.
+    await element.click()
+    return true
+  } catch (error) {
+    if (await element.evaluate(element => element.isConnected)) throw error
+    return false
+  }
+}
+
+/**
  * Clicks a shortcut in the header, or its Quick Settings entry where the header
  * has no room for it. The header measures its room a few frames after a resize,
- * so the button can disappear while it is being clicked.
+ * so the shortcut can still move from one to the other meanwhile.
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Locator} headerButton
  * @param {import('@playwright/test').Locator} menuEntry
  */
 async function clickHeaderShortcut(page, headerButton, menuEntry) {
-  const [button] = await headerButton.filter({ visible: true }).elementHandles()
-  if (button) {
-    try {
-      // Unlike a locator, a handle fails as soon as its element is removed.
-      await button.click()
-      return
-    } catch (error) {
-      if (await button.evaluate(element => element.isConnected)) throw error
-    }
-  }
+  if (await clickIfPresent(headerButton)) return
   await openQuickSettings(page)
-  await menuEntry.click()
+  const visibleHeaderButton = headerButton.filter({ visible: true })
+  await expect(menuEntry.or(visibleHeaderButton).first()).toBeVisible()
+  if (await clickIfPresent(menuEntry)) return
+  const menu = page.locator('.quickSettingsMenu')
+  await menu.press('Escape')
+  await expect(menu).toBeHidden()
+  await visibleHeaderButton.click()
 }
 
 /**

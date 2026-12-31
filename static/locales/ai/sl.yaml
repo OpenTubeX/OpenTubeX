@@ -257,6 +257,8 @@ Home Page:
   Section moved: Razdelek {section} je premaknjen na mesto {position} od {total}.
   Nothing here yet: Tu za zdaj ni ničesar
   Empty description: Tukaj se bodo prikazali videoposnetki, ki jih začnete gledati, uporabljeni seznami predvajanja, prenosi in opomniki.
+  All sections hidden: Vsi razdelki so skriti
+  All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
   Hide subscribed channels: Skrij naročene kanale
   Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
@@ -550,6 +552,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Preverjanje nedostopnih videoposnetkov v {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
+  Video Moved: Videoposnetek {title} je premaknjen na mesto {position} od {total}.
 History:
   Empty Description: "Tukaj bodo prikazani videoposnetki, ki jih gledate."
   History Off: "Zgodovina ogledov je izklopljena"
@@ -686,6 +689,7 @@ Settings:
     Play and Pause: "Predvajaj in začasno ustavi"
     Video Title: "Naslov videoposnetka"
     Title and Channel: "Naslov in kanal"
+    Lock Seek Bar: "Zakleni vrstico za previjanje"
     Desktop Hint: "Gumbi so prikazani v tem vrstnem redu na dnu mini predvajalnika."
     Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
     Desktop Mini Player: "Mini predvajalnik na računalniku"
@@ -758,8 +762,8 @@ Settings:
     Label: Zmogljivost
   Indicators: Kazalniki
   New Settings:
-    Show New Settings: Označi nastavitve, dodane v najnovejši različici
-    Description: Dodano v najnovejši različici
+    Show New Settings: Označi nove nastavitve s piko, dokler jih ne uporabite
+    Description: Nova nastavitev
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
     Vim Navigation:
@@ -1144,7 +1148,6 @@ Settings:
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
       Pastel Pink: Pastelno rožnata
-      Hot Pink: Živo rožnata
       Nordic: Nordijska
       Gruvbox Dark: Gruvbox temna
       Gruvbox Light: Gruvbox svetla
@@ -1370,6 +1373,7 @@ Settings:
       Unavailable: Kontrolnikov predvajanja ni bilo mogoče prilagoditi.
     yt-dlp Streaming: "Pretakanje z yt-dlp"
     Continue Playback When Screen Is Locked: 'Nadaljuj predvajanje, ko je zaslon zaklenjen'
+    Unrestricted Battery Use: "Neomejena poraba baterije"
     Switch to Audio in Background: 'Preklopi na zvočne formate v ozadju'
     Ignore Headphone Controls: 'Prezri kontrolnike slušalk'
     Seek With Headphone Controls: "Previjaj z gumbi na slušalkah"
@@ -1456,6 +1460,8 @@ Settings:
     Loop Shorts: Ponavljaj videoposnetke Shorts
     Autoplay Next Short: Samodejno predvajaj naslednji videoposnetek Shorts
     Autoplay Interruption Timer: Časovnik prekinitve samodejnega predvajanja
+    Remember Playback Speed: "Zapomni si hitrost predvajanja"
+    Remember Playback Speed Description: "Začne videoposnetke s hitrostjo, ki ste jo nazadnje izbrali v predvajalniku"
     Remember Volume: Zapomni si glasnost
     Skip Silence: Preskoči tišino
     Enable Skip Silence by Default: Privzeto omogoči preskok tišine
@@ -1557,6 +1563,7 @@ Settings:
       Cast To: Predvajaj v
       Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
       Rotate Screen Description: Preklaplja celozaslonski način med pokončno in ležečo usmerjenostjo, tudi ko je sukanje zaklenjeno
+    Prefer Stable Volume: "Prednostno uporabi Stable Volume"
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
     Data Saver:
       Data Saver: "Varčevanje s podatki"
@@ -1619,6 +1626,8 @@ Settings:
     Update Managed Tools: Posodobi
     Managed Tools Download Error Template: 'Upravljanih orodij ni bilo mogoče prenesti: {errors}'
     Download Folder: Mapa za prenose
+    Download Only on Unmetered Networks: Prenašaj samo v omrežjih brez omejitve prenosa
+    Download Only on Unmetered Networks Description: Prenosi čakajo na Wi-Fi ali drugo omrežje brez omejitve prenosa.
     Global Additional yt-dlp Arguments: Dodatni argumenti yt-dlp
     Concurrent Downloads: Sočasni prenosi
     Bandwidth Limit: Omejitev pasovne širine (KiB/s)
@@ -1937,6 +1946,7 @@ Settings:
     Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
+    Hide Search Shorts: "Skrij kratke videoposnetke v rezultatih iskanja"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
     Blocked Items:
       Blocked Items: Blokirani elementi
@@ -2053,6 +2063,7 @@ Settings:
       Sharing Actions: Dejanja za deljenje
       Watched in Subscriptions: Gledani videoposnetki v naročninah
       Watched in Search and Recommendations: Gledani videoposnetki v iskanju in priporočilih
+      Search Shorts: "Kratki videoposnetki v rezultatih iskanja"
       Startup Splash: Začetni zaslon
       Header Sync Indicator: "Stanje sinhronizacije"
       Featured Channels: Izpostavljeni kanali
@@ -2122,6 +2133,7 @@ Settings:
     Profiles and subscriptions: "Profili in naročnine"
     Backup exported: "Varnostna kopija je bila uspešno izvožena"
     Backup imported: "Varnostna kopija je bila uspešno uvožena"
+    Backup import incomplete: "Varnostna kopija ni bila v celoti uvožena. Uvozite jo znova."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Uvozi ZIP YouTube Takeout"
     Select Takeout data: "Izberite podatke za uvoz"
@@ -2494,6 +2506,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skrij kanale, ki objavljajo nizkokakovostne videoposnetke, ustvarjene z UI"
     Hide AI Slop Channels Tooltip: Skrije kanale s seznama blokiranih AiSList, ki ga vzdržuje skupnost (aisloplist.com), iz rezultatov iskanja, priljubljenih in priporočil ter označi videoposnetke kanalov z njegovega seznama opozoril. Naročnine niso prizadete. Seznami se z GitHuba prenesejo enkrat na dan.
+    Label AI Slop Channels: "Označi kanale z nizkokakovostnimi videoposnetki UI, namesto da jih skriješ"
     Downloading: Prenašanje seznamov…
     Failed to Download: Seznamov ni bilo mogoče prenesti
     Loaded Status: "Blokirani kanali: {blocked} · Označeni kanali: {warned} · Posodobljeno: {date}"
@@ -2596,6 +2609,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzura, proxy, posrednik"
     Download Settings:
       Enable Downloads: "brez povezave, shrani videe, prenos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilni podatki, brezžično omrežje
     Password Settings:
       Set Password: "zaklep, PIN, zaščiti nastavitve, geslo"
     Distraction Free Settings:
@@ -2660,7 +2674,6 @@ About:
   Documentation: Dokumentacija
   Downloads: Prenosi
   Changelog: Dnevnik sprememb
-  Commit: Revizija
   AGPLv3: AGPLv3
   Discussions: Razprave
   Matrix: Matrix
@@ -2978,6 +2991,15 @@ Video:
     Run: "Zaženi"
     LaunchCanceledTemplate: "{externalPlayer} ni bil odprt"
   Player:
+    Controls:
+      Play: "Predvajanje"
+      Pause: "Začasno ustavi"
+      Replay: "Znova predvajaj"
+      Mute: "Izklopi zvok"
+      Unmute: "Vklopi zvok"
+      Auto: "Samodejno"
+      Recenter: "Vrni prikaz"
+      Toggle stereoscopic: "Preklop stereoskopskega načina"
     Playing in Picture-in-Picture: Predvaja se v načinu slika v sliki
     Stream Recovery:
       DASH Fallback: "Zvočni pretok ni uspel, preklop na formate DASH: {error}"
@@ -3647,7 +3669,7 @@ Tooltips:
     Remember Tab Navigation History: Zgodovina pomikanja nazaj in naprej se za vsak zavihek shrani ter obnovi ob ponovnem zagonu aplikacije OpenTubeX.
     Yattee Server: Primerek yattee-server, iz katerega OpenTubeX nalaga videoposnetke, kanale, sezname predvajanja in rezultate iskanja. Uporabniško ime in geslo sta shranjena samo v tej napravi.
     Proxy Videos Through Yattee Server: Video in zvočne tokove posreduje prek strežnika. To možnost pustite vklopljeno, razen če strežnik uporablja isto internetno povezavo kot vi, saj YouTube tokove pošilja samo naslovu, ki jih je zahteval. Sličice se vedno naložijo neposredno z YouTuba.
-    Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Z možnostjo Samo v aplikaciji so obvestila prikazana samo v OpenTubeX, zvonec pa hrani tista, ki ste jih zamudili. Izklopljeno skrije tudi možnosti obvestil.
+    Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in prenosih datotek. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Z možnostjo Samo v aplikaciji so obvestila prikazana samo v OpenTubeX, zvonec pa hrani tista, ki ste jih zamudili. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
     Share Menu Playlist: Vnos seznama predvajanja v sistemskem meniju za deljenje shrani videoposnetke na ta seznam predvajanja.
     Content Language: "Jezik, ki ga YouTube uporablja za prevedene naslove in opise, datume in števila. Samo lokalni API."
@@ -3659,6 +3681,8 @@ Tooltips:
     Expanded Ambient Mode: "Razširi sij čez celotno okno in ga pusti, da sije skozi navigacijo in kartice okoli predvajalnika."
     Navigation Keys Follow Focus: Puščice in druge navigacijske tipke upravljajo predvajalnik ali pomikajo stran, potem ko kliknete zunaj njega.
     Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
+    Remember Playback Speed: "Izbira hitrosti spremeni tudi privzeto hitrost predvajanja. Kanali s shranjeno hitrostjo obdržijo svojo, hitrosti, izbrane za glasbo ali prenose v živo, pa se ne zapomnijo."
+    Scroll Playback Rate While Remembering Speed: "Ko je vklopljeno »{setting}«, klik namesto tega povrne hitrost na 1x."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
     Normalize Loudness: 'Utiša videoposnetke, ki so glasnejši od večine, da glasnost med videoposnetki ne skače. Tihi videoposnetki ohranijo svojo glasnost. Deluje samo za videoposnetke, naložene prek lokalnega APV.'
@@ -3666,6 +3690,7 @@ Tooltips:
     Pause When Muted: "Začasno ustavi videoposnetek, ko ga utišate ali znižate glasnost na 0, in ga nadaljuje, ko glasnost znova povišate. V Androidu in iOS-u to velja tudi za glasnost predstavnosti naprave."
     Continue Playback When Screen Is Locked: 'Nadaljuje predvajanje zvoka v ozadju in omogoča predstavnostne kontrolnike Android. Izklopite, da se predvajanje začasno ustavi, ko aplikacija ni več vidna.'
     Picture in Picture Buttons: "Gumbi ob predvajanju in premoru. Če za videoposnetek niso na voljo, se namesto njih prikažejo drugi."
+    Unrestricted Battery Use: "Lahko pomaga, če telefon zaustavi predvajanje v ozadju."
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
     Seek With Headphone Controls: "Gumba za naslednji in prejšnji videoposnetek na napravah Bluetooth, žičnih slušalkah in tipkovnicah se premikata naprej in nazaj po videoposnetku, namesto da bi ga zamenjala. Če videoposnetka ni mogoče previjati, na primer pri nekaterih prenosih v živo, še vedno zamenjata videoposnetek. Kontrolniki v obvestilu o predstavnosti ostanejo enaki."
@@ -3700,6 +3725,7 @@ Tooltips:
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
+    Prefer Stable Volume: "Predvaja YouTubov zvočni posnetek Stable Volume, ki izenači glasne in tihe dele, kadar ga videoposnetek ima. Sinhronizirani videoposnetki preklopijo nanj kmalu po začetku, samodejna kakovost pa nato postane stalna kakovost največ 1080p. V predvajalniku lahko še vedno izberete drug zvočni posnetek."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
     Rotate Wide Videos to Landscape in Fullscreen: 'Z možnostjo »Samo z gumbom za celozaslonski način« poteg navzgor odpre celozaslonski način v pokončnem položaju. Tam se dotaknite gumba za celozaslonski način, da zasukate v ležeči položaj.'
   External Player Settings:
@@ -3712,6 +3738,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoposnetki se shranijo v to mapo. Če želite uporabiti sistemsko mapo Prenosi, pustite prazno.
     Download Folder iOS: Videoposnetki se shranijo v to mapo. Pustite prazno, če želite uporabiti mapo aplikacije v Datotekah, ki se izbriše skupaj z aplikacijo.
+    Download Only on Unmetered Networks: Ko omrežje postane omejeno, na primer pri mobilnih podatkih, se prenosi v teku ustavijo in se nadaljujejo pozneje. V Androidu se posnetki v živo končajo in shranijo.
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
@@ -3731,6 +3758,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg je potreben za združevanje ločenih video- in zvočnih pretokov ter pretvarjanje zvoka. OpenTubeX privzeto predvideva, da je FFmpeg mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrije gledane videoposnetke iz rezultatov iskanja, razdelka Naslednje na sporedu na strani za ogled in priporočil YouTube na domači strani. Samodejno predvajanje jih prav tako preskoči."
+    Hide Search Shorts: "Iskanja, filtrirana na kratke videoposnetke, jih še vedno prikazujejo. Strežniki Invidious in Yattee kratkih videoposnetkov ne označujejo, zato tam ostanejo vidni."
     Hide Playlist Stats: Na straneh seznamov predvajanja skrije število videoposnetkov, število ogledov, datum zadnje posodobitve in skupno trajanje.
     Count Watch Time From: "Možnost »Vse naprave« šteje vse naprave, ki sinhronizirajo statistiko gledanja. »Ta naprava« šteje samo to, kar gledate tukaj."
     When a Limit Is Reached: "Možnost »Začasno ustavi predvajanje« omogoča, da dodate 15 minut ali omejitev za danes prezrete. Možnost »Predvajaj samo videoposnetke, ki se prilegajo« ne zažene videoposnetkov, ki bi presegli omejitev, in pusti, da se videoposnetek, ki se predvaja, konča, medtem ko se predvajanja v živo in videoposnetki v zanki še vedno začasno ustavijo. Z geslom za nastavitve lahko omejitev povečate samo v nastavitvah."
@@ -3988,6 +4016,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Shrani ponovitev klepeta Twitchevih VOD-ov'
   Chat Not Saved: 'Ponovitev klepeta ni bila shranjena.'
+  Import From App:
+    Title: 'Uvozi iz Seal ali YTDLnis'
+    Description: 'Izberite varnostno kopijo, ki ste jo izvozili iz druge aplikacije. Za predvajanje njenih prenosov tukaj izberite tudi mapo, v kateri so. Datoteke ostanejo na svojem mestu.'
+    Backup File: 'Datoteka varnostne kopije'
+    Downloads Folder: 'Mapa s prenosi'
+    Saved In: 'Shranjeno v: {folder}'
+    Invalid Backup: 'V tej datoteki ni bilo najdenih prenosov iz Seal ali YTDLnis.'
+    Files Found: 'Najdene datoteke: {count}'
+    Files Not Found: 'Brez datoteke, pod »Preklicano« za vnovični prenos: {count}'
+    Already Listed: 'Že na seznamu: {count}'
+    Unsupported: 'Ni podprto: {count}'
+    Imported: 'Uvoženi prenosi: {count}'
   Saved Twitch VOD:
     Add: 'Dodaj shranjen Twitchev VOD'
     Description: 'Izberite Twitchev VOD v tej napravi in njegov klepet, shranjen kot JSON s programom TwitchDownloader, da ju predvajate skupaj. Datoteke ostanejo na svojem mestu.'
@@ -3999,6 +4039,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ta možnost yt-dlp ni dovoljena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Začel se je prenos »{title}«'
+  Download Waiting for Unmetered Network: '»{title}« se bo prenesel v omrežju brez omejitve prenosa'
   Already Downloading: '»{title}« se že prenaša'
   Stop Recording: "Ustavi snemanje"
   Recording: "Snemanje"
@@ -4225,7 +4266,7 @@ App Icon:
 App Lock:
   Title: "Zaklep aplikacije"
   Enable: "Zahtevaj zaklep zaslona"
-  Enable Tooltip: "Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo. V Androidu 13 in novejših tudi skrije predogled med nedavnimi aplikacijami."
+  Enable Tooltip: "Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo. Tudi skrije predogled med nedavnimi aplikacijami."
   Lock After: "Zakleni po"
   Immediately: "Takoj"
   1 Minute: "1 minuti"
@@ -4411,6 +4452,8 @@ Download for Arm64: 'Prenesi za Arm64'
 Outdated WebView: 'Android System WebView {version} je prestar za OpenTubeX, zato so lahko deli aplikacije videti pokvarjeni ali ne delujejo. Posodobite Android System WebView na različico {minimum} ali novejšo ali v Možnostih za razvijalce izberite novejšo izvedbo WebView.'
 Update WebView: Posodobi
 Donation Notice: 'Vam je OpenTubeX všeč? Je brezplačen in brez oglasov. Donacija pomaga financirati njegov razvoj. To sporočilo je enkratno in se po zaprtju ne bo več prikazalo.'
+Native Alpha Notice: 'Preizkusite OpenTubeX Alpha, novo nativno aplikacijo za Android. Namesti se ločeno, zato lahko to aplikacijo obdržite. Vaše povratne informacije jo pomagajo dokončati.'
+Try Native Alpha: 'Preizkusi alfo'
 Digital Wellbeing:
   Watch time limit almost reached: "Še {duration} do vaše dnevne omejitve časa gledanja"
   Shorts limit almost reached: "Še {duration} do vaše dnevne omejitve kratkih videoposnetkov"
@@ -4751,3 +4794,17 @@ Restart Confirmation:
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
 Video Hidden From Lists: Videoposnetek je skrit iz iskanja, priporočil in naročnin
 Video Shown In Lists Again: Videoposnetek je znova prikazan v iskanju, priporočilih in naročninah
+Local Files:
+  Open File: 'Odpri datoteko'
+  Description: 'Datoteke ostanejo v tej napravi in se nikoli ne prikažejo v zgodovini.'
+  Choose Files: 'Izberi datoteke'
+  Choose File: 'Izberi datoteko'
+  Open Folder: 'Odpri mapo'
+  Recent Files: 'Nedavne datoteke'
+  Clear Recent Files: 'Počisti nedavne datoteke'
+  No Media Files: 'Ni najdenih videoposnetkov ali zvočnih datotek'
+  File Gone: 'Ta datoteka ni več na voljo. Za nadaljevanje predvajanja jo izberite znova.'
+  Cannot Play: 'Te datoteke ni mogoče predvajati. Njena oblika morda ni podprta.'
+  Media Files: 'Video in zvočne datoteke'
+  All Files: 'Vse datoteke'
+  Drop Files: 'Spustite datoteke za predvajanje'

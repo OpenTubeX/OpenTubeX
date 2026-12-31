@@ -106,6 +106,8 @@ Home Page:
   Move section down: Liiguta {section} alla
   Section moved: '{section} liigutati kohale {position}/{total}.'
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
+  All sections hidden: Kõik jaotised on peidetud
+  All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
@@ -299,6 +301,7 @@ User Playlists:
     Create on YouTube: "Loo ka YouTube'is"
   YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
+  Video Moved: '{title} teisaldati kohale {position}/{total}.'
 History:
   Empty Description: "Siin kuvatakse videod, mida vaatad."
   History Off: "Vaatamisajalugu on välja lülitatud"
@@ -437,6 +440,7 @@ Settings:
     Play and Pause: "Esita ja peata"
     Video Title: "Video pealkiri"
     Title and Channel: "Pealkiri ja kanal"
+    Lock Seek Bar: "Lukusta kerimisriba"
     Desktop Hint: "Nupud kuvatakse minipleieri allosas selles järjekorras."
     Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
     Desktop Mini Player: "Arvuti minipleier"
@@ -509,8 +513,8 @@ Settings:
     Label: Jõudlus
   Indicators: Näidikud
   New Settings:
-    Show New Settings: Märgi uusimas versioonis lisatud seaded
-    Description: Lisatud uusimas versioonis
+    Show New Settings: Märgi uued seaded täpiga, kuni sa neid kasutad
+    Description: Uus seade
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'
@@ -1049,6 +1053,7 @@ Settings:
       Unavailable: Taasesituse juhtelementide kohandamine ebaõnnestus.
     yt-dlp Streaming: "yt-dlp voogedastus"
     Continue Playback When Screen Is Locked: 'Jätka esitamist lukustatud ekraaniga'
+    Unrestricted Battery Use: "Piiramatu akukasutus"
     Switch to Audio in Background: 'Lülitu taustal helivormingutele'
     Ignore Headphone Controls: 'Eira kõrvaklappide juhtnuppe'
     Seek With Headphone Controls: "Keri kõrvaklappide nuppudega tagasi ja edasi"
@@ -1122,6 +1127,8 @@ Settings:
     Use YouTube-style Shorts: Kasuta YouTube’i stiilis Shorts-videoid
     Loop Shorts: Korda Shorts-videoid
     Autoplay Next Short: Esita järgmine Shorts-video automaatselt
+    Remember Playback Speed: "Jäta esituskiirus meelde"
+    Remember Playback Speed Description: "Alustab videoid kiirusega, mille viimati pleieris valisid"
     Remember Volume: Jäta helitugevus meelde
     Skip Silence: Jäta vaikus vahele
     Enable Skip Silence by Default: Luba vaikuse vahelejätmine vaikimisi
@@ -1215,6 +1222,7 @@ Settings:
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
       Rotate Screen Description: Vahetab täisekraani püst- ja rõhtpaigutuse vahel, isegi kui pööramine on lukus
+    Prefer Stable Volume: "Eelista heliriba Stable Volume"
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
     Data Saver:
       Data Saver: "Andmesääst"
@@ -1274,6 +1282,8 @@ Settings:
     Update Managed Tools: Uuenda
     Managed Tools Download Error Template: 'Hallatavaid tööriistu ei õnnestunud alla laadida: {errors}'
     Download Folder: Allalaadimiskaust
+    Download Only on Unmetered Networks: Laadi alla ainult mahupiiranguta võrkudes
+    Download Only on Unmetered Networks Description: Allalaadimised ootavad WiFi-ühendust või muud mahupiiranguta võrku.
     Global Additional yt-dlp Arguments: Täiendavad yt-dlp argumendid
     Concurrent Downloads: Samaaegsed allalaadimised
     Bandwidth Limit: Ribalaiuse piirang (KiB/s)
@@ -1579,6 +1589,7 @@ Settings:
     Notify About Inactive Channels: Teavita kanalitest, millel pole üleslaadimisi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
+    Hide Search Shorts: "Peida lühivideod otsingutulemustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
     Blocked Items:
       Blocked Items: Blokeeritud üksused
@@ -1666,6 +1677,7 @@ Settings:
       Sharing Actions: Jagamistoimingud
       Watched in Subscriptions: Vaadatud videod tellimustes
       Watched in Search and Recommendations: Vaadatud videod otsingus ja soovitustes
+      Search Shorts: "Lühivideod otsingutulemustes"
       Startup Splash: Käivituskuva
       Header Sync Indicator: "Sünkroonimise olek"
       Featured Channels: Soovitatud kanalid
@@ -1735,6 +1747,7 @@ Settings:
     Profiles and subscriptions: "Profiilid ja tellimused"
     Backup exported: "Varunduse eksportimine õnnestus"
     Backup imported: "Varunduse importimine õnnestus"
+    Backup import incomplete: "Varukoopiat ei imporditud täielikult. Impordi see uuesti."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impordi YouTube Takeouti ZIP"
     Select Takeout data: "Vali imporditavad andmed"
@@ -2041,6 +2054,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Peida kanalid, mis postitavad vähese vaevaga tehtud tehisintellekti videoid"
     Hide AI Slop Channels Tooltip: Peidab kogukonna hallatavas AiSListi blokeerimisloendis (aisloplist.com) olevad kanalid otsingutulemustest, populaarsust koguvate videote hulgast ja soovitustest ning märgistab videod, mis pärinevad selle hoiatusloendis olevatelt kanalitelt. Tellimusi see ei mõjuta. Loendid laaditakse GitHubist alla kord päevas.
+    Label AI Slop Channels: "Märgista vähese vaevaga tehtud tehisintellekti videote kanalid peitmise asemel"
     Downloading: Loendite allalaadimine…
     Failed to Download: Loendeid ei õnnestunud alla laadida
     Loaded Status: "Blokeeritud kanalid: {blocked} · Märgistatud kanalid: {warned} · Uuendatud: {date}"
@@ -2143,6 +2157,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, tsensuur, puhverserver"
     Download Settings:
       Enable Downloads: "võrguühenduseta, videote salvestamine, allalaadimine"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiilne andmeside, mobiilne internet
     Password Settings:
       Set Password: "lukk, PIN, parool, seadete kaitsmine"
     Distraction Free Settings:
@@ -2207,7 +2222,6 @@ About:
   Documentation: Dokumentatsioon
   Downloads: Allalaadimised
   Changelog: Muudatuste logi
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Näita juhendit
 Profile:
@@ -2421,6 +2435,15 @@ Video:
   Sponsor Block category:
     hook: Sissejuhatus/tervitus
   Player:
+    Controls:
+      Play: "Esita"
+      Pause: "Peata"
+      Replay: "Esita uuesti"
+      Mute: "Vaigista"
+      Unmute: "Taasta heli"
+      Auto: "Automaatne"
+      Recenter: "Tsentreeri uuesti"
+      Toggle stereoscopic: "Lülita stereoskoopiline vaade"
     Playing in Picture-in-Picture: Esitatakse pilt-pildis-režiimis
     Stream Recovery:
       DASH Fallback: "Helivoog ebaõnnestus, lülitun DASH-vormingutele: {error}"
@@ -3028,7 +3051,7 @@ Tooltips:
     Remember Tab Navigation History: Iga vahelehe edasi- ja tagasiliikumise ajalugu salvestatakse ning taastatakse OpenTubeX-i taaskäivitamisel.
     Yattee Server: Server, millel töötab yattee-server ja kust OpenTubeX laadib videoid, kanaleid, esitusloendeid ja otsingutulemusi. Kasutajanimi ja salasõna salvestatakse ainult selles seadmes.
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
-    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Valikuga Ainult rakenduses ilmuvad need ainult OpenTubeXis ja kell hoiab alles need, mis sul kahe silma vahele jäid. Väljas peidab ka teavituste valikud.
+    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Valikuga Ainult rakenduses ilmuvad need ainult OpenTubeXis ja kell hoiab alles need, mis sul kahe silma vahele jäid. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: "Keel, mida YouTube kasutab tõlgitud pealkirjade ja kirjelduste, kuupäevade ja arvude jaoks. Ainult kohalik API."
@@ -3040,6 +3063,8 @@ Tooltips:
     Expanded Ambient Mode: "Laotab kuma üle kogu akna ja laseb sel paista läbi navigeerimise ja pleieri ümber olevate kaartide."
     Navigation Keys Follow Focus: Nooleklahvid ja muud navigeerimisklahvid juhivad mängijat või kerivad lehte, kui oled klõpsanud mängijast väljapoole.
     Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
+    Remember Playback Speed: "Kiiruse valimine muudab ka vaikimisi esituskiirust. Salvestatud kiirusega kanalid säilitavad oma kiiruse ning muusika või otseülekannete jaoks valitud kiirusi meelde ei jäeta."
+    Scroll Playback Rate While Remembering Speed: "Kui „{setting}“ on sisse lülitatud, taastab klõps selle asemel kiiruse 1x."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'
@@ -3047,6 +3072,7 @@ Tooltips:
     Pause When Muted: "Peatab video, kui selle vaigistad või helitugevuse 0-ni keerad, ja jätkab, kui helitugevuse uuesti suuremaks keerad. Androidis ja iOS-is kehtib see ka seadme meedia helitugevuse kohta."
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Picture in Picture Buttons: "Nupud esitamise ja peatamise kõrval. Kui need pole video jaoks saadaval, kuvatakse nende asemel teised."
+    Unrestricted Battery Use: "Võib aidata, kui telefon peatab taustal taasesituse."
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
     Seek With Headphone Controls: "Bluetooth-seadmete, juhtmega kõrvaklappide ja klaviatuuride nupud Järgmine ja Eelmine liiguvad videos edasi ja tagasi, mitte ei vaheta videot. Kui videot ei saa kerida, näiteks mõnda otseülekannet, vahetavad need endiselt videot. Meediateavituse juhtnupud jäävad samaks."
@@ -3078,11 +3104,13 @@ Tooltips:
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
+    Prefer Stable Volume: "Esitab YouTube'i heliriba Stable Volume, mis ühtlustab valjud ja vaiksed kohad, kui videol see on. Dubleeritud videod lülituvad sellele varsti pärast algust ja automaatsest kvaliteedist saab siis kindel kvaliteet, kuni 1080p. Mängijas saab endiselt valida teise heliriba."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
     Rotate Wide Videos to Landscape in Fullscreen: 'Valikuga „Ainult täisekraaninupuga“ avab üles pühkimine täisekraani püstpaigutuses. Rõhtpaigutusse pööramiseks puuduta seal täisekraaninuppu.'
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Download Folder iOS: Videod salvestatakse sellesse kausta. Jäta tühjaks, et kasutada rakenduse kausta failirakenduses, mis kustutatakse koos rakendusega.
+    Download Only on Unmetered Networks: Kui võrk muutub mahupiiranguga võrguks, näiteks mobiilse andmeside puhul, siis käimasolevad allalaadimised peatuvad ja jätkuvad hiljem. Androidis otseülekannete salvestised lõpetatakse ja salvestatakse.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
@@ -3102,6 +3130,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg on vajalik eraldi video- ja helivoogude ühendamiseks ning heli teisendamiseks. Vaikimisi eeldab OpenTubeX, et FFmpeg leitakse keskkonnamuutuja PATH kaudu. Vajaduse korral saab siin määrata kohandatud asukoha.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peidab vaadatud videod otsingutulemustest, vaatamislehe jaotisest Järgmisena ja avalehe YouTube’i soovitustest. Automaatesitus jätab need samuti vahele."
+    Hide Search Shorts: "Lühivideote järgi filtreeritud otsingud näitavad neid endiselt. Invidiouse ja Yattee serverid ei märgista lühivideoid, seega jäävad nende omad nähtavaks."
     Hide Playlist Stats: Peidab esitusloendite lehtedel videote arvu, vaatamiste arvu, viimase uuendamise kuupäeva ja kogukestuse.
     Count Watch Time From: "„Kõik seadmed“ arvestab iga seadet, mis sünkroonib vaatamisstatistikat. „See seade“ arvestab ainult seda, mida sa siin vaatad."
     When a Limit Is Reached: "„Peata esitus“ võimaldab lisada 15 minutit või jätta limiidi tänaseks tähelepanuta. „Esita ainult sobivaid videoid“ ei käivita videoid, mis ületaksid limiiti, ja laseb esitataval videol lõpuni mängida, samas kui otseülekanded ja korduvad videod peatatakse endiselt. Seadistuste salasõna korral saad limiiti tõsta ainult seadistustes."
@@ -3266,6 +3295,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Salvesta Twitchi VOD-ide vestluse kordus'
   Chat Not Saved: 'Vestluse kordust ei salvestatud.'
+  Import From App:
+    Title: 'Impordi rakendusest Seal või YTDLnis'
+    Description: 'Vali varukoopia, mille teisest rakendusest eksportisid. Selle allalaadimiste siin esitamiseks vali ka kaust, milles need on. Failid jäävad oma kohale.'
+    Backup File: 'Varukoopia fail'
+    Downloads Folder: 'Allalaadimiste kaust'
+    Saved In: 'Salvestatud kausta: {folder}'
+    Invalid Backup: 'Sellest failist ei leitud Seali ega YTDLnise allalaadimisi.'
+    Files Found: 'Leitud failid: {count}'
+    Files Not Found: 'Faili ei leitud, uuesti allalaadimiseks jaotises „Tühistatud“: {count}'
+    Already Listed: 'Juba loendis: {count}'
+    Unsupported: 'Pole toetatud: {count}'
+    Imported: 'Imporditud allalaadimised: {count}'
   Saved Twitch VOD:
     Add: 'Lisa salvestatud Twitchi VOD'
     Description: 'Vali selles seadmes Twitchi VOD ja selle TwitchDownloaderiga JSON-ina salvestatud vestlus, et neid koos esitada. Failid jäävad oma kohale.'
@@ -3277,6 +3318,7 @@ Downloads:
   Unsupported yt-dlp Option: 'See yt-dlp valik pole lubatud: {option}'
   Customize Download: 'Kohanda…'
   Download Started: '„{title}“ allalaadimine algas'
+  Download Waiting for Unmetered Network: '„{title}“ ootab mahupiiranguta võrku'
   Already Downloading: '„{title}“ juba laaditakse alla'
   Stop Recording: "Peata salvestamine"
   Recording: "Salvestamine"
@@ -3503,7 +3545,7 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
+  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"
@@ -3688,6 +3730,8 @@ Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versioon
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Donation Notice: 'Kas OpenTubeX meeldib teile? See on tasuta ja reklaamivaba. Annetus aitab rahastada selle arendamist. See on ühekordne teade ega ilmu pärast sulgemist uuesti.'
+Native Alpha Notice: 'Proovige uut Androidi omarakendust OpenTubeX Alpha. See paigaldatakse eraldi, nii et saate selle rakenduse alles jätta. Teie tagasiside aitab selle valmis saada.'
+Try Native Alpha: 'Proovi alfat'
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"
@@ -4039,3 +4083,17 @@ Search Bar:
   Playlists Saved: '{count} esitusloend salvestatud | {count} esitusloendit salvestatud'
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress
+Local Files:
+  Open File: 'Ava fail'
+  Description: 'Failid jäävad sellesse seadmesse ega ilmu kunagi sinu ajalukku.'
+  Choose Files: 'Vali failid'
+  Choose File: 'Vali fail'
+  Open Folder: 'Ava kaust'
+  Recent Files: 'Hiljutised failid'
+  Clear Recent Files: 'Tühjenda hiljutised failid'
+  No Media Files: 'Video- ega helifaile ei leitud'
+  File Gone: 'See fail pole enam saadaval. Vali see uuesti, et esitust jätkata.'
+  Cannot Play: 'Seda faili ei saa esitada. Selle vorming ei pruugi olla toetatud.'
+  Media Files: 'Video- ja helifailid'
+  All Files: 'Kõik failid'
+  Drop Files: 'Lohista failid siia, et neid esitada'

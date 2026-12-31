@@ -1536,6 +1536,62 @@ test.describe('Channels on other platforms', () => {
     })
   })
 
+  test.describe('with a followed PeerTube channel', () => {
+    const MAKERS = { platform: 'peertube', id: 'makers@peertube.example.test', name: 'Makers', url: 'https://peertube.example.test/c/makers' }
+    test.use({ seed: { settings: { ...SETTINGS, notificationMode: 'inApp', followedChannels: [MAKERS] } } })
+
+    test('notifies about its uploads once the bell is on, and shows as many per day as its settings allow', async ({ page }) => {
+      const channel = { name: 'makers', host: 'peertube.example.test', displayName: 'Makers', url: MAKERS.url }
+      const videos = []
+      const upload = (index, name, minutesAgo) => videos.unshift({
+        uuid: `${index}c9de5e8-0a1e-484a-b099-e80766180a6d`,
+        name,
+        url: `https://peertube.example.test/w/${index}`,
+        publishedAt: new Date(now - minutesAgo * 60000).toISOString(),
+        duration: 125,
+        channel
+      })
+      upload(1, 'Makers older video', 3000)
+      await page.route('https://peertube.example.test/**', (route) => {
+        const { pathname } = new URL(route.request().url())
+        if (pathname === '/api/v1/video-channels/makers') return route.fulfill({ json: channel })
+        if (pathname === '/api/v1/video-channels/makers/videos') return route.fulfill({ json: { total: videos.length, data: videos } })
+        return route.fulfill({ status: 404, json: {} })
+      })
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const items = page.locator('#subscriptionsPanel [data-platform-section="videos"] .ft-list-item')
+      await expect(items.locator('.h3Title')).toHaveText(['Makers older video'])
+
+      await items.locator('.channelName').click()
+      const actions = page.locator(`${activeTab} .channelActions`)
+      const bell = actions.getByRole('button', { name: 'Notify about new uploads' })
+      await expect(bell).toHaveAttribute('aria-pressed', 'false')
+      await bell.click()
+      await expect(bell).toHaveAttribute('aria-pressed', 'true')
+      await actions.getByRole('button', { name: 'Follow settings' }).click()
+      const dropdown = page.locator('.profileDropdown')
+      await expectProfileDropdownSettled(dropdown)
+      await expect(dropdown.getByRole('checkbox', { name: 'Videos', exact: true })).toBeChecked()
+      await dropdown.getByRole('group', { name: 'Videos per day' }).getByRole('button', { name: '1', exact: true }).click()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedChannels)).toEqual([{ ...MAKERS, notifications: ['videos'], dailyVideoLimit: 1 }])
+      await page.keyboard.press('Escape')
+
+      upload(2, 'Makers second video', 0.02)
+      upload(3, 'Makers third video', 0.01)
+      await page.locator(sel.backButton).click()
+      await page.getByRole('button', { name: /Refresh Platforms/ }).click()
+      await expect(items.locator('.h3Title')).toHaveText(['Makers third video', 'Makers older video'])
+      await expect(items.first()).toContainText('+1 more')
+      // The limit only shortens the feed
+      await expect.poll(() => page.evaluate(async () => (await window.ftElectron.notificationHistory.list())
+        .map(({ title, body }) => `${title}: ${body}`).sort())).toEqual(['Makers: Makers second video', 'Makers: Makers third video'])
+      // A hidden video leaves its place in the limit to the next one
+      await page.evaluate(() => window.$store.dispatch('updateVideosHidden', JSON.stringify([{ videoId: 'https://peertube.example.test/w/3' }])))
+      await expect(items.locator('.h3Title')).toHaveText(['Makers second video', 'Makers older video'])
+    })
+  })
+
   test.describe('with a followed channel and an auto refresh interval', () => {
     test.use({ seed: { settings: { ...SETTINGS, followedChannels: [followed(CHANNEL)], platformFeedAutoRefreshInterval: '1800000' } } })
 

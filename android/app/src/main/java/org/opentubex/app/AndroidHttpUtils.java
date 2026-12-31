@@ -29,7 +29,8 @@ final class AndroidHttpUtils {
         // WebView treats intercepted streams as whole resources: it checks
         // available() for range bounds and calls skip(start) before reading.
         // The upstream 206 body is already sliced, so account for that prefix
-        // without downloading or discarding the same bytes again.
+        // without downloading or discarding the same bytes again. It fails
+        // when one call skips more than an int can hold.
         return new FilterInputStream(stream) {
             private long prefix = start;
             private long remaining = end - start + 1;
@@ -41,6 +42,7 @@ final class AndroidHttpUtils {
 
             @Override public long skip(long count) throws IOException {
                 if (count <= 0) return 0;
+                count = Math.min(count, Integer.MAX_VALUE);
                 long virtual = Math.min(count, prefix);
                 prefix -= virtual;
                 long actual = count == virtual ? 0 : in.skip(count - virtual);
@@ -58,6 +60,20 @@ final class AndroidHttpUtils {
                 int count = in.read(bytes, offset, length);
                 if (count > 0) remaining = Math.max(0, remaining - count);
                 return count;
+            }
+        };
+    }
+
+    /**
+     * WebView checks ranges against available() unless it is 0, and then only skips
+     * to their start, in steps like alreadyRangedStream.
+     */
+    static InputStream largeFileStream(InputStream stream) {
+        return new FilterInputStream(stream) {
+            @Override public int available() { return 0; }
+
+            @Override public long skip(long count) throws IOException {
+                return in.skip(Math.min(count, Integer.MAX_VALUE));
             }
         };
     }

@@ -12,6 +12,8 @@ import org.json.JSONException;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Locale;
@@ -27,10 +29,12 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.X509TrustManager;
 
 import okhttp3.Call;
+import okhttp3.Connection;
 import okhttp3.Interceptor;
 import okhttp3.CookieJar;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
+import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
@@ -101,6 +105,10 @@ public class AndroidHttpPlugin extends Plugin {
                 if (state.failure != null) throw state.failure;
                 throw new IOException("Not sending a request again that may have reached the server");
             }
+            if (closeDropped(chain.connection())) {
+                // Fails before anything is sent, so OkHttp goes on with another connection
+                return chain.proceed(chain.request());
+            }
             state.sent = true;
             state.lastStatus = 0;
             state.failure = null;
@@ -114,6 +122,29 @@ public class AndroidHttpPlugin extends Plugin {
         }
         if (state != null) state.lastStatus = response.code();
         return response;
+    }
+
+    /**
+     * Closes a pooled HTTP/1.1 connection that the server ended meanwhile. OkHttp only
+     * looks for that after ten seconds, but servers such as the sync server's end idle
+     * connections after five, and a request on one fails without reaching the server.
+     */
+    private static boolean closeDropped(Connection connection) throws IOException {
+        if (connection == null || connection.protocol() != Protocol.HTTP_1_1) return false;
+        Socket socket = connection.socket();
+        int timeout = socket.getSoTimeout();
+        try {
+            socket.setSoTimeout(1);
+            // Nothing is due between requests, so anything but a timeout ends the connection.
+            socket.getInputStream().read();
+        } catch (SocketTimeoutException open) {
+            socket.setSoTimeout(timeout);
+            return false;
+        } catch (IOException dropped) {
+            // Closed below
+        }
+        socket.close();
+        return true;
     }
 
     private final Map<String, RequestOptions> activeRequests = new ConcurrentHashMap<>();

@@ -1,4 +1,4 @@
-import { inject, onBeforeUnmount } from 'vue'
+import { computed, inject, onBeforeUnmount } from 'vue'
 
 import { openButtonMenu, usesMobileContextSheet } from '../helpers/buttonMenu'
 import { lightHaptic } from '../helpers/mobileHaptics'
@@ -13,13 +13,20 @@ import { useContextMenuHold } from './useContextMenuHold'
  *   sheetItems?: import('vue').Ref<object[]>,
  *   title: () => string,
  *   thumbnailActions?: import('vue').Ref<object[]>,
+ *   thumbnailButtonsHidden?: import('vue').Ref<boolean>,
  *   beforeOpen?: (event: Event) => void,
- * }} menu `sheetItems` replace the items in the bottom sheet on phones, which `thumbnailActions` lead. `beforeOpen`
- *   receives the opening event and stops gestures, like a thumbnail swipe, that the menu replaces.
+ * }} menu `sheetItems` replace the items in the bottom sheet on phones, which `thumbnailActions` lead. They
+ *   also lead the menu of a mouse or keyboard while `thumbnailButtonsHidden`, as the card has no buttons for them.
+ *   `beforeOpen` receives the opening event and stops gestures, like a thumbnail swipe, that the menu replaces.
  */
-export function useCardContextMenu({ items, sheetItems = items, title, thumbnailActions, beforeOpen }) {
+export function useCardContextMenu({ items, sheetItems = items, title, thumbnailActions, thumbnailButtonsHidden, beforeOpen }) {
   const openMobileContextActions = inject('openMobileContextActions')
   const hold = useContextMenuHold(openContextMenu)
+  const menuItems = !thumbnailButtonsHidden
+    ? items
+    : computed(() => thumbnailButtonsHidden.value && thumbnailActions.value.length > 0
+        ? [...thumbnailActions.value.map(action => ({ enabled: true, ...action })), { type: 'separator' }, ...sheetItems.value]
+        : items.value)
   let opened = false
 
   function openContextMenu(event) {
@@ -41,7 +48,7 @@ export function useCardContextMenu({ items, sheetItems = items, title, thumbnail
     const bounds = event.target.getBoundingClientRect()
     const keyboard = event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0)
     window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-      detail: { x: keyboard ? bounds.left : event.clientX, y: keyboard ? bounds.bottom : event.clientY, items, contextEvent: event }
+      detail: { x: keyboard ? bounds.left : event.clientX, y: keyboard ? bounds.bottom : event.clientY, items: menuItems, contextEvent: event }
     }))
   }
 
@@ -49,7 +56,7 @@ export function useCardContextMenu({ items, sheetItems = items, title, thumbnail
   function openOptionsMenu(button) {
     opened = true
     hold.cancelMenuHold()
-    openButtonMenu(button, usesMobileContextSheet() ? sheetItems : items, title(), thumbnailActions)
+    openButtonMenu(button, usesMobileContextSheet() ? sheetItems : menuItems, title(), thumbnailActions)
   }
 
   /**
@@ -65,7 +72,7 @@ export function useCardContextMenu({ items, sheetItems = items, title, thumbnail
 
   onBeforeUnmount(() => {
     if (!opened) return
-    for (const detail of [items, sheetItems]) {
+    for (const detail of [menuItems, sheetItems]) {
       window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail }))
     }
   })

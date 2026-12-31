@@ -1,9 +1,12 @@
 // @ts-check
 
+// A tapped control stays hovered until the next tap elsewhere, see `touchInput` in App.vue.
+const POINTER_HOVER = ':hover:where(:root:not(.touchInput) *)'
+
 const POINTER_STATES = {
-  'data-seek-bar-hovered': '.shaka-seek-bar-container:hover',
+  'data-seek-bar-hovered': `.shaka-seek-bar-container${POINTER_HOVER}`,
   // Tooltips show on focus only during keyboard navigation, see _scripts/rspack/postcssInputModality.js.
-  'data-control-tooltip-shown': '.shaka-controls-button-panel > :is(.shaka-tooltip, .shaka-tooltip-status):is(:hover, :focus-visible:where(:root:not(.hideOutlines) *), :active)',
+  'data-control-tooltip-shown': `.shaka-controls-button-panel > :is(.shaka-tooltip, .shaka-tooltip-status):is(${POINTER_HOVER}, :focus-visible:where(:root:not(.hideOutlines) *), :active)`,
 }
 
 const POINTER_EVENTS = ['pointerover', 'pointerout', 'pointerdown', 'focusin', 'focusout', 'keydown', 'keyup']
@@ -80,6 +83,9 @@ export function mirrorControlStates(player, controlsContainer) {
   for (const event of RELEASE_EVENTS) {
     controlsContainer.ownerDocument.addEventListener(event, syncPointerStates, { capture: true, passive: true })
   }
+  // The mouse can leave touch input by moving inside the control it already hovers.
+  const inputModeObserver = new MutationObserver(syncPointerStates)
+  inputModeObserver.observe(controlsContainer.ownerDocument.documentElement, { attributes: true, attributeFilter: ['class'] })
   menuObserver.observe(controlsContainer, { attributes: true, attributeFilter: ['class'], subtree: true })
   updatePointerStates()
   updateMenuStates()
@@ -92,6 +98,7 @@ export function mirrorControlStates(player, controlsContainer) {
       controlsContainer.ownerDocument.removeEventListener(event, syncPointerStates, { capture: true })
     }
     menuObserver.disconnect()
+    inputModeObserver.disconnect()
     if (frame !== null) cancelAnimationFrame(frame)
     for (const attribute of Object.keys(POINTER_STATES)) player.removeAttribute(attribute)
     player.removeAttribute(NESTED_MENU_STATE)

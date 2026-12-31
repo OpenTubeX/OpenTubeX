@@ -2,6 +2,7 @@ import { SyncServerDataLossError } from './sync-server-errors.js'
 import { syncDeletionKey } from './sync-deletions.js'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, isExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory.js'
 import { knowsPublishDate } from '../../historyRepair.js'
+import { getLocalFileId } from '../../localFiles.js'
 
 export const DEFAULT_CHANNEL_AVATAR = 'https://yt3.googleusercontent.com/ytc/default'
 // Released clients require a truthy uploader ID to preserve video membership.
@@ -130,6 +131,8 @@ export function uploaderToLocal(uploader) {
 function historyToRemote(record, options) {
   // Servers without encryption share the history with apps that only know YouTube videos.
   if (!options.allowExternalMedia && isExternalMediaHistoryId(record.videoId)) return null
+  // Files of this device never leave it, even if one got into the history
+  if (getLocalFileId(record.videoId) !== null) return null
   const video = videoToRemote(record, options)
   if (!video) return null
   if (!knowsPublishDate(record)) video.upload_date = 0

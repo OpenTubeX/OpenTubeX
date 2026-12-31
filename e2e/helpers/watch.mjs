@@ -254,6 +254,7 @@ function recordServedInnertubeResponses() {
  * @param {string[]} [options.paidTrailerVideoIds] serve these videos as paid ones that YouTube offers, with a playable trailer
  * @param {{ title?: string, description?: string }} [options.originalTexts] the creator's title and description in the player response,
  * which makes the recorded `/next` ones YouTube's translation of them
+ * @param {(response: object) => void} [options.editComments] changes the recorded comments and replies
  */
 export async function mockWatchPage(app, page, {
   playable = false,
@@ -278,7 +279,8 @@ export async function mockWatchPage(app, page, {
   upcomingVideoIds = [],
   paidTrailerVideoIds = [],
   originalTexts,
-  editNext
+  editNext,
+  editComments
 } = {}) {
   const counters = new Map()
   const served = recordServedInnertubeResponses()
@@ -428,6 +430,11 @@ export async function mockWatchPage(app, page, {
         if (editNext && body.includes('twoColumnWatchNextResults')) {
           const json = JSON.parse(body)
           editNext(json)
+          body = Buffer.from(JSON.stringify(json))
+        }
+        if (editComments && body.includes('commentEntityPayload')) {
+          const json = JSON.parse(body)
+          editComments(json)
           body = Buffer.from(JSON.stringify(json))
         }
         if (contentDisclosures && url.includes('/next')) {
@@ -629,6 +636,14 @@ export function watchViewHandle(page, tabId = null) {
 }
 
 /**
+ * The menu of the video toolbar's More button, a bottom sheet on phones.
+ * @param {import('@playwright/test').Page} page
+ */
+function videoActionsMenu(page) {
+  return page.locator('.contextMenu, .mobileLinkActions')
+}
+
+/**
  * Finds a video action, which narrow toolbars move to their More menu, and
  * opens the menu if the action is there.
  * @param {import('@playwright/test').Page} page
@@ -637,10 +652,10 @@ export function watchViewHandle(page, tabId = null) {
  */
 async function revealVideoAction(page, name) {
   const toolbar = page.locator('.watchVideoInfo .videoOptions')
-  const button = toolbar.getByRole('button', { name }).and(page.locator(':not(.moreActionsList *)'))
+  const button = toolbar.getByRole('button', { name })
   const more = toolbar.getByRole('button', { name: 'More options', exact: true })
-  const menu = page.locator('.moreActionsList')
-  const item = menu.getByRole('button', { name })
+  const menu = videoActionsMenu(page)
+  const item = menu.getByRole('menuitem', { name }).or(menu.getByRole('menuitemcheckbox', { name }))
   await expect(button.or(more).first()).toBeVisible()
   // The menu always has an action, so it can open before the video has the requested one.
   await expect.poll(async () => {
@@ -676,7 +691,7 @@ export async function clickVideoAction(page, name) {
  */
 export async function expectVideoAction(page, name) {
   await expect(await revealVideoAction(page, name)).toBeVisible()
-  const menu = page.locator('.moreActionsList')
+  const menu = videoActionsMenu(page)
   if (await menu.count() === 0) return
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)

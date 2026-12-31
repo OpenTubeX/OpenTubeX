@@ -33,7 +33,7 @@
 
 @media (hover: hover) {
   .switchRow:hover :deep(.switch-ctn:not(.disabled) .switch-thumb) {
-    box-shadow: inset 0 0 0 1px var(--toggle-thumb-outline-color, transparent), 0 0 0 6px var(--accent-color-opacity2);
+    box-shadow: 0 0 0 6px var(--accent-color-opacity2);
   }
 }
 

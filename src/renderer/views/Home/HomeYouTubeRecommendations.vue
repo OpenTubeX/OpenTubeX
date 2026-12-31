@@ -98,7 +98,7 @@ const props = defineProps({
 const { t } = useI18n()
 
 const listType = useListType()
-const autoLoadRevision = useAutoLoadRevision(() => props.feed.continuation)
+const autoLoadRevision = useAutoLoadRevision(() => props.feed.continuation, () => props.autoLoad)
 </script>
 
 <style scoped>

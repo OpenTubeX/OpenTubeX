@@ -100,6 +100,8 @@ Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Donation Notice: 'OpenTubeX پسند آیا؟ یہ مفت ہے اور اس میں اشتہارات نہیں ہیں۔ عطیہ اس کی تیاری کے اخراجات میں مدد کرتا ہے۔ یہ پیغام صرف ایک بار آتا ہے اور بند کرنے کے بعد دوبارہ نہیں آئے گا۔'
+Native Alpha Notice: 'نئی نیٹو اینڈرائیڈ ایپ OpenTubeX Alpha آزمائیں۔ یہ الگ انسٹال ہوتی ہے، اس لیے آپ یہ ایپ رکھ سکتے ہیں۔ آپ کی رائے اسے مکمل کرنے میں مدد کرتی ہے۔'
+Try Native Alpha: 'الفا آزمائیں'
 Global:
   Counts:
     Playlist Count: '1 پلے لسٹ | {count} پلے لسٹس'
@@ -283,6 +285,8 @@ Home Page:
   Section moved: '{section} کو {total} میں سے {position} مقام پر منتقل کر دیا گیا۔'
   Nothing here yet: یہاں ابھی کچھ نہیں ہے
   Empty description: آپ کی شروع کردہ ویڈیوز، استعمال کردہ پلے لسٹس، ڈاؤن لوڈز اور یاد دہانیاں یہاں ظاہر ہوں گی۔
+  All sections hidden: تمام سیکشن پوشیدہ ہیں
+  All sections hidden description: کسی سیکشن کو دوبارہ دکھانے کے لیے ہوم کو حسب ضرورت بنائیں۔
   Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
   Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
@@ -541,6 +545,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName} میں دستیاب نہ ہونے والی ویڈیوز کی جانچ ہو رہی ہے ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube پلے لسٹس صرف YouTube ویڈیوز قبول کرتی ہیں
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ایک YouTube پلے لسٹ ہے، جو صرف YouTube ویڈیوز قبول کرتی ہے"
+  Video Moved: '{title} کو {total} میں سے {position} مقام پر منتقل کر دیا گیا۔'
 History:
   Empty Description: "آپ جو ویڈیوز دیکھیں گے وہ یہاں نظر آئیں گی۔"
   History Off: "دیکھنے کی سرگزشت بند ہے"
@@ -675,6 +680,7 @@ Settings:
     Play and Pause: چلائیں اور روکیں
     Video Title: ویڈیو کا عنوان
     Title and Channel: عنوان اور چینل
+    Lock Seek Bar: "سیک بار لاک کریں"
     Desktop Hint: بٹن منی پلیئر کے نیچے اسی ترتیب میں ظاہر ہوتے ہیں۔
     Mobile Hint: ویڈیو پر واپس جانے کے لیے منی پلیئر کو اوپر سوائپ کریں، یا اگلی یا پچھلی ویڈیو چلانے کے لیے سائیڈ پر سوائپ کریں۔
     Desktop Mini Player: ڈیسک ٹاپ منی پلیئر
@@ -747,8 +753,8 @@ Settings:
     Label: کارکردگی
   Indicators: اشارے
   New Settings:
-    Show New Settings: تازہ ترین ورژن میں شامل کی گئی ترتیبات کو نشان زد کریں
-    Description: تازہ ترین ورژن میں شامل کیا گیا
+    Show New Settings: نئی ترتیبات کو استعمال کرنے تک نقطے سے نشان زد کریں
+    Description: نئی ترتیب
   General Settings:
     Vim Navigation:
       Label: 'Vim طرز کی نیویگیشن'
@@ -1347,6 +1353,8 @@ Settings:
     Upcoming RSS Episodes to Preload: "پہلے سے لوڈ کرنے کے لیے آنے والی RSS اقساط"
     Concurrent Preloads: بیک وقت پری لوڈز
     Concurrent Preloads Description: ایک ساتھ ویڈیوز اور RSS اقساط پہلے سے لوڈ کرنے کے لیے استعمال ہونے والے yt-dlp پروسیسز کی زیادہ سے زیادہ تعداد۔
+    Remember Playback Speed: "پلے بیک اسپیڈ یاد رکھیں"
+    Remember Playback Speed Description: "ویڈیوز اس اسپیڈ پر شروع کرتا ہے جو آپ نے پلیئر میں آخری بار منتخب کی تھی"
     Remember Volume: والیوم یاد رکھیں
     Mono Audio: مونو آڈیو
     Normalize Loudness: 'آواز کی بلندی معمول پر لائیں'
@@ -1358,6 +1366,7 @@ Settings:
     Pause on Stream Recovery: "پلے بیک کی خرابیوں کے بعد روکیں"
     Pause When Muted: "خاموش ہونے پر روکیں"
     Continue Playback When Screen Is Locked: اسکرین لاک ہونے پر بھی پلے بیک جاری رکھیں
+    Unrestricted Battery Use: "بیٹری کا غیر محدود استعمال"
     Switch to Audio in Background: 'پس منظر میں آڈیو فارمیٹس پر سوئچ کریں'
     Ignore Headphone Controls: 'ہیڈفون کنٹرولز کو نظر انداز کریں'
     Seek With Headphone Controls: "ہیڈفون کے بٹنوں سے پیچھے اور آگے کریں"
@@ -1466,6 +1475,7 @@ Settings:
       Cast To: اس پر کاسٹ کریں
       Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
       Rotate Screen Description: گھماؤ مقفل ہونے پر بھی فل اسکرین کو عمودی اور افقی کے درمیان تبدیل کرتا ہے
+    Prefer Stable Volume: "Stable Volume کو ترجیح دیں"
     Auto Select Dubs: جو زبانیں آپ نہیں پڑھتے ان کی ویڈیوز ڈب کے ساتھ چلائیں
     Data Saver:
       Data Saver: "ڈیٹا سیور"
@@ -1524,6 +1534,8 @@ Settings:
     Update Managed Tools: اپ ڈیٹ کریں
     Managed Tools Download Error Template: 'منظم ٹولز ڈاؤن لوڈ نہیں ہو سکے: {errors}'
     Download Folder: ڈاؤن لوڈ فولڈر
+    Download Only on Unmetered Networks: صرف ان میٹرڈ نیٹ ورکس پر ڈاؤن لوڈ کریں
+    Download Only on Unmetered Networks Description: ڈاؤن لوڈز وائی فائی یا کسی اور ان میٹرڈ نیٹ ورک کا انتظار کرتی ہیں۔
     Global Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس
     Concurrent Downloads: بیک وقت ڈاؤن لوڈز
     Bandwidth Limit: بینڈوڈتھ کی حد (KiB/s)
@@ -1829,6 +1841,7 @@ Settings:
     Notify About Inactive Channels: بغیر اپ لوڈ والے چینلز کی اطلاع دیں
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش اور تجاویز میں دیکھی گئی ویڈیوز چھپائیں"
+    Hide Search Shorts: "تلاش کے نتائج میں شارٹس چھپائیں"
     Hide Full Screen Video Title: پوری ونڈو / فل اسکرین میں ویڈیو کا عنوان چھپائیں
     Blocked Items:
       Blocked Items: بلاک شدہ آئٹمز
@@ -1919,6 +1932,7 @@ Settings:
       Sharing Actions: شیئرنگ ایکشنز
       Watched in Subscriptions: سبسکرپشنز میں دیکھی گئی ویڈیوز
       Watched in Search and Recommendations: تلاش اور تجاویز میں دیکھی گئی ویڈیوز
+      Search Shorts: "تلاش کے نتائج میں شارٹس"
       Startup Splash: آغاز کی اسپلیش اسکرین
       Header Sync Indicator: "سنک کی حالت"
       Featured Channels: فیچرڈ چینلز
@@ -1988,6 +2002,7 @@ Settings:
     Profiles and subscriptions: پروفائلز اور سبسکرپشنز
     Backup exported: بیک اپ کامیابی سے ایکسپورٹ ہو گیا
     Backup imported: بیک اپ کامیابی سے امپورٹ ہو گیا
+    Backup import incomplete: "بیک اپ مکمل طور پر درآمد نہیں ہوا۔ اسے دوبارہ درآمد کریں۔"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: YouTube Takeout ZIP امپورٹ کریں
     Select Takeout data: امپورٹ کرنے کے لیے ڈیٹا منتخب کریں
@@ -2290,6 +2305,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "کم محنت سے بنی AI ویڈیوز پوسٹ کرنے والے چینلز چھپائیں"
     Hide AI Slop Channels Tooltip: کمیونٹی کے زیر انتظام AiSList بلاک لسٹ (aisloplist.com) کے چینلز کو تلاش کے نتائج، ٹرینڈنگ اور تجاویز سے چھپاتا ہے، اور اس کی وارننگ لسٹ کے چینلز کی ویڈیوز پر لیبل لگاتا ہے۔ سبسکرپشنز متاثر نہیں ہوتیں۔ فہرستیں دن میں ایک بار GitHub سے ڈاؤن لوڈ ہوتی ہیں۔
+    Label AI Slop Channels: "کم محنت سے بنی AI ویڈیوز والے چینلز کو چھپانے کے بجائے ان پر لیبل لگائیں"
     Downloading: فہرستیں ڈاؤن لوڈ ہو رہی ہیں…
     Failed to Download: فہرستیں ڈاؤن لوڈ نہیں ہو سکیں
     Loaded Status: 'بلاک شدہ چینلز: {blocked} · نشان زد چینلز: {warned} · اپ ڈیٹ: {date}'
@@ -2418,6 +2434,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, سنسرشپ, پراکسی"
     Download Settings:
       Enable Downloads: "آف لائن, ویڈیوز محفوظ کریں, ڈاؤن لوڈ"
+      Download Only on Unmetered Networks: وائی فائی, wifi, Wi-Fi, موبائل ڈیٹا
     Password Settings:
       Set Password: "لاک, PIN, سیٹنگز محفوظ کریں, پاس ورڈ"
     Distraction Free Settings:
@@ -2482,7 +2499,6 @@ About:
   Documentation: دستاویزات
   Downloads: ڈاؤن لوڈز
   Changelog: تبدیلیوں کا ریکارڈ
-  Commit: کمٹ
   Matrix: Matrix
   Show tutorial: ٹیوٹوریل دکھائیں
 Profile:
@@ -2745,6 +2761,15 @@ Video:
     music offtopic: غیر موسیقی
     filler: غیر متعلقہ باتیں
   Player:
+    Controls:
+      Play: "چلائیں"
+      Pause: "روکیں"
+      Replay: "دوبارہ چلائیں"
+      Mute: "خاموش کریں"
+      Unmute: "آواز چلائیں"
+      Auto: "خودکار"
+      Recenter: "دوبارہ مرکز میں لائیں"
+      Toggle stereoscopic: "سٹیریوسکوپک منظر ٹوگل کریں"
     Stream Recovery:
       DASH Fallback: 'آڈیو اسٹریم ناکام ہو گئی، DASH فارمیٹس پر منتقل ہو رہے ہیں: {error}'
       Error Copied: ایرر کلپ بورڈ پر کاپی ہو گیا
@@ -3329,7 +3354,7 @@ Tooltips:
     Switch to New Tabs: کسی لنک پر درمیانی کلک اب بھی اسے پس منظر میں کھولتا ہے۔
     Close Window With Last Tab: بند ہونے پر، آخری ٹیب بند کرنے سے اس کے بجائے نیا ٹیب کھل جاتا ہے، اس لیے ونڈو آپ کے بند کرنے تک کھلی رہتی ہے۔
     Remember Tab Navigation History: ہر ٹیب کی پیچھے اور آگے کی نیویگیشن ہسٹری محفوظ ہوتی ہے اور OpenTubeX دوبارہ شروع ہونے پر بحال ہو جاتی ہے۔
-    Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور خودکار ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ صرف ایپ میں کے ساتھ، اطلاعات صرف OpenTubeX کے اندر ظاہر ہوتی ہیں، اور گھنٹی چھوٹ جانے والی اطلاعات محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
+    Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ صرف ایپ میں کے ساتھ، اطلاعات صرف OpenTubeX کے اندر ظاہر ہوتی ہیں، اور گھنٹی چھوٹ جانے والی اطلاعات محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
     Ignore System Haptics Setting: Android کی ترتیبات میں ٹچ فیڈبیک بند ہونے پر بھی لمبے دباؤ اور اشاروں پر وائبریٹ کریں۔
     Share Menu Playlist: سسٹم کے شیئر مینو میں پلے لسٹ کا اندراج ویڈیوز کو اس پلے لسٹ میں محفوظ کرتا ہے۔
     Content Language: "وہ زبان جو YouTube ترجمہ شدہ عنوانات اور تفصیلات، تاریخوں اور گنتیوں کے لیے استعمال کرتا ہے۔ صرف مقامی API۔"
@@ -3341,6 +3366,8 @@ Tooltips:
     Expanded Ambient Mode: "چمک کو پوری ونڈو میں پھیلا دیتا ہے اور اسے نیویگیشن اور پلیئر کے ارد گرد کے کارڈز میں سے جھلکنے دیتا ہے۔"
     Navigation Keys Follow Focus: تیر والی اور دیگر نیویگیشن کیز پلیئر کو کنٹرول کرتی ہیں، یا اس سے باہر کلک کرنے کے بعد صفحہ اسکرول کرتی ہیں۔
     Video Volume Interval: "ہر بار اوپر یا نیچے تیر والی کلید دبانے یا اسے بدلنے کے لیے اسکرول کرنے پر آواز کتنی بڑھتی یا گھٹتی ہے۔"
+    Remember Playback Speed: "اسپیڈ منتخب کرنے سے ڈیفالٹ پلے بیک اسپیڈ بھی بدل جاتی ہے۔ محفوظ اسپیڈ والے چینلز اپنی اسپیڈ برقرار رکھتے ہیں، اور موسیقی یا لائیو اسٹریمز کے لیے منتخب کردہ اسپیڈ یاد نہیں رکھی جاتی۔"
+    Scroll Playback Rate While Remembering Speed: "جب “{setting}” آن ہو تو کلک رفتار کو 1x پر واپس لے آتا ہے۔"
     Rewind on Resume: "رکی ہوئی ویڈیو دوبارہ شروع کرنے پر اتنے سیکنڈ پیچھے چلا جاتا ہے تاکہ آپ آخری لمحات دوبارہ دیکھ سکیں۔ بند کرنے کے لیے 0 پر سیٹ کریں۔"
     Minimum Pause Before Rewinding: "صرف تب پیچھے کرتا ہے جب ویڈیو کم از کم اتنی دیر رکی رہی ہو۔ ہر وقفے کے بعد پیچھے کرنے کے لیے 0 پر سیٹ کریں۔"
     Auto-select Translated Captions: فعال ہونے پر، کیپشنز آن کرنے پر ترجیحی کیپشن زبان میں خودکار ترجمہ شدہ ٹریک کو ترجیح دی جاتی ہے جب ویڈیو میں مماثل اصل ٹریک موجود نہ ہو۔ دونوں صورتوں میں ترجمہ شدہ ٹریکس کیپشنز مینو میں دستیاب رہتے ہیں۔
@@ -3356,6 +3383,7 @@ Tooltips:
     Pause When Muted: "جب آپ ویڈیو کی آواز بند کریں یا والیوم 0 تک کم کریں تو ویڈیو کو روک دیتا ہے، اور جب آپ دوبارہ والیوم بڑھائیں تو اسے دوبارہ شروع کر دیتا ہے۔ Android اور iOS پر، یہ آلے کے میڈیا والیوم پر بھی لاگو ہوتا ہے۔"
     Continue Playback When Screen Is Locked: پس منظر میں آڈیو چلتی رہتی ہے اور Android میڈیا کنٹرولز فراہم کرتا ہے۔ ایپ نظر نہ آنے پر روکنے کے لیے اسے بند کریں۔
     Picture in Picture Buttons: "چلائیں اور روکیں کے ساتھ والے بٹن۔ اگر یہ کسی ویڈیو کے لیے دستیاب نہ ہوں تو ان کی جگہ دوسرے ظاہر ہوتے ہیں۔"
+    Unrestricted Battery Use: "اگر آپ کا فون پس منظر میں پلے بیک روک دیتا ہے تو یہ مدد کر سکتا ہے۔"
     Switch to Audio in Background: 'جب ایپ پس منظر میں ہو یا اسکرین بند ہو تو آڈیو فارمیٹس چلاتا ہے، جس سے ڈیٹا اور بیٹری کی بچت ہوتی ہے۔ تصویر میں تصویر ویڈیو برقرار رکھتا ہے۔ ایپ دوبارہ کھولنے پر ویڈیو واپس آ جاتی ہے۔ اسکرین لاک ہونے پر پلے بیک جاری رکھنا ضروری ہے۔'
     Ignore Headphone Controls: 'بلوٹوتھ آلات، تار والے ہیڈ فونز اور کی بورڈ کی میڈیا کلیدوں سے آنے والی چلانے، روکنے اور چھوڑنے کی کمانڈز کو نظر انداز کرتا ہے تاکہ ایئربڈز پر غلطی سے تھپتھپانے سے پلے بیک میں خلل نہ پڑے۔ ایپ اور میڈیا اطلاع میں موجود کنٹرولز کام کرتے رہتے ہیں۔'
     Seek With Headphone Controls: "بلوٹوتھ آلات، تار والے ہیڈ فونز اور کی بورڈز کے اگلا اور پچھلا بٹن ویڈیو بدلنے کے بجائے ویڈیو کے اندر آگے اور پیچھے جاتے ہیں۔ اگر ویڈیو میں آگے پیچھے جانا ممکن نہ ہو، جیسے کچھ لائیو سٹریمز میں، تو وہ پھر بھی ویڈیو بدلتے ہیں۔ میڈیا اطلاع میں موجود کنٹرولز ویسے ہی رہتے ہیں۔"
@@ -3379,11 +3407,13 @@ Tooltips:
     Enable Timestamp Notes: 'پلیئر میں ایک بٹن شامل کرتا ہے جو ویڈیو روک کر موجودہ لمحے کے لنک والا نوٹ کھولتا ہے، اور مارکر شامل کریں بٹن بھی، جو ویڈیو روکے بغیر لمحہ محفوظ کرتا ہے تاکہ آپ بعد میں نوٹ شامل کر سکیں۔ دونوں کے لیے کی بورڈ شارٹ کٹس بھی موجود ہیں۔ نوٹس صفحہ آپ کے نوٹس ویڈیو کے مطابق جمع کرتا ہے، جہاں آپ انہیں ترمیم کر سکتے ہیں، Markdown کے طور پر کاپی کر سکتے ہیں، فائل میں محفوظ کر سکتے ہیں یا ڈیسک ٹاپ پر Obsidian میں شامل کر سکتے ہیں۔'
     Double-Tap the Sides to Skip: "فاسٹ فارورڈ کے لیے ویڈیو کی دائیں جانب اور ریوائنڈ کے لیے بائیں جانب دو بار تھپتھپائیں؛ چھلانگ فاسٹ فارورڈ / ریوائنڈ کے وقفے کے برابر ہوتی ہے۔ اسی جانب ہر اضافی تھپتھپاہٹ دوبارہ چھلانگ لگاتی ہے۔"
     Double-Tap With Two Fingers to Skip Chapters: "اگلے باب پر جانے کے لیے ویڈیو کی دائیں جانب دو انگلیوں سے دو بار تھپتھپائیں، یا موجودہ باب کے آغاز پر واپس جانے کے لیے بائیں جانب۔ کسی باب کے پہلے 3 سیکنڈ میں بائیں جانب اس کے بجائے پچھلے باب پر لے جاتی ہے، اس لیے دہرانے سے آپ ابواب میں ایک ایک کر کے پیچھے جاتے ہیں۔"
+    Prefer Stable Volume: "اگر ویڈیو میں YouTube کا Stable Volume آڈیو ٹریک ہو تو اسے چلاتا ہے، جو اونچے اور دھیمے حصوں کو ہموار کرتا ہے۔ ڈب والی ویڈیوز شروع ہونے کے تھوڑی دیر بعد اس پر منتقل ہوتی ہیں، اور پھر خودکار معیار زیادہ سے زیادہ 1080p کا مقررہ معیار بن جاتا ہے۔ آپ اب بھی پلیئر میں کوئی اور آڈیو ٹریک چن سکتے ہیں۔"
     Auto Select Dubs: جب کسی ویڈیو کی اصل آڈیو ایسی زبان میں ہو جو آپ نہیں پڑھتے، تو اگر اس کا ڈب کسی ایسی زبان میں موجود ہو جو آپ پڑھتے ہیں تو وہ چلایا جاتا ہے۔ آپ ایپ کی زبان، مواد کی زبان اور "ترجمہ" کے تحت شامل کی گئی زبانیں پڑھتے ہیں۔ آپ پلیئر میں اب بھی کوئی دوسرا آڈیو ٹریک منتخب کر سکتے ہیں۔
     Rotate Wide Videos to Landscape in Fullscreen: '"صرف فل اسکرین بٹن سے" کے ساتھ، اوپر سوائپ کرنے سے فل اسکرین پورٹریٹ میں کھلتی ہے۔ لینڈ اسکیپ میں گھمانے کے لیے وہاں فل اسکرین بٹن پر ٹیپ کریں۔'
   Download Settings:
     Download Folder: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ اپنے سسٹم کا ڈاؤن لوڈز فولڈر استعمال کرنے کے لیے خالی چھوڑیں۔
     Download Folder iOS: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ Files میں ایپ کا فولڈر استعمال کرنے کے لیے خالی چھوڑیں، جو ایپ کے ساتھ ہی حذف ہو جاتا ہے۔
+    Download Only on Unmetered Networks: جب نیٹ ورک میٹرڈ ہو جائے، جیسے موبائل ڈیٹا پر، تو جاری ڈاؤن لوڈز رک جاتی ہیں اور بعد میں جاری رہتی ہیں۔ Android پر لائیو ریکارڈنگز ختم ہو کر محفوظ ہو جاتی ہیں۔
     Global Additional yt-dlp Arguments: ہر ڈاؤن لوڈ کے لیے yt-dlp کو دیے جانے والے اضافی کمانڈ لائن آرگیومینٹس، مثلاً --cookies-from-browser firefox۔
     Concurrent Downloads: yt-dlp جابز کی زیادہ سے زیادہ تعداد جو ایک ساتھ چل سکتی ہیں۔
     Bandwidth Limit: اس حد کو بیک وقت جابز میں تقسیم کر کے قطار کی مجموعی منتقلی کی شرح محدود کرتا ہے۔ کوئی حد نہ رکھنے کے لیے 0 درج کریں۔
@@ -3403,6 +3433,7 @@ Tooltips:
     FFmpeg Executable Path: الگ ویڈیو اور آڈیو اسٹریمز کو ملانے اور آڈیو کنورژن کے لیے FFmpeg ضروری ہے۔ ڈیفالٹ کے طور پر OpenTubeX فرض کرتا ہے کہ FFmpeg کو PATH ماحولیاتی متغیر کے ذریعے تلاش کیا جا سکتا ہے۔ ضرورت ہو تو یہاں حسب ضرورت راستہ سیٹ کیا جا سکتا ہے۔
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش کے نتائج، واچ پیج پر اگلا، اور ہوم پر YouTube کی تجاویز سے دیکھی گئی ویڈیوز چھپاتا ہے۔ آٹو پلے بھی انہیں چھوڑ دیتا ہے۔"
+    Hide Search Shorts: "شارٹس پر فلٹر کی گئی تلاشیں انہیں پھر بھی دکھاتی ہیں۔ Invidious اور Yattee سرورز شارٹس کی نشاندہی نہیں کرتے، اس لیے وہاں وہ نظر آتے رہتے ہیں۔"
     Hide Playlist Stats: پلے لسٹ کے صفحات پر ویڈیوز کی تعداد، ویوز کی تعداد، آخری اپ ڈیٹ کی تاریخ اور کل دورانیہ چھپاتا ہے۔
     Count Watch Time From: تمام ڈیوائسز ہر اس ڈیوائس کو شمار کرتا ہے جو دیکھنے کے اعداد و شمار سنک کرتا ہے۔ یہ ڈیوائس صرف وہی شمار کرتا ہے جو آپ یہاں دیکھتے ہیں۔
     When a Limit Is Reached: پلے بیک روکیں آپ کو 15 منٹ مزید شامل کرنے یا آج کے لیے حد نظر انداز کرنے دیتا ہے۔ صرف فٹ ہونے والی ویڈیوز چلائیں ان ویڈیوز کو شروع نہیں کرتا جو حد سے آگے نکل جائیں، اور چلتی ہوئی ویڈیو کو مکمل ہونے دیتا ہے، جبکہ لائیو اسٹریمز اور لوپ میں چلنے والی ویڈیوز پھر بھی روک دی جاتی ہیں۔ سیٹنگز پاس ورڈ کے ساتھ آپ حد صرف سیٹنگز میں بڑھا سکتے ہیں۔
@@ -3584,6 +3615,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VODs کا چیٹ ری پلے محفوظ کریں'
   Chat Not Saved: 'چیٹ ری پلے محفوظ نہیں ہوا۔'
+  Import From App:
+    Title: 'Seal یا YTDLnis سے درآمد کریں'
+    Description: 'دوسری ایپ سے برآمد کیا ہوا بیک اپ منتخب کریں۔ اس کے ڈاؤن لوڈز یہاں چلانے کے لیے وہ فولڈر بھی منتخب کریں جس میں وہ ہیں۔ فائلیں اپنی جگہ پر رہتی ہیں۔'
+    Backup File: 'بیک اپ فائل'
+    Downloads Folder: 'ڈاؤن لوڈز کا فولڈر'
+    Saved In: 'محفوظ جگہ: {folder}'
+    Invalid Backup: 'اس فائل میں Seal یا YTDLnis کے کوئی ڈاؤن لوڈز نہیں ملے۔'
+    Files Found: 'ملنے والی فائلیں: {count}'
+    Files Not Found: 'فائل نہیں ملی، دوبارہ ڈاؤن لوڈ کے لیے ”منسوخ شدہ“ میں درج: {count}'
+    Already Listed: 'پہلے سے فہرست میں: {count}'
+    Unsupported: 'غیر معاون: {count}'
+    Imported: 'درآمد شدہ ڈاؤن لوڈز: {count}'
   Saved Twitch VOD:
     Add: 'محفوظ کردہ Twitch VOD شامل کریں'
     Description: 'اس آلے پر موجود Twitch VOD اور اس کی چیٹ، جو TwitchDownloader سے JSON کے طور پر محفوظ کی گئی ہو، منتخب کریں تاکہ دونوں ایک ساتھ چلیں۔ فائلیں اپنی جگہ پر رہتی ہیں۔'
@@ -3595,6 +3638,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp کا یہ آپشن قابل اجازت نہیں ہے: {option}'
   Customize Download: 'حسب ضرورت بنائیں…'
   Download Started: '"{title}" کی ڈاؤن لوڈ شروع ہو گئی'
+  Download Waiting for Unmetered Network: '"{title}" ان میٹرڈ نیٹ ورک پر ڈاؤن لوڈ ہوگی'
   Already Downloading: '"{title}" پہلے ہی ڈاؤن لوڈ ہو رہا ہے'
   Stop Recording: "ریکارڈنگ روکیں"
   Recording: "ریکارڈ ہو رہا ہے"
@@ -3795,7 +3839,7 @@ App Icon:
 App Lock:
   Title: "ایپ لاک"
   Enable: "اسکرین لاک لازمی کریں"
-  Enable Tooltip: "جب آپ OpenTubeX میں واپس آتے ہیں تو آپ کا فنگر پرنٹ، چہرہ، PIN، پیٹرن یا پاس ورڈ مانگتا ہے۔ Android 13 اور بعد کے ورژن میں حالیہ ایپس میں اس کا پیش منظر بھی چھپاتا ہے۔"
+  Enable Tooltip: "جب آپ OpenTubeX میں واپس آتے ہیں تو آپ کا فنگر پرنٹ، چہرہ، PIN، پیٹرن یا پاس ورڈ مانگتا ہے۔ حالیہ ایپس میں اس کا پیش منظر بھی چھپاتا ہے۔"
   Lock After: "لاک ہونے کا وقت"
   Immediately: "فوراً"
   1 Minute: "1 منٹ"
@@ -4259,3 +4303,17 @@ Restart Confirmation:
   Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟'
 Video Hidden From Lists: ویڈیو تلاش، تجاویز اور سبسکرپشنز سے چھپا دی گئی
 Video Shown In Lists Again: ویڈیو دوبارہ تلاش، تجاویز اور سبسکرپشنز میں دکھائی جا رہی ہے
+Local Files:
+  Open File: 'فائل کھولیں'
+  Description: 'فائلیں اسی ڈیوائس پر رہتی ہیں اور آپ کی سرگزشت میں کبھی ظاہر نہیں ہوتیں۔'
+  Choose Files: 'فائلیں منتخب کریں'
+  Choose File: 'فائل منتخب کریں'
+  Open Folder: 'فولڈر کھولیں'
+  Recent Files: 'حالیہ فائلیں'
+  Clear Recent Files: 'حالیہ فائلیں صاف کریں'
+  No Media Files: 'کوئی ویڈیو یا آڈیو فائل نہیں ملی'
+  File Gone: 'یہ فائل اب دستیاب نہیں۔ چلانا جاری رکھنے کے لیے اسے دوبارہ منتخب کریں۔'
+  Cannot Play: 'یہ فائل نہیں چلائی جا سکتی۔ ممکن ہے اس کا فارمیٹ معاون نہ ہو۔'
+  Media Files: 'ویڈیو اور آڈیو فائلیں'
+  All Files: 'تمام فائلیں'
+  Drop Files: 'چلانے کے لیے فائلیں یہاں چھوڑیں'

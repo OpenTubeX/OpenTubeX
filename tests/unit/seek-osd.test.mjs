@@ -19,6 +19,8 @@ async function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
     noteSeekHistoryJump() {},
     seekingIsPossible: { value: true },
     mobileMiniBarHasSeekRange: { value: true },
+    mobileMiniBar: { value: true },
+    phoneMiniPlayerControls: { value: ['playPause'] },
     usesMobilePlayer: capacitor,
   })
   const { seekBySeconds, commitPendingSeek, handleMobileMiniBarSeekInput } = state

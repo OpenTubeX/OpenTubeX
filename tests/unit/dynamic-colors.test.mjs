@@ -141,7 +141,9 @@ function neutralTonalPalette() {
     const srgb = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
     return [shade, '#' + Math.round(srgb * 255).toString(16).padStart(2, '0').repeat(3)]
   }))
-  return Object.fromEntries(Object.keys(palette()).map(family => [family, shades]))
+  // Unlike a seed's palette, Android's names no seed.
+  const { seed: _seed, ...families } = palette()
+  return Object.fromEntries(Object.keys(families).map(family => [family, shades]))
 }
 
 for (const dark of [false, true]) {
@@ -237,7 +239,8 @@ for (const mode of ['light', 'dark', 'black']) {
 
 for (const dark of [false, true]) {
   test(`Material ${dark ? 'dark' : 'light'} container pairs and state layers retain contrast for every preset`, () => {
-    for (const preset of MATERIAL_SEED_PRESETS) {
+    // Light themes fill containers with a pale accent itself, which no preset is.
+    for (const preset of [...MATERIAL_SEED_PRESETS, { name: 'Pale green', color: '#00e800' }]) {
       const roles = materialColorScheme(materialSeedPalette(preset.color), dark)
       for (const base of ['primaryContainer', 'secondaryContainer', 'tertiaryContainer', 'errorContainer']) {
         const on = roles[`on${base[0].toUpperCase()}${base.slice(1)}`]

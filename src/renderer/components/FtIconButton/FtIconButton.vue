@@ -425,6 +425,7 @@ function setDropdownShown(shown) {
   if (dropdownShown.value === shown) return
   dropdownShown.value = shown
   if (shown) {
+    outerDropdown?.setNested(dropdown)
     ensureDropdownTracking()
     if (!useModal() && !ownsPhoneSheet()) {
       dropdownRendered.value = true
@@ -448,6 +449,7 @@ function closeMobileSheet() {
 }
 
 onBeforeUnmount(() => {
+  if (dropdown.value?.contains(document.activeElement)) outerDropdown?.focus()
   if (mobileDropdownActionsRef !== null) closeMobileSheet()
   dropdownPlacementRequest++
   dropdownScope?.stop()
@@ -610,6 +612,7 @@ function handleDropdownFocusOut(event) {
     (
       ftIconButton.value?.contains(nextTarget) ||
       dropdown.value?.contains(nextTarget) ||
+      nestedDropdown?.value?.contains(nextTarget) ||
       // The context menu of a link in the dropdown opens over it and returns focus when it closes.
       (nextTarget instanceof Element && nextTarget.closest('.contextMenu, .mobileLinkActions') !== null)
     )
@@ -618,9 +621,21 @@ function handleDropdownFocusOut(event) {
   if (!useModal() && !ownsPhoneSheet() && dropdownShown.value && !focusStaysInControl) {
     setDropdownShown(false)
   }
+  if (portaledDropdown()) outerDropdown?.handleFocusOut(event)
 }
 
 provide('closeIconDropdown', handleDropdownEscape)
+
+// A button in this dropdown can open one of its own, which renders outside
+// this one's element but keeps it open while it has the focus.
+const outerDropdown = inject('outerIconDropdown', null)
+/** @type {import('vue').ShallowRef<HTMLElement | null> | null} */
+let nestedDropdown = null
+provide('outerIconDropdown', {
+  handleFocusOut: handleDropdownFocusOut,
+  setNested: element => { nestedDropdown = element },
+  focus: () => dropdown.value?.focus({ preventScroll: true })
+})
 
 /**
  * @param {Element} layer

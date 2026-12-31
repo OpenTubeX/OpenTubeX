@@ -58,7 +58,7 @@ public class AndroidLocalNetworkPluginTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             AndroidLocalNetworkPlugin[] plugin = new AndroidLocalNetworkPlugin[1];
             scenario.onActivity(activity -> plugin[0] = (AndroidLocalNetworkPlugin)
-                activity.getBridge().getPlugin("AndroidLocalNetwork").getInstance());
+                AppBridge.of(activity).getPlugin("AndroidLocalNetwork").getInstance());
             var field = AndroidLocalNetworkPlugin.class.getDeclaredField("worker");
             field.setAccessible(true);
             ExecutorService worker = (ExecutorService) field.get(plugin[0]);
@@ -92,7 +92,7 @@ public class AndroidLocalNetworkPluginTest {
                 scenario.onActivity(activity -> {
                     Thread caller = Thread.currentThread();
                     AndroidLocalNetworkPlugin plugin = (AndroidLocalNetworkPlugin)
-                        activity.getBridge().getPlugin("AndroidLocalNetwork").getInstance();
+                        AppBridge.of(activity).getPlugin("AndroidLocalNetwork").getInstance();
                     plugin.checkAccess(new PluginCall(null, "AndroidLocalNetwork", "test", "checkAccess",
                         new JSObject().put("hostname", hostname).put("direct", true)) {
                         @Override public void resolve(JSObject value) {

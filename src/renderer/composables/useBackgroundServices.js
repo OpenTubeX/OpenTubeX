@@ -109,6 +109,7 @@ export function useBackgroundServices({ store, dataReady, t }) {
     if (process.env.IS_ELECTRON) {
       // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
       startService('removed video checks', async () => (await import('../helpers/removedVideos')).startRemovedVideoChecks)
+      startService('system notification actions', async () => (await import('../helpers/systemNotificationActions')).startSystemNotificationActions)
     }
     stopServices.push(startAndroidNotificationSuppressions())
     if (supportsNotificationHistory) {

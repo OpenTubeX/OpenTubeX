@@ -26,11 +26,15 @@
 
   display: flex;
   position: relative;
+
+  /* Narrows once the preset strip has no width to spare, before other controls compact. */
+  flex-shrink: 9999;
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
   inline-size: auto;
-  max-inline-size: min(260px, 28vw);
+  min-inline-size: 48px;
+  max-inline-size: 260px;
   block-size: 48px;
   margin-inline: 6px;
   padding-inline: 12px 9px;
@@ -85,6 +89,14 @@
 :deep(.shaka-controls-button-panel.ft-controls-measuring > .ft-chapters-button),
 :deep(.shaka-controls-button-panel.ft-controls-measuring > .ft-chapters-button > *) {
   transition: none;
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-hide-chapters-chevron:not(.ft-controls-compact-chapters) > .ft-chapters-button) {
+  padding-inline: 10px;
+}
+
+:deep(.shaka-controls-button-panel.ft-controls-hide-chapters-chevron:not(.ft-controls-compact-chapters) > .ft-chapters-button .ft-chapters-chevron) {
+  display: none;
 }
 
 :deep(.shaka-controls-button-panel.ft-controls-compact-chapters > .ft-chapters-button) {

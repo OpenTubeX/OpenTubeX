@@ -75,7 +75,13 @@ export async function getPackageManagerUpdate(appPath, {
         const manifest = JSON.parse(await readTextFile(path.join(profile, 'manifest.json')))
         const profileName = Object.entries(manifest.elements ?? {})
           .find(([, element]) => element.storePaths?.includes(nixStorePath))?.[0]
-        if (profileName) return { packageManager: 'Nix', command: `nix profile upgrade ${profileName}` }
+        // Nix disables these features by default, also after an install that enabled them for one command.
+        if (profileName) {
+          return {
+            packageManager: 'Nix',
+            command: `nix --extra-experimental-features "nix-command flakes" profile upgrade ${profileName}`,
+          }
+        }
       } catch {}
     }
     return null
@@ -86,7 +92,8 @@ export async function getPackageManagerUpdate(appPath, {
     for (const prefix of ['/opt/homebrew', '/usr/local']) {
       for (const cask of ['opentubex', 'opentubex@nightly']) {
         if (await exists(`${prefix}/Caskroom/${cask}`)) {
-          return { packageManager: 'Homebrew', command: `brew upgrade --cask ${cask}` }
+          // On its own, brew upgrade only looks for new versions once a day.
+          return { packageManager: 'Homebrew', command: `brew update && brew upgrade --cask ${cask}` }
         }
       }
     }
@@ -134,7 +141,8 @@ export async function getPackageManagerUpdate(appPath, {
       return { packageManager: 'Zypper', command: `sudo zypper update ${name}` }
     }
     if (await hasRepositoryFile('/etc/yum.repos.d')) {
-      return { packageManager: 'DNF', command: `sudo dnf upgrade ${name}` }
+      // DNF keeps the metadata of the COPR repository for two days.
+      return { packageManager: 'DNF', command: `sudo dnf upgrade --refresh ${name}` }
     }
     return null
   } catch {}
@@ -145,8 +153,11 @@ export async function getPackageManagerUpdate(appPath, {
     const foreign = await run('pacman', ['-Qqm', name]).then(() => true, () => false)
     if (!foreign) return { packageManager: 'pacman', command: 'sudo pacman -Syu' }
 
+    // The AUR version of a -git package only changes with its packaging, so
+    // paru and yay need --devel to look for new commits. Shelly always does.
+    const devel = name.endsWith('-git') ? ' --devel' : ''
     const pathDirectories = (env.PATH ?? '').split(path.delimiter).filter(Boolean)
-    for (const [helper, command] of [['paru', 'paru -Syu'], ['yay', 'yay -Syu'], ['shelly', 'shelly upgrade all']]) {
+    for (const [helper, command] of [['paru', `paru -Syu${devel}`], ['yay', `yay -Syu${devel}`], ['shelly', 'shelly upgrade all']]) {
       for (const directory of pathDirectories) {
         if (await exists(path.join(directory, helper))) {
           return { packageManager: 'AUR', command }

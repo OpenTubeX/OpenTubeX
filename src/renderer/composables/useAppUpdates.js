@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import packageDetails from '../../../package.json'
 import { getLoadedIconData } from '../icons/registerMappedIcons.js'
 import { resolveIconifyId } from '../icons/resolveIconifyId.js'
-import { cancelAndroidUpdate, findAndroidUpdate, installAndroidUpdate, installedReleaseVersion, openAndroidUpdater } from '../helpers/androidAppUpdate'
+import { cancelAndroidUpdate, filterAndroidReleases, findAndroidUpdate, installAndroidUpdate, installedReleaseVersion, openAndroidUpdater } from '../helpers/androidAppUpdate'
 import { recordNotification, removeOverNotifications, setUpdateNotificationHandler } from '../helpers/notificationHistory'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
@@ -154,7 +154,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     try {
       const installedVersion = await installedReleaseVersion(packageDetails.version)
       const availableReleases = await fetchReleasePages(releasesUrl, fetch, installedVersion)
-      const releases = findUpdateReleases(availableReleases, installedVersion)
+      const releases = findUpdateReleases(await filterAndroidReleases(availableReleases), installedVersion)
       if (releases.length === 0) {
         return
       }
@@ -325,7 +325,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   function openDownloadsPage() {
     handleExternalLink(runningUnderArm64Translation
       ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
-      : 'https://opentubex.org/downloads/')
+      : androidUpdate.value?.downloadPage ?? 'https://opentubex.org/downloads/')
     // Keep the update reachable unless the link opened right away
     if (externalLinkHandling.value !== '') return
     dismissAvailableUpdate()

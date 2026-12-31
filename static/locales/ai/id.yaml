@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} dipindahkan ke posisi {position} dari {total}.'
   Nothing here yet: Belum ada apa pun di sini
   Empty description: Video yang mulai Anda tonton, daftar putar yang Anda gunakan, unduhan, dan pengingat akan muncul di sini.
+  All sections hidden: Semua bagian disembunyikan
+  All sections hidden description: Sesuaikan Beranda untuk menampilkan kembali bagian.
   Hide subscribed channels: Sembunyikan saluran yang dilanggan
   Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Buat juga di YouTube"
   YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
+  Video Moved: '{title} dipindahkan ke posisi {position} dari {total}.'
 History:
   Empty Description: "Video yang Anda tonton akan muncul di sini."
   History Off: "Riwayat tontonan nonaktif"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Putar dan jeda"
     Video Title: "Judul video"
     Title and Channel: "Judul dan saluran"
+    Lock Seek Bar: "Kunci bilah progres"
     Desktop Hint: "Tombol muncul dalam urutan ini di bagian bawah pemutar mini."
     Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
     Desktop Mini Player: "Pemutar mini desktop"
@@ -637,8 +641,8 @@ Settings:
     Label: Performa
   Indicators: Indikator
   New Settings:
-    Show New Settings: Tandai pengaturan yang ditambahkan di versi terbaru
-    Description: Ditambahkan di versi terbaru
+    Show New Settings: Tandai pengaturan baru dengan titik sampai Anda menggunakannya
+    Description: Pengaturan baru
   General Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: Tidak dapat menyesuaikan kontrol pemutaran.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Lanjutkan pemutaran saat layar terkunci'
+    Unrestricted Battery Use: "Penggunaan baterai tanpa batasan"
     Switch to Audio in Background: 'Beralih ke format audio di latar belakang'
     Ignore Headphone Controls: 'Abaikan kontrol headphone'
     Seek With Headphone Controls: "Mundur dan maju cepat dengan tombol headphone"
@@ -1251,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Gunakan Shorts Bergaya YouTube
     Loop Shorts: Putar Ulang Shorts
     Autoplay Next Short: Putar Otomatis Shorts Berikutnya
+    Remember Playback Speed: "Ingat kecepatan pemutaran"
+    Remember Playback Speed Description: "Memulai video dengan kecepatan yang terakhir Anda pilih di pemutar"
     Remember Volume: Ingat Volume
     Skip Silence: Lewati Bagian Hening
     Enable Skip Silence by Default: Aktifkan Lewati Bagian Hening Secara Bawaan
@@ -1346,6 +1353,7 @@ Settings:
       Cast To: Transmisikan ke
       Hide Video Description: Menghitamkan video sementara video tetap diputar
       Rotate Screen Description: Mengganti layar penuh antara potret dan lanskap, meskipun rotasi dikunci
+    Prefer Stable Volume: "Utamakan Stable Volume"
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
     Data Saver:
       Data Saver: "Penghemat data"
@@ -1404,6 +1412,8 @@ Settings:
     Update Managed Tools: Perbarui
     Managed Tools Download Error Template: 'Tidak dapat mengunduh alat terkelola: {errors}'
     Download Folder: Folder Unduhan
+    Download Only on Unmetered Networks: Unduh hanya di jaringan tidak terukur
+    Download Only on Unmetered Networks Description: Unduhan menunggu Wi-Fi atau jaringan tidak terukur lainnya.
     Global Additional yt-dlp Arguments: Argumen tambahan yt-dlp
     Concurrent Downloads: Unduhan serentak
     Bandwidth Limit: Batas lebar pita (KiB/s)
@@ -1709,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
+    Hide Search Shorts: "Sembunyikan Shorts di hasil pencarian"
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
     Blocked Items:
       Blocked Items: Item yang Diblokir
@@ -1797,6 +1808,7 @@ Settings:
       Sharing Actions: Tindakan berbagi
       Watched in Subscriptions: Video yang sudah ditonton di langganan
       Watched in Search and Recommendations: Video yang sudah ditonton di pencarian dan rekomendasi
+      Search Shorts: "Shorts di hasil pencarian"
       Startup Splash: Layar pembuka
       Header Sync Indicator: "Status sinkronisasi"
       Featured Channels: Kanal unggulan
@@ -1866,6 +1878,7 @@ Settings:
     Profiles and subscriptions: "Profil dan langganan"
     Backup exported: "Cadangan berhasil diekspor"
     Backup imported: "Cadangan berhasil diimpor"
+    Backup import incomplete: "Cadangan tidak diimpor sepenuhnya. Impor lagi."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impor ZIP YouTube Takeout"
     Select Takeout data: "Pilih data yang akan diimpor"
@@ -2172,6 +2185,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Sembunyikan kanal yang mengunggah video AI asal-asalan"
     Hide AI Slop Channels Tooltip: Menyembunyikan kanal yang ada di daftar blokir AiSList yang dikelola komunitas (aisloplist.com) dari hasil pencarian, video yang sedang tren, dan rekomendasi, serta memberi label pada video dari kanal yang ada di daftar peringatannya. Langganan tidak terpengaruh. Daftar diunduh dari GitHub sekali sehari.
+    Label AI Slop Channels: "Tandai kanal video AI asal-asalan alih-alih menyembunyikannya"
     Downloading: Mengunduh daftar…
     Failed to Download: Tidak dapat mengunduh daftar
     Loaded Status: "Kanal diblokir: {blocked} · Kanal ditandai: {warned} · Diperbarui: {date}"
@@ -2274,6 +2288,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensor, proksi"
     Download Settings:
       Enable Downloads: "offline, simpan video, unduh"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data seluler, paket data, kuota
     Password Settings:
       Set Password: "kunci, PIN, lindungi pengaturan, kata sandi"
     Distraction Free Settings:
@@ -2338,7 +2353,6 @@ About:
   Documentation: Dokumentasi
   Downloads: Unduhan
   Changelog: Catatan Perubahan
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Tampilkan tutorial
 Profile:
@@ -2561,6 +2575,15 @@ Video:
   Sponsor Block category:
     hook: Pembuka/Sapaan
   Player:
+    Controls:
+      Play: "Putar"
+      Pause: "Jeda"
+      Replay: "Putar ulang"
+      Mute: "Bisukan"
+      Unmute: "Bunyikan"
+      Auto: "Otomatis"
+      Recenter: "Pusatkan lagi"
+      Toggle stereoscopic: "Aktifkan/nonaktifkan stereoskop"
     Playing in Picture-in-Picture: Diputar dalam mode Gambar-dalam-Gambar
     Stream Recovery:
       DASH Fallback: "Streaming audio gagal, beralih ke format DASH: {error}"
@@ -3171,7 +3194,7 @@ Tooltips:
     Remember Tab Navigation History: Riwayat navigasi mundur dan maju setiap tab disimpan lalu dipulihkan saat OpenTubeX dimulai ulang.
     Yattee Server: Instans yattee-server tempat OpenTubeX memuat video, kanal, daftar putar, dan hasil pencarian. Nama pengguna dan kata sandi hanya disimpan di perangkat ini.
     Proxy Videos Through Yattee Server: Meneruskan stream video dan audio melalui server. Biarkan tetap aktif kecuali server menggunakan koneksi internet yang sama dengan Anda, karena YouTube hanya mengirim stream ke alamat yang memintanya. Thumbnail selalu dimuat langsung dari YouTube.
-    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Dengan Hanya di aplikasi, notifikasi hanya muncul di dalam OpenTubeX, dan lonceng menyimpan yang Anda lewatkan. Nonaktif juga menyembunyikan opsi notifikasi.
+    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Dengan Hanya di aplikasi, notifikasi hanya muncul di dalam OpenTubeX, dan lonceng menyimpan yang Anda lewatkan. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
     Content Language: "Bahasa yang digunakan YouTube untuk judul dan deskripsi terjemahan, tanggal, dan jumlah. Hanya API lokal."
@@ -3183,6 +3206,8 @@ Tooltips:
     Expanded Ambient Mode: "Menyebarkan cahaya ke seluruh jendela dan membiarkannya terlihat melalui navigasi serta kartu di sekitar pemutar."
     Navigation Keys Follow Focus: Tombol panah dan tombol navigasi lainnya mengendalikan pemutar, atau menggulir halaman setelah Anda mengeklik di luarnya.
     Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
+    Remember Playback Speed: "Memilih kecepatan juga mengubah kecepatan pemutaran bawaan. Channel dengan kecepatan tersimpan tetap memakai miliknya, dan kecepatan yang dipilih untuk musik atau siaran langsung tidak diingat."
+    Scroll Playback Rate While Remembering Speed: "Saat “{setting}” aktif, klik akan mengembalikan kecepatan ke 1x."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'
@@ -3190,6 +3215,7 @@ Tooltips:
     Pause When Muted: "Menjeda video saat Anda membisukannya atau menurunkan volumenya ke 0, dan melanjutkannya saat Anda menaikkan volume lagi. Di Android dan iOS, ini juga berlaku untuk volume media perangkat."
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Picture in Picture Buttons: "Tombol di samping Putar dan Jeda. Jika tidak tersedia untuk suatu video, tombol lainnya akan ditampilkan."
+    Unrestricted Battery Use: "Dapat membantu jika ponsel Anda menghentikan pemutaran di latar belakang."
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
     Seek With Headphone Controls: "Tombol berikutnya dan sebelumnya pada perangkat Bluetooth, headphone berkabel, dan keyboard memajukan dan memundurkan video, bukan mengganti video. Jika video tidak dapat dimajukan atau dimundurkan, seperti beberapa siaran langsung, tombol tersebut tetap mengganti video. Kontrol di notifikasi media tetap sama."
@@ -3221,11 +3247,13 @@ Tooltips:
     Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
+    Prefer Stable Volume: "Memutar trek audio Stable Volume dari YouTube, yang meratakan bagian keras dan pelan, jika video memilikinya. Video dengan sulih suara beralih ke trek itu sesaat setelah dimulai, dan kualitas otomatis kemudian menjadi kualitas tetap paling tinggi 1080p. Anda tetap dapat memilih trek audio lain di pemutar."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
     Rotate Wide Videos to Landscape in Fullscreen: 'Dengan "Hanya dengan tombol layar penuh", menggeser ke atas membuka layar penuh dalam mode potret. Ketuk tombol layar penuh di sana untuk memutar ke lanskap.'
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Download Folder iOS: Video disimpan ke folder ini. Kosongkan untuk menggunakan folder aplikasi di File, yang ikut dihapus bersama aplikasi.
+    Download Only on Unmetered Networks: Saat jaringan menjadi terukur, misalnya dengan data seluler, unduhan yang berjalan berhenti dan dilanjutkan nanti. Di Android, rekaman siaran langsung diakhiri dan disimpan.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
@@ -3245,6 +3273,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg diperlukan untuk menggabungkan stream video dan audio terpisah serta mengonversi audio. Secara bawaan, OpenTubeX menganggap FFmpeg dapat ditemukan melalui variabel lingkungan PATH. Jika perlu, tentukan jalur khusus di sini.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Menyembunyikan video yang sudah ditonton dari hasil pencarian, Akan Datang di halaman tonton, dan rekomendasi YouTube di Beranda. Putar otomatis juga melewatinya."
+    Hide Search Shorts: "Pencarian yang difilter ke Shorts tetap menampilkannya. Server Invidious dan Yattee tidak menandai Shorts, sehingga Shorts dari sana tetap terlihat."
     Hide Playlist Stats: Menyembunyikan jumlah video, jumlah tayangan, tanggal terakhir diperbarui, dan total durasi di halaman daftar putar.
     Count Watch Time From: "“Semua perangkat” menghitung setiap perangkat yang menyinkronkan statistik tontonan. “Perangkat ini” hanya menghitung apa yang Anda tonton di sini."
     When a Limit Is Reached: "“Jeda Pemutaran” memungkinkan Anda menambah 15 menit atau mengabaikan batas untuk hari ini. “Putar Hanya Video yang Muat” tidak memulai video yang akan melewati batas dan membiarkan video yang sedang diputar selesai, sedangkan siaran langsung dan video yang diulang tetap dijeda. Dengan sandi pengaturan, Anda hanya dapat menaikkan batas di Pengaturan."
@@ -3409,6 +3438,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Simpan pemutaran ulang chat VOD Twitch'
   Chat Not Saved: 'Pemutaran ulang chat tidak disimpan.'
+  Import From App:
+    Title: 'Impor dari Seal atau YTDLnis'
+    Description: 'Pilih cadangan yang Anda ekspor dari aplikasi lain. Untuk memutar unduhannya di sini, pilih juga folder tempatnya berada. Berkas tetap di tempatnya.'
+    Backup File: 'Berkas cadangan'
+    Downloads Folder: 'Folder unduhan'
+    Saved In: 'Disimpan di: {folder}'
+    Invalid Backup: 'Tidak ada unduhan dari Seal atau YTDLnis di berkas ini.'
+    Files Found: 'Berkas ditemukan: {count}'
+    Files Not Found: 'Tanpa berkas, tercantum di “Dibatalkan” untuk diunduh lagi: {count}'
+    Already Listed: 'Sudah ada di daftar: {count}'
+    Unsupported: 'Tidak didukung: {count}'
+    Imported: 'Unduhan yang diimpor: {count}'
   Saved Twitch VOD:
     Add: 'Tambah VOD Twitch tersimpan'
     Description: 'Pilih VOD Twitch di perangkat ini dan chatnya, yang disimpan sebagai JSON dengan TwitchDownloader, untuk memutarnya bersama. Berkas tetap di tempatnya.'
@@ -3420,6 +3461,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Opsi yt-dlp ini tidak diizinkan: {option}'
   Customize Download: 'Sesuaikan…'
   Download Started: 'Mulai mengunduh "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" akan diunduh di jaringan tidak terukur'
   Already Downloading: '"{title}" sudah sedang diunduh'
   Stop Recording: "Hentikan perekaman"
   Recording: "Merekam"
@@ -3646,7 +3688,7 @@ App Icon:
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"
@@ -3861,6 +3903,8 @@ Download for Arm64: 'Unduh untuk Arm64'
 Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
 Update WebView: Perbarui
 Donation Notice: 'Suka OpenTubeX? Aplikasi ini gratis dan tanpa iklan. Donasi membantu mendanai pengembangannya. Pesan ini hanya muncul sekali dan tidak akan muncul lagi setelah ditutup.'
+Native Alpha Notice: 'Coba OpenTubeX Alpha, aplikasi Android native yang baru. Aplikasi ini dipasang terpisah, jadi Anda bisa tetap menyimpan aplikasi ini. Masukan Anda membantu menyelesaikannya.'
+Try Native Alpha: 'Coba versi alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Tersisa {duration} dari batas waktu tonton harian Anda"
   Shorts limit almost reached: "Tersisa {duration} dari batas Shorts harian Anda"
@@ -4209,3 +4253,17 @@ Restart Confirmation:
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
 Video Hidden From Lists: Video disembunyikan dari pencarian, rekomendasi, dan langganan
 Video Shown In Lists Again: Video ditampilkan lagi di pencarian, rekomendasi, dan langganan
+Local Files:
+  Open File: 'Buka berkas'
+  Description: 'Berkas tetap di perangkat ini dan tidak pernah muncul di riwayat Anda.'
+  Choose Files: 'Pilih berkas'
+  Choose File: 'Pilih berkas'
+  Open Folder: 'Buka folder'
+  Recent Files: 'Berkas terbaru'
+  Clear Recent Files: 'Hapus daftar berkas terbaru'
+  No Media Files: 'Tidak ada berkas video atau audio yang ditemukan'
+  File Gone: 'Berkas ini tidak lagi tersedia. Pilih lagi untuk melanjutkan pemutaran.'
+  Cannot Play: 'Berkas ini tidak dapat diputar. Formatnya mungkin tidak didukung.'
+  Media Files: 'Berkas video dan audio'
+  All Files: 'Semua berkas'
+  Drop Files: 'Lepaskan berkas untuk memutarnya'

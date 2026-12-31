@@ -11,6 +11,7 @@ import { getSettingsCategories } from './settingsCategories'
 import { supportsThumbnailSaving } from './thumbnailSaving'
 import { isMostPopularAvailable, isTrendingAvailable } from '../../navigationAvailability'
 import { getTabAvatarUrl, getTabPageIcon } from '../tabs/tabPreview'
+import { localFiles } from '../platform/localFiles'
 import { isPlayerRoutePath } from '../tabs/playerDockDestination'
 import { switchActiveProfile, translateProfileName } from './profileSwitching'
 import { shouldShowKeyboardShortcutCommand } from './commandPalette'
@@ -81,20 +82,21 @@ export function createCommandPaletteRegistry(context) {
     }))
   }
 
-  commands.push(
-    command('app.find', t('KeyboardShortcutPrompt.Find in Page'), groups.app, {
+  if (openFindbar) {
+    commands.push(command('app.find', t('KeyboardShortcutPrompt.Find in Page'), groups.app, {
       aliases: ['search page', 'text'],
       icon: ['fas', 'magnifying-glass'],
       shortcut: appShortcuts.FIND_IN_PAGE,
       run: openFindbar,
-    }),
-    command('app.focus-search', t('KeyboardShortcutPrompt.Focus Search'), groups.app, {
-      aliases: ['search videos', 'address bar'],
-      icon: ['fas', 'magnifying-glass'],
-      shortcut: appShortcuts.FOCUS_SEARCH,
-      run: focusSearch,
-    })
-  )
+    }))
+  }
+
+  commands.push(command('app.focus-search', t('KeyboardShortcutPrompt.Focus Search'), groups.app, {
+    aliases: ['search videos', 'address bar'],
+    icon: ['fas', 'magnifying-glass'],
+    shortcut: appShortcuts.FOCUS_SEARCH,
+    run: focusSearch,
+  }))
 
   if (!isCapacitor) {
     commands.push(command('app.new-window', t('KeyboardShortcutPrompt.New Window'), groups.app, {
@@ -102,6 +104,15 @@ export function createCommandPaletteRegistry(context) {
       icon: ['fas', 'clone'],
       shortcut: appShortcuts.NEW_WINDOW,
       run: createWindow,
+    }))
+  }
+
+  if (localFiles) {
+    commands.push(command('app.open-file', t('Local Files.Open File'), groups.app, {
+      aliases: ['open folder', 'play local media', 'recent files'],
+      icon: ['fas', 'folder-open'],
+      shortcut: appShortcuts.OPEN_FILE,
+      run: () => store.commit('setShowOpenFilePrompt', true),
     }))
   }
 

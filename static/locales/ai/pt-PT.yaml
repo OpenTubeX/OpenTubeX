@@ -170,6 +170,8 @@ Home Page:
   Section moved: "{section} movida para a posição {position} de {total}."
   Nothing here yet: Ainda não há nada aqui
   Empty description: Os vídeos que começar, as listas de reprodução que utilizar, as transferências e os lembretes aparecerão aqui.
+  All sections hidden: Todas as secções estão ocultas
+  All sections hidden description: Personalize a página inicial para voltar a mostrar uma secção.
   Hide subscribed channels: Ocultar canais subscritos
   Hide subscribed channels description: Oculta os vídeos dos canais que subscreve, para que os canais novos tenham mais espaço.
 Subscriptions:
@@ -382,6 +384,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'A procurar vídeos indisponíveis em {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: As listas de reprodução do YouTube só aceitam vídeos do YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é uma lista de reprodução do YouTube, que só aceita vídeos do YouTube"
+  Video Moved: '{title} foi movido para a posição {position} de {total}.'
 History:
   Empty Description: "Os vídeos que vir aparecerão aqui."
   History Off: "O histórico de visualizações está desativado"
@@ -520,6 +523,7 @@ Settings:
     Play and Pause: "Reproduzir e pausar"
     Video Title: "Título do vídeo"
     Title and Channel: "Título e canal"
+    Lock Seek Bar: "Bloquear a barra de progresso"
     Desktop Hint: "Os botões aparecem por esta ordem na parte inferior do minirreprodutor."
     Mobile Hint: "Deslize o minirreprodutor para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
     Desktop Mini Player: "Minirreprodutor no computador"
@@ -592,8 +596,8 @@ Settings:
     Label: Desempenho
   Indicators: Indicadores
   New Settings:
-    Show New Settings: Assinalar definições adicionadas na versão mais recente
-    Description: Adicionada na versão mais recente
+    Show New Settings: Assinalar novas definições com um ponto até as utilizar
+    Description: Nova definição
   General Settings:
     Vim Navigation:
       Label: 'Navegação ao estilo Vim'
@@ -1135,6 +1139,7 @@ Settings:
       Unavailable: Não foi possível ajustar os controlos de reprodução.
     yt-dlp Streaming: "Streaming do yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuar a reprodução com o ecrã bloqueado'
+    Unrestricted Battery Use: "Utilização da bateria sem restrições"
     Switch to Audio in Background: 'Mudar para formatos de áudio em segundo plano'
     Ignore Headphone Controls: 'Ignorar controlos dos auscultadores'
     Seek With Headphone Controls: "Recuar e avançar com os botões dos auscultadores"
@@ -1212,6 +1217,8 @@ Settings:
     Use YouTube-style Shorts: Usar Shorts ao estilo do YouTube
     Loop Shorts: Repetir Shorts
     Autoplay Next Short: Reproduzir automaticamente o próximo Short
+    Remember Playback Speed: "Memorizar velocidade de reprodução"
+    Remember Playback Speed Description: "Inicia os vídeos na última velocidade escolhida no leitor"
     Remember Volume: Memorizar volume
     Skip Silence: Saltar silêncio
     Enable Skip Silence by Default: Ativar «Saltar silêncio» por predefinição
@@ -1307,6 +1314,7 @@ Settings:
       Cast To: Transmitir para
       Hide Video Description: Deixa o vídeo preto enquanto continua a ser reproduzido
       Rotate Screen Description: Alterna o ecrã inteiro entre vertical e horizontal, mesmo com a rotação bloqueada
+    Prefer Stable Volume: "Preferir Stable Volume"
     Auto Select Dubs: Reproduzir dobrados os vídeos em idiomas que não consegue ler
     Data Saver:
       Data Saver: "Poupança de dados"
@@ -1365,6 +1373,8 @@ Settings:
     Update Managed Tools: Atualizar
     Managed Tools Download Error Template: 'Não foi possível transferir as ferramentas geridas: {errors}'
     Download Folder: Pasta de transferências
+    Download Only on Unmetered Networks: Transferir apenas em redes não limitadas
+    Download Only on Unmetered Networks Description: As transferências aguardam por Wi-Fi ou outra rede não limitada.
     Global Additional yt-dlp Arguments: Argumentos adicionais do yt-dlp
     Concurrent Downloads: Transferências simultâneas
     Bandwidth Limit: Limite de largura de banda (KiB/s)
@@ -1670,6 +1680,7 @@ Settings:
     Notify About Inactive Channels: Notificar sobre canais sem carregamentos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos visualizados na pesquisa e nas recomendações"
+    Hide Search Shorts: "Ocultar vídeos curtos nos resultados de pesquisa"
     Hide Full Screen Video Title: Ocultar título do vídeo em janela inteira ou ecrã inteiro
     Blocked Items:
       Blocked Items: Itens bloqueados
@@ -1760,6 +1771,7 @@ Settings:
       Sharing Actions: Ações de partilha
       Watched in Subscriptions: Vídeos visualizados nas subscrições
       Watched in Search and Recommendations: Vídeos visualizados na pesquisa e nas recomendações
+      Search Shorts: "Vídeos curtos nos resultados de pesquisa"
       Startup Splash: Ecrã de arranque
       Header Sync Indicator: "Estado da sincronização"
       Featured Channels: Canais em destaque
@@ -1829,6 +1841,7 @@ Settings:
     Profiles and subscriptions: "Perfis e subscrições"
     Backup exported: "Backup exportado com sucesso"
     Backup imported: "Backup importado com sucesso"
+    Backup import incomplete: "A cópia de segurança não foi totalmente importada. Importe-a novamente."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importar ZIP do YouTube Takeout"
     Select Takeout data: "Selecione os dados a importar"
@@ -2151,6 +2164,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ocultar canais que publicam vídeos de IA feitos sem esforço"
     Hide AI Slop Channels Tooltip: Oculta os canais da lista de bloqueio AiSList mantida pela comunidade (aisloplist.com) dos resultados de pesquisa, das tendências e das recomendações, e assinala os vídeos de canais da respetiva lista de aviso. As subscrições não são afetadas. As listas são transferidas do GitHub uma vez por dia.
+    Label AI Slop Channels: "Etiquetar os canais de vídeos de IA feitos sem esforço em vez de os ocultar"
     Downloading: A transferir as listas…
     Failed to Download: Não foi possível transferir as listas
     Loaded Status: "Canais bloqueados: {blocked} · Canais assinalados: {warned} · Atualizado: {date}"
@@ -2253,6 +2267,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censura, proxy"
     Download Settings:
       Enable Downloads: "offline, transferir vídeos, descarregar, guardar vídeos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dados móveis
     Password Settings:
       Set Password: "bloquear, PIN, proteger definições, palavra-passe"
     Distraction Free Settings:
@@ -2317,7 +2332,6 @@ About:
   Documentation: Documentação
   Downloads: Transferências
   Changelog: Registo de alterações
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Mostrar tutorial
 Profile:
@@ -2543,6 +2557,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: A repetição da conversa em direto está ativada. As mensagens aparecem aqui à medida que o vídeo é reproduzido.
   Premiere started: Estreia em curso. Começou {timeAgo}
   Player:
+    Controls:
+      Play: "Reproduzir"
+      Pause: "Pausar"
+      Replay: "Repetir"
+      Mute: "Desativar som"
+      Unmute: "Reativar o som"
+      Auto: "Automático"
+      Recenter: "Recentrar"
+      Toggle stereoscopic: "Ativar/desativar estereoscópico"
     Playing in Picture-in-Picture: A reproduzir em imagem na imagem
     Stream Recovery:
       DASH Fallback: "A transmissão de áudio falhou, a mudar para formatos DASH: {error}"
@@ -3154,7 +3177,7 @@ Tooltips:
     Remember Tab Navigation History: O histórico de navegação para trás e para a frente de cada separador é guardado e restaurado quando o OpenTubeX reinicia.
     Yattee Server: A instância do yattee-server a partir da qual o OpenTubeX carrega vídeos, canais, listas de reprodução e resultados de pesquisa. O nome de utilizador e a palavra-passe só são guardados neste dispositivo.
     Proxy Videos Through Yattee Server: Encaminha os fluxos de vídeo e áudio através do servidor. Mantenha esta opção ativada, a menos que o servidor partilhe a sua ligação à Internet, pois o YouTube só envia os fluxos para o endereço que os pediu. As miniaturas são sempre carregadas diretamente do YouTube.
-    Notifications: Escolha como o OpenTubeX o avisa sobre transmissões em direto, novos carregamentos e transferências automáticas. Com Sistema e na aplicação, as notificações aparecem no OpenTubeX enquanto o utiliza e, caso contrário, como notificações do sistema, e o sino guarda-as. Com Apenas na aplicação, aparecem apenas no OpenTubeX, e o sino guarda as que perdeu. Desativadas também oculta as opções de notificação.
+    Notifications: Escolha como o OpenTubeX o avisa sobre transmissões em direto, novos carregamentos e transferências. Com Sistema e na aplicação, as notificações aparecem no OpenTubeX enquanto o utiliza e, caso contrário, como notificações do sistema, e o sino guarda-as. Com Apenas na aplicação, aparecem apenas no OpenTubeX, e o sino guarda as que perdeu. Desativadas também oculta as opções de notificação.
     Ignore System Haptics Setting: Vibrar ao manter premido e nos gestos, mesmo quando o feedback tátil está desativado nas definições do Android.
     Share Menu Playlist: A entrada de lista de reprodução do menu de partilha do sistema guarda os vídeos nesta lista.
     Content Language: "O idioma que o YouTube utiliza para títulos e descrições traduzidos, datas e contagens. Apenas API local."
@@ -3166,6 +3189,8 @@ Tooltips:
     Expanded Ambient Mode: "Espalha o brilho por toda a janela e deixa-o transparecer através da navegação e dos cartões à volta do reprodutor."
     Navigation Keys Follow Focus: As setas e outras teclas de navegação controlam o leitor, ou deslocam a página depois de clicar fora dele.
     Video Volume Interval: "Quanto o volume aumenta ou diminui sempre que prime a tecla de seta para cima ou para baixo ou desloca para o alterar."
+    Remember Playback Speed: "Escolher uma velocidade também altera a velocidade de reprodução padrão. Os canais com uma velocidade guardada mantêm a sua, e as velocidades escolhidas para música ou transmissões em direto não são memorizadas."
+    Scroll Playback Rate While Remembering Speed: "Enquanto “{setting}” estiver ativado, o clique repõe a velocidade em 1x."
     Rewind on Resume: "Recua este número de segundos quando retoma um vídeo em pausa, para que possa voltar a ver os últimos momentos. Defina como 0 para desativar."
     Minimum Pause Before Rewinding: "Só recua quando o vídeo esteve em pausa pelo menos durante este tempo. Defina como 0 para recuar após cada pausa."
     Normalize Loudness: 'Baixa o volume dos vídeos mais altos do que a maioria, para que o volume não salte entre vídeos. Os vídeos mais baixos mantêm o seu volume. Só funciona com vídeos carregados através da API local.'
@@ -3173,6 +3198,7 @@ Tooltips:
     Pause When Muted: "Pausa o vídeo quando o silencia ou baixa o volume para 0 e retoma-o quando volta a aumentar o volume. No Android e no iOS, isto também se aplica ao volume de multimédia do dispositivo."
     Continue Playback When Screen Is Locked: 'Mantém o áudio em reprodução em segundo plano e fornece controlos multimédia do Android. Desative para pausar quando a aplicação deixar de estar visível.'
     Picture in Picture Buttons: "Os botões ao lado de Reproduzir e Pausar. Se não estiverem disponíveis para um vídeo, aparecem os outros."
+    Unrestricted Battery Use: "Pode ajudar se o seu telemóvel parar a reprodução em segundo plano."
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto a aplicação está em segundo plano ou o ecrã está desligado, o que poupa dados e bateria. A imagem na imagem mantém o vídeo. O vídeo volta quando abre novamente a aplicação. Requer que a reprodução continue com o ecrã bloqueado.'
     Ignore Headphone Controls: 'Ignora os comandos de reproduzir, pausar e saltar de dispositivos Bluetooth, auscultadores com fios e teclas multimédia de teclados, para que toques acidentais nos auriculares não interrompam a reprodução. Os controlos na aplicação e na notificação multimédia continuam a funcionar.'
     Seek With Headphone Controls: "Os botões seguinte e anterior de dispositivos Bluetooth, auscultadores com fios e teclados avançam e recuam no vídeo em vez de mudar de vídeo. Se não for possível avançar ou recuar num vídeo, como em algumas transmissões em direto, continuam a mudar de vídeo. Os controlos na notificação multimédia mantêm-se iguais."
@@ -3204,11 +3230,13 @@ Tooltips:
     Enable Timestamp Notes: 'Adiciona ao reprodutor um botão que coloca o vídeo em pausa e abre uma nota com ligação para o momento atual, e um botão Adicionar marcador que guarda o momento sem pausar, para poder adicionar uma nota mais tarde. Ambos têm também atalhos de teclado. A página Notas reúne as suas notas por vídeo, onde pode editá-las, copiá-las como Markdown, guardá-las num ficheiro ou, no computador, adicioná-las ao Obsidian.'
     Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para recuar, pelo tempo a avançar / recuar. Cada toque adicional no mesmo lado salta novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para saltar para o capítulo seguinte, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, pelo que repetir o gesto recua pelos capítulos um a um."
+    Prefer Stable Volume: "Reproduz a faixa de áudio Stable Volume do YouTube, que equilibra as partes altas e baixas, quando um vídeo a tem. Os vídeos dobrados mudam para ela pouco depois do início, e a qualidade automática passa então a ser uma qualidade fixa de, no máximo, 1080p. Pode continuar a escolher outra faixa de áudio no leitor."
     Auto Select Dubs: Quando o áudio original de um vídeo está num idioma que não consegue ler, reproduz a dobragem num idioma que consegue ler, se existir. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". Pode continuar a escolher outra faixa de áudio no leitor.
     Rotate Wide Videos to Landscape in Fullscreen: 'Com «Apenas com o botão de ecrã inteiro», deslizar para cima abre o ecrã inteiro na vertical. Toque aí no botão de ecrã inteiro para rodar para horizontal.'
   Download Settings:
     Download Folder: Os vídeos são guardados nesta pasta. Deixe em branco para utilizar a pasta Transferências do sistema.
     Download Folder iOS: Os vídeos são guardados nesta pasta. Deixe em branco para usar a pasta da aplicação em Ficheiros, que é apagada juntamente com a aplicação.
+    Download Only on Unmetered Networks: Quando a rede passa a ser limitada, como nos dados móveis, as transferências em curso param e continuam mais tarde. No Android, as gravações em direto terminam e são guardadas.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de transferência combinada da fila ao dividir este limite pelas tarefas simultâneas. Introduza 0 para não aplicar qualquer limite.
@@ -3228,6 +3256,7 @@ Tooltips:
     FFmpeg Executable Path: O FFmpeg é necessário para combinar transmissões separadas de vídeo e áudio e para converter áudio. Por predefinição, o OpenTubeX assume que o FFmpeg pode ser encontrado através da variável de ambiente PATH. Se necessário, pode definir aqui um caminho personalizado.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta os vídeos visualizados dos resultados da pesquisa, de Próximo na página de reprodução e das recomendações do YouTube no Início. A reprodução automática também os ignora."
+    Hide Search Shorts: "As pesquisas filtradas por vídeos curtos continuam a mostrá-los. Os servidores Invidious e Yattee não identificam os vídeos curtos, pelo que os deles continuam visíveis."
     Hide Playlist Stats: Oculta o número de vídeos, o número de visualizações, a data da última atualização e a duração total nas páginas das listas de reprodução.
     Count Watch Time From: "«Todos os dispositivos» conta todos os dispositivos que sincronizam as estatísticas de visualização. «Este dispositivo» conta apenas o que vê aqui."
     When a Limit Is Reached: "«Pausar a reprodução» permite adicionar 15 minutos ou ignorar o limite por hoje. «Reproduzir apenas vídeos que cabem» não inicia vídeos que ultrapassariam o limite e deixa um vídeo em reprodução terminar, enquanto as transmissões em direto e os vídeos em ciclo continuam a ser pausados. Com uma palavra-passe das definições, só pode aumentar um limite nas definições."
@@ -3394,6 +3423,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Guardar a repetição da conversa dos VOD do Twitch'
   Chat Not Saved: 'A repetição da conversa não foi guardada.'
+  Import From App:
+    Title: 'Importar do Seal ou YTDLnis'
+    Description: 'Escolha a cópia de segurança que exportou da outra aplicação. Para reproduzir aqui as suas transferências, escolha também a pasta onde estão. Os ficheiros ficam onde estão.'
+    Backup File: 'Ficheiro de cópia de segurança'
+    Downloads Folder: 'Pasta de transferências'
+    Saved In: 'Guardado em: {folder}'
+    Invalid Backup: 'Não foram encontradas transferências do Seal ou YTDLnis neste ficheiro.'
+    Files Found: 'Ficheiros encontrados: {count}'
+    Files Not Found: 'Sem ficheiro, em “Cancelado” para transferir novamente: {count}'
+    Already Listed: 'Já na lista: {count}'
+    Unsupported: 'Não suportadas: {count}'
+    Imported: 'Transferências importadas: {count}'
   Saved Twitch VOD:
     Add: 'Adicionar um VOD do Twitch guardado'
     Description: 'Escolha um VOD do Twitch neste dispositivo e a respetiva conversa, guardada como JSON com o TwitchDownloader, para os reproduzir em conjunto. Os ficheiros ficam onde estão.'
@@ -3405,6 +3446,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Esta opção do yt-dlp não é permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Transferência de "{title}" iniciada'
+  Download Waiting for Unmetered Network: '"{title}" será transferido numa rede não limitada'
   Already Downloading: '"{title}" já está a ser transferido'
   Stop Recording: "Parar gravação"
   Recording: "A gravar"
@@ -3647,7 +3689,7 @@ App Icon:
 App Lock:
   Title: "Bloqueio da app"
   Enable: "Exigir bloqueio de ecrã"
-  Enable Tooltip: "Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX. No Android 13 e posterior, também oculta a pré-visualização nas apps recentes."
+  Enable Tooltip: "Pede a sua impressão digital, rosto, PIN, padrão ou palavra-passe quando regressa ao OpenTubeX. Também oculta a pré-visualização nas apps recentes."
   Lock After: "Bloquear após"
   Immediately: "Imediatamente"
   1 Minute: "1 minuto"
@@ -3837,6 +3879,8 @@ Download for Arm64: 'Transferir para Arm64'
 Outdated WebView: 'O Android System WebView {version} é demasiado antigo para o OpenTubeX, pelo que partes da aplicação podem parecer danificadas ou não funcionar. Atualize o Android System WebView para a versão {minimum} ou mais recente, ou escolha uma implementação de WebView mais recente nas Opções de programador.'
 Update WebView: Atualizar
 Donation Notice: 'Gosta do OpenTubeX? É gratuito e não tem anúncios. Um donativo ajuda a financiar o seu desenvolvimento. Esta mensagem é única e não voltará a aparecer depois de a fechar.'
+Native Alpha Notice: 'Experimente o OpenTubeX Alpha, a nova aplicação nativa para Android. É instalada em separado, por isso pode manter esta aplicação. Os seus comentários ajudam a concluí-la.'
+Try Native Alpha: 'Experimentar a alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Restam {duration} para o seu limite diário de tempo de visualização"
   Shorts limit almost reached: "Restam {duration} para o seu limite diário de Shorts"
@@ -4192,3 +4236,17 @@ Restart Confirmation:
   Message: 'Ainda está a decorrer uma transferência. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
 Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
 Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições
+Local Files:
+  Open File: 'Abrir ficheiro'
+  Description: 'Os ficheiros ficam neste dispositivo e nunca aparecem no seu histórico.'
+  Choose Files: 'Escolher ficheiros'
+  Choose File: 'Escolher ficheiro'
+  Open Folder: 'Abrir pasta'
+  Recent Files: 'Ficheiros recentes'
+  Clear Recent Files: 'Limpar ficheiros recentes'
+  No Media Files: 'Nenhum ficheiro de vídeo ou áudio encontrado'
+  File Gone: 'Este ficheiro já não está disponível. Escolha-o novamente para continuar a reprodução.'
+  Cannot Play: 'Não é possível reproduzir este ficheiro. O formato pode não ser suportado.'
+  Media Files: 'Ficheiros de vídeo e áudio'
+  All Files: 'Todos os ficheiros'
+  Drop Files: 'Largue ficheiros para os reproduzir'

@@ -1,5 +1,5 @@
 import { CUSTOM_THEMES_SYNC_KEY, customThemeValue, isCustomThemeValue } from '../../customTheme.js'
-import { resolveSystemThemeSettings } from '../../appearanceSettings.js'
+import { resolveBaseTheme, resolveSystemThemeSettings } from '../../appearanceSettings.js'
 
 export async function repairSystemThemeSettings({ dispatch, getters, rootGetters }, themes) {
   const settingsGetters = rootGetters ?? getters
@@ -35,7 +35,7 @@ export async function commitCustomThemesEdit(context, save) {
       await dispatch('repairShownSetting', { settingId: 'mainColor', value: deletedTheme.mainColor })
       if (stillShown()) await dispatch('repairShownSetting', { settingId: 'secColor', value: deletedTheme.secondaryColor })
     }
-    if (stillShown()) await dispatch('repairShownSetting', { settingId: 'baseTheme', value: deletedTheme?.basedOn ?? 'system' })
+    if (stillShown()) await dispatch('repairShownSetting', { settingId: 'baseTheme', value: resolveBaseTheme(deletedTheme?.basedOn, 'system') })
   }
   commit('setCustomThemes', themes)
   await repairSystemThemeSettings(context, themes)

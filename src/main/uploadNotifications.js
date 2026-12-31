@@ -131,7 +131,7 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
           const type = upload.live ? 'live' : feedType === 'live' ? 'videos' : feedType
           try {
             await show({
-              title: (configuration.titles?.[type] ?? '{channel}').replaceAll('{channel}', channel.name || channelId),
+              title: (configuration.titles?.[type] ?? '{channel}').replaceAll('{channel}', () => channel.name || channelId),
               body: bodies[index],
               url: getUploadUrl(feedType, upload.id),
               silent,

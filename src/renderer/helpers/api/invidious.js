@@ -14,7 +14,7 @@ import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { createAbortError } from './requestErrors.js'
 import { createInvalidApiResponseError, createInvidiousHttpError, formatApiFetchError } from './invidiousErrors.js'
 import { waitForRequest } from './requestWait.js'
-import { isRecoverableNetworkError, markNonNetworkError } from '../networkRecovery.js'
+import { fetchFromBackend, isRecoverableNetworkError, markNonNetworkError } from '../networkRecovery.js'
 import {
   YatteeUnsupportedError,
   createYatteeResponseError,
@@ -27,6 +27,9 @@ import {
   normalizeYatteeVideo
 } from './yattee.js'
 import i18n from '../../i18n/index'
+import { invidiousImageUrlToInvidious } from './invidious-image-url'
+
+export { invidiousImageUrlToInvidious }
 
 const {
   parseInvidiousCommunityData,
@@ -139,7 +142,7 @@ export async function invidiousFetch(url, signal) {
   }
 
   if (authorization) {
-    return fetch(requestUrl, {
+    return fetchFromBackend(requestUrl, {
       signal,
       // Electron's response-header hook runs too late to control the HTTP cache.
       cache: 'no-store',
@@ -148,7 +151,7 @@ export async function invidiousFetch(url, signal) {
       }
     })
   } else {
-    return fetch(requestUrl, { signal })
+    return fetchFromBackend(requestUrl, { signal })
   }
 }
 
@@ -990,15 +993,6 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
     validResultsCount: results.length,
     rawResultsCount,
   }
-}
-
-/**
- * @param {string} url
- * @param {string?} currentInstance
- * @returns {string}
- */
-export function invidiousImageUrlToInvidious(url, currentInstance = null) {
-  return url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`)
 }
 
 /**

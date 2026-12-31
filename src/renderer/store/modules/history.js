@@ -1,6 +1,7 @@
 import { toRaw } from 'vue'
 import { getContinueWatchingCandidates } from '../../helpers/homeSections'
 import { DBHistoryHandlers, getDataScope, withDataScope } from '../../../datastores/handlers/index'
+import { clearLocalFileRecords } from '../../helpers/localFileRecords'
 import { readLegacyExternalMediaPositions, removeLegacyExternalMediaPositions } from '../../helpers/externalMediaHistory'
 import {
   canMarkHistoryEntryAsWatched,
@@ -8,6 +9,7 @@ import {
   getRetentionCutoff,
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 
 // Skips the datastore's cleanup query when nothing has expired. Records
 // without a watch time never match it.
@@ -348,7 +350,9 @@ const actions = {
         .map(record => ({ ...record, isWatched: true }))
       if (records.length === 0) return 0
       // Tells the listened episode cleanup that this isn't listening
-      return await dispatch('updateSubscriptionHistory', { records, bulk: true })
+      const markedCount = await dispatch('updateSubscriptionHistory', { records, bulk: true })
+      removeWatchedVideoNotifications(records.map(record => record.videoId))
+      return markedCount
     } catch (errMessage) {
       console.error(errMessage)
       return 0
@@ -384,6 +388,7 @@ const actions = {
     }
   },
 
+  /** Resolves with how many entries it removed, or null when that failed. */
   async removeHistoryOlderThan({ commit, dispatch, state }, days) {
     const cutoff = getRetentionCutoff(days)
     if (cutoff === null) {
@@ -400,11 +405,11 @@ const actions = {
       return videoIds.length
     } catch (errMessage) {
       console.error(errMessage)
-      return 0
+      return null
     }
   },
 
-  async removeAllHistory({ commit, dispatch, state }) {
+  async removeAllHistory({ commit, dispatch, rootGetters, state }) {
     // Read the scope before waiting, so a profile switch meanwhile can't
     // redirect the deletion.
     const scope = getDataScope()
@@ -414,6 +419,7 @@ const actions = {
       // Positions a failed migration kept would otherwise return on the next
       // start. They belong to the shared history.
       if (scope === null) removeLegacyExternalMediaPositions(readLegacyExternalMediaPositions({}, null).keys)
+      await clearLocalFileRecords(scope, rootGetters.getWatchQueue)
       if (scope !== getDataScope()) return true
       commit('setHistoryCacheSorted', [])
       commit('setHistoryCacheById', {})

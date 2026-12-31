@@ -29,6 +29,7 @@ import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platfor
 import { readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 import { filterByGroup } from './subscription-groups.js'
+import { fetchPodcastChapters, toMediaChapters } from './podcasts.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 // Far above any real feed, but stops a pasted media file from filling the memory
@@ -559,6 +560,19 @@ export async function getRssEpisodeDownloadFields(externalUrl) {
 }
 
 /**
+ * The chapters that the feed of a media file lists, or links to.
+ * @param {string} externalUrl
+ * @param {number | null | undefined} duration
+ */
+export async function getRssEpisodeChapters(externalUrl, duration) {
+  if (!store.getters.getEnableRssFeeds) return []
+  await loadRssFeedCache()
+  const item = findRssFeedItem(externalUrl, true)?.item
+  if (item?.chapters?.length) return toMediaChapters(item.chapters, duration)
+  return item?.chaptersUrl ? toMediaChapters(await fetchPodcastChapters(item.chaptersUrl), duration) : []
+}
+
+/**
  * Creator avatars of RSSHub feeds come from the creator's platform, other
  * feeds can supply their own image.
  * @param {string} feedUrl
@@ -650,7 +664,7 @@ export async function retryRssFeed(feed) {
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 
-const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map(feed => feed.url)))
+export const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map(feed => feed.url)))
 
 /** @param {RssFeed} feed */
 function feedServer(feed) {

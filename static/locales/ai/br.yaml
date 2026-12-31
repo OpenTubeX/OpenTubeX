@@ -220,6 +220,8 @@ Home Page:
   Section moved: "Dilec'hiet eo bet {section} d'al lec'h {position} diwar {total}."
   Nothing here yet: Netra amañ evit poent
   Empty description: "Amañ e vo diskouezet ar videoioù krog ganeoc'h, ar rolloù-lenn implijet, ar pellgargadurioù hag ar c'hounadurioù."
+  All sections hidden: Kuzhet eo an holl rannoù
+  All sections hidden description: Personelait ar bajenn degemer evit diskouez ur rann en-dro.
   Hide subscribed channels: Kuzhat ar chadennoù koumanantet
   Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
@@ -565,6 +567,7 @@ Settings:
     Play and Pause: "Lenn hag ehanañ"
     Video Title: "Titl ar video"
     Title and Channel: "Titl ha chadenn"
+    Lock Seek Bar: "Prennañ ar varrenn araokaat"
     Desktop Hint: "Diskouezet e vez ar boutonoù en urzh-mañ e traoñ al lenner bihan."
     Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
     Desktop Mini Player: "Lenner bihan an urzhiataer"
@@ -637,8 +640,8 @@ Settings:
     Label: Digonusted
   Indicators: Merkerioù
   New Settings:
-    Show New Settings: Merkañ an arventennoù ouzhpennet er stumm diwezhañ
-    Description: Ouzhpennet er stumm diwezhañ
+    Show New Settings: Merkañ an arventennoù nevez gant ur pik betek ma vint implijet ganeoc'h
+    Description: Arventenn nevez
   General Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'
@@ -1024,7 +1027,6 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
-      Valyrian: Valyrian
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Sklaer"
       Tally Dark: "Tally Teñval"
@@ -1178,6 +1180,7 @@ Settings:
       Unavailable: N'eus ket bet gallet reizhañ ar reolerezhioù lenn.
     yt-dlp Streaming: "Skignañ yt-dlp"
     Continue Playback When Screen Is Locked: 'Kenderc’hel da lenn pa vez prennet ar skramm'
+    Unrestricted Battery Use: "Implij ar batiri hep bevenn"
     Switch to Audio in Background: 'Gwintañ d’ar mentrezhoù son en drekleur'
     Ignore Headphone Controls: 'Leuskel a-gostez reolerezhioù ar c’hasketoù'
     Seek With Headphone Controls: "Distreiñ war-gil ha mont war-raok gant nozelioù ar selaouelloù"
@@ -1251,6 +1254,8 @@ Settings:
     Use YouTube-style Shorts: "Implijout videoioù berr (Shorts) doare YouTube"
     Loop Shorts: "Lenn ar videoioù berr (Shorts) en ur voul"
     Autoplay Next Short: Lenn emgefreek ar video berr da-heul
+    Remember Playback Speed: "Derc'hel soñj eus an tizh lenn"
+    Remember Playback Speed Description: "Kregiñ a ra ar videoioù gant an tizh dibabet ganeoc'h da ziwezhañ el lenner"
     Remember Volume: "Derc'hel soñj eus live ar son"
     Skip Silence: "Lammat dre ar sioulder"
     Enable Skip Silence by Default: "Gweredekaat al lamm dre ar sioulder dre ziouer"
@@ -1346,6 +1351,7 @@ Settings:
       Cast To: Skignañ war-zu
       Hide Video Description: Lakaat a ra ar video e du e-pad ma kendalc'h da c'hoari
       Rotate Screen Description: Cheñch ar skramm a-bezh etre poltred ha gweledva, ha pa vefe prennet an treiñ zoken
+    Prefer Stable Volume: "Gwelloc'h ganin Stable Volume"
     Auto Select Dubs: Advouezhiañ ar videoioù e yezhoù na lennit ket
     Data Saver:
       Data Saver: "Espern roadennoù"
@@ -1404,6 +1410,8 @@ Settings:
     Update Managed Tools: "Hizivaat"
     Managed Tools Download Error Template: "N'eus ket bet gallet pellgargañ an ostilhoù meret: {errors}"
     Download Folder: "Teuliad pellgargañ"
+    Download Only on Unmetered Networks: Pellgargañ war ar rouedadoù hep muzuliañ hepken
+    Download Only on Unmetered Networks Description: Gortoz a ra ar pellgargadurioù ur rouedad Wi-Fi pe ur rouedad all hep muzuliañ.
     Global Additional yt-dlp Arguments: Arventennoù ouzhpenn yt-dlp
     Concurrent Downloads: "Pellgargadennoù war un dro"
     Bandwidth Limit: Bevenn ledander-bann (KiB/s)
@@ -1709,6 +1717,7 @@ Settings:
     Notify About Inactive Channels: Rebuadiñ diwar-benn ar chadennoù hep embannadur
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
+    Hide Search Shorts: "Kuzhat ar Shortoù en disoc'hoù klask"
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
     Blocked Items:
       Blocked Items: Elfennoù stanket
@@ -1796,6 +1805,7 @@ Settings:
       Sharing Actions: Doareoù da rannañ
       Watched in Subscriptions: Videoioù sellet outo er c'houmanantoù
       Watched in Search and Recommendations: Videoioù sellet outo er c'hlask hag en erbedadennoù
+      Search Shorts: "Shortoù en disoc'hoù klask"
       Startup Splash: Skramm loc'hañ
       Header Sync Indicator: "Stad ar goubredañ"
       Featured Channels: Chadennoù lakaet war-wel
@@ -1865,6 +1875,7 @@ Settings:
     Profiles and subscriptions: "Profiloù ha koumanantoù"
     Backup exported: "Ezporzhiet eo bet an enrolladenn gant berzh"
     Backup imported: "Enporzhiet eo bet an enrolladenn gant berzh"
+    Backup import incomplete: "N'eo ket bet enporzhiet ar warediñ penn-da-benn. Enporzhiit anezhi adarre."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Enporzhiañ ZIP YouTube Takeout"
     Select Takeout data: "Diuzañ ar roadennoù da enporzhiañ"
@@ -2155,7 +2166,6 @@ Settings:
     Incorrect Password: "Ger-tremen direizh"
     Unlock: "Dibrennañ"
     Unlocking: "O tibrennañ…"
-  Search Settings: "Klask en arventennoù"
   No Settings Found: "N'eus bet kavet arventenn ebet"
   Interface Customizer:
     Customize Player: "Personelaat al lenner"
@@ -2173,6 +2183,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kuzhat ar chadennoù a embann videoioù IA dister"
     Hide AI Slop Channels Tooltip: Kuzhat a ra ar chadennoù zo war roll-stankañ AiSList meret gant ar gumuniezh (aisloplist.com) en disoc'hoù klask, an traoù diouzh ar c'hiz hag ar c'hinnigoù, hag ouzhpennañ a ra ur skritellig d'ar videoioù eus ar chadennoù zo war e roll-diwall. N'eo ket tizhet ar c'houmanantoù. Pellgarget e vez ar rolloù diwar GitHub ur wech bemdez.
+    Label AI Slop Channels: "Merkañ ar chadennoù videoioù IA dister e-lec’h o c’huzhat"
     Downloading: O pellgargañ ar rolloù…
     Failed to Download: N'eus ket bet gallet pellgargañ ar rolloù
     Loaded Status: "Chadennoù stanket: {blocked} · Chadennoù merket: {warned} · Hizivaet: {date}"
@@ -2275,6 +2286,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proksi, sensuriñ"
     Download Settings:
       Enable Downloads: "ezlinenn, pellgargañ, enrollañ videoioù"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, roadennoù hezoug
     Password Settings:
       Set Password: "prennañ, PIN, ger-tremen, gwareziñ an arventennoù"
     Distraction Free Settings:
@@ -2339,7 +2351,6 @@ About:
   Documentation: Teuliadur
   Downloads: Pellgargañ
   Changelog: Deizlevr ar cheñchamantoù
-  Commit: "Engouestl"
   Matrix: Matrix
   Show tutorial: Diskouez ar c’helenn
 Profile:
@@ -2560,6 +2571,15 @@ Video:
     music offtopic: "N'eo ket sonerezh"
     filler: "Dihanadennoù"
   Player:
+    Controls:
+      Play: "Lenn"
+      Pause: "Ehan"
+      Replay: "Adlenn"
+      Mute: "Lazhañ ar son"
+      Unmute: "Adlakaat ar son"
+      Auto: "Emgefreek"
+      Recenter: "Adkreizañ"
+      Toggle stereoscopic: "Enaouiñ/Lazhañ ar mod stereoskopek"
     Playing in Picture-in-Picture: O vezañ lennet e mod Skeudenn e-barzh skeudenn
     Stream Recovery:
       DASH Fallback: "C'hwitet eo al lanv son, o tremen d'ar furmadoù DASH: {error}"
@@ -3166,7 +3186,7 @@ Tooltips:
     Remember Tab Navigation History: "Enrollet ha graet e vez assav eus istor merdeiñ war-raok ha war-gil pep ivinell pa vez adloc'het OpenTubeX."
     Yattee Server: An istañs yattee-server a vez implijet gant OpenTubeX evit kargañ videoioù, chadennoù, rolloù videoioù ha disoc'hoù klask. Ne vez enrollet an anv implijer hag ar ger-tremen nemet war an trevnad-mañ.
     Proxy Videos Through Yattee Server: Treuzkas a ra ar gwazhioù video ha son dre ar servijer. Lezit an dra-se gweredekaet nemet ma implij ar servijer an hevelep kennask internet ha c'hwi, rak YouTube ne gas ar gwazhioù nemet d'ar chomlec'h en deus o goulennet. Ar skeudennoùigoù a vez karget war-eeun diouzh YouTube bepred.
-    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Gant En arload hepken e teu ar c’hemennoù war wel en OpenTubeX hepken, hag ar c’hloc’h a vir ar re ho peus c’hwitet. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
+    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Gant En arload hepken e teu ar c’hemennoù war wel en OpenTubeX hepken, hag ar c’hloc’h a vir ar re ho peus c’hwitet. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
     Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
     Content Language: "Ar yezh a implij YouTube evit an titloù hag an deskrivadurioù troet, an deiziadoù hag an niveroù. API lec'hel hepken."
@@ -3178,6 +3198,8 @@ Tooltips:
     Expanded Ambient Mode: "Astenn a ra ar sked war ar prenestr a-bezh hag e lez da welet dre ar merdeiñ hag ar c'hartennoù tro-dro d'al lenner."
     Navigation Keys Follow Focus: Ar biroù hag an alc'hwezioù merdeiñ all a ren al lenner, pe a zibun ar bajenn goude ma klikit er-maez anezhañ.
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
+    Remember Playback Speed: "Pa zibabit un tizh e vez cheñchet an tizh lenn dre ziouer ivez. Ar chadennoù gant un tizh enrollet a vir o hini, ha ne vez ket dalc'het soñj eus an tizhoù dibabet evit ar sonerezh pe ar skignañ war-eeun."
+    Scroll Playback Rate While Remembering Speed: "Pa vez gweredekaet “{setting}”, e tistro ar c'hlik d'an tizh 1x e-lec'h."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
     Minimum Pause Before Rewinding: "Distreiñ a ra hepken pa oa ehanet ar video da nebeutañ e-pad an amzer-se. Lakait 0 evit distreiñ goude pep ehan."
     Normalize Loudness: 'Digreskiñ a ra ampled ar videoioù a zo kreñvoc''h eget ar peurliesañ, evit na lammfe ket an ampled etre ar videoioù. Ar videoioù sioul a vir o ampled. Ne ya en-dro nemet evit ar videoioù karget gant an API lec''hel.'
@@ -3185,6 +3207,7 @@ Tooltips:
     Pause When Muted: "Ehanañ a ra ar video pa vez mudet ganeoc'h pe pa vez lakaet ar son da 0, hag adkregiñ a ra pa vez kresket ar son en-dro. War Android hag iOS e talvez ivez evit son ar mediaoù en trevnad."
     Continue Playback When Screen Is Locked: 'Dalc’h a ra ar son o vont en-dro en drekleur ha reiñ a ra reolerezhioù media Android. Diweredekait evit lakaat war ehan pa ne vez ket mui gwelet an arload.'
     Picture in Picture Buttons: "Ar boutonoù e-kichen Lenn hag Ehan. Ma n’int ket hegerz evit ur video e teu ar re all war wel en o lec’h."
+    Unrestricted Battery Use: "Gallout a ra sikour ma paouez ho pellgomzer al lenn en drekleur."
     Switch to Audio in Background: 'Lenn a ra ar mentrezhoù son e-pad ma vez an arload en drekleur pe ma vez lazhet ar skramm, ar pezh a espern roadennoù hag ar batiri. Skeudenn-e-skeudenn a vir ar video. Distreiñ a ra ar video pa zigorit an arload en-dro. Ret eo kenderc’hel al lenn pa vez prennet ar skramm.'
     Ignore Headphone Controls: 'Ober a ra fae ouzh an urzhioù lenn, ehan ha lammat a zeu eus an trobarzhioù Bluetooth, ar selaouelloù orjalennek hag alc''hwezioù media ar c''hlavieroù, evit ma ne vo ket troc''het al lenn gant ur stokadenn dre fazi war ar selaouelloù. Kendalc''h a ra an arloadoù en arload hag er c''hemenn media da labourat.'
     Seek With Headphone Controls: "Gant an nozelioù war-lerc’h ha kent war an trobarzhioù Bluetooth, ar selaouelloù orjalennek hag ar c’hlavieroù e lammer war-raok ha war-gil er video e-lec’h cheñch video. Ma n’haller ket mont war-raok pe war-gil er video, evel e skignadennoù war-eeun zo, e cheñchont video c’hoazh. Ne cheñch ket an arloadoù er c’hemenn media."
@@ -3216,11 +3239,13 @@ Tooltips:
     Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, hag ur bouton Ouzhpennañ ur merker a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Berradennoù klavier a zo ivez evit an daou. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
     Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
+    Prefer Stable Volume: "Lenn a ra roudenn aodio Stable Volume YouTube, a gompez al lodennoù kreñv ha sioul, pa vez unan gant ar video. Ar videoioù advouezhiet a dremen dezhi nebeut goude an deroù, ha neuze e teu ar c'halite emgefreek da vezañ ur c'halite difiñv a 1080p d'ar muiañ. Gallout a rit c'hoazh dibab ur roudenn aodio all el lenner."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
     Rotate Wide Videos to Landscape in Fullscreen: 'Gant "Gant an afell skramm leun hepken", riklañ war-laez a zigor ar skramm leun a-sav. Stokit an afell skramm leun eno evit treiñ a-led.'
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
     Download Folder iOS: Enrollet e vez ar videoioù en teuliad-mañ. Lezit goullo evit ober gant teuliad an arload e Restroù, a vez dilamet gant an arload.
+    Download Only on Unmetered Networks: Pa vez muzuliet ar rouedad, da skouer gant ar roadennoù hezoug, e paouez ar pellgargadurioù war ober hag e kendalc'hont diwezhatoc'h. War Android ec'h echu an enrolladennoù war-eeun hag e vezont enrollet.
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
@@ -3240,6 +3265,7 @@ Tooltips:
     FFmpeg Executable Path: "Rekis eo FFmpeg evit kendeuziñ gwazhioù video ha son distag hag evit amdreiñ ar son. Dre ziouer e soñj OpenTubeX e c'haller kavout FFmpeg dre argemmenn endro PATH. Gallout a reer lakaat un hent personelaet amañ ma vez ezhomm."
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat a ra ar videoioù sellet outo diouzh disoc’hoù ar c’hlask, Da-heul war ar bajenn sellet hag erbedadennoù YouTube war an Degemer. Ar lenn emgefre a lamm dreist dezho ivez."
+    Hide Search Shorts: "Ar c'hlaskoù silet dre Shortoù a ziskouez anezho c'hoazh. Ne verk ket ar servijerioù Invidious ha Yattee ar Shortoù, neuze e chomont gwelus eno."
     Hide Playlist Stats: Kuzhat a ra niver ar videoioù, niver ar sellerezhioù, deiziad an hizivadur diwezhañ hag an amzer hollek war pajennoù ar rolloù-lenn.
     Count Watch Time From: "\"An holl drevnadoù\" a gont kement trevnad a goubred ar stadegoù sellout. \"An trevnad-mañ\" a gont ar pezh a sellit amañ hepken."
     When a Limit Is Reached: "\"Ehanañ al lenn\" a laosk ac'hanoc'h da ouzhpennañ 15 munutenn pe da lezel ar vevenn a-gostez evit hiziv. \"Lenn nemet ar videoioù a ya e-barzh ar vevenn\" ne grog ket gant ar videoioù a dremenfe ar vevenn ha lez a ra ur video o lenn da echuiñ, met ar skignadennoù war-eeun hag ar videoioù en ur boukl a chom da vezañ ehanet. Gant ur ger-tremen evit an arventennoù, ne c'hallit kreskiñ ur vevenn nemet en Arventennoù."
@@ -3404,6 +3430,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Enrollañ adlenn flapañ VODoù Twitch'
   Chat Not Saved: 'N''eo ket bet enrollet adlenn ar flapañ.'
+  Import From App:
+    Title: 'Enporzhiañ diouzh Seal pe YTDLnis'
+    Description: 'Dibabit ar warediñ ho peus ezporzhiet eus an arload all. Evit lenn e bellgargadennoù amañ, dibabit ivez an teuliad m’emaint. Chom a ra ar restroù el lec’h m’emaint.'
+    Backup File: 'Restr warediñ'
+    Downloads Folder: 'Teuliad ar pellgargadennoù'
+    Saved In: 'Enrollet e: {folder}'
+    Invalid Backup: 'N’eus bet kavet pellgargadenn ebet eus Seal pe YTDLnis er restr-mañ.'
+    Files Found: 'Restroù kavet: {count}'
+    Files Not Found: 'Restr ebet kavet, dindan “Nullet” evit pellgargañ adarre: {count}'
+    Already Listed: 'El listenn dija: {count}'
+    Unsupported: 'Anskor: {count}'
+    Imported: 'Pellgargadennoù enporzhiet: {count}'
   Saved Twitch VOD:
     Add: 'Ouzhpennañ ur VOD Twitch enrollet'
     Description: 'Dibabit ur VOD Twitch war an trevnad-mañ hag e flapañ, enrollet e JSON gant TwitchDownloader, evit o lenn a-gevret. Chom a ra ar restroù e-lec''h m''emaint.'
@@ -3415,6 +3453,7 @@ Downloads:
   Unsupported yt-dlp Option: 'N''eo ket aotreet an dibarzh yt-dlp-mañ: {option}'
   Customize Download: 'Personelaat…'
   Download Started: 'Kroget eo bet pellgargañ "{title}"'
+  Download Waiting for Unmetered Network: 'Pellgarget e vo "{title}" war ur rouedad hep muzuliañ'
   Already Downloading: 'O pellgargañ "{title}" emeur dija'
   Stop Recording: "Paouez gant an enrolladenn"
   Recording: "O enrollañ"
@@ -3641,7 +3680,7 @@ App Icon:
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
+  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Kuzhat a ra ivez e rakwel e roll an arloadoù nevez."
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"
@@ -3856,6 +3895,8 @@ Download for Arm64: 'Pellgargañ evit Arm64'
 Outdated WebView: 'Re gozh eo Android System WebView {version} evit OpenTubeX, neuze e c''hall lodennoù eus an arload bezañ torret pe chom hep mont en-dro. Hizivait Android System WebView d''ar stumm {minimum} pe nevesoc''h, pe dibabit un implementadur WebView nevesoc''h en dibarzhioù an diorroerien.'
 Update WebView: Hizivaat
 Donation Notice: 'Plijout a ra OpenTubeX deoc''h? Digoust eo ha n''eus bruderezh ebet ennañ. Un donezon a sikour da arc''hantaouiñ e ziorren. Ur wech hepken e teu ar gemennadenn-mañ ha ne zeuio ket en-dro goude bezañ serret.'
+Native Alpha Notice: 'Esaeit OpenTubeX Alpha, an arload Android genidik nevez. Staliet e vez a-ziforc''h, neuze e c''hallit mirout an arload-mañ. Hoc''h evezhiadennoù a sikour d''he echuiñ.'
+Try Native Alpha: 'Esaeañ an alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek amzer sellet"
   Shorts limit almost reached: "{duration} a chom a-raok ho pevenn bemdeziek Shorts"
@@ -4204,3 +4245,17 @@ Restart Confirmation:
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
 Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
 Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù
+Local Files:
+  Open File: 'Digeriñ ur restr'
+  Description: 'Chom a ra ar restroù war an trevnad-mañ ha biken ne zeuont war wel en ho roll istor.'
+  Choose Files: 'Dibab restroù'
+  Choose File: 'Dibab ur restr'
+  Open Folder: 'Digeriñ un teuliad'
+  Recent Files: 'Restroù nevesañ'
+  Clear Recent Files: 'Skarzhañ ar restroù nevesañ'
+  No Media Files: 'N’eo bet kavet restr video pe son ebet'
+  File Gone: 'N’haller ket kavout ar restr-mañ ken. Dibabit anezhi en-dro evit kenderc’hel da lenn.'
+  Cannot Play: 'N’haller ket lenn ar restr-mañ. Marteze n’eo ket skoret he furmad.'
+  Media Files: 'Restroù video ha son'
+  All Files: 'An holl restroù'
+  Drop Files: 'Laoskit restroù amañ evit o lenn'

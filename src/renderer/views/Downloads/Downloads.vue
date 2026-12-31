@@ -16,6 +16,22 @@
           theme="primary"
           @click="showUrlPrompt = true"
         />
+        <template v-if="localFiles">
+          <FtButton
+            class="openFileButton"
+            :label="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            variant="tonal"
+            @click="openFile"
+          />
+          <FtIconButton
+            class="openFileIconButton"
+            :title="t('Local Files.Open File')"
+            :icon="['fas', 'folder-open']"
+            theme="base-no-default"
+            @click="openFile"
+          />
+        </template>
         <div class="bulkActions">
           <FtButton
             v-for="item in bulkMenuItems"
@@ -162,10 +178,12 @@
     >
       <h2>{{ t('Downloads.Canceled') }}</h2>
       <DownloadRow
-        v-for="download in canceledDownloads"
+        v-for="(download, index) in canceledDownloads"
         :key="download.id"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
+        windowed
+        :first-screen="index < FIRST_SCREEN_ROWS"
         @clear="clearDownloads([download.id])"
         @retry="retryDownload(download)"
       />
@@ -184,6 +202,13 @@
         :icon="['fas', 'plus']"
         theme="primary"
         @click="showUrlPrompt = true"
+      />
+      <FtButton
+        v-if="localFiles"
+        :label="t('Local Files.Open File')"
+        :icon="['fas', 'folder-open']"
+        variant="tonal"
+        @click="openFile"
       />
     </FtStatusMessage>
     <FtPrompt
@@ -228,6 +253,14 @@
             :icon="['fas', 'folder-open']"
             @click="openLocalVodPrompt"
           />
+          <!-- Both apps only exist for Android, so iOS doesn't offer it -->
+          <FtButton
+            v-if="!IS_IOS"
+            variant="text"
+            :label="t('Downloads.Import From App.Title')"
+            :icon="['fas', 'file-arrow-down']"
+            @click="openImportPrompt"
+          />
         </FtFlexBox>
       </div>
     </FtPrompt>
@@ -235,6 +268,10 @@
       v-if="showLocalVodPrompt && enableDownloads"
       @added="handleLocalVodAdded"
       @close="showLocalVodPrompt = false"
+    />
+    <ImportDownloadsPrompt
+      v-if="showImportPrompt && enableDownloads"
+      @close="showImportPrompt = false"
     />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && selectedDownloadUrl"
@@ -258,6 +295,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AddLocalTwitchVodPrompt from './AddLocalTwitchVodPrompt.vue'
 import DownloadRow from './DownloadRow.vue'
+import ImportDownloadsPrompt from './ImportDownloadsPrompt.vue'
 import DownloadRemovePrompt from '../../components/DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
@@ -268,6 +306,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { localFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
@@ -281,12 +320,14 @@ import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 // More finished rows than fit in a tall window mount with the page; later
 // ones mount as they come near the viewport.
 const FIRST_SCREEN_ROWS = 20
+const IS_IOS = !!process.env.IS_IOS
 
 const { locale, t } = useI18n()
 const router = useRouter()
 const pendingRemoval = ref(null)
 const showUrlPrompt = ref(false)
 const showLocalVodPrompt = ref(false)
+const showImportPrompt = ref(false)
 const downloadUrl = ref('')
 const selectedDownloadUrl = ref('')
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -388,9 +429,18 @@ function openDownloadOptions() {
   downloadUrl.value = ''
 }
 
+function openFile() {
+  store.commit('setShowOpenFilePrompt', true)
+}
+
 function openLocalVodPrompt() {
   showUrlPrompt.value = false
   showLocalVodPrompt.value = true
+}
+
+function openImportPrompt() {
+  showUrlPrompt.value = false
+  showImportPrompt.value = true
 }
 
 function handleLocalVodAdded() {
@@ -402,6 +452,7 @@ watch(enableDownloads, enabled => {
   if (!enabled) {
     showUrlPrompt.value = false
     showLocalVodPrompt.value = false
+    showImportPrompt.value = false
     selectedDownloadUrl.value = ''
   }
 })
@@ -419,6 +470,7 @@ watch(() => store.getters.getSettingsWindowOpen, open => {
   } else if (!store.getters.getSettingsWindowMinimized) {
     showUrlPrompt.value = false
     showLocalVodPrompt.value = false
+    showImportPrompt.value = false
     selectedDownloadUrl.value = ''
     pendingRemoval.value = null
   }

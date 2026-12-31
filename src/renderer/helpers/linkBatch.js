@@ -20,16 +20,16 @@ const REQUEST_TIMEOUT = 30_000
 
 /**
  * Loads the details of each link, and leaves out those that fail to load.
- * @template T
- * @param {PastedLink[]} links
- * @param {(link: PastedLink, signal: AbortSignal) => Promise<T>} load
+ * @template Link, T
+ * @param {Link[]} links
+ * @param {(link: Link, signal: AbortSignal) => Promise<T>} load
  * @param {AbortSignal} [deadline] for all links together, instead of one for each
- * @returns {Promise<{ loaded: T[], failed: PastedLink[] }>}
+ * @returns {Promise<{ loaded: T[], failed: Link[] }>}
  */
-async function loadLinks(links, load, deadline) {
+export async function loadLinks(links, load, deadline) {
   /** @type {T[]} */
   const loaded = []
-  /** @type {PastedLink[]} */
+  /** @type {Link[]} */
   const failed = []
   if (links.length === 0) return { loaded, failed }
 

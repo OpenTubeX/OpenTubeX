@@ -61,37 +61,6 @@
   backdrop-filter: none;
 }
 
-/* Chromium can only hand the video to the GPU as an overlay, which RTX Video
-   Super Resolution and RTX HDR need, while no backdrop filter overlaps it, even a
-   faded-out one. The classic option drops every blur over the video and darkens
-   the surfaces that relied on it for contrast. */
-.ftVideoPlayer.classicPlayerControls,
-.ftVideoPlayer.classicPlayerControls :deep(*),
-.ftVideoPlayer.classicPlayerControls :deep(*::before),
-.ftVideoPlayer.classicPlayerControls :deep(*::after),
-.ftVideoPlayer.classicPlayerControls :deep(*::backdrop) {
-  backdrop-filter: none !important;
-}
-
-.ftVideoPlayer.classicPlayerControls :deep(.dockedPanelOverlay)::before {
-  background-color: rgb(0 0 0 / 55%);
-}
-
-.ftVideoPlayer.classicPlayerControls :deep(:is(.shaka-context-menu, .panelMenu)) {
-  background-color: rgb(12 12 12 / 88%);
-}
-
-/* Fullscreen dropdowns, such as Share, move into the player and keep the theme's
-   card color, which translucent custom themes pair with a blur. */
-.ftVideoPlayer.classicPlayerControls :deep(.fullscreenDropdownLayer .iconDropdown) {
-  /* Older WebViews lack relative colors and keep the theme colors' alpha. */
-  background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
-
-  @supports (color: rgb(from red r g b)) {
-    background-color: color-mix(in srgb, rgb(from var(--card-bg-color) r g b / 100%) 96%, rgb(from var(--bg-color) r g b / 100%));
-  }
-}
-
 /* Shaka creates this unused ad control alongside the playback time display. */
 :deep(.shaka-ad-info) {
   display: none !important;

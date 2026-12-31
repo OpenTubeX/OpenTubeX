@@ -66,12 +66,22 @@
 
         <receiver android:name=".YtDlpCancelReceiver" android:exported="false" />
 
+        <!-- Before the first unlock after a restart, the app's storage is locked: starting there crashes the app, and there are no reminders to restore yet. -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+            android:directBootAware="false"
+            tools:replace="android:directBootAware" />
+
         <receiver
             android:name=".SubscriptionRefreshCancelReceiver"
             android:exported="false" />
 
         <receiver
             android:name=".UploadNotificationDismissReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".UploadNotificationActionReceiver"
             android:exported="false" />
 
         <receiver
@@ -648,7 +658,11 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Phones of some makers stop background playback without this exemption, which the user can grant in the settings. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Android 16 and later can show the progress of downloads as a Live Update. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />

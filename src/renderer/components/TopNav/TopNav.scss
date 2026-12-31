@@ -190,20 +190,20 @@
 
   &.active {
     color: var(--primary-color);
-    background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+    background-color: var(--tonal-container-color);
   }
 }
 
 .minimizedUtilityButton {
   color: var(--primary-color);
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  background-color: var(--tonal-container-color);
 }
 
 @media (hover: hover) {
   .downloadsButton.active:hover,
   .settingsButton.active:hover,
   .minimizedUtilityButton:hover {
-    background-color: color-mix(in srgb, var(--primary-color) 26%, var(--card-bg-color));
+    background-color: var(--tonal-container-hover-color);
   }
 }
 
@@ -227,11 +227,11 @@
   // A selected icon button gets a tonal fill instead of a glow.
   &.filterChanged {
     color: var(--primary-color);
-    background-color: color-mix(in srgb, var(--primary-color) 16%, var(--search-bar-color));
+    background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 16%, var(--search-bar-color)));
 
     @media (hover: hover) {
       &:hover {
-        background-color: color-mix(in srgb, var(--primary-color) 26%, var(--search-bar-color));
+        background-color: color-mix(in srgb, var(--primary-color) 12%, var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 16%, var(--search-bar-color))));
       }
     }
   }

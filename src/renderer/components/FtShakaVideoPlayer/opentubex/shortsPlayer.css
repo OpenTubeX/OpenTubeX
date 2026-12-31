@@ -84,6 +84,7 @@
 .ftVideoPlayer.shortsPlayer :deep(
   .shaka-controls-button-panel > .ft-quick-playback-rate-bar
 ) {
+  flex: 0 1 auto;
   max-inline-size: 100%;
   margin: 0;
   padding-block: 2px;
@@ -171,8 +172,9 @@
   transition: opacity 120ms ease, transform 120ms ease;
 }
 
+/* stylelint-disable-next-line selector-max-compound-selectors */
 .ftVideoPlayer.shortsPlayer :deep(
-  .shaka-seek-bar-container:is(:hover, :focus-within) .shaka-range-element::-webkit-slider-thumb
+  .shaka-seek-bar-container:is(:hover:where(:root:not(.touchInput) *), :focus-within) .shaka-range-element::-webkit-slider-thumb
 ) {
   opacity: 1;
   transform: scale(1);
@@ -184,8 +186,9 @@
   transition: opacity 120ms ease, transform 120ms ease;
 }
 
+/* stylelint-disable-next-line selector-max-compound-selectors */
 .ftVideoPlayer.shortsPlayer :deep(
-  .shaka-seek-bar-container:is(:hover, :focus-within) .shaka-range-element::-moz-range-thumb
+  .shaka-seek-bar-container:is(:hover:where(:root:not(.touchInput) *), :focus-within) .shaka-range-element::-moz-range-thumb
 ) {
   opacity: 1;
   transform: scale(1);

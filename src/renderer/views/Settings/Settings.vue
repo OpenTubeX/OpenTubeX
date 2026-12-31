@@ -60,7 +60,13 @@
             v-show="protectedSettingsVisible"
             :id="subpageBreadcrumbTargetId"
             class="settingsBreadcrumbAction"
-          />
+            :inert="store.getters.isAnyPromptOpen"
+          >
+            <FtSyncedSettingIndicator
+              v-if="isKeyboardShortcutPromptOpen"
+              :setting-keys="['keyboardShortcuts']"
+            />
+          </span>
         </div>
       </div>
       <FtInput
@@ -114,7 +120,10 @@
                 aria-hidden="true"
               >{{ t('Settings.Indicators') }}</span>
             </template>
-            <RecommendationOptionsSheet :title="t('Settings.Indicators')">
+            <RecommendationOptionsSheet
+              ref="indicatorsSheet"
+              :title="t('Settings.Indicators')"
+            >
               <div class="optionSwitches">
                 <FtToggleSwitch
                   v-for="{ setting, label, description, icon, value } in indicators"
@@ -127,6 +136,13 @@
                   trailing
                   controlled
                   @change="store.dispatch(defaultUpdaterId(setting), $event)"
+                />
+                <FtButton
+                  :label="t('Subscriptions.Mark All as Seen')"
+                  :icon="['fas', 'check-double']"
+                  variant="tonal"
+                  :disabled="unseenNewSettings.size === 0"
+                  @click="indicatorsSheet.close(() => store.dispatch('markNewSettingsSeen', unseenNewSettings))"
                 />
               </div>
             </RecommendationOptionsSheet>
@@ -418,6 +434,7 @@
 </template>
 
 <script setup>
+import FtButton from '../../components/FtButton/FtButton.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
@@ -463,6 +480,7 @@ import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
+import FtSyncedSettingIndicator from '../../components/FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import AddOnsSection from '../../components/Settings/AddOns/AddOnsSection.vue'
 import AdvancedSection from '../../components/Settings/Advanced/AdvancedSection.vue'
 import AppearanceSection from '../../components/Settings/Appearance/AppearanceSection.vue'
@@ -494,6 +512,7 @@ import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import {
   createSettingsSearchIndex,
+  getSettingsSearchTags,
   normalizeSettingsSearchText,
   searchSettings,
   settingsSearchNavigationKey,
@@ -674,6 +693,8 @@ const settingsWindowMorphing = computed(() => store.getters.getSettingsWindowMor
 const highlightChangedSettings = computed(() => store.getters.getHighlightChangedSettings)
 const showPerformanceImpactIndicators = computed(() => store.getters.getShowPerformanceImpactIndicators)
 const showNewSettingIndicators = computed(() => store.getters.getShowNewSettingIndicators)
+const indicatorsSheet = useTemplateRef('indicatorsSheet')
+const unseenNewSettings = computed(() => store.getters.getUnseenNewSettings)
 const indicators = computed(() => [
   {
     setting: 'highlightChangedSettings',
@@ -762,7 +783,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
   icons: process.env.SETTINGS_SEARCH_ICONS,
-  tags: process.env.SETTINGS_SEARCH_TAGS,
+  tags: getSettingsSearchTags(unseenNewSettings.value),
   store,
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,

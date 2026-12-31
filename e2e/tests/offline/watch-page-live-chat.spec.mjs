@@ -116,6 +116,8 @@ test.describe('watch page', () => {
     const handle = chat.getByRole('button', { name: 'Resize Panel' })
     const cardHeight = () => chat.evaluate(element => element.getBoundingClientRect().height)
     await expect(scroller.locator('.comment')).toHaveCount(14)
+    // The card grows to its height while it opens.
+    await expect(chat).not.toHaveClass(/sidebar-panel-enter/)
     await expectScrollAtRenderedEnd(scroller)
     const initial = await cardHeight()
 

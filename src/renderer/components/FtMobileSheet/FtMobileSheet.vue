@@ -87,6 +87,8 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onActivated, onBeforeUnmount, onDeactivated, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { isBackdropClick } from '../../helpers/backdropClick'
+import { getReturnFocus } from '../../helpers/menuReturnFocus'
 import { getViewportHeight } from '../../helpers/viewport'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { createFrameWrite } from '../../helpers/frameWrite'
@@ -428,7 +430,7 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
     if (bottomSheet.value) bottomSheetOpen.value = true
   }
   if (enabled && open && !element.open) {
-    previousFocus = document.activeElement
+    previousFocus = getReturnFocus()
     if (docked.value) {
       const player = getPlayer?.()
       if (!player?.classList.contains('scrollMiniPlayer')) player?.setAttribute('data-phone-panel-video', '')
@@ -731,7 +733,7 @@ function finishBottomSheet() {
 }
 
 function handleClick(event) {
-  if (props.enabled && props.compact && event.target === dialog.value) dismiss()
+  if (props.enabled && props.compact && isBackdropClick(event)) dismiss()
   if (props.enabled) event.stopPropagation()
 }
 

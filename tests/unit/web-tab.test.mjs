@@ -175,9 +175,11 @@ test('a browser move that takes too long applies once', async t => {
   await app.navigation.push('web', '/watch/one')
   await app.navigation.push('web', '/search/next')
   const go = window.history.go.bind(window.history)
-  t.mock.method(window.history, 'go', offset => { setTimeout(() => go(offset), 150) })
+  let moveBrowser
+  t.mock.method(window.history, 'go', offset => { moveBrowser = () => go(offset) })
   await app.navigation.go('web', -1)
   await app.shows('/search/next', 'stays with the browser until it moves')
+  moveBrowser()
   await app.shows('/watch/one', 'moves with the browser')
   assert.deepEqual(paths(app.tab), ['/history', '/watch/one', '/search/next'])
 })

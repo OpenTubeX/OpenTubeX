@@ -31,14 +31,12 @@
     --icon-button-shape: var(--shape-corner-medium);
   }
 
-  // Tonal fill like FtButton's tonal variant: the theme color tints the card
-  // color, while the icon keeps the text color so it stays readable in every
-  // palette. Mixing into the card color keeps the button visible over thumbnails.
+  // Tonal fill like FtButton's tonal variant. It is opaque, which keeps the
+  // button visible over thumbnails.
   &.base,
   &.primary,
   &.secondary,
   &.destructive {
-    --icon-button-rest: color-mix(in srgb, var(--icon-button-tint) 16%, var(--card-bg-color));
     --icon-button-fill: var(--icon-button-rest);
 
     background-color: var(--icon-button-fill);
@@ -66,15 +64,19 @@
   }
 
   &.primary {
-    --icon-button-tint: var(--primary-color);
+    --icon-button-rest: var(--tonal-container-color);
+
+    color: var(--on-tonal-container-color);
   }
 
   &.secondary {
-    --icon-button-tint: var(--accent-color);
+    --icon-button-rest: var(--accent-tonal-container-color);
+
+    color: var(--on-tonal-container-color);
   }
 
   &.destructive {
-    --icon-button-tint: var(--destructive-color);
+    --icon-button-rest: color-mix(in srgb, var(--destructive-color) 16%, var(--card-bg-color));
   }
 
   // Raised rows whose color matches the page hover color set

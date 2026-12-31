@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} áthelyezve a(z) {position}. helyre, összesen {total} közül.'
   Nothing here yet: Itt még nincs semmi
   Empty description: Az elindított videók, a használt lejátszási listák, a letöltések és az emlékeztetők itt jelennek meg.
+  All sections hidden: Minden szakasz el van rejtve
+  All sections hidden description: Szabja testre a kezdőlapot egy szakasz újbóli megjelenítéséhez.
   Hide subscribed channels: Feliratkozott csatornák elrejtése
   Hide subscribed channels description: Elrejti azoknak a csatornáknak a videóit, amelyekre feliratkozott, így az új csatornák több helyet kapnak.
 Subscriptions:
@@ -565,6 +567,7 @@ Settings:
     Play and Pause: "Lejátszás és szüneteltetés"
     Video Title: "Videó címe"
     Title and Channel: "Cím és csatorna"
+    Lock Seek Bar: "Tekerősáv zárolása"
     Desktop Hint: "A gombok ebben a sorrendben jelennek meg a minilejátszó alján."
     Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
     Desktop Mini Player: "Asztali minilejátszó"
@@ -637,8 +640,8 @@ Settings:
     Label: Teljesítmény
   Indicators: Jelzések
   New Settings:
-    Show New Settings: A legújabb verzióban hozzáadott beállítások megjelölése
-    Description: A legújabb verzióban hozzáadva
+    Show New Settings: Az új beállítások megjelölése ponttal, amíg nem használja őket
+    Description: Új beállítás
   General Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'
@@ -1177,6 +1180,7 @@ Settings:
       Unavailable: Nem sikerült módosítani a lejátszás vezérlőit.
     yt-dlp Streaming: "yt-dlp streamelés"
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
+    Unrestricted Battery Use: "Korlátlan akkumulátorhasználat"
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
     Seek With Headphone Controls: "Tekerés a fejhallgató gombjaival"
@@ -1250,6 +1254,8 @@ Settings:
     Use YouTube-style Shorts: YouTube-stílusú Shorts használata
     Loop Shorts: Shorts ismétlése
     Autoplay Next Short: Következő Shorts automatikus lejátszása
+    Remember Playback Speed: "Lejátszási sebesség megjegyzése"
+    Remember Playback Speed Description: "A lejátszóban legutóbb kiválasztott sebességgel indítja a videókat"
     Remember Volume: Hangerő megjegyzése
     Skip Silence: Csend átugrása
     Enable Skip Silence by Default: Csendátugrás alapértelmezett engedélyezése
@@ -1345,6 +1351,7 @@ Settings:
       Cast To: Átküldés ide
       Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
       Rotate Screen Description: Teljes képernyőn vált álló és fekvő tájolás között, akkor is, ha a forgatás zárolva van
+    Prefer Stable Volume: "Stable Volume előnyben részesítése"
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
     Data Saver:
       Data Saver: "Adattakarékos mód"
@@ -1403,6 +1410,8 @@ Settings:
     Update Managed Tools: Frissítés
     Managed Tools Download Error Template: 'Nem sikerült letölteni a felügyelt eszközöket: {errors}'
     Download Folder: Letöltési mappa
+    Download Only on Unmetered Networks: Letöltés csak nem forgalomkorlátos hálózaton
+    Download Only on Unmetered Networks Description: A letöltések Wi-Fire vagy más nem forgalomkorlátos hálózatra várnak.
     Global Additional yt-dlp Arguments: További yt-dlp argumentumok
     Concurrent Downloads: Egyidejű letöltések
     Bandwidth Limit: Sávszélességkorlát (KiB/s)
@@ -1708,6 +1717,7 @@ Settings:
     Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
+    Hide Search Shorts: "Rövid videók elrejtése a keresési találatokban"
     Hide Full Screen Video Title: Videó címének elrejtése teljes ablakos vagy teljes képernyős módban
     Blocked Items:
       Blocked Items: Letiltott elemek
@@ -1795,6 +1805,7 @@ Settings:
       Sharing Actions: Megosztási műveletek
       Watched in Subscriptions: Megtekintett videók a feliratkozásokban
       Watched in Search and Recommendations: Megtekintett videók a keresésben és az ajánlásokban
+      Search Shorts: "Rövid videók a keresési találatokban"
       Startup Splash: Indítóképernyő
       Header Sync Indicator: "Szinkronizálás állapota"
       Featured Channels: Kiemelt csatornák
@@ -1864,6 +1875,7 @@ Settings:
     Profiles and subscriptions: "Profilok és feliratkozások"
     Backup exported: "A biztonsági mentés exportálása sikeres volt"
     Backup imported: "A biztonsági mentés importálása sikeres volt"
+    Backup import incomplete: "A biztonsági mentés importálása nem fejeződött be. Importálja újra."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP importálása"
     Select Takeout data: "Válassza ki az importálandó adatokat"
@@ -2170,6 +2182,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Gyenge minőségű MI-videókat közzétevő csatornák elrejtése"
     Hide AI Slop Channels Tooltip: Elrejti a közösség által karbantartott AiSList tiltólistán (aisloplist.com) szereplő csatornákat a keresési eredményekből, a felkapott videók közül és az ajánlásokból, valamint megjelöli a figyelmeztető listáján szereplő csatornák videóit. A feliratkozásokat nem érinti. A listák naponta egyszer töltődnek le a GitHubról.
+    Label AI Slop Channels: "Gyenge minőségű MI-videókat közzétevő csatornák megjelölése elrejtés helyett"
     Downloading: Listák letöltése…
     Failed to Download: Nem sikerült letölteni a listákat
     Loaded Status: "Letiltott csatornák: {blocked} · Megjelölt csatornák: {warned} · Frissítve: {date}"
@@ -2272,6 +2285,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzúra, proxy"
     Download Settings:
       Enable Downloads: "offline, videók mentése, letöltés"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiladat, mobilnet
     Password Settings:
       Set Password: "zárolás, PIN, beállítások védelme, jelszó"
     Distraction Free Settings:
@@ -2336,7 +2350,6 @@ About:
   Documentation: Dokumentáció
   Downloads: Letöltések
   Changelog: Változáslista
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Bemutató megjelenítése
 Profile:
@@ -2548,6 +2561,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Az élő csevegés visszajátszása be van kapcsolva.  A csevegés üzenetei a videó lejátszása közben itt jelennek meg.
   Premiere started: A premier folyamatban van, {timeAgo} kezdődött
   Player:
+    Controls:
+      Play: "Lejátszás"
+      Pause: "Szüneteltetés"
+      Replay: "Újrajátszás"
+      Mute: "Némítás"
+      Unmute: "Némítás feloldása"
+      Auto: "Automatikus"
+      Recenter: "Középpontba állítás"
+      Toggle stereoscopic: "Sztereó térhatás be-/kikapcsolása"
     Playing in Picture-in-Picture: Lejátszás kép a képben módban
     Stream Recovery:
       DASH Fallback: "A hangstream sikertelen, váltás DASH formátumokra: {error}"
@@ -3155,7 +3177,7 @@ Tooltips:
     Remember Tab Navigation History: Az egyes lapok vissza- és előrelépési előzményeinek mentése, majd visszaállítása az OpenTubeX újraindításakor.
     Yattee Server: Az a yattee-server-példány, amelyről az OpenTubeX a videókat, csatornákat, lejátszási listákat és keresési találatokat tölti be. A felhasználónév és a jelszó csak ezen az eszközön tárolódik.
     Proxy Videos Through Yattee Server: A videó- és hangadatfolyamokat a kiszolgálón keresztül továbbítja. Hagyja bekapcsolva, kivéve ha a kiszolgáló ugyanazt az internetkapcsolatot használja, mint Ön, mert a YouTube csak annak a címnek küldi az adatfolyamokat, amely kérte őket. A bélyegképek mindig közvetlenül a YouTube-ról töltődnek be.
-    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Csak alkalmazáson belül beállításnál az értesítések csak az OpenTubeX-ben jelennek meg, és a csengő megőrzi azokat, amelyekről lemaradtál. A Ki az értesítési beállításokat is elrejti.
+    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Csak alkalmazáson belül beállításnál az értesítések csak az OpenTubeX-ben jelennek meg, és a csengő megőrzi azokat, amelyekről lemaradtál. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
     Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
     Content Language: "A nyelv, amelyet a YouTube a lefordított címekhez és leírásokhoz, a dátumokhoz és a számokhoz használ. Csak helyi API."
@@ -3167,6 +3189,8 @@ Tooltips:
     Expanded Ambient Mode: "A fényt az egész ablakra kiterjeszti, és átengedi a navigáción és a lejátszó körüli kártyákon."
     Navigation Keys Follow Focus: A nyilak és más navigációs billentyűk a lejátszót vezérlik, vagy az oldalt görgetik, miután a lejátszón kívülre kattintott.
     Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
+    Remember Playback Speed: "Sebesség kiválasztásakor az alapértelmezett lejátszási sebesség is megváltozik. A mentett sebességgel rendelkező csatornák megtartják a sajátjukat, a zenéhez vagy élő közvetítésekhez választott sebességeket pedig nem jegyzi meg."
+    Scroll Playback Rate While Remembering Speed: "Ha a(z) „{setting}” be van kapcsolva, a kattintás ehelyett 1x sebességre állít vissza."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."
     Normalize Loudness: 'Lehalkítja a legtöbbnél hangosabb videókat, hogy a hangerő ne ugráljon a videók között. A halk videók megtartják a hangerejüket. Csak a helyi API-val betöltött videóknál működik.'
@@ -3174,6 +3198,7 @@ Tooltips:
     Pause When Muted: "Szünetelteti a videót, amikor elnémítod vagy 0-ra veszed a hangerőt, és folytatja, amikor újra felhangosítod. Androidon és iOS-en ez az eszköz médiahangerejére is vonatkozik."
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
     Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
+    Unrestricted Battery Use: "Segíthet, ha a telefon leállítja a háttérben futó lejátszást."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
     Seek With Headphone Controls: "A Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek következő és előző gombja előre- és visszaugrik a videóban, ahelyett hogy videót váltana. Ha egy videóban nem lehet tekerni, például egyes élő adásokban, továbbra is videót váltanak. A médiaértesítés vezérlői változatlanok maradnak."
@@ -3205,11 +3230,13 @@ Tooltips:
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
     Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
+    Prefer Stable Volume: "A YouTube Stable Volume hangsávját játssza le, amely kiegyenlíti a hangos és halk részeket, ha a videóhoz van ilyen. A szinkronizált videók röviddel az indulás után váltanak rá, és az automatikus minőségből ekkor legfeljebb 1080p-s rögzített minőség lesz. A lejátszóban továbbra is választhat másik hangsávot."
     Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
     Rotate Wide Videos to Landscape in Fullscreen: 'A „Csak a teljes képernyő gombbal” beállítással a felfelé húzás álló tájolásban nyitja meg a teljes képernyőt. Koppints ott a teljes képernyő gombra a fekvő tájolásba forgatáshoz.'
   Download Settings:
     Download Folder: A videók ebbe a mappába kerülnek. Hagyja üresen a rendszer Letöltések mappájának használatához.
     Download Folder iOS: A videók ebbe a mappába kerülnek. Hagyja üresen az app Fájlokban lévő mappájának használatához, amely az appal együtt törlődik.
+    Download Only on Unmetered Networks: Ha a hálózat forgalomkorlátossá válik, például mobiladat használatakor, a futó letöltések leállnak, majd később folytatódnak. Androidon az élő felvételek befejeződnek és mentésre kerülnek.
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
@@ -3229,6 +3256,7 @@ Tooltips:
     FFmpeg Executable Path: Az FFmpeg szükséges a különálló videó- és hangadatfolyamok egyesítéséhez, valamint a hangkonvertáláshoz. Az OpenTubeX alapértelmezés szerint azt feltételezi, hogy az FFmpeg megtalálható a PATH környezeti változó alapján. Szükség esetén itt egyéni elérési út adható meg.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Elrejti a megtekintett videókat a keresési találatok, a lejátszási oldal Következő része és a kezdőlap YouTube-ajánlásai közül. Az automatikus lejátszás is kihagyja őket."
+    Hide Search Shorts: "A rövid videókra szűrt keresések továbbra is megjelenítik őket. Az Invidious- és Yattee-kiszolgálók nem jelölik a rövid videókat, így azok ott láthatók maradnak."
     Hide Playlist Stats: Elrejti a videók számát, a megtekintések számát, az utolsó frissítés dátumát és a teljes időtartamot a lejátszási listák oldalain.
     Count Watch Time From: "Az „Összes eszköz” minden olyan eszközt beszámít, amely szinkronizálja a nézési statisztikákat. Az „Ez az eszköz” csak az itt megnézett tartalmat számítja be."
     When a Limit Is Reached: "A „Lejátszás szüneteltetése” lehetővé teszi, hogy 15 percet hozzáadjon, vagy mára figyelmen kívül hagyja a korlátot. A „Csak a beleférő videók lejátszása” nem indít el olyan videókat, amelyek túllépnék a korlátot, és a már játszódó videót hagyja befejeződni, az élő közvetítések és az ismétlődő videók viszont továbbra is szünetelnek. Ha a beállítások jelszóval védettek, korlátot csak a Beállításokban emelhet."
@@ -3393,6 +3421,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'A Twitch VOD-ok csevegés-visszajátszásának mentése'
   Chat Not Saved: 'A csevegés visszajátszása nem lett elmentve.'
+  Import From App:
+    Title: 'Importálás a Sealből vagy a YTDLnisből'
+    Description: 'Válaszd ki a másik alkalmazásból exportált biztonsági mentést. Ha itt szeretnéd lejátszani a letöltéseit, válaszd ki a mappájukat is. A fájlok a helyükön maradnak.'
+    Backup File: 'Biztonsági mentés fájlja'
+    Downloads Folder: 'Letöltések mappája'
+    Saved In: 'Mentés helye: {folder}'
+    Invalid Backup: 'Ebben a fájlban nem található Seal- vagy YTDLnis-letöltés.'
+    Files Found: 'Megtalált fájlok: {count}'
+    Files Not Found: 'Fájl nélkül, újra letölthető itt: „Megszakítva”: {count}'
+    Already Listed: 'Már a listában: {count}'
+    Unsupported: 'Nem támogatott: {count}'
+    Imported: 'Importált letöltések: {count}'
   Saved Twitch VOD:
     Add: 'Mentett Twitch VOD hozzáadása'
     Description: 'Válasszon egy Twitch VOD-ot ezen az eszközön és a TwitchDownloaderrel JSON-ként mentett csevegését, hogy együtt játssza le őket. A fájlok a helyükön maradnak.'
@@ -3404,6 +3444,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ez a yt-dlp-beállítás nem engedélyezett: {option}'
   Customize Download: 'Testreszabás…'
   Download Started: 'A(z) „{title}” letöltése elkezdődött'
+  Download Waiting for Unmetered Network: 'A(z) „{title}” nem forgalomkorlátos hálózaton fog letöltődni'
   Already Downloading: 'A(z) „{title}” letöltése már folyamatban van'
   Stop Recording: "Felvétel leállítása"
   Recording: "Felvétel folyamatban"
@@ -3630,7 +3671,7 @@ App Icon:
 App Lock:
   Title: "Alkalmazászár"
   Enable: "Képernyőzár megkövetelése"
-  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Android 13 és újabb rendszeren az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
+  Enable Tooltip: "Ujjlenyomatot, arcot, PIN-kódot, mintát vagy jelszót kér, amikor visszatér az OpenTubeX-be. Az alkalmazás előnézetét is elrejti a legutóbbi alkalmazások között."
   Lock After: "Zárolás ennyi idő után"
   Immediately: "Azonnal"
   1 Minute: "1 perc"
@@ -3845,6 +3886,8 @@ Download for Arm64: 'Letöltés Arm64-re'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Update WebView: Frissítés
 Donation Notice: 'Tetszik az OpenTubeX? Ingyenes és reklámmentes. Az adományok segítenek a fejlesztés finanszírozásában. Ez egy egyszeri üzenet, és a bezárása után nem jelenik meg újra.'
+Native Alpha Notice: 'Próbálja ki az OpenTubeX Alphát, az új natív Android-alkalmazást. Külön települ, így ezt az alkalmazást is megtarthatja. Visszajelzése segít a befejezésében.'
+Try Native Alpha: 'Az alfa kipróbálása'
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"
@@ -4193,3 +4236,17 @@ Restart Confirmation:
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
 Video Hidden From Lists: Videó elrejtve a keresésből, az ajánlásokból és a feliratkozásokból
 Video Shown In Lists Again: A videó újra megjelenik a keresésben, az ajánlásokban és a feliratkozásokban
+Local Files:
+  Open File: 'Fájl megnyitása'
+  Description: 'A fájlok ezen az eszközön maradnak, és soha nem jelennek meg az előzményekben.'
+  Choose Files: 'Fájlok kiválasztása'
+  Choose File: 'Fájl kiválasztása'
+  Open Folder: 'Mappa megnyitása'
+  Recent Files: 'Legutóbbi fájlok'
+  Clear Recent Files: 'Legutóbbi fájlok törlése'
+  No Media Files: 'Nem található video- vagy hangfájl'
+  File Gone: 'Ez a fájl már nem érhető el. A lejátszás folytatásához válaszd ki újra.'
+  Cannot Play: 'Ez a fájl nem játszható le. Lehet, hogy a formátuma nem támogatott.'
+  Media Files: 'Video- és hangfájlok'
+  All Files: 'Minden fájl'
+  Drop Files: 'Húzd ide a fájlokat a lejátszáshoz'

@@ -1,5 +1,6 @@
 """In-process yt-dlp entry point for the iOS Capacitor bridge."""
 
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -257,13 +258,29 @@ def _extract(request):
             'stderr': '\n'.join(logger.warnings), 'incomplete': False}
 
 
+# The post-processors that ask servers for chats, captions and segments
+_NETWORK_STEPS = ('OpenTubeXTwitchChat', 'OpenTubeXCaptionTranslation', 'SponsorBlock')
+
+
 def _download(request):
     folder = Path(request['staging'])
     folder.mkdir(parents=True, exist_ok=True)
     progress_file = Path(request['progressFile'])
     control_file = Path(request['controlFile'])
-    saved_files = set()
     payload = request.get('payload', {})
+    # A playlist can take several runs, and a finished video can become unavailable before the next one.
+    # Other arguments, such as for another format, start over.
+    saved_files = set()
+    saved_files_list = folder / 'saved-files.json' if payload.get('isPlaylist') is True else None
+    files_listed = [False]
+    if saved_files_list is not None:
+        try:
+            saved = json.loads(saved_files_list.read_text(encoding='utf-8'))
+            if saved['args'] == request['args']:
+                saved_files.update(folder / name for name in saved['files'])
+                files_listed[0] = True
+        except (OSError, ValueError):
+            pass
     video_ids = payload.get('videoIds') if isinstance(payload.get('videoIds'), list) else []
     # Parts update their state and write the combined progress under this lock.
     progress_lock = threading.RLock()
@@ -286,7 +303,18 @@ def _download(request):
         paths.extend(download.get('filepath') for download in info.get('requested_downloads') or [])
         paths.extend(target or source for source, target in info.get('__files_to_move', {}).items())
         paths.extend(chapter.get('filepath') for chapter in info.get('chapters') or [])
-        saved_files.update(Path(path) for path in paths if path)
+        with progress_lock:
+            saved_files.update(Path(path) for path in paths if path)
+            if saved_files_list is not None:
+                unfinished = saved_files_list.with_suffix('.tmp')
+                files_listed[0] = False
+                with contextlib.suppress(OSError):
+                    unfinished.write_text(json.dumps({
+                        'args': request['args'],
+                        'files': [os.path.relpath(path, folder) for path in sorted(saved_files)],
+                    }), encoding='utf-8')
+                    unfinished.replace(saved_files_list)
+                    files_listed[0] = True
 
     def position(part):
         current = part['current']
@@ -328,7 +356,9 @@ def _download(request):
             data = {**shown['current'], 'status': shown['status'], 'percent': shown['percent'],
                     'speed': None if speed is None else FileDownloader.format_speed(speed).strip(),
                     'eta': None if shown['eta'] is None else FileDownloader.format_eta(shown['eta']).strip(),
-                    'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt']}
+                    'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt'],
+                    'usesNetwork': any(part['status'] in ('preparing', 'downloading') or part['step'] in _NETWORK_STEPS
+                                       for part in active)}
             for key in ('step', 'output'):
                 if shown[key] is not None:
                     data[key] = shown[key]
@@ -492,9 +522,10 @@ def _download(request):
             with progress_lock:
                 set_stage(part, 'processing', name if isinstance(name, str) and _POSTPROCESSOR_NAME.match(name) else None)
                 part['output'] = None
-            report({'status': 'finished', 'postprocessor': name, 'percent': progress.get('percent')})
+            # Before the report, which raises once the download was told to stop
             if progress['status'] == 'finished' and progress['postprocessor'] == 'MoveFiles':
                 collect(progress['info_dict'])
+            report({'status': 'finished', 'postprocessor': name, 'percent': progress.get('percent')})
 
         class CollectPlaylistFilesPP(PostProcessor):
             def run(self, info):
@@ -553,7 +584,8 @@ def _download(request):
             set_control_file('')
             with progress_lock:
                 part['done'] = True
-                if len(parts) > 1:
+                # The result counts, not whether its progress could be written
+                with contextlib.suppress(OSError):
                     write_progress()
 
     try:
@@ -579,7 +611,9 @@ def _download(request):
         # yt-dlp skips playlist entries it cannot download, such as members-only
         # videos, but still reports an error after downloading the others.
         if payload.get('isPlaylist') is True and files:
-            return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000)}
+            return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000),
+                    # Without the list, another run could miss files that this one finished
+                    'filesListed': files_listed[0]}
         raise ValueError(logger.last_error or 'yt-dlp could not download this media')
     return {'files': files, **({} if chat_file is None else {'chatFile': str(chat_file.relative_to(folder))})}
 

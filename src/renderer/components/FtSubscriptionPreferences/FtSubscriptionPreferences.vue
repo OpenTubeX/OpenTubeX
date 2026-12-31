@@ -35,68 +35,11 @@
         </button>
       </div>
     </div>
-    <div
-      role="group"
-      class="preferenceSection"
-      :aria-labelledby="`${id}-daily-limit`"
-    >
-      <p
-        :id="`${id}-daily-limit`"
-        class="preferenceLabel"
-      >
-        <FtIcon
-          :icon="['fas', 'calendar-day']"
-        />
-        {{ t('Channel.Videos per day') }}
-      </p>
-      <div class="dailyVideoLimit">
-        <button
-          v-for="option in ['global', 'unlimited']"
-          :key="option"
-          type="button"
-          class="dailyVideoLimitOption"
-          :aria-pressed="dailyVideoLimitValue === option"
-          @click="emit('update-daily-video-limit', option)"
-        >
-          {{ option === 'global' ? t('Channel.Use global setting') : t('Channel.Unlimited') }}
-        </button>
-        <div
-          class="dailyVideoLimitStepper"
-          :class="{ active: dailyVideoLimitCount !== null }"
-        >
-          <button
-            type="button"
-            :title="t('Channel.Fewer videos per day')"
-            :aria-label="t('Channel.Fewer videos per day')"
-            :aria-disabled="dailyVideoLimitDraft <= 1"
-            @click="stepDailyVideoLimit(-1)"
-          >
-            <FtIcon
-              :icon="['fas', 'minus']"
-            />
-          </button>
-          <button
-            type="button"
-            class="dailyVideoLimitCount"
-            :aria-pressed="dailyVideoLimitCount !== null"
-            @click="emit('update-daily-video-limit', String(dailyVideoLimitDraft))"
-          >
-            {{ dailyVideoLimitDraft }}
-          </button>
-          <button
-            type="button"
-            :title="t('Channel.More videos per day')"
-            :aria-label="t('Channel.More videos per day')"
-            :aria-disabled="dailyVideoLimitDraft >= MAX_DAILY_VIDEO_LIMIT"
-            @click="stepDailyVideoLimit(1)"
-          >
-            <FtIcon
-              :icon="['fas', 'plus']"
-            />
-          </button>
-        </div>
-      </div>
-    </div>
+    <FtDailyVideoLimit
+      v-model:draft="dailyVideoLimitDraft"
+      :limit="dailyVideoLimit"
+      @update="value => emit('update-daily-video-limit', value)"
+    />
     <div
       v-if="showMembersOnly !== null"
       class="togglePreference membersOnlyPreference"
@@ -151,17 +94,14 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, useId, watch } from 'vue'
+import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
+import FtDailyVideoLimit from '../FtDailyVideoLimit/FtDailyVideoLimit.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
-import {
-  formatSubscriptionDailyVideoLimit,
-  getSubscriptionFeedTypeOptions,
-  MAX_SUBSCRIPTION_DAILY_VIDEO_LIMIT as MAX_DAILY_VIDEO_LIMIT
-} from '../../helpers/subscription-channels'
+import { getSubscriptionFeedTypeOptions } from '../../helpers/subscription-channels'
 
 /** @typedef {boolean | 'mixed'} CheckState */
 
@@ -224,26 +164,8 @@ function chipIcon(state, feedTypeIcon) {
   return feedTypeIcon
 }
 
-const dailyVideoLimitValue = computed(() => (
-  props.dailyVideoLimit === 'mixed' ? 'mixed' : formatSubscriptionDailyVideoLimit(props.dailyVideoLimit)
-))
-const dailyVideoLimitCount = computed(() => (
-  typeof props.dailyVideoLimit === 'number' ? props.dailyVideoLimit : null
-))
-// The stepper keeps the last count while Global or Unlimited is selected.
 // Bind it with v-model to remember the count while this component is unmounted.
 const dailyVideoLimitDraft = defineModel('dailyVideoLimitDraft', { type: Number })
-watch(dailyVideoLimitCount, (count) => {
-  if (count !== null || dailyVideoLimitDraft.value === undefined) dailyVideoLimitDraft.value = count ?? 1
-}, { immediate: true })
-
-/** @param {number} step */
-function stepDailyVideoLimit(step) {
-  const count = Math.min(MAX_DAILY_VIDEO_LIMIT, Math.max(1, dailyVideoLimitDraft.value + step))
-  if (count === dailyVideoLimitDraft.value) return
-  dailyVideoLimitDraft.value = count
-  emit('update-daily-video-limit', String(count))
-}
 </script>
 
 <style scoped src="./preferenceChips.css" />

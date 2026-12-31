@@ -220,6 +220,8 @@ Home Page:
   Section moved: "{section}を{total}件中{position}番目に移動しました。"
   Nothing here yet: まだ何もありません
   Empty description: 視聴を始めた動画、使用したプレイリスト、ダウンロード、リマインダーがここに表示されます。
+  All sections hidden: すべてのセクションが非表示です
+  All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "YouTube にも作成する"
   YouTube Playlists Only Take YouTube Videos: YouTube の再生リストには YouTube の動画のみ保存できます
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} は YouTube の再生リストのため、YouTube の動画のみ保存できます"
+  Video Moved: '{title}を{total}件中{position}番目に移動しました。'
 History:
   Empty Description: "視聴した動画がここに表示されます。"
   History Off: "再生履歴はオフです"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "再生と一時停止"
     Video Title: "動画のタイトル"
     Title and Channel: "タイトルとチャンネル"
+    Lock Seek Bar: "シークバーをロック"
     Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
     Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
     Desktop Mini Player: "デスクトップのミニプレーヤー"
@@ -637,8 +641,8 @@ Settings:
     Label: パフォーマンス
   Indicators: インジケーター
   New Settings:
-    Show New Settings: 最新バージョンで追加された設定に印を付ける
-    Description: 最新バージョンで追加
+    Show New Settings: 新しい設定に、使用するまで点を表示する
+    Description: 新しい設定
   General Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
@@ -1177,6 +1181,7 @@ Settings:
       Unavailable: 再生コントロールを調整できませんでした。
     yt-dlp Streaming: "yt-dlp ストリーミング"
     Continue Playback When Screen Is Locked: '画面ロック中も再生を続ける'
+    Unrestricted Battery Use: "バッテリー使用量の制限なし"
     Switch to Audio in Background: 'バックグラウンドで音声形式に切り替える'
     Ignore Headphone Controls: 'ヘッドホンの操作を無視'
     Seek With Headphone Controls: "ヘッドホンのボタンで巻き戻しと早送り"
@@ -1250,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: YouTube形式のショート動画を使用
     Loop Shorts: ショート動画をループ再生
     Autoplay Next Short: 次のショート動画を自動再生
+    Remember Playback Speed: "再生速度を記憶"
+    Remember Playback Speed Description: "プレーヤーで最後に選んだ速度で動画を開始します"
     Remember Volume: 音量を記憶
     Skip Silence: 無音部分をスキップ
     Enable Skip Silence by Default: 無音スキップを既定で有効化
@@ -1345,6 +1352,7 @@ Settings:
       Cast To: キャスト先
       Hide Video Description: 再生を続けたまま動画を黒く表示します
       Rotate Screen Description: 回転がロックされていても、全画面表示を縦向きと横向きで切り替えます
+    Prefer Stable Volume: "Stable Volume を優先"
     Auto Select Dubs: 読めない言語の動画を吹き替えで再生
     Data Saver:
       Data Saver: "データセーバー"
@@ -1403,6 +1411,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '管理対象ツールをダウンロードできませんでした: {errors}'
     Download Folder: ダウンロードフォルダー
+    Download Only on Unmetered Networks: 従量制ではないネットワークでのみダウンロード
+    Download Only on Unmetered Networks Description: ダウンロードは Wi-Fi などの従量制ではないネットワークを待ちます。
     Global Additional yt-dlp Arguments: 追加のyt-dlp引数
     Concurrent Downloads: 同時ダウンロード数
     Bandwidth Limit: 帯域幅の上限 (KiB/s)
@@ -1708,6 +1718,7 @@ Settings:
     Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
+    Hide Search Shorts: "検索結果のショート動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
     Blocked Items:
       Blocked Items: ブロックした項目
@@ -1795,6 +1806,7 @@ Settings:
       Sharing Actions: 共有ボタン
       Watched in Subscriptions: 登録チャンネルの視聴済み動画
       Watched in Search and Recommendations: 検索とおすすめの視聴済み動画
+      Search Shorts: "検索結果のショート動画"
       Startup Splash: 起動画面
       Header Sync Indicator: "同期の状態"
       Featured Channels: おすすめチャンネル
@@ -1864,6 +1876,7 @@ Settings:
     Profiles and subscriptions: "プロフィールとサブスクリプション"
     Backup exported: "バックアップが正常にエクスポートされました"
     Backup imported: "バックアップが正常にインポートされました"
+    Backup import incomplete: "バックアップは完全にはインポートされませんでした。もう一度インポートしてください。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout の ZIP をインポート"
     Select Takeout data: "インポートするデータを選択"
@@ -2170,6 +2183,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "手抜きの AI 動画を投稿するチャンネルを非表示"
     Hide AI Slop Channels Tooltip: コミュニティが管理する AiSList のブロックリスト (aisloplist.com) に掲載されているチャンネルを検索結果、急上昇、おすすめから非表示にし、警告リストに掲載されているチャンネルの動画にラベルを付けます。登録チャンネルには影響しません。リストは 1 日 1 回 GitHub からダウンロードされます。
+    Label AI Slop Channels: "手抜きの AI 動画を投稿するチャンネルを非表示にせずラベルを付ける"
     Downloading: リストをダウンロードしています…
     Failed to Download: リストをダウンロードできませんでした
     Loaded Status: "ブロック済みチャンネル: {blocked} · 警告対象チャンネル: {warned} · 更新日時: {date}"
@@ -2272,6 +2286,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 検閲, プロキシ"
     Download Settings:
       Enable Downloads: "オフライン, 動画を保存, ダウンロード"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 無線LAN, モバイルデータ, モバイル通信
     Password Settings:
       Set Password: "ロック, PIN, 設定を保護, パスワード"
     Distraction Free Settings:
@@ -2336,7 +2351,6 @@ About:
   Documentation: ドキュメント
   Downloads: ダウンロード
   Changelog: 変更ログ
-  Commit: コミット
   Matrix: Matrix
   Show tutorial: チュートリアルを表示
 Profile:
@@ -2548,6 +2562,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: ライブチャットのリプレイが有効です。動画の再生に合わせてチャットメッセージがここに表示されます。
   Premiere started: プレミア公開中です。{timeAgo}に開始しました
   Player:
+    Controls:
+      Play: "再生"
+      Pause: "一時停止"
+      Replay: "もう一度再生"
+      Mute: "ミュート"
+      Unmute: "ミュートを解除"
+      Auto: "自動"
+      Recenter: "中心を再設定"
+      Toggle stereoscopic: "立体画像を切り替える"
     Playing in Picture-in-Picture: ピクチャーインピクチャーで再生中
     Stream Recovery:
       DASH Fallback: "音声ストリームが失敗したため、DASH 形式に切り替えます: {error}"
@@ -3154,7 +3177,7 @@ Tooltips:
     Remember Tab Navigation History: 各タブの「戻る」と「進む」の履歴を保存し、OpenTubeXの再起動時に復元します。
     Yattee Server: OpenTubeX が動画、チャンネル、再生リスト、検索結果を読み込む yattee-server インスタンスです。ユーザー名とパスワードはこのデバイスにのみ保存されます。
     Proxy Videos Through Yattee Server: 動画と音声のストリームをサーバー経由で中継します。YouTube はリクエスト元のアドレスにのみストリームを提供するため、サーバーとインターネット接続を共有している場合を除き、オンのままにしてください。サムネイルは常に YouTube から直接読み込まれます。
-    Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「アプリ内のみ」では、通知は OpenTubeX 内にのみ表示され、見逃した通知はベルに保存されます。「オフ」では通知の設定項目も非表示になります。
+    Notifications: ライブ配信、新しいアップロード、ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「アプリ内のみ」では、通知は OpenTubeX 内にのみ表示され、見逃した通知はベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
     Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
     Content Language: "YouTube が翻訳済みのタイトルと説明、日付、回数に使用する言語です。ローカル API のみ。"
@@ -3166,6 +3189,8 @@ Tooltips:
     Expanded Ambient Mode: "光をウィンドウ全体に広げ、ナビゲーションやプレーヤー周りのカードから透けて見えるようにします。"
     Navigation Keys Follow Focus: 矢印キーなどのナビゲーションキーはプレーヤーを操作し、プレーヤーの外をクリックした後はページをスクロールします。
     Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
+    Remember Playback Speed: "速度を選ぶと、デフォルトの再生速度も変わります。速度が保存されているチャンネルはその速度を維持し、音楽やライブ配信で選んだ速度は記憶されません。"
+    Scroll Playback Rate While Remembering Speed: "「{setting}」がオンの間は、クリックすると代わりに1xに戻ります。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
     Minimum Pause Before Rewinding: "この時間以上一時停止していた場合にのみ巻き戻します。0 にすると一時停止のたびに巻き戻します。"
     Normalize Loudness: 'ほとんどの動画より音が大きい動画の音量を下げ、動画間で音量が急に変わらないようにします。音が小さい動画の音量はそのままです。内部 API で読み込んだ動画でのみ機能します。'
@@ -3173,6 +3198,7 @@ Tooltips:
     Pause When Muted: "動画をミュートするか音量を 0 にすると一時停止し、音量を再び上げると再開します。Android と iOS では、デバイスのメディア音量にも適用されます。"
     Continue Playback When Screen Is Locked: 'バックグラウンドで音声の再生を続け、Android のメディアコントロールを提供します。アプリが表示されなくなったときに一時停止するには無効にしてください。'
     Picture in Picture Buttons: "再生と一時停止の横に表示されるボタンです。動画で使用できない場合は、代わりにもう一方のボタンが表示されます。"
+    Unrestricted Battery Use: "スマートフォンがバックグラウンド再生を止めてしまう場合に役立つことがあります。"
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
     Seek With Headphone Controls: "Bluetooth デバイス、有線ヘッドホン、キーボードの「次へ」と「前へ」で、動画を切り替える代わりに動画内を前後にスキップします。一部のライブ配信など、早送りや巻き戻しができない動画では、引き続き動画を切り替えます。メディア通知のコントロールは変わりません。"
@@ -3204,11 +3230,13 @@ Tooltips:
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと、一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンを追加します。どちらもキーボードショートカットで操作できます。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
+    Prefer Stable Volume: "動画に YouTube の Stable Volume オーディオ トラックがある場合、それを再生します。大きな音と小さな音の差が小さくなります。吹き替えのある動画では再生開始の少し後に切り替わり、自動画質は最大 1080p の固定画質になります。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
     Rotate Wide Videos to Landscape in Fullscreen: '「全画面ボタンを使ったときのみ」では、上にスワイプすると縦向きの全画面になります。そこで全画面ボタンをタップすると横向きに回転します。'
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Download Folder iOS: 動画はこのフォルダーに保存されます。空欄の場合は「ファイル」のアプリフォルダーを使用します。このフォルダーはアプリと一緒に削除されます。
+    Download Only on Unmetered Networks: モバイルデータなどの従量制ネットワークに切り替わると、実行中のダウンロードは停止し、後で再開します。Android では、ライブの録画は終了して保存されます。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
     Concurrent Downloads: 同時に実行できるyt-dlpジョブの最大数です。
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
@@ -3228,6 +3256,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpegは、分離された動画と音声ストリームの結合や音声変換に必要です。既定では、PATH環境変数からFFmpegが見つかるものとみなします。必要に応じて、ここでカスタムパスを指定できます。
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索結果、再生ページの「次の動画」、ホームの YouTube のおすすめから視聴済みの動画を非表示にします。自動再生でもスキップされます。"
+    Hide Search Shorts: "ショート動画で絞り込んだ検索では引き続き表示されます。Invidious と Yattee のサーバーはショート動画を区別しないため、その検索結果では表示されたままになります。"
     Hide Playlist Stats: 再生リストのページで動画数、視聴回数、最終更新日、合計再生時間を非表示にします。
     Count Watch Time From: "「すべてのデバイス」は、視聴統計を同期しているすべてのデバイスをカウントします。「このデバイス」は、ここで視聴した分だけをカウントします。"
     When a Limit Is Reached: "「再生を一時停止」では、15分追加するか、今日は上限を無視できます。「収まる動画のみ再生」では、上限を超える動画は開始せず、再生中の動画は最後まで再生されますが、ライブ配信とループ再生中の動画は引き続き一時停止されます。設定のパスワードを設定している場合、上限を引き上げられるのは設定画面だけです。"
@@ -3392,6 +3421,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Twitch VODのチャットリプレイを保存'
   Chat Not Saved: 'チャットリプレイは保存されませんでした。'
+  Import From App:
+    Title: 'Seal または YTDLnis からインポート'
+    Description: 'もう一方のアプリからエクスポートしたバックアップを選択してください。そのダウンロードをここで再生するには、保存先のフォルダーも選択してください。ファイルは元の場所に残ります。'
+    Backup File: 'バックアップファイル'
+    Downloads Folder: 'ダウンロードフォルダー'
+    Saved In: '保存先: {folder}'
+    Invalid Backup: 'このファイルには Seal または YTDLnis のダウンロードが見つかりませんでした。'
+    Files Found: '見つかったファイル: {count}'
+    Files Not Found: 'ファイルなし（「キャンセル済み」から再ダウンロードできます）: {count}'
+    Already Listed: 'すでにリストにあるもの: {count}'
+    Unsupported: '非対応: {count}'
+    Imported: 'インポートしたダウンロード: {count}'
   Saved Twitch VOD:
     Add: '保存済みのTwitch VODを追加'
     Description: 'このデバイスにあるTwitch VODと、TwitchDownloaderでJSONとして保存したチャットを選択すると、一緒に再生できます。ファイルは元の場所に残ります。'
@@ -3403,6 +3444,7 @@ Downloads:
   Unsupported yt-dlp Option: 'この yt-dlp オプションは使用できません: {option}'
   Customize Download: 'カスタマイズ…'
   Download Started: '「{title}」のダウンロードを開始しました'
+  Download Waiting for Unmetered Network: '「{title}」は従量制ではないネットワークでダウンロードされます'
   Already Downloading: '「{title}」はすでにダウンロード中です'
   Stop Recording: "録画を停止"
   Recording: "録画中"
@@ -3629,7 +3671,7 @@ App Icon:
 App Lock:
   Title: "アプリロック"
   Enable: "画面ロックを必須にする"
-  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。Android 13 以降では、最近使用したアプリでのプレビューも非表示にします。"
+  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。最近使用したアプリでのプレビューも非表示にします。"
   Lock After: "ロックするまでの時間"
   Immediately: "すぐに"
   1 Minute: "1 分"
@@ -3844,6 +3886,8 @@ Download for Arm64: 'Arm64 版をダウンロード'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
 Update WebView: 更新
 Donation Notice: 'OpenTubeX を気に入っていただけましたか？無料で広告もありません。寄付は開発資金の支えになります。このメッセージは一度限りで、閉じると再び表示されることはありません。'
+Native Alpha Notice: '新しいネイティブ Android アプリ、OpenTubeX Alpha をお試しください。別のアプリとしてインストールされるため、このアプリはそのまま使えます。フィードバックが完成の助けになります。'
+Try Native Alpha: 'アルファ版を試す'
 Digital Wellbeing:
   Watch time limit almost reached: "1日の視聴時間の上限まで残り{duration}"
   Shorts limit almost reached: "1日のショート動画の上限まで残り{duration}"
@@ -4192,3 +4236,17 @@ Restart Confirmation:
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
 Video Hidden From Lists: 動画を検索、おすすめ、登録チャンネルに表示しないようにしました
 Video Shown In Lists Again: 動画を検索、おすすめ、登録チャンネルに再び表示するようにしました
+Local Files:
+  Open File: 'ファイルを開く'
+  Description: 'ファイルはこのデバイスに残り、履歴に表示されることはありません。'
+  Choose Files: 'ファイルを選択'
+  Choose File: 'ファイルを選択'
+  Open Folder: 'フォルダーを開く'
+  Recent Files: '最近のファイル'
+  Clear Recent Files: '最近のファイルを消去'
+  No Media Files: '動画または音声のファイルが見つかりませんでした'
+  File Gone: 'このファイルは利用できなくなりました。再生を続けるには、もう一度選択してください。'
+  Cannot Play: 'このファイルは再生できません。対応していない形式の可能性があります。'
+  Media Files: '動画と音声のファイル'
+  All Files: 'すべてのファイル'
+  Drop Files: 'ファイルをドロップして再生'

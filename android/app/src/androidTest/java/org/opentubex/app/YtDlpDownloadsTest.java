@@ -18,6 +18,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -401,7 +402,64 @@ public class YtDlpDownloadsTest {
         assertEquals(1, persisted.clear(new JSONArray().put(id)).length());
         assertEquals(0, persisted.list().length());
         assertEquals(Set.of(), persistedUris(context, folder));
+        // An import can't replace it. Android 8 needs newly picked files, as it drops released grants.
+        Uri nextMedia = pick(context, folder.createFile("video/mp4", "next.mp4"));
+        Uri nextChat = pick(context, folder.createFile("application/json", "next.json"));
+        long added = persisted.addLocalTwitchVod(nextMedia, "mp4", 5, nextChat, vod);
+        assertEquals(0, persisted.importDownloads(new JSONArray(), Map.of(), new JSONArray().put(added)).getJSONArray("removedIds").length());
+        assertEquals(1, persisted.list().length());
+        assertEquals(Set.of(nextMedia, nextChat), persistedUris(context, folder));
+        persisted.clear(new JSONArray().put(added));
         assertTrue(folder.findFile("stream.mp4").exists() && folder.findFile("other.json").exists());
+    }
+
+    @Test public void importedDownloadsUseTheFilesOfAFolderAndCanBeDownloadedAgain() throws Exception {
+        DocumentFile folder = DocumentFile.fromTreeUri(context, Uri.parse(folderUri));
+        DocumentFile audio = folder.createDirectory("Audio");
+        try (OutputStream output = context.getContentResolver().openOutputStream(audio.createFile("audio/mp4", "Song.m4a").getUri())) { output.write(new byte[5]); }
+        folder.createFile("video/mp4", "Unrelated.mp4");
+        Map<String, ImportedFile> files = ImportedFile.find(context.getContentResolver(), Uri.parse(folderUri), Set.of("Song.m4a"));
+        assertEquals(Set.of("Audio/Song.m4a"), files.keySet());
+
+        YtDlpDownloads downloads = new YtDlpDownloads(context, state, () -> {});
+        JSONObject song = new JSONObject().put("videoId", "aaaaaaaaaaa").put("externalUrl", "").put("title", "A song").put("author", "Example")
+            .put("mode", "audio").put("duration", 61).put("completedAt", 1700000000000L).put("files", new JSONArray().put("Audio/Song.m4a"));
+        JSONObject saved = new JSONObject().put("videoId", "").put("externalUrl", "http://example.org/video.mp4").put("title", "Saved")
+            .put("mode", "video").put("completedAt", JSONObject.NULL).put("files", new JSONArray().put("Not in the folder.mp4"));
+        assertFalse(keepsFolder());
+        JSONArray ids = downloads.importDownloads(new JSONArray().put(song).put(saved), files, new JSONArray()).getJSONArray("ids");
+        assertTrue(keepsFolder());
+
+        JSONArray list = new YtDlpDownloads(context, state, () -> {}).list();
+        JSONObject found = list.getJSONObject(0);
+        assertEquals("completed", found.getString("status"));
+        assertEquals("available", found.getString("availability"));
+        assertEquals(5, found.getInt("sizeBytes"));
+        assertEquals("m4a", found.getJSONArray("files").getJSONObject(0).getString("extension"));
+        assertEquals("cancelled", list.getJSONObject(1).getString("status"));
+        assertFalse(downloads.remove(ids.getLong(0)));
+
+        allowSaving(state, false);
+        assertThrows(IllegalStateException.class, () -> downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0))));
+        allowSaving(state, true);
+        assertEquals("A failed import changes nothing", 2, downloads.list().length());
+        JSONObject replaced = downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0)));
+        assertEquals(ids.getLong(0), replaced.getJSONArray("removedIds").getLong(0));
+        assertEquals(2, downloads.list().length());
+        assertTrue(keepsFolder());
+
+        // Downloaded by the app, its files are the app's to delete
+        JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
+        JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "http://example.org/video.mp4"));
+        downloads.add(list.getJSONObject(1).getJSONObject("retryPayload"), args, config, ids.getLong(1));
+        assertFalse(downloads.list(new JSONArray().put(ids.getLong(1))).getJSONObject(0).has("imported"));
+
+        downloads.clear(replaced.getJSONArray("ids"));
+        assertFalse("The app gives up its access to a folder that no download uses", keepsFolder());
+    }
+
+    private boolean keepsFolder() {
+        return context.getContentResolver().getPersistedUriPermissions().stream().anyMatch(permission -> permission.getUri().equals(Uri.parse(folderUri)));
     }
 
     @Test public void automaticDownloadsWaitForChargingAndUnmeteredNetwork() throws Exception {
@@ -410,6 +468,7 @@ public class YtDlpDownloadsTest {
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         queue.conditions = new YtDlpDownloads.Conditions() {
             @Override public boolean unmetered() { return met[0]; }
+            @Override public boolean metered() { return !met[0]; }
             @Override public boolean charging() { return met[1]; }
             @Override public void wakeWhen(boolean unmetered, boolean charging) { wakes.add(unmetered + "/" + charging); }
         };
@@ -435,6 +494,51 @@ public class YtDlpDownloadsTest {
             assertFalse("Waiting state changes are saved", new YtDlpDownloads(context, state, () -> {}).list().getJSONObject(0).has("waitingFor"));
             assertEquals(asList(automatic), queue.claim());
         } finally { queue.cancelAll(); }
+    }
+
+    @Test public void downloadsStopOnMeteredNetworksAndContinueOnUnmeteredOnes() throws Exception {
+        String[] network = {"metered"};
+        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+        queue.conditions = new YtDlpDownloads.Conditions() {
+            @Override public boolean unmetered() { return network[0].equals("unmetered"); }
+            @Override public boolean metered() { return network[0].equals("metered"); }
+            @Override public boolean charging() { return false; }
+            @Override public void wakeWhen(boolean unmetered, boolean charging) { }
+        };
+        Thread running = null;
+        try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
+            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri).put("concurrency", 1).put("requireUnmetered", true);
+            JSONArray args = new JSONArray(asList("--output", "demo.%(ext)s", "--limit-rate", "20K", server.url()));
+            JSONObject added = queue.add(new JSONObject().put("mode", "video").put("videoId", "___________"), args, config, -1);
+            long id = added.getLong("id");
+            assertEquals("unmetered", added.getString("waitingFor"));
+            assertTrue(queue.claim().isEmpty());
+            network[0] = "unmetered";
+            assertEquals(asList(id), queue.claim());
+            running = new Thread(() -> queue.run(id));
+            running.start();
+            long deadline = System.currentTimeMillis() + 60000;
+            while (queue.list().getJSONObject(0).optDouble("percent") < 1 && running.isAlive() && System.currentTimeMillis() < deadline) Thread.sleep(50);
+            assertTrue("Download failed: " + queue.list(), running.isAlive());
+            network[0] = "none";
+            queue.claim();
+            assertEquals("A lost connection alone does not stop it", "downloading", queue.list().getJSONObject(0).getString("status"));
+            network[0] = "metered";
+            assertTrue(queue.claim().isEmpty());
+            running.join(5000);
+            assertFalse(running.isAlive());
+            JSONObject waiting = queue.list().getJSONObject(0);
+            assertEquals("queued", waiting.getString("status"));
+            assertEquals("unmetered", waiting.getString("waitingFor"));
+            network[0] = "unmetered";
+            assertEquals(asList(id), queue.claim());
+            queue.run(id);
+            assertEquals("completed", queue.list().getJSONObject(0).getString("status"));
+            assertTrue("It did not continue from the partial file", server.rangeRequests.get() > 0);
+        } finally {
+            queue.cancelAll();
+            if (running != null) { running.interrupt(); running.join(5000); }
+        }
     }
 
     @Test public void feedRefreshesKeepRemovedAndWatchedVideosOutOfTheQueue() throws Exception {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, closeTabOrganizer, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { demoAudio, demoVideo, leaveWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 const skip = !process.env.ANDROID_CDP_URL || !process.env.ANDROID_SERIAL
@@ -166,7 +166,7 @@ for (const audioOnly of [false, true]) {
     assert.equal(await title(), 'Test channel', 'closing playback must keep the channel name')
     await tap(page.locator('.capacitorPhoneTabSwitcherButton'))
     await expect(page.locator('.capacitorPhoneTabTarget[aria-selected="true"] .capacitorPhoneTabTitle')).toHaveText('Test channel')
-    await page.locator('.capacitorPhoneTabHeaderButton').last().click()
+    await closeTabOrganizer(page)
   }, { fromChannel: true }))
 }
 

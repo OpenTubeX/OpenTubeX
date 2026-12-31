@@ -78,6 +78,7 @@
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
+        withoutVideoBlur: !useFrostedGlassPlayerUi || videoBlurDisabled,
         controlsPending: !controlsBuilt,
         fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
@@ -231,7 +232,7 @@
         :music-audio="musicAudio"
         :scroll-mini-player="scrollMiniPlayer"
         :thumbnail="thumbnail"
-        :title="title"
+        :title="shownTitle"
         :artist="artist"
         :channel-thumbnail="channelThumbnail"
       />
@@ -391,7 +392,7 @@
         :mini-player-buttons="miniPlayerButtons"
         :player-locale="playerLocale"
         :scroll-mini-player="scrollMiniPlayer"
-        :title="title"
+        :title="shownTitle"
         :channel-name="channelName"
         :playback-ended="playbackEnded"
       />
@@ -399,7 +400,7 @@
         :mini-player-buttons="miniPlayerButtons"
         :player-locale="playerLocale"
         :scroll-mini-player="scrollMiniPlayer"
-        :title="title"
+        :title="shownTitle"
         :playback-ended="playbackEnded"
       />
       <!-- The lock handles its presses before any element sees them. -->
@@ -440,6 +441,7 @@
 import 'shaka-player/dist/controls.css'
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { isAppHidden } from '../../helpers/appVisibility.js'
+import { videoBlurDisabled } from '../../helpers/hdrDisplay'
 import { normalizeHoldPlaybackRateMultiplier } from '../../helpers/holdPlaybackRate.js'
 import { playbackScreenWake } from '../../helpers/playbackScreenWake'
 import { getChapterNavigationTarget } from '../../helpers/player/chapterNavigation'
@@ -728,7 +730,7 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  /** The title the overlay shows, such as DeArrow's, when it differs from the one notes save */
+  /** The title the player shows, such as DeArrow's, when it differs from the one notes save */
   displayTitle: {
     type: String,
     default: ''
@@ -1723,7 +1725,7 @@ const containerClicks = useControlsContainerClicks({
   ...playerContext,
   valueChangePopup,
   getFullscreenTitleOverlay: () => fullscreenTitle.getFullscreenTitleOverlay(),
-  getDefaultPlaybackRateForVideo: (...args) => playbackSpeed.getDefaultPlaybackRateForVideo(...args),
+  getResetPlaybackRate: () => playbackSpeed.getResetPlaybackRate(),
   getMobileTapDirection: (...args) => gestures.getMobileTapDirection(...args),
   setPlaybackRate: (...args) => playbackSpeed.setPlaybackRate(...args),
 })
@@ -2186,6 +2188,7 @@ const keptControls = useControlsKeptForNavigation({
 const { handlePlayerFocusIn, handlePlayerFocusOut } = keptControls
 
 const fullscreenTitle = useFullscreenTitle({ ...playerContext, fullscreenPanels })
+const { shownTitle } = fullscreenTitle
 
 // Shaka keeps its controls shown during keyboard navigation, which the
 // overlay that Back shows in the TV layout relies on until the video is used again.
@@ -3159,6 +3162,7 @@ function releaseVideoBindings() {
 <style scoped src="./opentubex/videoLayout.css" />
 <style scoped src="./opentubex/phonePlayerOptions.css" />
 <style scoped src="./opentubex/classicPlayerControls.css" />
+<style scoped src="./opentubex/withoutVideoBlur.css" />
 <style scoped src="./opentubex/portraitFullscreenDocks.css" />
 <style scoped src="./opentubex/touchControlsLock.css" />
 <style scoped src="./opentubex/tvUpNext.css" />

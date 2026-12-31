@@ -15,7 +15,11 @@ test('every app icon preset has a unique launcher alias, translations and packag
   const manifest = read('AndroidManifest.xml')
   const aliases = [...manifest.matchAll(/<activity-alias\b[\s\S]*?<\/activity-alias>/g)].map(([alias]) => alias)
     .filter(alias => alias.includes('android:targetActivity=".LauncherActivity"'))
-  assert.equal(aliases.length, APP_ICON_PRESETS.length)
+  assert.equal(aliases.length, APP_ICON_PRESETS.length + 1)
+  // The app would leave the launcher of everyone who had picked the removed preset.
+  const retired = aliases.find(alias => alias.includes('org.opentubex.app.launcher.hotPink"'))
+  assert.match(retired, /android:icon="@mipmap\/ic_launcher"/)
+  assert.match(retired, /android:banner="@drawable\/tv_banner"/)
   assert.equal(new Set(APP_ICON_PRESETS.map(({ id }) => id)).size, APP_ICON_PRESETS.length)
   assert.equal(aliases.filter(alias => alias.includes('android:enabled="true"')).length, 1)
   assert.doesNotMatch(manifest.match(/<activity\b[\s\S]*?<\/activity>/)[0], /android.intent.category.LAUNCHER/)

@@ -8,7 +8,6 @@ const PRESET_COLORS = {
   openTubeXLight: '#c4281c',
   openTubeXDark: '#ff5846',
   nordic: '#88c0d0',
-  hotPink: '#000000',
   pastelPink: '#9c4066',
   catppuccinFrappe: '#ca9ee6',
   catppuccinLatte: '#8839ef',

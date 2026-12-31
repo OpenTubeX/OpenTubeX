@@ -14,7 +14,8 @@ declare -A assets=(
   [apt]='[.]deb$ 2'
   [arch]='[.]deb$ 2'
   [aur]='[.]deb$ 2'
-  [fdroid]='[.]apk$ 10'
+  # Without the alpha, which not every nightly has
+  [fdroid]='^(?!opentubex-alpha-).*[.]apk$ 10'
   [flatpak]='-linux-(x64|arm64)-portable[.]zip$ 2'
   [homebrew-tap]='-mac-(x64|arm64)[.]zip$ 2'
   [rpm]='[.]rpm$ 2'

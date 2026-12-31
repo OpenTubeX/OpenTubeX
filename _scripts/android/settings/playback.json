@@ -1,0 +1,1721 @@
+{
+  "id": "playback",
+  "titleKey": "Settings.Player Settings.Player Settings",
+  "descriptionKey": "Settings.Categories.Playback Description",
+  "icon": [
+    "fas",
+    "circle-play"
+  ],
+  "hue": 25,
+  "group": 1,
+  "tabs": [
+    {
+      "id": "playback",
+      "labelKey": "Settings.Player Settings.Sections.Playback",
+      "icon": ["fas", "circle-play"],
+      "sections": [
+        {
+          "id": "video-and-audio",
+          "titleKey": "Settings.Player Settings.Sections.Video and Audio",
+          "icon": ["fas", "play"],
+          "rows": [
+            {
+              "id": "dataSaver",
+              "control": "preset",
+              "settingIds": [
+                "defaultQuality",
+                "meteredNetworkQualityLimit",
+                "thumbnailDataSaverMode",
+                "thumbnailPreviewMode",
+                "bufferAhead"
+              ],
+              "labelKey": "Settings.Player Settings.Data Saver.Data Saver",
+              "descriptionKey": "Settings.Player Settings.Data Saver.Description",
+              "icon": ["fas", "gauge"],
+              "options": [
+                { "value": "off", "labelKey": "Settings.Player Settings.Data Saver.Off" },
+                { "value": "metered", "labelKey": "Settings.Player Settings.Data Saver.Metered" },
+                { "value": "always", "labelKey": "Settings.Player Settings.Data Saver.Always" },
+                { "value": "custom", "labelKey": "Settings.Player Settings.Data Saver.Custom" }
+              ]
+            },
+            {
+              "id": "defaultQuality",
+              "control": "select",
+              "settingId": "defaultQuality",
+              "labelKey": "Settings.Player Settings.Default Quality.Default Quality",
+              "icon": ["fas", "video"],
+              "coreOptions": true
+            },
+            {
+              "id": "meteredNetworkQualityLimit",
+              "control": "select",
+              "settingId": "meteredNetworkQualityLimit",
+              "labelKey": "Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks",
+              "descriptionKey": "Settings.Player Settings.Quality Limit on Metered Networks.Description",
+              "tooltipKey": "Settings.Player Settings.Quality Limit on Metered Networks.Tooltip",
+              "icon": ["fas", "signal"],
+              "options": [
+                { "value": "none", "labelKey": "Settings.Player Settings.Quality Limit on Metered Networks.No Limit" },
+                { "value": "2160", "labelKey": "Settings.Player Settings.Default Quality.4k" },
+                { "value": "1440", "labelKey": "Settings.Player Settings.Default Quality.1440p" },
+                { "value": "1080", "labelKey": "Settings.Player Settings.Default Quality.1080p" },
+                { "value": "720", "labelKey": "Settings.Player Settings.Default Quality.720p" },
+                { "value": "480", "labelKey": "Settings.Player Settings.Default Quality.480p" },
+                { "value": "360", "labelKey": "Settings.Player Settings.Default Quality.360p" },
+                { "value": "240", "labelKey": "Settings.Player Settings.Default Quality.240p" },
+                { "value": "144", "labelKey": "Settings.Player Settings.Default Quality.144p" }
+              ]
+            },
+            {
+              "id": "roamingQualityLimit",
+              "control": "select",
+              "settingId": "roamingQualityLimit",
+              "labelKey": "Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming",
+              "descriptionKey": "Settings.Player Settings.Quality Limit While Roaming.Description",
+              "tooltipKey": "Settings.Player Settings.Quality Limit While Roaming.Tooltip",
+              "icon": ["fas", "globe"],
+              "options": [
+                { "value": "none", "labelKey": "Settings.Player Settings.Quality Limit on Metered Networks.No Limit" },
+                { "value": "2160", "labelKey": "Settings.Player Settings.Default Quality.4k" },
+                { "value": "1440", "labelKey": "Settings.Player Settings.Default Quality.1440p" },
+                { "value": "1080", "labelKey": "Settings.Player Settings.Default Quality.1080p" },
+                { "value": "720", "labelKey": "Settings.Player Settings.Default Quality.720p" },
+                { "value": "480", "labelKey": "Settings.Player Settings.Default Quality.480p" },
+                { "value": "360", "labelKey": "Settings.Player Settings.Default Quality.360p" },
+                { "value": "240", "labelKey": "Settings.Player Settings.Default Quality.240p" },
+                { "value": "144", "labelKey": "Settings.Player Settings.Default Quality.144p" }
+              ]
+            },
+            {
+              "id": "defaultVideoFormat",
+              "control": "select",
+              "settingId": "defaultVideoFormat",
+              "labelKey": "Settings.Player Settings.Default Media Format.Default Media Format",
+              "tooltipKey": "Tooltips.Player Settings.Default Media Format",
+              "icon": ["fas", "file-video"],
+              "options": [
+                {
+                  "value": "dash",
+                  "labelKey": "Settings.Player Settings.Default Media Format.Dash Formats",
+                  "icon": ["fas", "film"]
+                },
+                {
+                  "value": "legacy",
+                  "labelKey": "Settings.Player Settings.Default Media Format.Legacy Formats",
+                  "icon": ["fas", "file-video"]
+                },
+                {
+                  "value": "audio",
+                  "labelKey": "Settings.Player Settings.Default Media Format.Audio Formats",
+                  "icon": ["fas", "headphones"]
+                }
+              ]
+            },
+            {
+              "id": "enableSubtitlesByDefault",
+              "control": "switch",
+              "settingId": "enableSubtitlesByDefault",
+              "labelKey": "Settings.Player Settings.Turn on Subtitles by Default",
+              "icon": ["fas", "closed-captioning"]
+            },
+            {
+              "id": "autoSelectDubs",
+              "control": "switch",
+              "settingId": "autoSelectDubs",
+              "labelKey": "Settings.Player Settings.Auto Select Dubs",
+              "tooltipKey": "Tooltips.Player Settings.Auto Select Dubs",
+              "icon": ["fas", "language"]
+            },
+            {
+              "id": "ambientMode",
+              "control": "switch",
+              "settingId": "ambientMode",
+              "labelKey": "Global.Ambient Mode",
+              "descriptionKey": "Tooltips.Player Settings.Ambient Mode",
+              "icon": ["fas", "sun"]
+            },
+            {
+              "id": "ambientModeStrength",
+              "control": "slider",
+              "settingId": "ambientModeStrength",
+              "labelKey": "Settings.Player Settings.Ambient Mode Strength",
+              "icon": ["fas", "sliders"],
+              "visibleWhen": "getters.getAmbientMode",
+              "min": 0,
+              "max": 100,
+              "step": 5,
+              "unit": "%"
+            },
+            {
+              "id": "expandedAmbientMode",
+              "control": "switch",
+              "settingId": "expandedAmbientMode",
+              "labelKey": "Settings.Player Settings.Expanded Ambient Mode",
+              "descriptionKey": "Tooltips.Player Settings.Expanded Ambient Mode",
+              "icon": ["fas", "expand"],
+              "visibleWhen": "getters.getAmbientMode"
+            },
+            {
+              "id": "musicVisualizer",
+              "control": "switch",
+              "settingId": "musicVisualizer",
+              "labelKey": "Settings.Player Settings.Music Visualizer",
+              "icon": ["fas", "music"]
+            },
+            {
+              "id": "pauseOnStreamRecovery",
+              "control": "switch",
+              "settingId": "pauseOnStreamRecovery",
+              "labelKey": "Settings.Player Settings.Pause on Stream Recovery",
+              "tooltipKey": "Tooltips.Player Settings.Pause on Stream Recovery",
+              "icon": ["fas", "pause"]
+            },
+            {
+              "id": "continuePlaybackWhenScreenIsLocked",
+              "control": "switch",
+              "settingId": "continuePlaybackWhenScreenIsLocked",
+              "labelKey": "Settings.Player Settings.Continue Playback When Screen Is Locked",
+              "descriptionKey": "Tooltips.Player Settings.Continue Playback When Screen Is Locked",
+              "icon": ["fas", "lock"]
+            },
+            {
+              "id": "batteryExemption",
+              "control": "switch",
+              "labelKey": "Settings.Player Settings.Unrestricted Battery Use",
+              "descriptionKey": "Tooltips.Player Settings.Unrestricted Battery Use",
+              "icon": ["fas", "battery-charging"],
+              "visibleWhen": "!getters.getTelevisionDevice"
+            },
+            {
+              "id": "switchToAudioInBackground",
+              "control": "switch",
+              "settingId": "switchToAudioInBackground",
+              "labelKey": "Settings.Player Settings.Switch to Audio in Background",
+              "tooltipKey": "Tooltips.Player Settings.Switch to Audio in Background",
+              "icon": ["fas", "headphones"],
+              "visibleWhen": "getters.getContinuePlaybackWhenScreenIsLocked"
+            },
+            {
+              "id": "ignoreHeadphoneControls",
+              "control": "switch",
+              "settingId": "ignoreHeadphoneControls",
+              "labelKey": "Settings.Player Settings.Ignore Headphone Controls",
+              "tooltipKey": "Tooltips.Player Settings.Ignore Headphone Controls",
+              "icon": ["fas", "ban"]
+            },
+            {
+              "id": "seekWithHeadphoneControls",
+              "control": "switch",
+              "settingId": "seekWithHeadphoneControls",
+              "labelKey": "Settings.Player Settings.Seek With Headphone Controls",
+              "tooltipKey": "Tooltips.Player Settings.Seek With Headphone Controls",
+              "icon": ["fas", "forward-fast"],
+              "visibleWhen": "!getters.getIgnoreHeadphoneControls"
+            },
+            {
+              "id": "pauseWhenHeadphonesDisconnect",
+              "control": "switch",
+              "settingId": "pauseWhenHeadphonesDisconnect",
+              "labelKey": "Settings.Player Settings.Pause When Headphones Disconnect",
+              "tooltipKey": "Tooltips.Player Settings.Pause When Headphones Disconnect",
+              "icon": ["fas", "headphones-off"]
+            }
+          ]
+        },
+        {
+          "id": "volume",
+          "titleKey": "Settings.Player Settings.Sections.Volume",
+          "icon": ["fas", "volume-high"],
+          "rows": [
+            {
+              "id": "normalizeLoudness",
+              "control": "switch",
+              "settingId": "normalizeLoudness",
+              "labelKey": "Settings.Player Settings.Normalize Loudness",
+              "tooltipKey": "Tooltips.Player Settings.Normalize Loudness",
+              "icon": ["fas", "bars-progress"]
+            },
+            {
+              "id": "preferStableVolume",
+              "control": "switch",
+              "settingId": "preferStableVolume",
+              "labelKey": "Settings.Player Settings.Prefer Stable Volume",
+              "tooltipKey": "Tooltips.Player Settings.Prefer Stable Volume",
+              "icon": ["fas", "sliders"]
+            },
+            {
+              "id": "pauseWhenMuted",
+              "control": "switch",
+              "settingId": "pauseWhenMuted",
+              "labelKey": "Settings.Player Settings.Pause When Muted",
+              "tooltipKey": "Tooltips.Player Settings.Pause When Muted",
+              "icon": ["fas", "volume-xmark"]
+            }
+          ]
+        },
+        {
+          "id": "seeking",
+          "titleKey": "Settings.Player Settings.Sections.Seeking",
+          "icon": ["fas", "forward-10"],
+          "rows": [
+            {
+              "id": "defaultSkipInterval",
+              "control": "slider",
+              "settingId": "defaultSkipInterval",
+              "labelKey": "Settings.Player Settings.Fast-Forward / Rewind Interval",
+              "icon": ["fas", "forward-10"],
+              "min": 1,
+              "max": 70,
+              "step": 1,
+              "unit": "s"
+            },
+            {
+              "id": "seekIntervalMultiplyByPlaybackRate",
+              "control": "switch",
+              "settingId": "seekIntervalMultiplyByPlaybackRate",
+              "labelKey": "Settings.Player Settings.Multiply Seek Interval by Playback Rate",
+              "tooltipKey": "Tooltips.Player Settings.Multiply Seek Interval by Playback Rate",
+              "icon": ["fas", "forward-fast"]
+            },
+            {
+              "id": "rewindOnResume",
+              "control": "slider",
+              "settingId": "rewindOnResume",
+              "labelKey": "Settings.Player Settings.Rewind on Resume",
+              "descriptionKey": "Tooltips.Player Settings.Rewind on Resume",
+              "icon": ["fas", "replay"],
+              "min": 0,
+              "max": 30,
+              "step": 1,
+              "unit": "s"
+            },
+            {
+              "id": "rewindOnResumeMinimumPause",
+              "control": "slider",
+              "settingId": "rewindOnResumeMinimumPause",
+              "labelKey": "Settings.Player Settings.Minimum Pause Before Rewinding",
+              "descriptionKey": "Tooltips.Player Settings.Minimum Pause Before Rewinding",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getRewindOnResume !== 0",
+              "min": 0,
+              "max": 60,
+              "step": 1,
+              "unit": "s"
+            },
+            {
+              "id": "enableSeekHistory",
+              "control": "switch",
+              "settingId": "enableSeekHistory",
+              "labelKey": "Settings.Player Settings.Enable Seek History",
+              "tooltipKey": "Tooltips.Player Settings.Enable Seek History",
+              "icon": ["fas", "clock-rotate-left"]
+            }
+          ]
+        },
+        {
+          "id": "autoplay",
+          "titleKey": "Settings.Player Settings.Sections.Autoplay",
+          "icon": ["fas", "autoplay"],
+          "rows": [
+            {
+              "id": "autoplayVideos",
+              "control": "switch",
+              "settingId": "autoplayVideos",
+              "labelKey": "Settings.Player Settings.Autoplay Videos",
+              "icon": ["fas", "play"]
+            },
+            {
+              "id": "autoplayVideosOpenedInBackground",
+              "control": "switch",
+              "settingId": "autoplayVideosOpenedInBackground",
+              "labelKey": "Settings.Player Settings.Autoplay Videos Opened in Background",
+              "icon": ["fas", "horizontal-tabs"]
+            },
+            {
+              "id": "autoplayPlaylists",
+              "control": "switch",
+              "settingId": "autoplayPlaylists",
+              "labelKey": "Settings.Player Settings.Autoplay Playlists",
+              "icon": ["fas", "list"]
+            },
+            {
+              "id": "playNextVideo",
+              "control": "switch",
+              "settingId": "playNextVideo",
+              "labelKey": "Settings.Player Settings.Play Next Video",
+              "descriptionKey": "Settings.Turn Off Elsewhere",
+              "icon": ["fas", "play-next"],
+              "enabledWhen": "!getters.getHideRecommendedVideos",
+              "descriptionWhen": "getters.getHideRecommendedVideos"
+            },
+            {
+              "id": "skipUnavailablePlaylistVideos",
+              "control": "switch",
+              "settingId": "skipUnavailablePlaylistVideos",
+              "labelKey": "Settings.Player Settings.Skip Unavailable Playlist Videos",
+              "icon": ["fas", "forward-step"]
+            },
+            {
+              "id": "showUpNextPrompt",
+              "control": "switch",
+              "settingId": "showUpNextPrompt",
+              "labelKey": "Settings.Player Settings.Show Up Next Prompt",
+              "descriptionKey": "Settings.Player Settings.Show Up Next Prompt Description",
+              "icon": ["fas", "forward-step"]
+            },
+            {
+              "id": "defaultInterval",
+              "control": "slider",
+              "settingId": "defaultInterval",
+              "labelKey": "Settings.Player Settings.Next Video Interval",
+              "icon": ["fas", "clock"],
+              "min": 0,
+              "max": 60,
+              "step": 1,
+              "unit": "s"
+            },
+            {
+              "id": "defaultAutoplayInterruptionIntervalHours",
+              "control": "slider",
+              "settingId": "defaultAutoplayInterruptionIntervalHours",
+              "labelKey": "Settings.Player Settings.Autoplay Interruption Timer",
+              "icon": ["fas", "stop"],
+              "min": 1,
+              "max": 12,
+              "step": 1,
+              "unit": "h"
+            }
+          ]
+        },
+        {
+          "id": "playback-speed",
+          "titleKey": "Settings.Player Settings.Sections.Playback Speed",
+          "icon": ["fas", "gauge"],
+          "rows": [
+            {
+              "id": "defaultPlayback",
+              "control": "slider",
+              "settingId": "defaultPlayback",
+              "labelKey": "Settings.Player Settings.Default Playback Rate",
+              "icon": ["fas", "gauge"],
+              "min": 0.1,
+              "max": 10,
+              "step": 0.05,
+              "unit": "x"
+            },
+            {
+              "id": "rememberPlaybackSpeed",
+              "control": "switch",
+              "settingId": "rememberPlaybackSpeed",
+              "labelKey": "Settings.Player Settings.Remember Playback Speed",
+              "descriptionKey": "Settings.Player Settings.Remember Playback Speed Description",
+              "tooltipKey": "Tooltips.Player Settings.Remember Playback Speed",
+              "icon": ["fas", "clock-rotate-left"],
+              "enabledWhen": "!(getters.getEnableChannelSettings && getters.getAutoUpdateChannelPlaybackSpeeds)"
+            },
+            {
+              "id": "maxVideoPlaybackRate",
+              "control": "slider",
+              "settingId": "maxVideoPlaybackRate",
+              "labelKey": "Settings.Player Settings.Max Video Playback Rate",
+              "icon": ["fas", "gauge-high"],
+              "min": 2,
+              "max": 10,
+              "step": 0.5,
+              "unit": "x"
+            },
+            {
+              "id": "videoPlaybackRateInterval",
+              "control": "select",
+              "settingId": "videoPlaybackRateInterval",
+              "labelKey": "Settings.Player Settings.Video Playback Rate Interval",
+              "icon": ["fas", "list-ol"],
+              "options": [
+                { "value": 0.1, "label": "0.1" },
+                { "value": 0.25, "label": "0.25" },
+                { "value": 0.5, "label": "0.5" },
+                { "value": 1, "label": "1" }
+              ]
+            },
+            {
+              "id": "holdPlaybackRateMultiplier",
+              "control": "select",
+              "settingId": "holdPlaybackRateMultiplier",
+              "labelKey": "Settings.Player Settings.Hold to Speed Up.Hold to Speed Up",
+              "descriptionKey": "Tooltips.Player Settings.Hold to Speed Up",
+              "icon": ["fas", "forward-fast"],
+              "options": [
+                { "value": 0, "labelKey": "Settings.Player Settings.Hold to Speed Up.Off" },
+                { "value": 1.25, "label": "1.25x" },
+                { "value": 1.5, "label": "1.5x" },
+                { "value": 1.75, "label": "1.75x" },
+                { "value": 2, "label": "2x" },
+                { "value": 2.5, "label": "2.5x" },
+                { "value": 3, "label": "3x" },
+                { "value": 4, "label": "4x" }
+              ]
+            },
+            {
+              "id": "showPlaybackRateAdjustedTimestamp",
+              "control": "switch",
+              "settingId": "showPlaybackRateAdjustedTimestamp",
+              "labelKey": "Settings.Player Settings.Show Playback Rate Adjusted Timestamp",
+              "tooltipKey": "Tooltips.Player Settings.Show Playback Rate Adjusted Timestamp",
+              "icon": ["fas", "clock"]
+            },
+            {
+              "id": "useQuickPlaybackSpeedBar",
+              "control": "switch",
+              "settingId": "useQuickPlaybackSpeedBar",
+              "labelKey": "Settings.Player Settings.Use Quick Playback Speed Bar",
+              "tooltipKey": "Tooltips.Player Settings.Use Quick Playback Speed Bar",
+              "icon": ["fas", "bars"],
+              "details": [
+                {
+                  "id": "useQuickPlaybackSpeedBar:button",
+                  "control": "button",
+                  "labelKey": "Settings.Player Settings.Customize Quick Playback Speed Bar",
+                  "icon": ["fas", "sliders"],
+                  "visibleWhen": "getters.getUseQuickPlaybackSpeedBar"
+                }
+              ],
+              "subpages": [
+                {
+                  "id": "quick-playback-speed",
+                  "titleKey": "Settings.Player Settings.Quick Playback Speed Bar Manager",
+                  "icon": ["fas", "gauge-high"],
+                  "flush": true,
+                  "syncIndicatorFor": "quickPlaybackSpeedBarOptions",
+                  "sections": [
+                    {
+                      "id": "quick-playback-speeds",
+                      "titleKey": "Settings.Player Settings.Quick Playback Speed Bar Manager",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "quickPlaybackSpeedBarOptions",
+                          "control": "speed-list",
+                          "settingId": "quickPlaybackSpeedBarOptions",
+                          "labelKey": "Settings.Player Settings.Add Playback Speed",
+                          "icon": ["fas", "plus"],
+                          "searchKeys": [
+                            "Settings.Player Settings.Reset Quick Playback Speed Bar",
+                            "Settings.Player Settings.Reorder Playback Speed",
+                            "Settings.Player Settings.Edit Playback Speed Name",
+                            "Settings.Player Settings.Playback Speed Name",
+                            "Settings.Player Settings.Use Automatic Playback Speed Name",
+                            "Settings.Player Settings.Playback Speed"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shorts",
+          "titleKey": "Settings.Player Settings.Sections.Shorts",
+          "icon": ["fas", "smartphone"],
+          "rows": [
+            {
+              "id": "useCustomShortsPlayer",
+              "control": "switch",
+              "settingId": "useCustomShortsPlayer",
+              "labelKey": "Settings.Player Settings.Use YouTube-style Shorts",
+              "descriptionKey": "Tooltips.Player Settings.Use YouTube-style Shorts",
+              "icon": ["fas", "smartphone"]
+            },
+            {
+              "id": "loopShorts",
+              "control": "switch",
+              "settingId": "loopShorts",
+              "labelKey": "Settings.Player Settings.Loop Shorts",
+              "descriptionKey": "Tooltips.Player Settings.Loop Shorts",
+              "icon": ["fas", "replay"],
+              "visibleWhen": "getters.getUseCustomShortsPlayer && !getters.getTvLayout"
+            },
+            {
+              "id": "autoplayNextShort",
+              "control": "switch",
+              "settingId": "autoplayNextShort",
+              "labelKey": "Settings.Player Settings.Autoplay Next Short",
+              "tooltipKey": "Tooltips.Player Settings.Autoplay Next Short",
+              "icon": ["fas", "play-next"],
+              "visibleWhen": "getters.getUseCustomShortsPlayer && !getters.getTvLayout"
+            }
+          ]
+        },
+        {
+          "id": "buffering",
+          "titleKey": "Settings.Player Settings.Buffering.Buffering",
+          "icon": ["fas", "bars-progress"],
+          "introKeys": ["Settings.Player Settings.Buffering.Description"],
+          "rows": [
+            {
+              "id": "bufferPreset",
+              "control": "preset",
+              "settingIds": ["bufferAhead", "bufferBehind", "bufferBeforePlaying"],
+              "defaultPreset": "default",
+              "syncsElsewhere": true,
+              "labelKey": "Settings.Player Settings.Buffering.Preset",
+              "icon": ["fas", "sliders"],
+              "options": [
+                { "value": "dataSaver", "labelKey": "Settings.Player Settings.Buffering.Presets.Data Saver" },
+                { "value": "default", "labelKey": "Settings.Player Settings.Buffering.Presets.Default" },
+                { "value": "smooth", "labelKey": "Settings.Player Settings.Buffering.Presets.Smooth Playback" },
+                { "value": "custom", "labelKey": "Settings.Player Settings.Buffering.Presets.Custom" }
+              ]
+            },
+            {
+              "id": "bufferAhead",
+              "control": "slider",
+              "settingId": "bufferAhead",
+              "labelKey": "Settings.Player Settings.Buffering.Buffer Ahead",
+              "descriptionKey": "Settings.Player Settings.Buffering.Buffer Ahead Hint",
+              "tooltipKey": "Settings.Player Settings.Buffering.Buffer Ahead Tooltip",
+              "icon": ["fas", "forward"],
+              "min": 10,
+              "max": 600,
+              "step": 5,
+              "unit": "s"
+            },
+            {
+              "id": "bufferBehind",
+              "control": "slider",
+              "settingId": "bufferBehind",
+              "labelKey": "Settings.Player Settings.Buffering.Rewind Buffer",
+              "descriptionKey": "Settings.Player Settings.Buffering.Rewind Buffer Hint",
+              "tooltipKey": "Settings.Player Settings.Buffering.Rewind Buffer Tooltip",
+              "icon": ["fas", "backward-step"],
+              "min": 10,
+              "max": 600,
+              "step": 5,
+              "unit": "s"
+            },
+            {
+              "id": "bufferBeforePlaying",
+              "control": "slider",
+              "settingId": "bufferBeforePlaying",
+              "labelKey": "Settings.Player Settings.Buffering.Buffer Before Playing",
+              "descriptionKey": "Settings.Player Settings.Buffering.Buffer Before Playing Hint",
+              "tooltipKey": "Settings.Player Settings.Buffering.Buffer Before Playing Tooltip",
+              "icon": ["fas", "play"],
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "unit": "s"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "labelKey": "Settings.Categories.Controls",
+      "icon": ["fas", "control-bar"],
+      "sections": [
+        {
+          "id": "player-controls",
+          "titleKey": "Settings.Player Settings.Sections.Player Controls",
+          "icon": ["fas", "control-bar"],
+          "rows": [
+            {
+              "id": "customizePlayer",
+              "control": "subpage",
+              "labelKey": "Settings.Interface Customizer.Customize Player",
+              "icon": ["fas", "control-bar"],
+              "subpages": [
+                {
+                  "id": "customize-player",
+                  "titleKey": "Settings.Interface Customizer.Customize Player",
+                  "icon": ["fas", "control-bar"],
+                  "flush": true,
+                  "syncIndicatorFor": {
+                    "fullscreenActions": "fullscreenActions",
+                    "miniPlayer": { "desktop": "floatingMiniPlayerControls", "mobile": "phoneMiniPlayerControls" },
+                    "mediaNotification": "mediaNotificationButtons"
+                  },
+                  "sections": [
+                    {
+                      "id": "control-bar",
+                      "titleKey": "Settings.Control Bar.Title",
+                      "icon": ["fas", "control-bar"],
+                      "rows": [
+                        {
+                          "id": "controlBarButtons",
+                          "control": "placement-list",
+                          "settingId": "controlBarButtons",
+                          "labelKey": "Settings.Control Bar.Title",
+                          "options": [
+                            {
+                              "value": "chapters",
+                              "labelKey": "Chapters.Chapters",
+                              "icon": ["fas", "list"]
+                            },
+                            {
+                              "value": "timestampMarker",
+                              "labelKey": "Video.Player.Timestamp Notes.Add Marker",
+                              "icon": ["fas", "flag"]
+                            },
+                            {
+                              "value": "captions",
+                              "labelKey": "Settings.Player Settings.Caption Appearance.Captions",
+                              "icon": ["fas", "closed-captioning"]
+                            },
+                            {
+                              "value": "menu",
+                              "labelKey": "Settings.Interface Customizer.Player Menu",
+                              "icon": ["fas", "gear"]
+                            },
+                            {
+                              "value": "pictureInPicture",
+                              "labelKey": "Settings.Player Settings.Default Viewing Mode.Picture in Picture",
+                              "icon": ["fas", "picture-in-picture"]
+                            },
+                            {
+                              "value": "rotateScreen",
+                              "labelKey": "Video.Player.Rotate Screen",
+                              "icon": ["fas", "screen-rotation"]
+                            },
+                            {
+                              "value": "fullscreen",
+                              "labelKey": "Settings.Interface Customizer.Fullscreen",
+                              "icon": ["fas", "fullscreen"]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "playerMenuControls",
+                          "control": "placement-list",
+                          "settingId": "playerMenuControls",
+                          "labelKey": "Settings.Interface Customizer.Player Menu",
+                          "options": [
+                            { "value": "audioTracks", "labelKey": "Video.Player.Audio Tracks" },
+                            { "value": "captions", "labelKey": "Settings.Player Settings.Caption Appearance.Captions" },
+                            { "value": "playbackRate", "labelKey": "Settings.Player Settings.Playback Speed" },
+                            { "value": "quality", "labelKey": "Settings.Interface Customizer.Resolution" },
+                            { "value": "sleepTimer", "labelKey": "Video.Player.Sleep Timer.Sleep Timer" },
+                            { "value": "autoplay", "labelKey": "Video.Autoplay" },
+                            { "value": "seekHistory", "labelKey": "Video.Player.Seek History.Seek History", "requiresSetting": "enableSeekHistory" },
+                            { "value": "chapters", "labelKey": "Chapters.Chapters" },
+                            {
+                              "value": "skipSilence",
+                              "labelKey": "Settings.Player Settings.Skip Silence",
+                              "requiresSetting": "showSkipSilenceButton"
+                            },
+                            {
+                              "value": "voiceOverTranslation",
+                              "labelKey": "Settings.Player Settings.Voice-over Translation.Title",
+                              "requiresSetting": "useVoiceOverTranslation"
+                            },
+                            { "value": "musicVisualizer", "labelKey": "Settings.Player Settings.Music Visualizer" },
+                            { "value": "musicMode", "labelKey": "Video.Player.Music Mode", "requiresSetting": "showMusicModeToggle" },
+                            { "value": "ambientMode", "labelKey": "Global.Ambient Mode" },
+                            { "value": "lightsOff", "labelKey": "Settings.Player Settings.Lights Off", "requiresSetting": "showLightsOffToggle" },
+                            { "value": "hideVideo", "labelKey": "Video.Player.Hide Video", "requiresSetting": "showHideVideoToggle" },
+                            { "value": "videoZoom", "labelKey": "Video.Player.Zoom.Zoom", "requiresSetting": "enableVideoZoom" },
+                            {
+                              "value": "mirrorVideo",
+                              "labelKey": "Settings.Player Settings.Mirror Video",
+                              "requiresSetting": "showMirrorVideoToggle"
+                            },
+                            { "value": "rotateVideo", "labelKey": "Video.Player.Rotate Video.Rotate Video", "requiresSetting": "showRotateVideoMenu" },
+                            {
+                              "value": "volumeBoost",
+                              "labelKey": "Video.Player.Volume Boost.Volume Boost",
+                              "requiresSetting": "showVolumeBoostToggle"
+                            },
+                            { "value": "monoAudio", "labelKey": "Settings.Player Settings.Mono Audio", "requiresSetting": "showMonoAudioToggle" },
+                            { "value": "loop", "labelKey": "Settings.Interface Customizer.Loop" },
+                            { "value": "abRepeat", "labelKey": "Video.Player.A-B Repeat.A-B Repeat", "requiresSetting": "!disableAbRepeat" },
+                            { "value": "screenshot", "labelKey": "Video.Player.Take Screenshot", "requiresSetting": "enableScreenshot" },
+                            {
+                              "value": "timestampNote",
+                              "labelKey": "Video.Player.Timestamp Notes.Take Note",
+                              "requiresSetting": "enableTimestampNotes"
+                            },
+                            {
+                              "value": "timestampMarker",
+                              "labelKey": "Video.Player.Timestamp Notes.Add Marker",
+                              "requiresSetting": "enableTimestampNotes"
+                            },
+                            { "value": "lockControls", "labelKey": "Video.Player.Lock Controls.Lock Controls" },
+                            { "value": "rotateScreen", "labelKey": "Video.Player.Rotate Screen", "requiresSetting": "showRotateScreenButton" },
+                            { "value": "pictureInPicture", "labelKey": "Settings.Player Settings.Default Viewing Mode.Picture in Picture" }
+                          ]
+                        },
+                        {
+                          "id": "hiddenPlayerMenuControls",
+                          "control": "placement-list",
+                          "settingId": "hiddenPlayerMenuControls",
+                          "labelKey": "Settings.Control Bar.Hidden",
+                          "searchKeys": [
+                            "Settings.Control Bar.Empty",
+                            "Settings.Control Bar.Move to Control Bar",
+                            "Settings.Control Bar.Move to Player Menu",
+                            "Settings.Control Bar.Hide"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "fullscreen-actions",
+                      "titleKey": "Settings.Fullscreen Actions.Title",
+                      "icon": ["fas", "expand"],
+                      "hintKeys": ["Settings.Fullscreen Actions.Availability Hint"],
+                      "rows": [
+                        {
+                          "id": "fullscreenActions",
+                          "control": "ordered-list",
+                          "settingId": "fullscreenActions",
+                          "labelKey": "Settings.Fullscreen Actions.Add Action",
+                          "options": [
+                            {
+                              "value": "queue",
+                              "labelKey": "Video.Queue",
+                              "icon": ["fas", "queue"]
+                            },
+                            {
+                              "value": "playlist",
+                              "labelKey": "Playlist.Playlist",
+                              "icon": ["fas", "list"]
+                            },
+                            {
+                              "value": "liveChat",
+                              "labelKey": "Video.Live Chat",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "comments",
+                              "labelKey": "Comments.Comments",
+                              "icon": ["fas", "comment"]
+                            },
+                            {
+                              "value": "sponsorBlock",
+                              "labelKey": "Settings.SponsorBlock Settings.SponsorBlock Settings",
+                              "icon": ["fas", "shield-halved"]
+                            },
+                            {
+                              "value": "transcript",
+                              "labelKey": "Video.Transcript.Title",
+                              "icon": ["fas", "file-lines"]
+                            },
+                            {
+                              "value": "share",
+                              "labelKey": "Share.Share Video",
+                              "icon": ["fas", "share-nodes"]
+                            },
+                            {
+                              "value": "addToPlaylist",
+                              "labelKey": "User Playlists.Add to Playlist",
+                              "icon": ["fac", "playlist-add"]
+                            },
+                            {
+                              "value": "quickBookmark",
+                              "labelKey": "Settings.Fullscreen Actions.Quick Bookmark",
+                              "icon": ["far", "bookmark"]
+                            },
+                            {
+                              "value": "download",
+                              "labelKey": "Downloads.Download",
+                              "icon": ["fas", "download"]
+                            },
+                            {
+                              "value": "recommendations",
+                              "labelKey": "Settings.Fullscreen Actions.Recommended Videos",
+                              "icon": ["fas", "circle-play"]
+                            }
+                          ],
+                          "searchKeys": ["Settings.Fullscreen Actions.Disabled", "Settings.Fullscreen Actions.Empty"]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "mini-player",
+                      "titleKey": "Settings.Mini Player Controls.Title",
+                      "icon": ["fas", "picture-in-picture"],
+                      "hintKeys": ["Settings.Mini Player Controls.Mobile Hint", "Settings.Mini Player Controls.Desktop Hint"],
+                      "rows": [
+                        {
+                          "id": "phoneMiniPlayerControls",
+                          "control": "ordered-list",
+                          "settingId": "phoneMiniPlayerControls",
+                          "labelKey": "Settings.Mini Player Controls.Add Button",
+                          "options": [
+                            { "value": "title", "labelKey": "Settings.Mini Player Controls.Title and Channel" },
+                            { "value": "lockSeekBar", "labelKey": "Settings.Mini Player Controls.Lock Seek Bar" },
+                            {
+                              "value": "previous",
+                              "labelKey": "Video.Previous",
+                              "icon": ["fas", "backward-step"]
+                            },
+                            {
+                              "value": "rewind",
+                              "labelKey": "Video.Player.Scroll Mini Player.Rewind 10 seconds",
+                              "icon": ["fas", "rewind-10"]
+                            },
+                            {
+                              "value": "playPause",
+                              "labelKey": "Settings.Mini Player Controls.Play and Pause",
+                              "icon": ["fas", "play"]
+                            },
+                            {
+                              "value": "forward",
+                              "labelKey": "Video.Player.Scroll Mini Player.Forward 10 seconds",
+                              "icon": ["fas", "forward-10"]
+                            },
+                            {
+                              "value": "next",
+                              "labelKey": "Video.Next",
+                              "icon": ["fas", "forward-step"]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "floatingMiniPlayerControls",
+                          "control": "ordered-list",
+                          "settingId": "floatingMiniPlayerControls",
+                          "labelKey": "Settings.Mini Player Controls.Add Button",
+                          "options": [
+                            { "value": "title", "labelKey": "Settings.Mini Player Controls.Video Title" },
+                            { "value": "volume", "labelKey": "Settings.Channel Settings.Volume" },
+                            { "value": "lockSeekBar", "labelKey": "Settings.Mini Player Controls.Lock Seek Bar" },
+                            {
+                              "value": "previous",
+                              "labelKey": "Video.Previous",
+                              "icon": ["fas", "backward-step"]
+                            },
+                            {
+                              "value": "rewind",
+                              "labelKey": "Video.Player.Scroll Mini Player.Rewind 10 seconds",
+                              "icon": ["fas", "rewind-10"]
+                            },
+                            {
+                              "value": "playPause",
+                              "labelKey": "Settings.Mini Player Controls.Play and Pause",
+                              "icon": ["fas", "play"]
+                            },
+                            {
+                              "value": "forward",
+                              "labelKey": "Video.Player.Scroll Mini Player.Forward 10 seconds",
+                              "icon": ["fas", "forward-10"]
+                            },
+                            {
+                              "value": "next",
+                              "labelKey": "Video.Next",
+                              "icon": ["fas", "forward-step"]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "media-notification",
+                      "titleKey": "Settings.Media Notification.Title",
+                      "icon": ["fas", "bell-plain"],
+                      "hintKeys": ["Settings.Media Notification.Hint"],
+                      "rows": [
+                        {
+                          "id": "mediaNotificationButtons",
+                          "control": "ordered-list",
+                          "settingId": "mediaNotificationButtons",
+                          "labelKey": "Settings.Media Notification.Add Button",
+                          "options": [
+                            {
+                              "value": "seekbackward",
+                              "labelKey": "Settings.Media Notification.Rewind",
+                              "icon": ["fas", "backward-fast"]
+                            },
+                            {
+                              "value": "seekforward",
+                              "labelKey": "Settings.Media Notification.Fast Forward",
+                              "icon": ["fas", "forward-fast"]
+                            },
+                            {
+                              "value": "previouschapter",
+                              "labelKey": "Settings.Media Notification.Previous Chapter",
+                              "icon": ["fas", "chapter-previous"]
+                            },
+                            {
+                              "value": "nextchapter",
+                              "labelKey": "Settings.Media Notification.Next Chapter",
+                              "icon": ["fas", "chapter-next"]
+                            },
+                            {
+                              "value": "loop",
+                              "labelKey": "Settings.Interface Customizer.Loop",
+                              "icon": ["fas", "retweet"]
+                            },
+                            {
+                              "value": "mark",
+                              "labelKey": "Settings.Media Notification.Add Marker",
+                              "icon": ["fas", "flag"]
+                            }
+                          ],
+                          "searchKeys": ["Settings.Media Notification.Empty"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "usePlayerMenuGrid",
+              "control": "switch",
+              "settingId": "usePlayerMenuGrid",
+              "labelKey": "Settings.Theme Settings.Use Grid Player Menu",
+              "descriptionKey": "Tooltips.Theme Settings.Use Grid Player Menu",
+              "icon": ["fas", "border-all"]
+            },
+            {
+              "id": "useFrostedGlassPlayerUi",
+              "control": "switch",
+              "settingId": "useFrostedGlassPlayerUi",
+              "labelKey": "Settings.Theme Settings.Frosted Glass Player UI",
+              "icon": ["fas", "opacity"]
+            },
+            {
+              "id": "showVolumeBoostToggle",
+              "control": "switch",
+              "settingId": "showVolumeBoostToggle",
+              "labelKey": "Video.Player.Volume Boost.Volume Boost",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Volume Boost Description",
+              "icon": ["fas", "volume-boost"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Audio"
+            },
+            {
+              "id": "showMonoAudioToggle",
+              "control": "switch",
+              "settingId": "showMonoAudioToggle",
+              "labelKey": "Settings.Player Settings.Mono Audio",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Mono Audio Description",
+              "icon": ["fas", "speaker"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Audio"
+            },
+            {
+              "id": "showMusicModeToggle",
+              "control": "switch",
+              "settingId": "showMusicModeToggle",
+              "labelKey": "Video.Player.Music Mode",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Music Mode Description",
+              "icon": ["fas", "headphones"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Audio"
+            },
+            {
+              "id": "showSkipSilenceButton",
+              "control": "switch",
+              "settingId": "showSkipSilenceButton",
+              "labelKey": "Settings.Player Settings.Skip Silence",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Skip Silence Description",
+              "icon": ["fas", "forward-step"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Audio",
+              "details": [
+                {
+                  "id": "showSkipSilenceButton:enableSkipSilenceByDefault",
+                  "control": "switch",
+                  "settingId": "enableSkipSilenceByDefault",
+                  "labelKey": "Settings.Player Settings.Player Controls.On by Default",
+                  "descriptionKey": "Settings.Player Settings.Player Controls.On by Default Description",
+                  "visibleWhen": "getters.getShowSkipSilenceButton"
+                }
+              ]
+            },
+            {
+              "id": "showLightsOffToggle",
+              "control": "switch",
+              "settingId": "showLightsOffToggle",
+              "labelKey": "Settings.Player Settings.Lights Off",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Lights Off Description",
+              "icon": ["fas", "moon"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video"
+            },
+            {
+              "id": "showHideVideoToggle",
+              "control": "switch",
+              "settingId": "showHideVideoToggle",
+              "labelKey": "Video.Player.Hide Video",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Hide Video Description",
+              "icon": ["fas", "video-slash"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video"
+            },
+            {
+              "id": "showMirrorVideoToggle",
+              "control": "switch",
+              "settingId": "showMirrorVideoToggle",
+              "labelKey": "Settings.Player Settings.Mirror Video",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Mirror Video Description",
+              "icon": ["fas", "flip-horizontal"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video"
+            },
+            {
+              "id": "showRotateVideoMenu",
+              "control": "switch",
+              "settingId": "showRotateVideoMenu",
+              "labelKey": "Video.Player.Rotate Video.Rotate Video",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Rotate Video Description",
+              "icon": ["fas", "rotate-right"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video"
+            },
+            {
+              "id": "showRotateScreenButton",
+              "control": "switch",
+              "settingId": "showRotateScreenButton",
+              "labelKey": "Video.Player.Rotate Screen",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Rotate Screen Description",
+              "icon": ["fas", "screen-rotation"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video"
+            },
+            {
+              "id": "castProtocols",
+              "control": "multiselect",
+              "settingId": "castProtocols",
+              "labelKey": "Settings.Player Settings.Player Controls.Cast To",
+              "icon": ["fas", "cast"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Video",
+              "options": [
+                { "value": "googleCast", "labelKey": "Settings.Player Settings.Player Controls.Google Cast" },
+                { "value": "fcast", "labelKey": "Settings.Player Settings.Player Controls.FCast" },
+                { "value": "dlna", "labelKey": "Settings.Player Settings.Player Controls.DLNA" }
+              ],
+              "emptyLabelKey": "Global.Off",
+              "searchKeys": [
+                "Settings.Player Settings.Player Controls.Google Cast Description",
+                "Settings.Player Settings.Player Controls.FCast Description",
+                "Settings.Player Settings.Player Controls.DLNA Description"
+              ]
+            },
+            {
+              "id": "showSeekBarFilmstrip",
+              "control": "switch",
+              "settingId": "showSeekBarFilmstrip",
+              "labelKey": "Settings.Player Settings.Player Controls.Seek Bar Filmstrip",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Seek Bar Filmstrip Description",
+              "icon": ["fas", "film"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Seek Bar and Overlay"
+            },
+            {
+              "id": "displayCenterSkipButtons",
+              "control": "switch",
+              "settingId": "displayCenterSkipButtons",
+              "labelKey": "Settings.Player Settings.Player Controls.Center Skip Buttons",
+              "descriptionKey": "Settings.Player Settings.Player Controls.Center Skip Buttons Description",
+              "icon": ["fas", "backward-step"],
+              "groupTitleKey": "Settings.Player Settings.Player Controls.Seek Bar and Overlay"
+            }
+          ]
+        },
+        {
+          "id": "gestures",
+          "titleKey": "Settings.Player Settings.Sections.Gestures",
+          "icon": ["fas", "grip"],
+          "rows": [
+            {
+              "id": "videoPlaybackRateMouseScroll",
+              "control": "switch",
+              "settingId": "videoPlaybackRateMouseScroll",
+              "labelKey": "Settings.Player Settings.Scroll Playback Rate Over Video Player",
+              "tooltipKey": "Tooltips.Player Settings.Scroll Playback Rate Over Video Player",
+              "icon": ["fas", "gauge"]
+            },
+            {
+              "id": "videoSkipMouseScroll",
+              "control": "switch",
+              "settingId": "videoSkipMouseScroll",
+              "labelKey": "Settings.Player Settings.Skip by Scrolling Over Video Player",
+              "descriptionKey": "Tooltips.Player Settings.Skip by Scrolling Over Video Player",
+              "icon": ["fas", "forward"]
+            },
+            {
+              "id": "navigationKeysFollowFocus",
+              "control": "switch",
+              "settingId": "navigationKeysFollowFocus",
+              "labelKey": "Settings.Player Settings.Navigation Keys Follow Focus",
+              "descriptionKey": "Tooltips.Player Settings.Navigation Keys Follow Focus",
+              "icon": ["fas", "keyboard"],
+              "visibleWhen": "!getters.getTelevision"
+            },
+            {
+              "id": "enableVideoZoom",
+              "control": "switch",
+              "settingId": "enableVideoZoom",
+              "labelKey": "Settings.Player Settings.Enable Video Zoom",
+              "descriptionKey": "Tooltips.Player Settings.Enable Video Zoom",
+              "icon": ["fas", "magnifying-glass"]
+            },
+            {
+              "id": "enableMobileFullscreenSwipe",
+              "control": "switch",
+              "settingId": "enableMobileFullscreenSwipe",
+              "labelKey": "Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen",
+              "icon": ["fas", "fullscreen"]
+            },
+            {
+              "id": "enableMobileFullscreenSeek",
+              "control": "switch",
+              "settingId": "enableMobileFullscreenSeek",
+              "labelKey": "Settings.Player Settings.Swipe Left or Right to Seek in Fullscreen",
+              "icon": ["fas", "right-left"]
+            },
+            {
+              "id": "showMobileSeekPreview",
+              "control": "switch",
+              "settingId": "showMobileSeekPreview",
+              "labelKey": "Settings.Player Settings.Show Swipe to Seek Preview",
+              "icon": ["fas", "images"],
+              "visibleWhen": "getters.getEnableMobileFullscreenSeek"
+            },
+            {
+              "id": "enableDoubleTapSeek",
+              "control": "switch",
+              "settingId": "enableDoubleTapSeek",
+              "labelKey": "Settings.Player Settings.Double-Tap the Sides to Skip",
+              "tooltipKey": "Tooltips.Player Settings.Double-Tap the Sides to Skip",
+              "icon": ["fas", "hand-pointer"]
+            },
+            {
+              "id": "enableMobileChapterTaps",
+              "control": "switch",
+              "settingId": "enableMobileChapterTaps",
+              "labelKey": "Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters",
+              "tooltipKey": "Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters",
+              "icon": ["fas", "forward-step"]
+            },
+            {
+              "id": "mobileFullscreenBrightness",
+              "control": "switch",
+              "settingId": "mobileFullscreenBrightness",
+              "labelKey": "Settings.Player Settings.Swipe Gestures.Fullscreen Brightness",
+              "icon": ["fas", "sun"]
+            },
+            {
+              "id": "mobileLeftSwipeAction",
+              "control": "select",
+              "settingId": "mobileLeftSwipeAction",
+              "labelKey": "Settings.Player Settings.Swipe Gestures.Left",
+              "descriptionKey": "Settings.Player Settings.Swipe Gestures.Hint",
+              "iconFromOption": true,
+              "options": [
+                {
+                  "value": "disabled",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Disabled",
+                  "icon": ["fas", "xmark"]
+                },
+                {
+                  "value": "brightness",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Brightness",
+                  "icon": ["fas", "sun"]
+                },
+                {
+                  "value": "volume",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Volume",
+                  "icon": ["fas", "volume-high"]
+                },
+                {
+                  "value": "speed",
+                  "labelKey": "Settings.Player Settings.Playback Speed",
+                  "icon": ["fas", "gauge-high"]
+                }
+              ]
+            },
+            {
+              "id": "mobileRightSwipeAction",
+              "control": "select",
+              "settingId": "mobileRightSwipeAction",
+              "labelKey": "Settings.Player Settings.Swipe Gestures.Right",
+              "descriptionKey": "Settings.Player Settings.Swipe Gestures.Hint",
+              "iconFromOption": true,
+              "options": [
+                {
+                  "value": "disabled",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Disabled",
+                  "icon": ["fas", "xmark"]
+                },
+                {
+                  "value": "brightness",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Brightness",
+                  "icon": ["fas", "sun"]
+                },
+                {
+                  "value": "volume",
+                  "labelKey": "Settings.Player Settings.Swipe Gestures.Volume",
+                  "icon": ["fas", "volume-high"]
+                },
+                {
+                  "value": "speed",
+                  "labelKey": "Settings.Player Settings.Playback Speed",
+                  "icon": ["fas", "gauge-high"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "viewing",
+      "labelKey": "Settings.Categories.Viewing",
+      "icon": ["fas", "expand"],
+      "sections": [
+        {
+          "id": "viewing-modes",
+          "titleKey": "Settings.Player Settings.Sections.Viewing Modes",
+          "icon": ["fas", "expand"],
+          "rows": [
+            {
+              "id": "defaultViewingMode",
+              "control": "select",
+              "settingId": "defaultViewingMode",
+              "labelKey": "Settings.Player Settings.Default Viewing Mode.Default Viewing Mode",
+              "tooltipKey": "Settings.Player Settings.Default Viewing Mode.Tooltip",
+              "icon": ["fas", "expand"],
+              "options": [
+                {
+                  "value": "default",
+                  "labelKey": "Settings.General Settings.Thumbnail Preference.Default",
+                  "icon": ["fas", "circle-play"]
+                },
+                {
+                  "value": "theatre",
+                  "labelKey": "Settings.Player Settings.Default Viewing Mode.Theater",
+                  "icon": ["fas", "theatre-mode"]
+                },
+                {
+                  "value": "fullscreen",
+                  "labelKey": "Settings.Player Settings.Default Viewing Mode.Full Screen",
+                  "icon": ["fas", "fullscreen"]
+                },
+                {
+                  "value": "fullscreen_always_on",
+                  "labelKey": "Settings.Player Settings.Default Viewing Mode.Full Screen (Always On)",
+                  "icon": ["fas", "fullscreen"]
+                }
+              ]
+            },
+            {
+              "id": "mobileAutoPictureInPicture",
+              "control": "switch",
+              "settingId": "mobileAutoPictureInPicture",
+              "labelKey": "Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture",
+              "icon": ["fas", "picture-in-picture"]
+            },
+            {
+              "id": "pictureInPictureButtons",
+              "control": "select",
+              "settingId": "pictureInPictureButtons",
+              "labelKey": "Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons",
+              "descriptionKey": "Tooltips.Player Settings.Picture in Picture Buttons",
+              "icon": ["fas", "forward-step"],
+              "options": [
+                { "value": "previousNext", "labelKey": "Settings.Player Settings.Picture in Picture Buttons.Previous and Next" },
+                { "value": "seek", "labelKey": "Settings.Player Settings.Picture in Picture Buttons.Rewind and Fast Forward" }
+              ]
+            },
+            {
+              "id": "keepPlayingOnNavigation",
+              "control": "switch",
+              "settingId": "keepPlayingOnNavigation",
+              "labelKey": "Settings.Player Settings.Keep Playing After Leaving Video",
+              "icon": ["fas", "play"]
+            },
+            {
+              "id": "keepPlayerVisibleOnScroll",
+              "control": "switch",
+              "settingId": "keepPlayerVisibleOnScroll",
+              "labelKey": "Settings.Player Settings.Keep Player Visible When Scrolling",
+              "tooltipKey": "Settings.Player Settings.Keep Player Visible When Scrolling Tooltip",
+              "icon": ["fas", "thumbtack"]
+            },
+            {
+              "id": "enterFullscreenOnDisplayRotate",
+              "control": "switch",
+              "settingId": "enterFullscreenOnDisplayRotate",
+              "labelKey": "Settings.Player Settings.Enter Fullscreen on Display Rotate",
+              "icon": ["fas", "smartphone"]
+            },
+            {
+              "id": "fullscreenRotationIgnoresSystemLock",
+              "control": "switch",
+              "settingId": "fullscreenRotationIgnoresSystemLock",
+              "labelKey": "Settings.Player Settings.Ignore System Rotation Lock for Fullscreen",
+              "descriptionKey": "Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getEnterFullscreenOnDisplayRotate"
+            },
+            {
+              "id": "fullscreenLandscapeRotation",
+              "control": "select",
+              "settingId": "fullscreenLandscapeRotation",
+              "labelKey": "Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen",
+              "descriptionKey": "Tooltips.Player Settings.Rotate Wide Videos to Landscape in Fullscreen",
+              "icon": ["fas", "rotate-right"],
+              "options": [
+                { "value": "always", "labelKey": "Settings.Player Settings.Landscape Rotation Modes.Always" },
+                { "value": "button", "labelKey": "Settings.Player Settings.Landscape Rotation Modes.Fullscreen Button" },
+                { "value": "never", "labelKey": "Settings.Player Settings.Landscape Rotation Modes.Never" }
+              ]
+            },
+            {
+              "id": "keepStatusBarHiddenInFullscreen",
+              "control": "switch",
+              "settingId": "keepStatusBarHiddenInFullscreen",
+              "labelKey": "Settings.Player Settings.Keep Status Bar Hidden in Fullscreen",
+              "descriptionKey": "Tooltips.Player Settings.Keep Status Bar Hidden in Fullscreen",
+              "icon": ["fas", "eye-slash"]
+            },
+            {
+              "id": "playingInterfaceHideDelay",
+              "control": "slider",
+              "settingId": "playingInterfaceHideDelay",
+              "labelKey": "Settings.Distraction Free Settings.Playing Interface Hide Delay",
+              "icon": ["fas", "eye-slash"],
+              "min": 0.5,
+              "max": 10,
+              "step": 0.5,
+              "unit": "s"
+            },
+            {
+              "id": "showPlayerControlsWhenPaused",
+              "control": "switch",
+              "settingId": "showPlayerControlsWhenPaused",
+              "labelKey": "Settings.Distraction Free Settings.Show Player Controls",
+              "icon": ["fas", "control-bar"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Visible While Paused"
+            },
+            {
+              "id": "showVideoTitleWhenPaused",
+              "control": "switch",
+              "settingId": "showVideoTitleWhenPaused",
+              "labelKey": "Settings.Distraction Free Settings.Show Video Title",
+              "descriptionKey": "Settings.Turn Off Elsewhere",
+              "icon": ["fas", "font"],
+              "enabledWhen": "!getters.getHideFullscreenVideoTitle",
+              "descriptionWhen": "getters.getHideFullscreenVideoTitle",
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Visible While Paused"
+            },
+            {
+              "id": "showFullscreenActionsWhenPaused",
+              "control": "switch",
+              "settingId": "showFullscreenActionsWhenPaused",
+              "labelKey": "Settings.Distraction Free Settings.Show Bottom Right Actions Dock",
+              "icon": ["fas", "bookmark"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Visible While Paused"
+            },
+            {
+              "id": "pausedInterfaceHideDelay",
+              "control": "slider",
+              "settingId": "pausedInterfaceHideDelay",
+              "labelKey": "Settings.Distraction Free Settings.Paused Interface Hide Delay",
+              "icon": ["fas", "eye-slash"],
+              "visibleWhen": "!(getters.getShowPlayerControlsWhenPaused && (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) && getters.getShowFullscreenActionsWhenPaused)",
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Visible While Paused",
+              "min": 0.5,
+              "max": 10,
+              "step": 0.5,
+              "unit": "s"
+            }
+          ]
+        },
+        {
+          "id": "screenshots",
+          "titleKey": "Settings.Player Settings.Sections.Screenshots",
+          "icon": ["fas", "camera"],
+          "rows": [
+            {
+              "id": "enableScreenshot",
+              "control": "switch",
+              "settingId": "enableScreenshot",
+              "labelKey": "Settings.Player Settings.Screenshot.Enable",
+              "icon": ["fas", "camera"]
+            },
+            {
+              "id": "screenshotMode",
+              "control": "select",
+              "settingId": "screenshotMode",
+              "labelKey": "Settings.Player Settings.Screenshot.Mode",
+              "icon": ["fas", "file-export"],
+              "visibleWhen": "getters.getEnableScreenshot",
+              "options": [
+                {
+                  "value": "prompt_folder",
+                  "labelKey": "Settings.Player Settings.Screenshot.Modes.Ask Path",
+                  "icon": ["fas", "folder-open"]
+                },
+                {
+                  "value": "default_folder",
+                  "labelKey": "Settings.Player Settings.Screenshot.Modes.Save To Folder",
+                  "icon": ["fas", "floppy-disk"]
+                },
+                {
+                  "value": "clipboard",
+                  "labelKey": "Settings.Player Settings.Screenshot.Modes.Clipboard",
+                  "icon": ["fas", "paste"]
+                }
+              ]
+            },
+            {
+              "id": "screenshotFormat",
+              "control": "select",
+              "settingId": "screenshotFormat",
+              "labelKey": "Settings.Player Settings.Screenshot.Format Label",
+              "icon": ["fas", "file-image"],
+              "visibleWhen": "getters.getEnableScreenshot && getters.getScreenshotMode !== 'clipboard'",
+              "options": [
+                { "value": "png", "label": "PNG", "groupLabelKey": "Settings.Player Settings.Screenshot.Legacy Formats" },
+                { "value": "jpeg", "label": "JPEG", "groupLabelKey": "Settings.Player Settings.Screenshot.Legacy Formats" },
+                { "value": "webp", "label": "WebP", "groupLabelKey": "Settings.Player Settings.Screenshot.Modern Formats" },
+                { "value": "jxl", "label": "JPEG XL", "groupLabelKey": "Settings.Player Settings.Screenshot.Modern Formats" }
+              ]
+            },
+            {
+              "id": "screenshotQuality",
+              "control": "slider",
+              "settingId": "screenshotQuality",
+              "labelKey": "Settings.Player Settings.Screenshot.Quality Label",
+              "icon": ["fas", "images"],
+              "visibleWhen": "getters.getEnableScreenshot && getters.getScreenshotMode !== 'clipboard'",
+              "enabledWhen": "getters.getScreenshotFormat !== 'png'",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "id": "screenshotFolderPath",
+              "control": "button",
+              "settingId": "screenshotFolderPath",
+              "unmarked": true,
+              "labelKey": "Settings.Player Settings.Screenshot.Folder Label",
+              "icon": ["fas", "folder-open"],
+              "visibleWhen": "getters.getEnableScreenshot && getters.getScreenshotMode === 'default_folder'",
+              "buttonLabelKey": "Settings.Player Settings.Screenshot.Folder Button"
+            },
+            {
+              "id": "screenshotFilenamePattern",
+              "control": "text",
+              "settingId": "screenshotFilenamePattern",
+              "labelKey": "Settings.Player Settings.Screenshot.File Name Label",
+              "tooltipKey": "Settings.Player Settings.Screenshot.File Name Tooltip",
+              "icon": ["fas", "file-lines"],
+              "visibleWhen": "getters.getEnableScreenshot && getters.getScreenshotMode !== 'clipboard'",
+              "placeholder": "%Y-%M-%D_%H-%N-%S",
+              "details": [
+                {
+                  "id": "screenshotFilenamePattern:text",
+                  "control": "text",
+                  "labelKey": "Form Inputs.Filename Preview",
+                  "icon": ["fas", "file-image"]
+                }
+              ],
+              "placement": "field"
+            }
+          ]
+        },
+        {
+          "id": "timestamp-notes",
+          "titleKey": "Settings.Player Settings.Sections.Timestamp Notes",
+          "icon": ["fas", "note-sticky"],
+          "rows": [
+            {
+              "id": "enableTimestampNotes",
+              "control": "switch",
+              "settingId": "enableTimestampNotes",
+              "labelKey": "Settings.Player Settings.Timestamp Notes.Enable",
+              "tooltipKey": "Tooltips.Player Settings.Enable Timestamp Notes",
+              "icon": ["fas", "note-sticky"],
+              "details": [
+                {
+                  "id": "enableTimestampNotes:link",
+                  "control": "button",
+                  "labelKey": "Settings.Player Settings.Timestamp Notes.Show Notes",
+                  "icon": ["fas", "note-sticky"],
+                  "visibleWhen": "getters.getEnableTimestampNotes"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "captions",
+      "labelKey": "Settings.Player Settings.Caption Appearance.Captions",
+      "icon": ["fas", "closed-captioning"],
+      "sections": [
+        {
+          "id": "captions",
+          "titleKey": "Settings.Player Settings.Caption Appearance.Captions",
+          "icon": ["fas", "closed-captioning"],
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "preferredCaptionLocale",
+              "control": "select",
+              "settingId": "preferredCaptionLocale",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Preferred Language",
+              "icon": ["fas", "language"],
+              "coreOptions": true
+            },
+            {
+              "id": "enableCaptionTranslations",
+              "control": "switch",
+              "settingId": "enableCaptionTranslations",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Auto-select Translated Captions",
+              "tooltipKey": "Tooltips.Player Settings.Auto-select Translated Captions",
+              "icon": ["fas", "language"]
+            },
+            {
+              "id": "defaultCaptionSettings.fontFamily",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "fontFamily",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Font Family.Font Family",
+              "icon": ["fas", "font"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": "DEFAULT", "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": "MONOSPACED_SERIF", "labelKey": "Settings.Player Settings.Caption Appearance.Font Family.Monospaced Serif" },
+                { "value": "PROPORTIONAL_SERIF", "labelKey": "Settings.Player Settings.Caption Appearance.Font Family.Proportional Serif" },
+                { "value": "MONOSPACED_SANS_SERIF", "labelKey": "Settings.Player Settings.Caption Appearance.Font Family.Monospaced Sans-Serif" },
+                { "value": "PROPORTIONAL_SANS_SERIF", "labelKey": "Settings.Player Settings.Caption Appearance.Font Family.Proportional Sans-Serif" }
+              ]
+            },
+            {
+              "id": "defaultCaptionSettings.fontColor",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "fontColor",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Text Color",
+              "icon": ["fas", "text-color"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": "", "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": "#fff", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.White", "swatch": "#fff" },
+                { "value": "#ff0", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Yellow", "swatch": "#ff0" },
+                { "value": "#0f0", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Green", "swatch": "#0f0" },
+                { "value": "#0ff", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Cyan", "swatch": "#0ff" },
+                { "value": "#00f", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Blue", "swatch": "#00f" },
+                { "value": "#f0f", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Magenta", "swatch": "#f0f" },
+                { "value": "#f00", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Red", "swatch": "#f00" },
+                { "value": "#080808", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Black", "swatch": "#080808" }
+              ]
+            },
+            {
+              "id": "defaultCaptionSettings.fontOpacity",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "fontOpacity",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Text Opacity",
+              "icon": ["fas", "opacity"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": null, "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": 0.25, "label": "25%" },
+                { "value": 0.5, "label": "50%" },
+                { "value": 0.75, "label": "75%" },
+                { "value": 1, "label": "100%" }
+              ]
+            },
+            {
+              "id": "defaultCaptionSettings.fontScaleFactor",
+              "control": "slider",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "fontScaleFactor",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Font Size",
+              "icon": ["fas", "expand"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "min": 0.5,
+              "max": 4,
+              "step": 0.05,
+              "unit": "%",
+              "displayFactor": 100
+            },
+            {
+              "id": "defaultCaptionSettings.backgroundColor",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "backgroundColor",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Background Color",
+              "icon": ["fas", "fill-color"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": "", "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": "#fff", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.White", "swatch": "#fff" },
+                { "value": "#ff0", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Yellow", "swatch": "#ff0" },
+                { "value": "#0f0", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Green", "swatch": "#0f0" },
+                { "value": "#0ff", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Cyan", "swatch": "#0ff" },
+                { "value": "#00f", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Blue", "swatch": "#00f" },
+                { "value": "#f0f", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Magenta", "swatch": "#f0f" },
+                { "value": "#f00", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Red", "swatch": "#f00" },
+                { "value": "#080808", "labelKey": "Settings.Player Settings.Caption Appearance.Colors.Black", "swatch": "#080808" }
+              ]
+            },
+            {
+              "id": "defaultCaptionSettings.backgroundOpacity",
+              "control": "slider",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "backgroundOpacity",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Background Opacity",
+              "icon": ["fas", "circle-half-stroke"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "unit": "%",
+              "displayFactor": 100
+            },
+            {
+              "id": "defaultCaptionSettings.characterEdgeStyle",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "characterEdgeStyle",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.Edge Style",
+              "icon": ["fas", "palette"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": "DEFAULT", "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": "NONE", "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.None" },
+                { "value": "DROP_SHADOW", "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.Drop Shadow" },
+                { "value": "RAISED", "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.Raised" },
+                { "value": "DEPRESSED", "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.Depressed" },
+                { "value": "OUTLINE", "labelKey": "Settings.Player Settings.Caption Appearance.Edge Style.Outline" }
+              ]
+            },
+            {
+              "id": "defaultCaptionSettings.positionArea",
+              "control": "select",
+              "settingId": "defaultCaptionSettings",
+              "jsonKey": "positionArea",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Anchor",
+              "icon": ["fas", "border-all"],
+              "groupTitleKey": "Settings.Player Settings.Caption Appearance.Caption Appearance",
+              "options": [
+                { "value": "DEFAULT", "labelKey": "Settings.Player Settings.Caption Appearance.Default" },
+                { "value": "TOP_LEFT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Top Left" },
+                { "value": "TOP_CENTER", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Top Center" },
+                { "value": "TOP_RIGHT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Top Right" },
+                { "value": "CENTER_LEFT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Center Left" },
+                { "value": "CENTER", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Center" },
+                { "value": "CENTER_RIGHT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Center Right" },
+                { "value": "BOTTOM_LEFT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Bottom Left" },
+                { "value": "BOTTOM_CENTER", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Bottom Center" },
+                { "value": "BOTTOM_RIGHT", "labelKey": "Settings.Player Settings.Caption Appearance.Anchor.Bottom Right" }
+              ]
+            },
+            {
+              "id": "resetCaptionSettings",
+              "control": "button",
+              "labelKey": "Settings.Player Settings.Caption Appearance.Reset",
+              "icon": ["fas", "arrow-rotate-left"],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

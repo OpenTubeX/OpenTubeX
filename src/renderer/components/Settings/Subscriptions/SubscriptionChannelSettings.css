@@ -72,15 +72,25 @@
   border-block-start: 1px solid var(--divider-color);
   margin-block-start: 12px;
   padding-block-start: 12px;
+
+  /* Leaves room for the channels below it in small windows. */
+  max-block-size: 40vb;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+
+  /* Reach through the toolbar's padding so the scrollbar sits at its edge. */
+  margin-inline: -12px;
+  padding-inline: 12px;
 }
 
 /* Matches a channel card instead of stretching the limit control across the toolbar. */
-.bulkFeedTypeSettings > .subscriptionPreferences {
+.selectedChannelPreferences {
   max-inline-size: 600px;
   margin-inline: auto;
 }
 
-.bulkFeedTypeSettings :deep(:is(.preferenceLabel, .preferenceChips)) {
+.bulkFeedTypeSettings :deep(:is(.platformHeading, .preferenceLabel, .preferenceChips)) {
   justify-content: center;
 }
 
@@ -113,6 +123,9 @@
   border-radius: var(--shape-corner-large);
   container-type: inline-size;
   display: grid;
+
+  /* Channels on other platforms have fewer settings than the cards beside them. */
+  align-content: start;
   gap: 12px;
   min-inline-size: 0;
   padding: 16px;
@@ -182,6 +195,18 @@
   margin: 0;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+/* Matches the saved channels of Playback per channel */
+.channelPlatform {
+  color: var(--secondary-text-color);
+  display: block;
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.channelPlatformIcon {
+  margin-inline-end: 0.35em;
 }
 
 @container (inline-size <= 560px) {

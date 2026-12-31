@@ -30,7 +30,9 @@
                   inline
                   :tab-loading-indicator="false"
                 />
-                <p>{{ t('Video.Fetching Streams') }}</p>
+                <p v-if="localFileId === null">
+                  {{ t('Video.Fetching Streams') }}
+                </p>
                 <span
                   v-if="hostname"
                   class="externalMediaOrigin"
@@ -47,7 +49,9 @@
                   :icon="['fas', 'circle-exclamation']"
                   class="externalMediaErrorIcon"
                 />
-                <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
+                <h1 dir="auto">
+                  {{ info?.title || hostname || mediaLabel || t('Change Format.Stream Source') }}
+                </h1>
                 <span
                   v-if="info?.title && hostname"
                   class="externalMediaOrigin"
@@ -58,8 +62,23 @@
                 <p v-if="mayBeBlockedProxy(errorMessage, store.getters.getUseProxy)">
                   {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
                 </p>
+                <!-- The access to a file can end, and files can move -->
                 <FtButton
-                  v-if="isYtDlpMediaUrl(mediaUrl)"
+                  v-if="localFileGone"
+                  class="externalMediaRetry"
+                  :label="t('Local Files.Choose File')"
+                  :icon="['fas', 'folder-open']"
+                  @click="chooseLocalFileAgain"
+                />
+                <FtButton
+                  v-else-if="localFileId !== null && toolbarActions.externalPlayer.visible"
+                  class="externalMediaRetry"
+                  :label="toolbarActions.externalPlayer.label"
+                  :icon="toolbarActions.externalPlayer.icon"
+                  @click="openInExternalPlayer"
+                />
+                <FtButton
+                  v-else-if="supportsYtDlp && isYtDlpMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
                   :label="t('User Playlists.SinglePlaylistView.Retry')"
                   :icon="['fas', 'arrows-rotate']"
@@ -218,7 +237,7 @@
                   class="videoTitle"
                   dir="auto"
                 >
-                  {{ info.title || mediaUrl }}
+                  {{ info.title || mediaLabel }}
                 </h1>
                 <div
                   v-if="statusBadges.length"
@@ -540,7 +559,7 @@
             class="watchVideo phoneQueueButton"
             :icon="['fas', 'queue']"
             :label="t('Video.Queue')"
-            :preview="nextInQueue.title"
+            :preview="nextInQueueTitle"
             :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
@@ -789,12 +808,12 @@ import WatchChannelSettingsButton from '../../components/WatchChannelSettingsBut
 import { getTwitchChannelUrl, getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markFeedItemNotificationsRead, markLiveStreamNotificationsRead } from '../../helpers/notificationHistory'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
-import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -805,6 +824,8 @@ import { getWatchPageLayoutAction, useWatchPageLayout } from '../../composables/
 import { vPanelSlots } from '../../directives/vPanelSlots'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
+import { getDeArrowTitle, loadDeArrowDetails, usesDeArrowThumbnails } from '../../helpers/sponsorblock'
+import { createCleanupSignal } from '../../helpers/abortable'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
@@ -820,7 +841,13 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { getLocalFileId, getLocalMediaMimeType } from '../../../localFiles'
+import { isLiteBuild, supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { getLocalFilePosition, getLocalFileTitle, lastOpenedLocalFile, markLocalFilePlayed, openLocalFile, requestLocalFiles, saveLocalFilePosition } from '../../helpers/localFiles'
+import { localFiles } from '../../platform/localFiles'
+import { probeMedia } from '../../helpers/mediaProbe'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
+import { isListedInPlaylist } from '../../helpers/playlistVideos'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
@@ -845,6 +872,7 @@ import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdMedia } from '../../helpers/watchedDownloads'
 import { useSavedTwitchChat } from '../../composables/useSavedTwitchChat'
@@ -932,8 +960,6 @@ let streamedUrl = null
  * @type {(import('../../helpers/watchedDownloads').MediaHold & { historyId: string }) | null}
  */
 let mediaHold = null
-/** How long media waits for the download records before it streams */
-const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -1000,7 +1026,20 @@ let historyPlaybackSeconds = 0
 let historyEngaged = false
 /** @type {Promise<unknown> | null} the watched write of the loaded media */
 let watchedMarkPending = null
+/**
+ * The data scopes whose history this playback marked the media watched in.
+ * Each playback marks it once, so unmarking it stays.
+ * @type {Set<string | null>}
+ */
+const watchedMarkScopes = new Set()
 const historyId = computed(() => getExternalMediaHistoryId(mediaUrl.value))
+/** The file of this device that the page plays, which never joins the history */
+const localFileId = computed(() => getLocalFileId(mediaUrl.value))
+/** What to call media without a title. The address of a local file says nothing. */
+const mediaLabel = computed(() => localFileId.value === null ? mediaUrl.value : t('Downloads.Local File'))
+/** @type {import('../../helpers/localFiles').PlayedLocalFile | null} */
+let localFile = null
+const localFileGone = ref(false)
 const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCacheById[historyId.value] : undefined)
 // Media opened from a user playlist continues with its next entry.
 const mediaPlaylist = useMediaPagePlaylist({
@@ -1127,6 +1166,11 @@ let mediaStarted = false
 const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
+/** The setting stays while no cookies are configured anymore. */
+function usesCookiesForPlayback() {
+  return usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+}
+
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
 const watchTimeTracker = createWatchTimeTracker(
@@ -1217,9 +1261,13 @@ const preferredTranscriptCaptionIndex = computed(() => {
 })
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
 const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
+const nextInQueueTitle = computed(() => getDeArrowTitle(nextInQueue.value?.videoId) ?? nextInQueue.value?.title)
 // Like on the watch page, the queue plays before the rest of the playlist the
 // media is from, or the playlist the queue interrupted.
 const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
+watch([() => nextQueuedItem.value?.videoId, () => store.getters.getUseDeArrowTitles, usesDeArrowThumbnails], ([videoId], _previous, onCleanup) => {
+  loadDeArrowDetails(videoId, createCleanupSignal(onCleanup))
+}, { immediate: true })
 const autoplayInterruption = useAutoplayInterruption()
 // Once the media has loaded, so they don't delay it, the RSS episodes that can play next are preloaded.
 const upcomingRssPreloadUrls = computed(() => loading.value
@@ -1599,7 +1647,7 @@ const creatorLinkAttributes = computed(() => {
   if (creatorFeedLinkAttributes.value) return creatorFeedLinkAttributes.value
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
-const hideSharingActions = computed(() => store.getters.getHideSharingActions)
+const hideSharingActions = computed(() => store.getters.getHideSharingActions || localFileId.value !== null)
 const formattedViewCount = computed(() => {
   const count = info.value?.viewCount
   // yt-dlp counts the viewers of a Twitch stream as its views.
@@ -1845,7 +1893,7 @@ function getStartPosition(duration) {
   if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < end)) return startTimestamp
   if (musicMode.value) return null
   if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
-  const position = historyEntry.value?.watchProgress
+  const position = localFile === null ? historyEntry.value?.watchProgress : getLocalFilePosition(localFile)
   // Like on the watch page, media within two seconds of its end restarts.
   if (!(position > 0) || (Number.isFinite(duration) && position >= duration - 2)) return null
   return position
@@ -1936,9 +1984,9 @@ function compareLiveEntry() {
 
 /**
  * @param {number | (() => number)} watchProgress a function reads it once the entry is read
- * @param {boolean} [isWatched]
+ * @param {boolean} [isWatched] by default what the entry says, or the watched mark still on its way to it
  */
-function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+function writeHistory(watchProgress, isWatched = watchedMarkPending !== null || isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const isLive = source.value.isLive === true
   const startedAt = isLive ? getPlayingStreamStart() : null
@@ -1958,9 +2006,48 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     ...(startedAt !== null ? { published: startedAt } : {}),
     isLive,
     isUpcoming: false,
+    ...(isLive ? {} : lastViewedPlaylistFields()),
   }))
   if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream, timeWatched))
   return write
+}
+
+/**
+ * The playlist that the history remembers, like on the watch page: the one the
+ * media plays in, or else the one it was queued from.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
+ * @returns {{ lastViewedPlaylistId?: string, lastViewedPlaylistType?: string, lastViewedPlaylistItemId?: string }}
+ *   empty to keep the saved one
+ */
+function lastViewedPlaylistFields(query = route.query) {
+  if (!store.getters.getSaveVideoHistoryWithLastViewedPlaylist ||
+    // The last save of media that the page is leaving
+    getExternalMediaHistoryId(query.url) !== historyId.value) return {}
+  const opened = query.playlistType === 'user' && query.playlistId ? query : null
+  const { playlistId, playlistType, playlistItemId } = opened ?? queuedFromPlaylist ?? {}
+  if (!playlistId) return {}
+  if (isListedInPlaylist(playlistId, { videoId: historyId.value, playlistItemId })) {
+    return {
+      lastViewedPlaylistId: playlistId,
+      lastViewedPlaylistType: playlistType,
+      lastViewedPlaylistItemId: playlistItemId,
+    }
+  }
+  // A link to a playlist that no longer has the media clears it
+  return opened ? { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: null } : {}
+}
+
+/**
+ * Media that plays again from another playlist entry or the queue doesn't load
+ * again, so its history entry takes the playlist then.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
+ */
+function saveReplayedPlaylist(query) {
+  if (!historyAdded || !savesHistory.value || !source.value || source.value.isLive) return
+  const playlist = lastViewedPlaylistFields(query)
+  // An empty ID clears the saved one
+  if (playlist.lastViewedPlaylistId === undefined) return
+  trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
 }
 
 function engageHistory() {
@@ -1994,16 +2081,29 @@ function addToHistoryOnce(chosenSeconds) {
   // At a 0% threshold, joining the history already counts as watched, even
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
-    !isHistoryEntryWatched(historyEntry.value)
+    !isHistoryEntryWatched(historyEntry.value) && !watchedMarkScopes.has(getDataScope())
   // The saved progress is read once the entry is, as startup may not have read it yet.
-  const write = addToHistory(() => source.value.isLive
+  const watchProgress = () => source.value.isLive
     ? (savesProgress ? livePosition : null) ?? (compareLiveEntry() === 0 ? historyEntry.value?.watchProgress : null) ?? 0
-    : chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
-  if (marksWatched) {
-    watchedMarkPending = write
-    write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
-  }
+    : chosen ?? historyEntry.value?.watchProgress ?? 0
+  if (marksWatched) saveWatchedMark(watchProgress)
+  else addToHistory(watchProgress)
   return true
+}
+
+/** @param {number | (() => number)} watchProgress see `writeHistory` */
+function saveWatchedMark(watchProgress) {
+  const id = historyId.value
+  const scope = getDataScope()
+  watchedMarkScopes.add(scope)
+  const mark = addToHistory(watchProgress, true)
+  watchedMarkPending = mark
+  mark.then(saved => {
+    // Media loaded since then has its own watched write.
+    if (watchedMarkPending === mark) watchedMarkPending = null
+    // The next time update tries again, also after a reload of the media
+    if (saved === false && historyId.value === id) watchedMarkScopes.delete(scope)
+  })
 }
 
 /**
@@ -2019,18 +2119,18 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   }
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
-  if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
-    isHistoryEntryWatched(historyEntry.value) || watchedMarkPending) return
+  if (!hasBeenPresented || !savesHistory.value || historyId.value === null || source.value?.isLive ||
+    watchedMarkScopes.has(getDataScope()) || watchedMarkPending) return
   if (!historyEngaged) return
   if (!isFinished && player.value?.isPaused()) return
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
   if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
-  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds
-  const mark = addToHistory(watchProgress, true)
-  watchedMarkPending = mark
-  // Media loaded since then has its own watched write.
-  mark.finally(() => { if (watchedMarkPending === mark) watchedMarkPending = null })
+  if (isHistoryEntryWatched(historyEntry.value)) {
+    watchedMarkScopes.add(getDataScope())
+    return
+  }
+  saveWatchedMark(store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds)
 }
 
 /**
@@ -2106,6 +2206,8 @@ function handleCompanionAudioEnded() {
     if (getPositionMedia() !== companionAudio.value) return
     // A longer soundtrack ends the media while the video loops.
     markAsWatchedIfFinished(companionAudio.value.currentTime, true)
+    // Playing it again from here can mark it again
+    watchedMarkScopes.clear()
     savePosition()
     pauseCompanionVideo()
     continueWithQueue()
@@ -2305,6 +2407,10 @@ function getLivePosition() {
 
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
 function savePosition(whilePlaying = false) {
+  if (localFile !== null) {
+    saveLocalPosition(localFile)
+    return
+  }
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
     loading.value || !source.value || !player.value?.hasPlaybackPosition ||
@@ -2330,13 +2436,22 @@ function savePosition(whilePlaying = false) {
       watchProgress: seconds,
     }))
   } else {
-    // A full record from the cache would still say unwatched and undo a
-    // watched mark that is still saving.
-    addToHistory(seconds, watchedMarkPending ? true : undefined)
+    addToHistory(seconds)
   }
   lastSavedPosition = seconds
   lastPositionSave = Date.now()
   lastSaveWhilePlaying = whilePlaying
+}
+
+/** @param {import('../../helpers/localFiles').PlayedLocalFile} file */
+function saveLocalPosition(file) {
+  if (loading.value || !player.value?.hasPlaybackPosition || !hasBeenPresented ||
+    store.getters.getWatchedProgressSavingMode === 'never') return
+  const position = getPlaybackPosition()
+  if (position === undefined || position === lastSavedPosition) return
+  saveLocalFilePosition(file, { position, duration: getMediaDuration() || null }, isIncognitoTab.value)
+  lastSavedPosition = position
+  lastPositionSave = Date.now()
 }
 
 /** @returns {Promise<unknown>} the watch time write, which quitting the Android app waits for */
@@ -2362,6 +2477,8 @@ function handleMediaEnded(sleepTimerEnded = false) {
   // A reached limit let this media finish, not a replay or the next item.
   wellbeingFinishing = false
   markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
+  // Playing it again from here can mark it again
+  watchedMarkScopes.clear()
   handlePlaybackStopped()
   if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
@@ -2477,11 +2594,15 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
+    if (queued) {
+      queuedFromPlaylist = item.fromPlaylist ?? null
+      saveReplayedPlaylist(resolved.query)
+    }
     if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
-    if (queued && fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
+    if (queued) store.commit('setPlayedQueueVideo', item)
     if (plays) requestQueuedPlayback(tabId, fullPath)
     router.push(location)
   }
@@ -2524,6 +2645,11 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
+  if (localFile !== null) {
+    savePosition()
+    failLocalFile(error)
+    return
+  }
   // A download that was moved or deleted meanwhile streams instead
   if (source.value.localFile) {
     console.warn('The downloaded file could not play, streaming it instead', error)
@@ -2629,26 +2755,6 @@ function loadFeedChapters(url, generation) {
 }
 
 /**
- * Resolves once this window has read the download records or failed to, or
- * after a while when reading them takes long, so the media streams instead.
- * @returns {Promise<void>}
- */
-function downloadRecordsLoaded() {
-  const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
-  // Builds without yt-dlp never read any, and iOS plays only the downloads that Downloads opens here
-  if ((process.env.IS_IOS && route.query.downloadId === undefined) || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer)
-      stopWatching()
-      resolve()
-    }
-    const timer = setTimeout(done, DOWNLOAD_RECORDS_WAIT_MS)
-    const stopWatching = store.watch(settled, isSettled => { if (isSettled) done() })
-  })
-}
-
-/**
  * Plays the downloaded file of the media, such as a podcast episode for
  * listening offline, with what its feed, the history and the download know
  * about it.
@@ -2672,7 +2778,6 @@ async function getDownloadedPlayback(url, unavailable = false) {
   const mimeType = downloadedFileMimeType(download, file)
   const duration = Number.isFinite(file.duration) && file.duration > 0 ? file.duration : null
   const audioOnly = download.mode === 'audio' || mimeType.startsWith('audio/')
-  const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
   return {
     downloadId: download.id,
     section: isSectionDownload(download),
@@ -2690,33 +2795,96 @@ async function getDownloadedPlayback(url, unavailable = false) {
       externalMetadata: mapExternalPlaybackMetadata({ duration }),
       downloadTitle: downloadFileTitle(download, file)
     },
-    source: {
-      ...(audioOnly
-        ? { manifestSrc: fileUrl, manifestMimeType: mimeType, legacyFormats: [], audioOnly: true }
-        : {
-            manifestSrc: null,
-            manifestMimeType: mimeType,
-            legacyFormats: [{
-              itag: 0,
-              qualityLabel: hasDimensions ? `${file.width}×${file.height} • ${t('Downloads.Local File')}` : t('Downloads.Local File'),
-              fps: null,
-              bitrate: 0,
-              mimeType,
-              height: file.height ?? 0,
-              width: file.width ?? 0,
-              localFile: true,
-              localFileLabel: t('Downloads.Local File'),
-              url: fileUrl
-            }]
-          }),
-      captions: [],
-      captionTranslations: [],
-      storyboardSrc: null,
-      isLive: false,
-      localFile: true
-    }
+    source: createFileSource(fileUrl, { mimeType, audioOnly, width: file.width, height: file.height })
   }
 }
+
+/**
+ * What the player plays of a file of this device.
+ * @param {string} url
+ * @param {{ mimeType: string, audioOnly: boolean, width?: number, height?: number }} file
+ */
+function createFileSource(url, { mimeType, audioOnly, width, height }) {
+  const hasDimensions = Number.isInteger(width) && Number.isInteger(height)
+  return {
+    ...(audioOnly
+      ? { manifestSrc: url, manifestMimeType: mimeType, legacyFormats: [], audioOnly: true }
+      : {
+          manifestSrc: null,
+          manifestMimeType: mimeType,
+          legacyFormats: [{
+            itag: 0,
+            qualityLabel: hasDimensions ? `${width}×${height} • ${t('Downloads.Local File')}` : t('Downloads.Local File'),
+            fps: null,
+            bitrate: 0,
+            mimeType,
+            height: height ?? 0,
+            width: width ?? 0,
+            localFile: true,
+            localFileLabel: t('Downloads.Local File'),
+            url
+          }]
+        }),
+    captions: [],
+    captionTranslations: [],
+    storyboardSrc: null,
+    isLive: false,
+    localFile: true
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {number} generation
+ */
+async function loadLocalFile(id, generation) {
+  try {
+    const file = await openLocalFile(id)
+    if (generation !== loadGeneration) {
+      file?.release()
+      return
+    }
+    if (file === null) {
+      localFileGone.value = true
+      errorMessage.value = t('Local Files.File Gone')
+      return
+    }
+    openedFiles = file
+    // An error below still names the file
+    info.value = { title: getLocalFileTitle(file.name), webpageUrl: null, liveStatus: 'not_live', externalMetadata: mapExternalPlaybackMetadata({}) }
+    setTabTitle(info.value.title)
+    const { duration, width, height } = await probeMedia(file.url)
+    if (generation !== loadGeneration) return
+    info.value = { ...info.value, duration, externalMetadata: mapExternalPlaybackMetadata({ duration }) }
+    applyChannelPreferences()
+    localFile = file
+    markLocalFilePlayed(file, isIncognitoTab.value)
+    const reloadPosition = getReloadPosition()
+    startTimestamp = reloadPosition ?? getQueryTimestamp()
+    startsAfterReload = reloadPosition !== null
+    startTime.value = getStartPosition(duration)
+    lastSavedPosition = startTime.value ?? 0
+    appliedQueryTimestamp = route.query.timestamp
+    source.value = createFileSource(file.url, { mimeType: getLocalMediaMimeType(file.name), audioOnly: width === 0, width, height })
+  } catch (error) {
+    if (generation === loadGeneration) failLocalFile(error)
+  }
+}
+
+/** @param {{ code?: number, name?: string }} error whose message can name the file, which logs must not */
+function failLocalFile(error) {
+  console.warn('The local file could not play', error?.code ?? error?.name)
+  tabMediaCoordinator.releasePlaybackStart(tabId)
+  errorMessage.value = t('Local Files.Cannot Play')
+}
+
+function chooseLocalFileAgain() {
+  return requestLocalFiles(async () => await localFiles?.choose({ multiple: false }) ?? null, { replacesPage: true })
+}
+
+watch(lastOpenedLocalFile, opened => {
+  if (localFileGone.value && opened.tabId === tabId && opened.address === mediaUrl.value) loadMedia(opened.address)
+})
 
 function releaseDownloadedFiles() {
   closeSavedChat()
@@ -2770,7 +2938,7 @@ function retryMedia(url, useCookies) {
  * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
  * @param {boolean} [refreshCache] runs yt-dlp again instead of reusing its metadata of an earlier load
  */
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
+async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()
@@ -2802,7 +2970,15 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   playerErrorHandler.value = error => {
     if (generation === loadGeneration) handlePlayerError(error)
   }
+  const previousHistoryId = historyId.value
   mediaUrl.value = typeof url === 'string' ? url : ''
+  // Reloads of the media, such as when its stream fails, continue its playback
+  if (historyId.value !== previousHistoryId) {
+    watchedMarkScopes.clear()
+    watchedMarkPending = null
+  }
+  localFile = null
+  localFileGone.value = false
   attemptUsedCookies.value = useCookies
   drmError.value = false
   loading.value = true
@@ -2833,7 +3009,6 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   historyAdded = false
   historyPlaybackSeconds = 0
   historyEngaged = false
-  watchedMarkPending = null
   showChapters.value = false
   showTranscript.value = false
   mobilePanel.value = null
@@ -2851,8 +3026,15 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     mediaHold?.release()
     mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
-  if (!isYtDlpMediaUrl(url)) {
-    errorMessage.value = t('Video.Invalid Media URL')
+  if (localFileId.value !== null) {
+    await loadLocalFile(localFileId.value, generation)
+    if (generation === loadGeneration) finishLoading()
+    return
+  }
+  if (!supportsYtDlp || !isYtDlpMediaUrl(url)) {
+    errorMessage.value = supportsYtDlp
+      ? t('Video.Invalid Media URL')
+      : isLiteBuild ? t('CommandPalette.Unavailable.Build') : t('CommandPalette.Unavailable.Desktop')
     loading.value = false
     tabMediaCoordinator.releasePlaybackStart(tabId)
     return
@@ -2874,7 +3056,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     })
     // A tab restored at startup waits for the downloads, so an episode plays
     // offline from its file instead of failing to stream
-    await downloadRecordsLoaded()
+    if (enableDownloads.value) await downloadRecordsLoaded(store, route, () => generation === loadGeneration)
     if (generation !== loadGeneration) return
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready
@@ -2927,8 +3109,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
         startTimestamp = reloadPosition ?? getQueryTimestamp()
         startsAfterReload = reloadPosition !== null
       }
-      // Separate tracks wait for their metadata before choosing the position.
-      startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
+      // Separate tracks wait for their metadata before choosing the position. A plain
+      // file has no length before it loads, but the history keeps the one it had.
+      startTime.value = getStartPosition(result.source?.separateAudioUrl
+        ? null
+        : result.info.duration ?? (historyEntry.value?.lengthSeconds || null))
       lastSavedPosition = startTime.value ?? 0
     }
     source.value = result.source
@@ -2942,18 +3127,30 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     if (generation !== loadGeneration) return
     errorMessage.value = error.message
   } finally {
-    if (generation === loadGeneration) {
-      loading.value = false
-      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
-      // Like on the watch page, the theatre default only applies to media that
-      // loads with a sidebar until a panel opens.
-      useTheatreMode.value &&= theatreTogglePossible.value
-    }
+    if (generation === loadGeneration) finishLoading()
   }
+}
+
+function finishLoading() {
+  loading.value = false
+  if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
+  // Like on the watch page, the theatre default only applies to media that
+  // loads with a sidebar until a panel opens.
+  useTheatreMode.value &&= theatreTogglePossible.value
 }
 
 // Media that the queue opens starts even where media doesn't start automatically.
 const queuedAutoplay = ref(false)
+/** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the media was queued from */
+let queuedFromPlaylist = null
+/** @returns {boolean} whether the queue played this media */
+function takePlayedQueueItem() {
+  const { playedVideo } = store.state.watchQueue
+  if (playedVideo === null || playedVideo.videoId !== historyId.value) return false
+  queuedFromPlaylist = playedVideo.fromPlaylist ?? null
+  store.commit('setPlayedQueueVideo', null)
+  return true
+}
 // Also the downloaded file, such as when Downloads plays the media that streams here
 watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
@@ -2961,7 +3158,19 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   streamedUrl = null
   leftFullWindow.value = false
   loadMedia(url)
+  // After `loadMedia` saved the position of the previous media
+  queuedFromPlaylist = null
+  takePlayedQueueItem()
 }, { immediate: true })
+// Playing the open media again from the queue or another playlist entry doesn't load it
+watch(() => store.state.watchQueue.playedVideo, () => {
+  if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
+})
+watch([() => route.query.playlistId, () => route.query.playlistItemId], ([playlistId]) => {
+  // Playing on its own afterwards keeps this playlist
+  if (playlistId) queuedFromPlaylist = null
+  saveReplayedPlaylist()
+})
 // Media that parental control kept from loading loads once it allows it
 watch(ageRestricted, (restricted, wasRestricted) => {
   if (wasRestricted && !restricted && !loading.value && source.value === null) loadMedia(route.query.url)

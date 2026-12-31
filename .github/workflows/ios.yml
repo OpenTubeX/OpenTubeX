@@ -71,7 +71,7 @@ jobs:
     # The Tailscale action builds Tailscale from source on macOS, which takes up
     # to 20 minutes on Intel, and caches it for the next playback run. Nothing
     # else in this job uses the cache.
-    timeout-minutes: ${{ inputs.playback && 115 || 75 }}
+    timeout-minutes: ${{ inputs.playback && 120 || 80 }}
     cache-mode: write
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
@@ -101,8 +101,8 @@ jobs:
         GH_TOKEN: ${{ github.token }}
     - name: Boot an installed simulator
       # Intel runners can take minutes to list simulators and migrate data on
-      # the first boot.
-      timeout-minutes: 10
+      # the first boot. Booting alone has taken more than 7 minutes.
+      timeout-minutes: 15
       env:
         DEVICE_FAMILY: ${{ matrix.device }}
       run: |
@@ -115,7 +115,7 @@ jobs:
             raise SystemExit('No matching iOS simulator installed')
         device = devices[-1]
         # bootstatus -b boots if needed and also waits for an ongoing boot.
-        subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=420)
+        subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=720)
         with open(os.environ['GITHUB_ENV'], 'a') as output:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY

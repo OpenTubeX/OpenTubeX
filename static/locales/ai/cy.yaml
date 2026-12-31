@@ -220,6 +220,8 @@ Home Page:
   Section moved: 'Wedi symud {section} i safle {position} o {total}.'
   Nothing here yet: Dim byd yma eto
   Empty description: Bydd fideos rydych chi'n eu dechrau, rhestrau chwarae rydych chi'n eu defnyddio, lawrlwythiadau a nodiadau atgoffa yn ymddangos yma.
+  All sections hidden: Mae pob adran wedi'i chuddio
+  All sections hidden description: Addaswch yr hafan i ddangos adran eto.
   Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
   Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
@@ -428,6 +430,7 @@ User Playlists:
     Create on YouTube: "Creu ar YouTube hefyd"
   YouTube Playlists Only Take YouTube Videos: Dim ond fideos YouTube y mae rhestrau chwarae YouTube yn eu derbyn
   Only YouTube Videos Can Be Saved In {playlistName}: Mae {playlistName} yn rhestr chwarae YouTube, sydd ond yn derbyn fideos YouTube
+  Video Moved: Wedi symud {title} i safle {position} o {total}.
 History:
   Empty Description: "Bydd fideos rydych chi'n eu gwylio'n ymddangos yma."
   History Off: "Mae'r hanes gwylio i ffwrdd"
@@ -566,6 +569,7 @@ Settings:
     Play and Pause: "Chwarae a seibio"
     Video Title: "Teitl y fideo"
     Title and Channel: "Teitl a sianel"
+    Lock Seek Bar: "Cloi'r bar cynnydd"
     Desktop Hint: "Mae’r botymau’n ymddangos yn y drefn hon ar waelod y chwaraewr bach."
     Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
     Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
@@ -638,8 +642,8 @@ Settings:
     Label: Perfformiad
   Indicators: Dangosyddion
   New Settings:
-    Show New Settings: Marcio gosodiadau a ychwanegwyd yn y fersiwn ddiweddaraf
-    Description: Ychwanegwyd yn y fersiwn ddiweddaraf
+    Show New Settings: Marcio gosodiadau newydd â dot nes i chi eu defnyddio
+    Description: Gosodiad newydd
   General Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'
@@ -1181,6 +1185,7 @@ Settings:
       Unavailable: Methu addasu rheolyddion chwarae.
     yt-dlp Streaming: "Ffrydio yt-dlp"
     Continue Playback When Screen Is Locked: 'Parhau i chwarae pan fydd y sgrin wedi’i chloi'
+    Unrestricted Battery Use: "Defnydd batri heb gyfyngiad"
     Switch to Audio in Background: 'Newid i fformatau sain yn y cefndir'
     Ignore Headphone Controls: 'Anwybyddu rheolyddion clustffonau'
     Seek With Headphone Controls: "Weindio’n ôl ac ymlaen â botymau clustffonau"
@@ -1254,6 +1259,8 @@ Settings:
     Use YouTube-style Shorts: Defnyddio Byrion yn arddull YouTube
     Loop Shorts: Ailadrodd Byrion
     Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
+    Remember Playback Speed: "Cofio'r cyflymder chwarae"
+    Remember Playback Speed Description: "Yn dechrau fideos ar y cyflymder a ddewisoch ddiwethaf yn y chwaraewr"
     Remember Volume: Cofio lefel y sain
     Skip Silence: Hepgor distawrwydd
     Enable Skip Silence by Default: Galluogi hepgor distawrwydd yn ddiofyn
@@ -1349,6 +1356,7 @@ Settings:
       Cast To: Castio i
       Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
       Rotate Screen Description: Yn newid sgrin lawn rhwng portread a thirlun, hyd yn oed pan fydd cylchdroi wedi'i gloi
+    Prefer Stable Volume: "Ffafrio Stable Volume"
     Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
     Data Saver:
       Data Saver: "Arbed data"
@@ -1407,6 +1415,8 @@ Settings:
     Update Managed Tools: Diweddaru
     Managed Tools Download Error Template: 'Nid oedd modd lawrlwytho''r offer a reolir: {errors}'
     Download Folder: Ffolder lawrlwytho
+    Download Only on Unmetered Networks: Lawrlwytho ar rwydweithiau heb fesurydd yn unig
+    Download Only on Unmetered Networks Description: Mae lawrlwythiadau'n aros am Wi-Fi neu rwydwaith arall heb fesurydd.
     Global Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol
     Concurrent Downloads: Lawrlwythiadau cydamserol
     Bandwidth Limit: Terfyn lled band (KiB/s)
@@ -1712,6 +1722,7 @@ Settings:
     Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
+    Hide Search Shorts: "Cuddio Byrion mewn canlyniadau chwilio"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
     Blocked Items:
       Blocked Items: Eitemau wedi'u blocio
@@ -1800,6 +1811,7 @@ Settings:
       Sharing Actions: Gweithredoedd rhannu
       Watched in Subscriptions: Fideos a wyliwyd mewn tanysgrifiadau
       Watched in Search and Recommendations: Fideos a wyliwyd mewn chwiliadau ac argymhellion
+      Search Shorts: "Byrion mewn canlyniadau chwilio"
       Startup Splash: Sgrin gychwyn
       Header Sync Indicator: "Statws cysoni"
       Featured Channels: Sianeli nodwedd
@@ -1869,6 +1881,7 @@ Settings:
     Profiles and subscriptions: "Proffiliau a thanysgrifiadau"
     Backup exported: "Mae'r copi wrth gefn wedi'i allforio'n llwyddiannus"
     Backup imported: "Mae'r copi wrth gefn wedi'i fewnforio'n llwyddiannus"
+    Backup import incomplete: "Ni chafodd y copi wrth gefn ei fewnforio'n llawn. Mewnforiwch ef eto."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Mewnforio ZIP YouTube Takeout"
     Select Takeout data: "Dewiswch y data i’w mewnforio"
@@ -2181,6 +2194,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Cuddio sianeli sy’n postio fideos AI di-ymdrech"
     Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd.
+    Label AI Slop Channels: "Labelu sianeli fideos AI di-ymdrech yn lle eu cuddio"
     Downloading: Yn llwytho'r rhestrau i lawr…
     Failed to Download: Methu llwytho'r rhestrau i lawr
     Loaded Status: "Sianeli wedi'u rhwystro: {blocked} · Sianeli wedi'u nodi: {warned} · Diweddarwyd: {date}"
@@ -2283,6 +2297,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, dirprwy, proxy, sensoriaeth"
     Download Settings:
       Enable Downloads: "all-lein, llwytho i lawr, cadw fideos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data symudol
     Password Settings:
       Set Password: "cloi, PIN, cyfrinair, diogelu gosodiadau"
     Distraction Free Settings:
@@ -2347,7 +2362,6 @@ About:
   Documentation: Dogfennaeth
   Downloads: Llwytho i lawr
   Changelog: Cofnod newid
-  Commit: Cyflwyniad
   Matrix: Matrix
   Show tutorial: Dangos y tiwtorial
 Profile:
@@ -2580,6 +2594,15 @@ Video:
     music offtopic: Heb fod yn gerddoriaeth
     filler: Gwyriadau
   Player:
+    Controls:
+      Play: "Chwarae"
+      Pause: "Oedi"
+      Replay: "Ailchwarae"
+      Mute: "Tewi"
+      Unmute: "Dad-dewi"
+      Auto: "Awto"
+      Recenter: "Ailganoli"
+      Toggle stereoscopic: "Toglo stereosgopig"
     Playing in Picture-in-Picture: Yn chwarae mewn llun-mewn-llun
     Stream Recovery:
       DASH Fallback: "Methodd y ffrwd sain, yn newid i fformatau DASH: {error}"
@@ -3192,7 +3215,7 @@ Tooltips:
     Remember Tab Navigation History: Caiff hanes llywio yn ôl ac ymlaen pob tab ei gadw a'i adfer pan fydd OpenTubeX yn ailgychwyn.
     Yattee Server: Yr enghraifft yattee-server y mae OpenTubeX yn llwytho fideos, sianeli, rhestrau chwarae a chanlyniadau chwilio ohoni. Dim ond ar y ddyfais hon y caiff yr enw defnyddiwr a'r cyfrinair eu storio.
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
-    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Gyda Yn yr ap yn unig, mae hysbysiadau’n ymddangos yn OpenTubeX yn unig, ac mae’r gloch yn cadw’r rhai a golloch. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
+    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Gyda Yn yr ap yn unig, mae hysbysiadau’n ymddangos yn OpenTubeX yn unig, ac mae’r gloch yn cadw’r rhai a golloch. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
     Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
     Content Language: "Yr iaith y mae YouTube yn ei defnyddio ar gyfer teitlau a disgrifiadau wedi'u cyfieithu, dyddiadau a rhifau. API lleol yn unig."
@@ -3204,6 +3227,8 @@ Tooltips:
     Expanded Ambient Mode: "Mae'n lledaenu'r llewyrch ar draws y ffenestr gyfan ac yn gadael iddo ddangos drwy'r llywio a'r cardiau o amgylch y chwaraewr."
     Navigation Keys Follow Focus: Mae'r saethau a bysellau llywio eraill yn rheoli'r chwaraewr, neu'n sgrolio'r dudalen ar ôl i chi glicio y tu allan iddo.
     Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
+    Remember Playback Speed: "Mae dewis cyflymder hefyd yn newid y cyflymder chwarae rhagosodedig. Mae sianeli â chyflymder wedi'i gadw yn cadw eu rhai nhw, ac nid yw cyflymderau a ddewisir ar gyfer cerddoriaeth neu ffrydiau byw yn cael eu cofio."
+    Scroll Playback Rate While Remembering Speed: "Tra bo “{setting}” ymlaen, mae'r clic yn dychwelyd i 1x yn lle hynny."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
     Normalize Loudness: 'Yn troi i lawr fideos sy''n uwch na''r rhan fwyaf, fel nad yw''r sain yn neidio rhwng fideos. Mae fideos tawel yn cadw eu sain. Yn gweithio dim ond ar gyfer fideos a lwythwyd gyda''r API Lleol.'
@@ -3211,6 +3236,7 @@ Tooltips:
     Pause When Muted: "Yn seibio'r fideo pan fyddwch yn ei dawelu neu'n troi'r sain i lawr i 0, ac yn ailddechrau pan fyddwch yn troi'r sain yn ôl i fyny. Ar Android ac iOS, mae hyn hefyd yn berthnasol i sain cyfryngau'r ddyfais."
     Continue Playback When Screen Is Locked: 'Yn cadw sain yn chwarae yn y cefndir ac yn darparu rheolyddion cyfryngau Android. Diffoddwch hyn i oedi pan nad yw’r ap yn weladwy mwyach.'
     Picture in Picture Buttons: "Y botymau wrth ymyl Chwarae a Seibio. Os nad ydyn nhw ar gael ar gyfer fideo, bydd y lleill yn ymddangos yn eu lle."
+    Unrestricted Battery Use: "Gall helpu os yw’ch ffôn yn stopio’r chwarae yn y cefndir."
     Switch to Audio in Background: 'Yn chwarae fformatau sain tra bo’r ap yn y cefndir neu’r sgrin i ffwrdd, sy’n arbed data a batri. Mae Llun-mewn-Llun yn cadw’r fideo. Mae’r fideo’n dychwelyd pan fyddwch yn agor yr ap eto. Mae angen parhau i chwarae pan fydd y sgrin wedi’i chloi.'
     Ignore Headphone Controls: 'Yn anwybyddu gorchmynion chwarae, oedi a hepgor o ddyfeisiau Bluetooth, clustffonau â gwifren ac allweddi cyfryngau ar fysellfyrddau, fel nad yw tapiau damweiniol ar glustffonau yn torri ar draws y chwarae. Mae''r rheolyddion yn yr ap ac yn yr hysbysiad cyfryngau yn dal i weithio.'
     Seek With Headphone Controls: "Mae’r botymau nesaf a blaenorol ar ddyfeisiau Bluetooth, clustffonau â gwifren a bysellfyrddau yn neidio ymlaen ac yn ôl yn y fideo yn lle newid fideo. Os na ellir neidio mewn fideo, fel rhai ffrydiau byw, maen nhw’n dal i newid fideo. Mae’r rheolyddion yn yr hysbysiad cyfryngau yn aros yr un fath."
@@ -3242,11 +3268,13 @@ Tooltips:
     Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae gan y ddau lwybrau byr bysellfwrdd hefyd. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
+    Prefer Stable Volume: "Yn chwarae trac sain Stable Volume YouTube, sy'n cydbwyso rhannau uchel a thawel, pan fydd gan fideo un. Mae fideos wedi'u trosleisio yn newid iddo yn fuan ar ôl dechrau, ac yna mae ansawdd awtomatig yn troi'n ansawdd sefydlog o 1080p ar y mwyaf. Gallwch ddewis trac sain arall yn y chwaraewr o hyd."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
     Rotate Wide Videos to Landscape in Fullscreen: 'Gyda "Dim ond gyda’r botwm sgrin lawn", mae llithro i fyny yn agor sgrin lawn mewn portread. Tapiwch y botwm sgrin lawn yno i gylchdroi i dirwedd.'
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Download Folder iOS: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder yr ap yn Files, sy’n cael ei dileu ynghyd â’r ap.
+    Download Only on Unmetered Networks: Pan ddaw'r rhwydwaith yn un â mesurydd, fel data symudol, mae'r lawrlwythiadau sy'n rhedeg yn stopio ac yn parhau'n nes ymlaen. Ar Android, mae recordiadau byw yn dod i ben ac yn cael eu cadw.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
@@ -3266,6 +3294,7 @@ Tooltips:
     FFmpeg Executable Path: Mae angen FFmpeg i uno ffrydiau fideo a sain ar wahân ac i drosi sain. Yn ddiofyn, bydd OpenTubeX yn tybio bod modd canfod FFmpeg drwy'r newidyn amgylchedd PATH. Os oes angen, gallwch osod llwybr personol yma.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Yn cuddio fideos rydych wedi’u gwylio o ganlyniadau chwilio, Nesaf ar y dudalen wylio, ac argymhellion YouTube ar y Cartref. Mae chwarae awtomatig yn eu hepgor hefyd."
+    Hide Search Shorts: "Mae chwiliadau sydd wedi'u hidlo i Byrion yn dal i'w dangos. Nid yw gweinyddion Invidious a Yattee yn marcio Byrion, felly mae eu rhai nhw yn aros yn weladwy."
     Hide Playlist Stats: Yn cuddio nifer y fideos, nifer y gwyliadau, dyddiad y diweddariad diwethaf a’r hyd cyfan ar dudalennau rhestrau chwarae.
     Count Watch Time From: "Mae \"Pob dyfais\" yn cyfrif pob dyfais sy'n cysoni ystadegau gwylio. Mae \"Y ddyfais hon\" yn cyfrif dim ond yr hyn rydych yn ei wylio yma."
     When a Limit Is Reached: "Mae \"Seibio Chwarae\" yn gadael i chi ychwanegu 15 munud neu anwybyddu'r terfyn am heddiw. Dydy \"Chwarae Fideos Sy'n Ffitio'n Unig\" ddim yn dechrau fideos a fyddai'n mynd dros y terfyn ac mae'n gadael i fideo sy'n chwarae ddod i ben, ond mae ffrydiau byw a fideos ar ddolen yn dal i seibio. Gyda chyfrinair gosodiadau, dim ond yn y Gosodiadau y gallwch godi terfyn."
@@ -3432,6 +3461,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Cadw ailchwarae sgwrs VODs Twitch'
   Chat Not Saved: 'Ni chadwyd ailchwarae''r sgwrs.'
+  Import From App:
+    Title: 'Mewnforio o Seal neu YTDLnis'
+    Description: 'Dewiswch y copi wrth gefn a allforiwyd gennych o’r ap arall. I chwarae ei lawrlwythiadau yma, dewiswch hefyd y ffolder lle maen nhw. Mae’r ffeiliau’n aros lle maen nhw.'
+    Backup File: 'Ffeil copi wrth gefn'
+    Downloads Folder: 'Ffolder lawrlwythiadau'
+    Saved In: 'Cadwyd yn: {folder}'
+    Invalid Backup: 'Ni chafwyd hyd i lawrlwythiadau o Seal neu YTDLnis yn y ffeil hon.'
+    Files Found: 'Ffeiliau a ganfuwyd: {count}'
+    Files Not Found: 'Heb ffeil, wedi’u rhestru o dan “Wedi''i ganslo” i’w lawrlwytho eto: {count}'
+    Already Listed: 'Eisoes yn y rhestr: {count}'
+    Unsupported: 'Heb eu cefnogi: {count}'
+    Imported: 'Lawrlwythiadau a fewnforiwyd: {count}'
   Saved Twitch VOD:
     Add: 'Ychwanegu VOD Twitch a gadwyd'
     Description: 'Dewiswch VOD Twitch ar y ddyfais hon a''i sgwrs, wedi''i chadw fel JSON gyda TwitchDownloader, i''w chwarae gyda''i gilydd. Mae''r ffeiliau''n aros lle maen nhw.'
@@ -3443,6 +3484,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Nid yw''r opsiwn yt-dlp hwn yn cael ei ganiatáu: {option}'
   Customize Download: 'Addasu…'
   Download Started: 'Wedi dechrau llwytho "{title}" i lawr'
+  Download Waiting for Unmetered Network: 'Bydd "{title}" yn llwytho i lawr ar rwydwaith heb fesurydd'
   Already Downloading: 'Mae "{title}" eisoes yn llwytho i lawr'
   Stop Recording: "Stopio recordio"
   Recording: "Yn recordio"
@@ -3683,7 +3725,7 @@ App Icon:
 App Lock:
   Title: "Clo ap"
   Enable: "Gofyn am glo sgrin"
-  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Ar Android 13 a hwyrach, mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
+  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
   Lock After: "Cloi ar ôl"
   Immediately: "Ar unwaith"
   1 Minute: "1 munud"
@@ -3883,6 +3925,8 @@ Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Update WebView: Diweddaru
 Donation Notice: 'Mwynhau OpenTubeX? Mae am ddim a heb hysbysebion. Mae cyfraniad yn helpu i ariannu ei ddatblygiad. Neges untro yw hon ac ni fydd yn dod yn ôl ar ôl i chi ei chau.'
+Native Alpha Notice: 'Rhowch gynnig ar OpenTubeX Alpha, yr ap Android brodorol newydd. Mae''n cael ei osod ar wahân, felly gallwch gadw''r ap hwn. Mae eich adborth yn helpu i''w orffen.'
+Try Native Alpha: 'Rhoi cynnig ar yr alffa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} ar ôl tan eich terfyn amser gwylio dyddiol"
   Shorts limit almost reached: "{duration} ar ôl tan eich terfyn Byrion dyddiol"
@@ -4231,3 +4275,17 @@ Restart Confirmation:
   Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
 Video Hidden From Lists: Fideo wedi’i guddio o chwiliadau, argymhellion a thanysgrifiadau
 Video Shown In Lists Again: Fideo i’w weld eto mewn chwiliadau, argymhellion a thanysgrifiadau
+Local Files:
+  Open File: 'Agor ffeil'
+  Description: 'Mae ffeiliau’n aros ar y ddyfais hon ac nid ydynt byth yn ymddangos yn eich hanes.'
+  Choose Files: 'Dewis ffeiliau'
+  Choose File: 'Dewis ffeil'
+  Open Folder: 'Agor ffolder'
+  Recent Files: 'Ffeiliau diweddar'
+  Clear Recent Files: 'Clirio ffeiliau diweddar'
+  No Media Files: 'Ni chanfuwyd ffeiliau fideo na sain'
+  File Gone: 'Nid yw’r ffeil hon ar gael mwyach. Dewiswch hi eto i barhau i chwarae.'
+  Cannot Play: 'Nid oes modd chwarae’r ffeil hon. Efallai nad yw ei fformat yn cael ei gefnogi.'
+  Media Files: 'Ffeiliau fideo a sain'
+  All Files: 'Pob ffeil'
+  Drop Files: 'Gollyngwch ffeiliau i’w chwarae'

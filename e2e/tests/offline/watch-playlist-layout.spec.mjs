@@ -503,6 +503,24 @@ test('scrolls the watch playlist while a dragged video nears its edge', { tag: '
   const storedIndex = () => page.evaluate(() => window.$store.getters.getPlaylist('layout-playlist').videos.findIndex(video => video.title === 'Playlist video 2'))
   await expect.poll(storedIndex).toBeGreaterThan(3)
   await expect(rows.nth(await storedIndex()).locator('.h3Title')).toHaveText('Playlist video 2')
+
+  // Hidden under the page's header, the list's top edge scrolls from below the header.
+  const headerBottom = await page.locator('.topNav').evaluate(element => element.getBoundingClientRect().bottom)
+  await panel.evaluate((element, top) => {
+    element.scrollTop = element.scrollHeight
+    window.scrollBy({ top: element.getBoundingClientRect().top - top, behavior: 'instant' })
+  }, headerBottom - 100)
+  await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(headerBottom - 90)
+  const lastHandle = await rows.last().locator('.videoIndexArea').boundingBox()
+  const lastTitle = await rows.last().locator('.h3Title').textContent()
+  await page.mouse.move(start.x, lastHandle.y + lastHandle.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(start.x, headerBottom + 10, { steps: 8 })
+  await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBe(0)
+  // The page then reveals the start of the list.
+  await expect.poll(() => panel.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom - 1)
+  await page.mouse.up()
+  await expect(rows.first().locator('.h3Title')).toHaveText(lastTitle)
   await watch.dispose()
 })
 
@@ -664,10 +682,20 @@ test.describe('long watch playlist', () => {
     // Over the scrollbar track, where no thumbnail starts its hover preview.
     const box = await list.boundingBox()
     await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2)
+    // Rows grow when they mount, which moves the end further away, so scroll
+    // until the end holds with every row in view mounted.
     await expect.poll(async () => {
       await page.mouse.wheel(0, 5000)
-      return list.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)
-    }).toBeLessThan(2)
+      return list.evaluate(element => {
+        const { top, bottom } = element.getBoundingClientRect()
+        const unmountedInView = [...element.querySelectorAll(':scope > .playlistItem.placeholder')].filter(row => {
+          const rect = row.getBoundingClientRect()
+          return rect.bottom > top && rect.top < bottom
+        })
+        const remaining = element.scrollHeight - element.clientHeight - element.scrollTop
+        return { atEnd: remaining < 2, unmountedInView: unmountedInView.length }
+      })
+    }).toEqual({ atEnd: true, unmountedInView: 0 })
     await expect(jump).toBeVisible()
     // The room for the button stays inside the list instead of growing the panel.
     expect((await list.boundingBox()).height).toBeCloseTo(box.height, 0)

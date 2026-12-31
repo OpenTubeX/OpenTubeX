@@ -183,7 +183,7 @@
   border-radius: inherit;
   pointer-events: none;
   z-index: -1;
-  background: color-mix(in srgb, var(--material-tab-tint-color) 20%, transparent);
+  background: var(--material-tonal-color, color-mix(in srgb, var(--material-tab-tint-color) 20%, transparent));
   opacity: 0;
   scale: 0.6 1;
   transition: var(--material-tab-highlight-transition, opacity var(--motion-default-effects), scale var(--motion-default-spatial));

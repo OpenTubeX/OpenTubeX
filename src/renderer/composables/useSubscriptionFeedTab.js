@@ -65,6 +65,8 @@ export function useSubscriptionFeedTab({ feed, refreshTitle, buildList, isLargeF
   // and firing on channel name/thumbnail updates
   watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','), () => {
     lastRemoteRefreshSuccessTimestamp.value = null
+    // Without a cache, the previous channels' items would stay until the refresh publishes
+    items.value = []
     isLoading.value = true
     loadFromCacheSometimes()
   })

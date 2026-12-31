@@ -1,9 +1,8 @@
 /* Touch can leave :hover on the last control tapped after the UI disappears. */
-@media (hover: none) {
-  :deep(.shaka-tooltips-on > :is(.shaka-tooltip, .shaka-tooltip-status):not(:focus-visible)::after),
-  :deep(.shaka-tooltips-on > .ft-volume-control-group > .shaka-mute-button:not(:focus-visible)::after) {
-    content: none;
-  }
+:deep(.shaka-tooltips-on > :is(.shaka-tooltip, .shaka-tooltip-status):not(:focus-visible):where(.touchInput *)::after),
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-tooltips-on > .ft-volume-control-group > .shaka-mute-button:not(:focus-visible):where(.touchInput *)::after) {
+  content: none;
 }
 
 :deep(.phonePlayerOptions:not([open])) {
@@ -273,5 +272,4 @@
 :global(.appMobilePlayer :is(.shaka-controls-button-panel, .shaka-controls-top-button-panel) > button:not(:disabled)) {
   min-inline-size: 56px;
   min-block-size: 56px;
-  flex-shrink: 0;
 }

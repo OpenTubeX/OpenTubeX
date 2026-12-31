@@ -220,6 +220,8 @@ Home Page:
   Section moved: 'Sekce {section} přesunuta na pozici {position} z {total}.'
   Nothing here yet: Zatím tu nic není
   Empty description: Zde se zobrazí videa, která začnete sledovat, používané playlisty, stažené soubory a připomenutí.
+  All sections hidden: Všechny sekce jsou skryté
+  All sections hidden description: Přizpůsobte domovskou stránku a některou sekci znovu zobrazte.
   Hide subscribed channels: Skrýt odebírané kanály
   Hide subscribed channels description: Skryje videa z kanálů, které odebíráte, aby nové kanály dostaly více prostoru.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Vytvořit také na YouTube"
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube přijímají jen videa z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, který přijímá jen videa z YouTube"
+  Video Moved: Video {title} bylo přesunuto na pozici {position} z {total}.
 History:
   Empty Description: "Zde se zobrazí videa, která sledujete."
   History Off: "Historie sledování je vypnutá"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Přehrát a pozastavit"
     Video Title: "Název videa"
     Title and Channel: "Název a kanál"
+    Lock Seek Bar: "Zamknout posuvník"
     Desktop Hint: "Tlačítka se zobrazují v tomto pořadí ve spodní části minipřehrávače."
     Mobile Hint: "Potažením minipřehrávače nahoru se vrátíte k videu, potažením do strany přehrajete další nebo předchozí video."
     Desktop Mini Player: "Minipřehrávač na počítači"
@@ -637,8 +641,8 @@ Settings:
     Label: Výkon
   Indicators: Indikátory
   New Settings:
-    Show New Settings: Označit nastavení přidaná v nejnovější verzi
-    Description: Přidáno v nejnovější verzi
+    Show New Settings: Označit nová nastavení tečkou, dokud je nepoužijete
+    Description: Nové nastavení
   General Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'
@@ -1177,6 +1181,7 @@ Settings:
       Unavailable: Nepodařilo se upravit ovládání přehrávání.
     yt-dlp Streaming: "Streamování přes yt-dlp"
     Continue Playback When Screen Is Locked: 'Pokračovat v přehrávání při zamčené obrazovce'
+    Unrestricted Battery Use: "Neomezené využití baterie"
     Switch to Audio in Background: 'Na pozadí přepnout na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovat ovládání ze sluchátek'
     Seek With Headphone Controls: "Přetáčet tlačítky na sluchátkách"
@@ -1250,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: Používat krátká videa ve stylu YouTube
     Loop Shorts: Opakovat krátká videa
     Autoplay Next Short: Automaticky přehrát další krátké video
+    Remember Playback Speed: "Pamatovat si rychlost přehrávání"
+    Remember Playback Speed Description: "Spouští videa rychlostí, kterou jste v přehrávači zvolili naposledy"
     Remember Volume: Pamatovat si hlasitost
     Skip Silence: Přeskakovat ticho
     Enable Skip Silence by Default: Ve výchozím nastavení přeskakovat ticho
@@ -1345,6 +1352,7 @@ Settings:
       Cast To: Vysílat do
       Hide Video Description: Začerní video, zatímco se dál přehrává
       Rotate Screen Description: Přepíná celou obrazovku mezi orientací na výšku a na šířku, i když je otáčení uzamčeno
+    Prefer Stable Volume: "Upřednostňovat Stable Volume"
     Auto Select Dubs: Přehrávat dabing u videí v jazycích, které nečtete
     Data Saver:
       Data Saver: "Úspora dat"
@@ -1403,6 +1411,8 @@ Settings:
     Update Managed Tools: Aktualizovat
     Managed Tools Download Error Template: 'Spravované nástroje se nepodařilo stáhnout: {errors}'
     Download Folder: Složka pro stahování
+    Download Only on Unmetered Networks: Stahovat jen v neměřených sítích
+    Download Only on Unmetered Networks Description: Stahování čeká na Wi-Fi nebo jinou neměřenou síť.
     Global Additional yt-dlp Arguments: Další argumenty yt-dlp
     Concurrent Downloads: Souběžná stahování
     Bandwidth Limit: Omezení přenosové rychlosti (KiB/s)
@@ -1708,6 +1718,7 @@ Settings:
     Notify About Inactive Channels: Upozorňovat na kanály bez nahrávání
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrýt zhlédnutá videa ve vyhledávání a doporučeních"
+    Hide Search Shorts: "Skrýt Shorts ve výsledcích hledání"
     Hide Full Screen Video Title: Skrýt název videa v režimu celého okna nebo celé obrazovky
     Blocked Items:
       Blocked Items: Blokované položky
@@ -1795,6 +1806,7 @@ Settings:
       Sharing Actions: Akce sdílení
       Watched in Subscriptions: Zhlédnutá videa v odběrech
       Watched in Search and Recommendations: Zhlédnutá videa ve vyhledávání a doporučeních
+      Search Shorts: "Shorts ve výsledcích hledání"
       Startup Splash: Úvodní obrazovka
       Header Sync Indicator: "Stav synchronizace"
       Featured Channels: Doporučené kanály
@@ -1864,6 +1876,7 @@ Settings:
     Profiles and subscriptions: "Profily a odběry"
     Backup exported: "Zálohování úspěšně exportováno"
     Backup imported: "Záloha úspěšně importována"
+    Backup import incomplete: "Záloha nebyla importována celá. Importujte ji znovu."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importovat ZIP z YouTube Takeout"
     Select Takeout data: "Vyberte data k importu"
@@ -2170,6 +2183,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skrýt kanály, které zveřejňují nekvalitní AI videa"
     Hide AI Slop Channels Tooltip: Skryje kanály z komunitně spravovaného blokovacího seznamu AiSList (aisloplist.com) ve výsledcích hledání, trendech a doporučeních a označí videa z kanálů na jeho seznamu varování. Odběry nejsou ovlivněny. Seznamy se stahují z GitHubu jednou denně.
+    Label AI Slop Channels: "Označit kanály s nekvalitními AI videi místo jejich skrytí"
     Downloading: Stahování seznamů…
     Failed to Download: Seznamy se nepodařilo stáhnout
     Loaded Status: "Blokované kanály: {blocked} · Označené kanály: {warned} · Aktualizováno: {date}"
@@ -2272,6 +2286,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proxy, cenzura"
     Download Settings:
       Enable Downloads: "offline, stáhnout, uložit videa"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilní data
     Password Settings:
       Set Password: "zámek, PIN, heslo, ochrana nastavení"
     Distraction Free Settings:
@@ -2336,7 +2351,6 @@ About:
   Documentation: Dokumentace
   Downloads: Ke stažení
   Changelog: Seznam změn
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Zobrazit průvodce
 Profile:
@@ -2548,6 +2562,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Záznam živého chatu je zapnutý. Zprávy se zde budou zobrazovat během přehrávání videa.
   Premiere started: Probíhá premiéra. Začala {timeAgo}
   Player:
+    Controls:
+      Play: "Přehrát"
+      Pause: "Pozastavit"
+      Replay: "Přehrát znovu"
+      Mute: "Ztlumit"
+      Unmute: "Zapnout zvuk"
+      Auto: "Automaticky"
+      Recenter: "Znovu vycentrovat"
+      Toggle stereoscopic: "Přepnout stereoskopické zobrazení"
     Playing in Picture-in-Picture: Přehrává se v režimu obraz v obraze
     Stream Recovery:
       DASH Fallback: "Zvukový stream selhal, přepínám na formáty DASH: {error}"
@@ -3154,7 +3177,7 @@ Tooltips:
     Remember Tab Navigation History: Historie procházení zpět a vpřed se pro každou kartu uloží a obnoví při příštím spuštění aplikace OpenTubeX.
     Yattee Server: Instance yattee-server, ze které OpenTubeX načítá videa, kanály, playlisty a výsledky vyhledávání. Uživatelské jméno a heslo se ukládají pouze v tomto zařízení.
     Proxy Videos Through Yattee Server: Přenáší video a zvukové streamy přes server. Nechte tuto možnost zapnutou, pokud server nesdílí vaše internetové připojení, protože YouTube poskytuje streamy jen na adresu, která si je vyžádala. Náhledy se vždy načítají přímo z YouTube.
-    Notifications: Vyberte, jak vás OpenTubeX upozorňuje na živé přenosy, nová videa a automatická stahování. S volbou Systém a v aplikaci se oznámení zobrazují v OpenTubeX, když ho používáte, jinak jako systémová oznámení, a zvonek je uchovává. S volbou Pouze v aplikaci se oznámení zobrazují jen v OpenTubeX a zvonek uchovává ta, která jste zmeškali. Vypnuto skryje i možnosti oznámení.
+    Notifications: Vyberte, jak vás OpenTubeX upozorňuje na živé přenosy, nová videa a stahování. S volbou Systém a v aplikaci se oznámení zobrazují v OpenTubeX, když ho používáte, jinak jako systémová oznámení, a zvonek je uchovává. S volbou Pouze v aplikaci se oznámení zobrazují jen v OpenTubeX a zvonek uchovává ta, která jste zmeškali. Vypnuto skryje i možnosti oznámení.
     Ignore System Haptics Setting: Vibrovat při dlouhém stisknutí a gestech, i když je v nastavení Androidu vypnutá odezva při dotyku.
     Share Menu Playlist: Položka playlistu v systémové nabídce sdílení ukládá videa do tohoto playlistu.
     Content Language: "Jazyk, který YouTube používá pro přeložené názvy a popisy, data a počty. Jen místní API."
@@ -3166,6 +3189,8 @@ Tooltips:
     Expanded Ambient Mode: "Rozprostře záři po celém okně a nechá ji prosvítat navigací a kartami kolem přehrávače."
     Navigation Keys Follow Focus: Šipky a další navigační klávesy ovládají přehrávač, nebo posouvají stránku poté, co kliknete mimo něj.
     Video Volume Interval: "O kolik se hlasitost zvýší nebo sníží při každém stisknutí šipky nahoru nebo dolů nebo při posouvání pro její změnu."
+    Remember Playback Speed: "Volba rychlosti změní i výchozí rychlost přehrávání. Kanály s uloženou rychlostí si ponechají svou a rychlosti zvolené pro hudbu nebo živé přenosy se nepamatují."
+    Scroll Playback Rate While Remembering Speed: "Když je zapnuto „{setting}“, kliknutí místo toho vrátí rychlost na 1x."
     Rewind on Resume: "Při obnovení pozastaveného videa se vrátí o tolik sekund zpět, abyste znovu viděli poslední okamžiky. Nastavením na 0 funkci vypnete."
     Minimum Pause Before Rewinding: "Přetočí zpět, jen pokud bylo video pozastaveno alespoň takto dlouho. Nastavením na 0 se přetočí po každé pauze."
     Normalize Loudness: 'Ztiší videa, která jsou hlasitější než většina, aby hlasitost mezi videi neskákala. Tichá videa si zachovají svou hlasitost. Funguje jen u videí načtených přes lokální API.'
@@ -3173,6 +3198,7 @@ Tooltips:
     Pause When Muted: "Pozastaví video, když ho ztlumíte nebo snížíte hlasitost na 0, a obnoví ho, když hlasitost znovu zvýšíte. V systémech Android a iOS to platí i pro hlasitost médií zařízení."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk přehrávaný na pozadí a zpřístupní ovládání médií systému Android. Vypnutím se přehrávání pozastaví, jakmile aplikace přestane být viditelná.'
     Picture in Picture Buttons: "Tlačítka vedle přehrávání a pozastavení. Pokud pro video nejsou dostupná, zobrazí se místo nich ta druhá."
+    Unrestricted Battery Use: "Může pomoci, pokud telefon zastavuje přehrávání na pozadí."
     Switch to Audio in Background: 'Přehrává zvukové formáty, když aplikace běží na pozadí nebo je obrazovka vypnutá, což šetří data i baterii. Obraz v obraze video zachová. Video se vrátí, jakmile aplikaci znovu otevřete. Vyžaduje pokračování přehrávání při zamčené obrazovce.'
     Ignore Headphone Controls: 'Ignoruje příkazy k přehrávání, pozastavení a přeskočení z Bluetooth zařízení, kabelových sluchátek a multimediálních kláves na klávesnicích, aby náhodná klepnutí na sluchátka nepřerušila přehrávání. Ovládání v aplikaci a v oznámení médií funguje dál.'
     Seek With Headphone Controls: "Tlačítka další a předchozí na Bluetooth zařízeních, kabelových sluchátkách a klávesnicích přeskakují ve videu vpřed a zpět místo přepínání videí. Pokud video nelze přetáčet, například některé živé přenosy, dál přepínají videa. Ovládání v oznámení médií zůstává stejné."
@@ -3204,11 +3230,13 @@ Tooltips:
     Enable Timestamp Notes: "Přidá do přehrávače tlačítko, které pozastaví video a otevře poznámku s odkazem na aktuální okamžik, a tlačítko Přidat záložku, které okamžik uloží bez pozastavení, takže poznámku můžete přidat později. Obě mají také klávesové zkratky. Stránka Poznámky shromažďuje vaše poznámky podle videa; můžete je upravovat, kopírovat jako Markdown, ukládat do souboru nebo je na počítači přidat do Obsidianu."
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na pravou stranu videa přetočíte vpřed, na levou stranu vzad, a to o interval rychlého přetáčení vpřed / vzad. Každé další klepnutí na stejnou stranu přetočí znovu."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
+    Prefer Stable Volume: "Přehrává zvukovou stopu Stable Volume od YouTube, která vyrovnává hlasité a tiché části, pokud ji video má. Dabovaná videa na ni přepnou krátce po spuštění a z automatické kvality se pak stane pevná kvalita nejvýše 1080p. V přehrávači si stále můžete vybrat jinou zvukovou stopu."
     Auto Select Dubs: Když je původní zvuk videa v jazyce, který nečtete, přehraje se jeho dabing v jazyce, který čtete, pokud ho video má. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. V přehrávači můžete stále vybrat jinou zvukovou stopu.
     Rotate Wide Videos to Landscape in Fullscreen: 'S volbou „Pouze tlačítkem celé obrazovky“ otevře přejetí nahoru celou obrazovku na výšku. Klepnutím na tlačítko celé obrazovky ji pak otočíte na šířku.'
   Download Settings:
     Download Folder: Videa se ukládají do této složky. Chcete-li použít systémovou složku Stažené, ponechte pole prázdné.
     Download Folder iOS: Videa se ukládají do této složky. Ponechte prázdné, chcete-li použít složku aplikace v Souborech, která se smaže spolu s aplikací.
+    Download Only on Unmetered Networks: Když se síť změní na měřenou, například při použití mobilních dat, probíhající stahování se zastaví a bude pokračovat později. V Androidu se živé nahrávky ukončí a uloží.
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
@@ -3228,6 +3256,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg je nutný ke slučování samostatných streamů obrazu a zvuku a k převodu zvuku. OpenTubeX ve výchozím nastavení předpokládá, že nástroj FFmpeg lze najít pomocí proměnné prostředí PATH. V případě potřeby zde můžete nastavit vlastní cestu.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryje zhlédnutá videa z výsledků vyhledávání, z části Další na stránce přehrávání a z doporučení YouTube na domovské stránce. Automatické přehrávání je také přeskočí."
+    Hide Search Shorts: "Hledání filtrovaná na Shorts je nadále zobrazují. Servery Invidious a Yattee Shorts neoznačují, takže jejich výsledky zůstanou viditelné."
     Hide Playlist Stats: Skryje počet videí, počet zhlédnutí, datum poslední aktualizace a celkovou délku na stránkách playlistů.
     Count Watch Time From: "„Všechna zařízení“ započítává každé zařízení, které synchronizuje statistiky sledování. „Toto zařízení“ započítává jen to, co sledujete zde."
     When a Limit Is Reached: "„Pozastavit přehrávání“ umožňuje přidat 15 minut nebo limit pro dnešek ignorovat. „Přehrávat jen videa, která se vejdou“ nespustí videa, která by limit překročila, a nechá přehrávané video dohrát, přičemž živé přenosy a videa ve smyčce se stále pozastaví. S heslem nastavení lze limit zvýšit pouze v Nastavení."
@@ -3392,6 +3421,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Ukládat záznam chatu Twitch VOD'
   Chat Not Saved: 'Záznam chatu nebyl uložen.'
+  Import From App:
+    Title: 'Importovat ze Seal nebo YTDLnis'
+    Description: 'Vyberte zálohu, kterou jste exportovali z druhé aplikace. Chcete-li její stažené soubory přehrávat zde, vyberte také složku, ve které jsou. Soubory zůstanou na svém místě.'
+    Backup File: 'Soubor zálohy'
+    Downloads Folder: 'Složka se staženými soubory'
+    Saved In: 'Uloženo v: {folder}'
+    Invalid Backup: 'V tomto souboru nebyla nalezena žádná stahování ze Seal ani YTDLnis.'
+    Files Found: 'Nalezené soubory: {count}'
+    Files Not Found: 'Soubor nenalezen, uvedeno v části „Zrušeno“ k opětovnému stažení: {count}'
+    Already Listed: 'Již v seznamu: {count}'
+    Unsupported: 'Nepodporováno: {count}'
+    Imported: 'Importovaná stahování: {count}'
   Saved Twitch VOD:
     Add: 'Přidat uložené Twitch VOD'
     Description: 'Vyberte Twitch VOD v tomto zařízení a jeho chat uložený jako JSON pomocí TwitchDownloaderu, abyste je přehráli společně. Soubory zůstanou na svém místě.'
@@ -3403,6 +3444,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tato možnost yt-dlp není povolena: {option}'
   Customize Download: 'Přizpůsobit…'
   Download Started: 'Zahájeno stahování „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ se stáhne v neměřené síti'
   Already Downloading: '„{title}“ se již stahuje'
   Stop Recording: "Zastavit nahrávání"
   Recording: "Nahrává se"
@@ -3629,7 +3671,7 @@ App Icon:
 App Lock:
   Title: "Zámek aplikace"
   Enable: "Vyžadovat zámek obrazovky"
-  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. V Androidu 13 a novějším také skryje svůj náhled v nedávných aplikacích."
+  Enable Tooltip: "Při návratu do OpenTubeX požádá o otisk prstu, obličej, PIN, gesto nebo heslo. Také skryje svůj náhled v nedávných aplikacích."
   Lock After: "Zamknout po"
   Immediately: "Okamžitě"
   1 Minute: "1 minutě"
@@ -3844,6 +3886,8 @@ Download for Arm64: 'Stáhnout pro Arm64'
 Outdated WebView: 'Android System WebView {version} je pro OpenTubeX příliš starý, takže části aplikace mohou vypadat rozbitě nebo nefungovat. Aktualizujte Android System WebView na verzi {minimum} nebo novější, nebo v Možnostech pro vývojáře zvolte novější implementaci WebView.'
 Update WebView: Aktualizovat
 Donation Notice: 'Líbí se vám OpenTubeX? Je zdarma a bez reklam. Příspěvek pomáhá financovat jeho vývoj. Tato zpráva je jednorázová a po zavření se už neobjeví.'
+Native Alpha Notice: 'Vyzkoušejte OpenTubeX Alpha, novou nativní aplikaci pro Android. Instaluje se samostatně, takže si tuto aplikaci můžete ponechat. Vaše zpětná vazba ji pomáhá dokončit.'
+Try Native Alpha: 'Vyzkoušet alfu'
 Digital Wellbeing:
   Watch time limit almost reached: "Do denního limitu doby sledování zbývá {duration}"
   Shorts limit almost reached: "Do denního limitu Shorts zbývá {duration}"
@@ -4192,3 +4236,17 @@ Restart Confirmation:
   Message: 'Stále probíhá stahování. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX?'
 Video Hidden From Lists: Video skryto z vyhledávání, doporučení a odběrů
 Video Shown In Lists Again: Video se znovu zobrazuje ve vyhledávání, doporučeních a odběrech
+Local Files:
+  Open File: 'Otevřít soubor'
+  Description: 'Soubory zůstávají v tomto zařízení a nikdy se neobjeví v historii.'
+  Choose Files: 'Vybrat soubory'
+  Choose File: 'Vybrat soubor'
+  Open Folder: 'Otevřít složku'
+  Recent Files: 'Nedávné soubory'
+  Clear Recent Files: 'Vymazat nedávné soubory'
+  No Media Files: 'Nebyly nalezeny žádné video ani zvukové soubory'
+  File Gone: 'Tento soubor už není dostupný. Vyberte ho znovu, abyste mohli pokračovat v přehrávání.'
+  Cannot Play: 'Tento soubor nelze přehrát. Jeho formát možná není podporován.'
+  Media Files: 'Video a zvukové soubory'
+  All Files: 'Všechny soubory'
+  Drop Files: 'Přetáhněte sem soubory k přehrání'

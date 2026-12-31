@@ -459,5 +459,6 @@ test('the row reads retries, waits and challenges from yt-dlp lines', () => {
   // an unknown or forged post-processor name falls back to the plain status
   assert.equal(text('processing', '', 'toString'), 'Downloads.Processing')
   assert.equal(downloadActivityText({ status: 'queued', step: 'setup' }, t), 'Downloads.Activity.Setting Up Tools')
+  assert.equal(downloadActivityText({ status: 'queued', waitingFor: 'unmetered' }, t), 'Downloads.Waiting for Unmetered Network')
   assert.equal(downloadActivityText({ status: 'downloading', live: true, output: 'Retrying (1/3)' }, t), '')
 })

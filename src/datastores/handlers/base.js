@@ -23,18 +23,23 @@ import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscrip
 import { SEEN_POST_MARKS } from '../../subscriptionSeenPosts'
 import { RSS_FEED_SEEN_ITEM_MARKS, createRssFeedSeenMarks } from '../../renderer/helpers/rssFeedSeenItems'
 import { addChannelWatchTime, normalizeChannelWatchTimes, normalizeWatchTimeSource } from '../../renderer/helpers/watchStatsChannels'
+import { recordWatchStatsImport, adjustWatchStatsImports } from '../../renderer/helpers/watchStatsImports'
 import { mergeBackupHistoryRecord, mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, mergeBackupWatchStatsAdjustment, mergeBackupWatchStatsRecord, validateBackupWatchStats, withProfileSeparation } from '../../renderer/helpers/unifiedBackup'
 import { processToBeAddedPlaylistVideo } from '../../renderer/helpers/playlists'
 import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
+import { areJsonValuesEqual } from '../../renderer/helpers/jsonValues.js'
 import { MAX_ACCOUNT_RATINGS } from '../../accountRatings.js'
 import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexLiveState, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
 
 const HISTORY_WATCHED_STATUS_MIGRATION_ID = 'historyWatchedStatusMigrated'
+
+/** The setting that says when each other one was edited, by setting ID, for sync. */
+const SETTING_EDIT_TIMES = 'syncServerSettingUpdatedAt'
 
 // The sync server snapshot is a setting with a datastore of its own, see
 // syncSnapshotStore.js. Earlier versions saved it in the settings datastore.
@@ -337,8 +342,82 @@ class Settings {
     }
   }
 
+  /**
+   * What {@link saveTogether} saves at its end, by setting ID, and the settings that it holds.
+   * @type {{ ids: Set<string>, values: Map<string, unknown>, editTimes: Record<string, unknown>, writes: Promise<void>[] } | null}
+   */
+  static held = null
+  static lastSaveTogether = Promise.resolve()
+
+  /**
+   * Saves the settings `ids` that `run` writes, with their edit times, in one
+   * transaction once it ends, so that a stop of the app leaves all or none of
+   * them saved, and hundreds of them take one disk sync. If `run` fails, none
+   * is saved. Until then, `_findOne` answers with them. Other settings that the
+   * user changes meanwhile, and their edit times, are saved right away as usual.
+   * @template T
+   * @param {string[]} ids
+   * @param {() => Promise<T>} run
+   * @returns {Promise<T>}
+   */
+  static saveTogether(ids, run) {
+    const saving = this.lastSaveTogether.then(async () => {
+      await this.migrate()
+      const editTimes = (await this._findOne(SETTING_EDIT_TIMES))?.value ?? {}
+      const held = this.held = { ids: new Set(ids), values: new Map(), editTimes, writes: [] }
+      try {
+        const result = await run()
+        await this._saveHeld(held)
+        return result
+      } finally {
+        this.held = null
+      }
+    })
+    this.lastSaveTogether = saving.catch(() => {})
+    return saving
+  }
+
+  static async _saveHeld({ values, writes }) {
+    const saved = new Map()
+    let writeCount
+    do {
+      writeCount = writes.length
+      await Promise.allSettled(writes)
+      const unsaved = [...values].filter(([_id, value]) => !saved.has(_id) || saved.get(_id) !== value)
+      if (unsaved.length > 0) {
+        await db.settings.replaceManyAsync(await Promise.all(unsaved.map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
+        for (const [_id, value] of unsaved) saved.set(_id, value)
+      }
+      // The user can change a setting during the transaction.
+    } while (writes.length > writeCount)
+  }
+
+  static async _hold(held, _id, value) {
+    if (_id === SETTING_EDIT_TIMES) {
+      const others = {
+        ...Object.fromEntries(Object.entries(held.editTimes).filter(([settingId]) => held.ids.has(settingId))),
+        ...Object.fromEntries(Object.entries(value).filter(([settingId]) => !held.ids.has(settingId))),
+      }
+      if (!areJsonValuesEqual(others, held.editTimes)) {
+        await this._save(_id, others)
+        held.editTimes = others
+      }
+    }
+    held.values.set(_id, value)
+  }
+
   static async upsert(_id, value) {
     if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
+    const held = this.held
+    if (held !== null && (held.ids.has(_id) || _id === SETTING_EDIT_TIMES)) {
+      const write = this._hold(held, _id, value)
+      held.writes.push(write)
+      return write
+    }
+    return this._save(_id, value)
+  }
+
+  static async _save(_id, value) {
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
     const encoded = await encodeSetting(_id, value, this.cipher())
@@ -388,6 +467,7 @@ class Settings {
 
   static async _findOne(_id) {
     if (_id === 'syncServerSnapshot') return { _id, value: await syncSnapshot.read() }
+    if (this.held?.values.has(_id)) return { _id, value: this.held.values.get(_id) }
     const doc = await db.settings.findOneAsync({ _id })
     if (!doc) return null
     return (await decodeSettings([doc], db.settings, this.cipher()))[0] ?? null
@@ -408,6 +488,16 @@ function historyReplacement(record) {
 
 // Bounds each transaction and, on mobile, each bridge message.
 const HISTORY_UPDATE_BATCH_SIZE = 100
+// Imports write whole records without reading them back, so more fit in one.
+const HISTORY_IMPORT_BATCH_SIZE = 1000
+
+/** Whether two records hold the same fields, in any order. */
+function isSameRecord(record, other) {
+  if (other === undefined) return false
+  const keys = Object.keys(record)
+  return keys.length === Object.keys(other).length &&
+    keys.every(key => Object.hasOwn(other, key) && JSON.stringify(record[key]) === JSON.stringify(other[key]))
+}
 
 /**
  * Applies history updates in batches, each committed in one transaction.
@@ -627,16 +717,33 @@ class History {
   }
 
   static async _mergeRecordsNow(records, merge) {
-    const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
-      .map(record => [record.videoId, record]))
+    // Of a video stored twice, only the record that `find` keeps may be written.
+    const stored = await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } })
+    const saved = new Map(newestUniqueHistoryRecords(stored).records.map(record => [record.videoId, record]))
     const merged = new Map()
     for (const record of records) {
       merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
     }
     const replacements = [...merged.values()].map(historyReplacement)
-    throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
-      query: { videoId: record.videoId }, update: record, options: { upsert: true },
-    }))))
+    // Importing a backup again, or finishing an interrupted import, changes few records.
+    const changed = replacements
+      .map(record => ({ ...record, _id: saved.get(record.videoId)?._id ?? uid(16) }))
+      .filter(record => !isSameRecord(record, saved.get(record.videoId)))
+      // Rows are stored by ID, so writing them in that order fills one page after the other.
+      .sort((a, b) => a._id < b._id ? -1 : 1)
+    const results = []
+    for (let index = 0; index < changed.length; index += HISTORY_IMPORT_BATCH_SIZE) {
+      const batch = changed.slice(index, index + HISTORY_IMPORT_BATCH_SIZE)
+      try {
+        await this.db.history.replaceManyAsync(batch)
+      } catch {
+        // A record that cannot be stored must not keep the others out.
+        results.push(...await updateHistoryRecords(this.db.history, batch.map(record => ({
+          query: { _id: record._id }, update: record, options: { upsert: true },
+        }))))
+      }
+    }
+    throwHistoryUpdateError(results)
     return replacements
   }
 
@@ -869,13 +976,23 @@ class WatchStats {
       for (const imported of backup.records) {
         byDate.set(imported.date, mergeBackupWatchStatsRecord(byDate.get(imported.date), imported))
       }
-      const records = [...byDate.values()]
       const retainedCurrent = currentRecords.filter(record => byDate.get(record.date) === record)
       const retainedImported = backup.records.filter(record => byDate.get(record.date) === record)
       const adjustment = mergeBackupWatchStatsAdjustment(
         retainedCurrent, currentAdjustment, retainedImported, backup.adjustment
       )
       const currentByDate = new Map(currentRecords.map(record => [record.date, record]))
+      // Importing the same backup again adds no time, and nothing to remember.
+      const addsTime = backup.records.some(({ date }) => byDate.get(date).seconds > (currentByDate.get(date)?.seconds ?? 0))
+      const importId = uid(16)
+      for (const imported of backup.records) {
+        const { date } = imported
+        const current = currentByDate.get(date)
+        const merged = byDate.get(date)
+        if (addsTime) byDate.set(date, recordWatchStatsImport(merged, current, imported, importId, backup.device))
+        else if (merged === imported) byDate.set(date, { ...imported, imports: current?.imports })
+      }
+      const records = [...byDate.values()]
       // Imported ids could match another stored document, so days keep their
       // stored id and new ones get their own.
       const changed = records
@@ -1030,7 +1147,7 @@ class WatchStats {
       const seconds = Math.max(0, Number(record.seconds) - previousAdjustedSeconds + adjustedSeconds)
 
       adjusted.push({
-        ...record,
+        ...adjustWatchStatsImports(record, (adjustedSeconds - previousAdjustedSeconds) / baselineSeconds),
         seconds,
         historyEstimateSeconds: baselineSeconds,
         historyAdjustedSeconds: adjustedSeconds,
@@ -1231,7 +1348,7 @@ class Profiles {
       return profile.subscriptions.map(subscription => {
         const update = updatesById.get(subscription.id)
         if (!update) return subscription
-        return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, true)
+        return getChannelWithUpdatedSettings(subscription, update.settings, update.updatedAt, update.fromSync !== true)
       })
     })
     return updatedProfileIds
@@ -2625,6 +2742,7 @@ function compactAllDatastores() {
 const backupLibrary = {
   openDatastore: (scope, collection) => scopedHandlers(scope)[collection].db[collection],
   findProfiles: () => Profiles.find(),
+  findSetting: async id => (await db.settings.findOneAsync({ _id: id }))?.value,
 }
 
 export {

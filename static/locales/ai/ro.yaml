@@ -220,6 +220,8 @@ Home Page:
   Section moved: "{section} a fost mutată pe poziția {position} din {total}."
   Nothing here yet: Nimic aici deocamdată
   Empty description: Videoclipurile pe care le începi, listele de redare pe care le folosești, descărcările și mementourile vor apărea aici.
+  All sections hidden: Toate secțiunile sunt ascunse
+  All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
   Hide subscribed channels: Ascunde canalele la care ești abonat
   Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Se caută videoclipuri indisponibile în {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Listele de redare YouTube acceptă doar videoclipuri YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} este o listă de redare YouTube, care acceptă doar videoclipuri YouTube"
+  Video Moved: '{title} a fost mutat pe poziția {position} din {total}.'
 History:
   Empty Description: "Videoclipurile pe care le urmărești vor apărea aici."
   History Off: "Istoricul vizionărilor este dezactivat"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Redare și pauză"
     Video Title: "Titlul videoclipului"
     Title and Channel: "Titlu și canal"
+    Lock Seek Bar: "Blochează bara de derulare"
     Desktop Hint: "Butoanele apar în această ordine în partea de jos a miniplayerului."
     Mobile Hint: "Glisează miniplayerul în sus pentru a reveni la videoclip sau lateral pentru a reda videoclipul următor sau anterior."
     Desktop Mini Player: "Miniplayer pe desktop"
@@ -637,8 +641,8 @@ Settings:
     Label: Performanță
   Indicators: Indicatori
   New Settings:
-    Show New Settings: Marchează setările adăugate în cea mai recentă versiune
-    Description: Adăugată în cea mai recentă versiune
+    Show New Settings: Marchează setările noi cu un punct până când le folosești
+    Description: Setare nouă
   General Settings:
     Vim Navigation:
       Label: 'Navigare în stil Vim'
@@ -1177,6 +1181,7 @@ Settings:
       Unavailable: Nu s-au putut ajusta comenzile de redare.
     yt-dlp Streaming: "Streaming yt-dlp"
     Continue Playback When Screen Is Locked: 'Continuă redarea când ecranul este blocat'
+    Unrestricted Battery Use: "Utilizare nerestricționată a bateriei"
     Switch to Audio in Background: 'Comută la formate audio în fundal'
     Ignore Headphone Controls: 'Ignoră comenzile căștilor'
     Seek With Headphone Controls: "Derulează cu butoanele căștilor"
@@ -1250,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: Folosește videoclipuri Shorts în stil YouTube
     Loop Shorts: Redă videoclipurile Shorts în buclă
     Autoplay Next Short: Redă automat următorul videoclip Shorts
+    Remember Playback Speed: "Reține viteza de redare"
+    Remember Playback Speed Description: "Pornește videoclipurile la ultima viteză aleasă în player"
     Remember Volume: Reține volumul
     Skip Silence: Omite liniștea
     Enable Skip Silence by Default: Activează implicit omiterea liniștii
@@ -1345,6 +1352,7 @@ Settings:
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
       Rotate Screen Description: Comută ecranul complet între portret și peisaj, chiar și când rotirea este blocată
+    Prefer Stable Volume: "Preferă Stable Volume"
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
     Data Saver:
       Data Saver: "Economizor de date"
@@ -1403,6 +1411,8 @@ Settings:
     Update Managed Tools: Actualizează
     Managed Tools Download Error Template: 'Instrumentele gestionate nu au putut fi descărcate: {errors}'
     Download Folder: Folder pentru descărcări
+    Download Only on Unmetered Networks: Descarcă doar în rețele necontorizate
+    Download Only on Unmetered Networks Description: Descărcările așteaptă Wi-Fi sau altă rețea necontorizată.
     Global Additional yt-dlp Arguments: Argumente suplimentare yt-dlp
     Concurrent Downloads: Descărcări simultane
     Bandwidth Limit: Limită de lățime de bandă (KiB/s)
@@ -1708,6 +1718,7 @@ Settings:
     Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
+    Hide Search Shorts: "Ascunde videoclipurile Shorts din rezultatele căutării"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
     Blocked Items:
       Blocked Items: Elemente blocate
@@ -1795,6 +1806,7 @@ Settings:
       Sharing Actions: Butoane de sharing
       Watched in Subscriptions: Videoclipuri vizionate în abonamente
       Watched in Search and Recommendations: Videoclipuri vizionate în căutare și recomandări
+      Search Shorts: "Videoclipuri Shorts în rezultatele căutării"
       Startup Splash: Ecran de pornire
       Header Sync Indicator: "Starea sincronizării"
       Featured Channels: Canale recomandate
@@ -1864,6 +1876,7 @@ Settings:
     Profiles and subscriptions: "Profiluri și abonamente"
     Backup exported: "Copie de rezervă exportată cu succes"
     Backup imported: "Copie de rezervă importată cu succes"
+    Backup import incomplete: "Copia de rezervă nu a fost importată complet. Importați-o din nou."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importă ZIP YouTube Takeout"
     Select Takeout data: "Selectează datele de importat"
@@ -2172,6 +2185,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ascunde canalele care publică videoclipuri IA făcute fără efort"
     Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi.
+    Label AI Slop Channels: "Etichetează canalele cu videoclipuri IA făcute fără efort în loc să le ascunzi"
     Downloading: Se descarcă listele…
     Failed to Download: Listele nu au putut fi descărcate
     Loaded Status: "Canale blocate: {blocked} · Canale semnalate: {warned} · Actualizat: {date}"
@@ -2274,6 +2288,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzură, proxy"
     Download Settings:
       Enable Downloads: "offline, salvare videoclipuri, descărcare"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, date mobile
     Password Settings:
       Set Password: "blocare, PIN, protejare setări, parolă"
     Distraction Free Settings:
@@ -2338,7 +2353,6 @@ About:
   Documentation: Documentație
   Downloads: Descărcări
   Changelog: Jurnal de modificări
-  Commit: Commit
   Matrix: Matrix
   Show tutorial: Afișează tutorialul
 Profile:
@@ -2553,6 +2567,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Reluarea chatului în direct este activată. Mesajele vor apărea aici pe măsură ce se redă videoclipul.
   Premiere started: Premiera este în curs. A început {timeAgo}
   Player:
+    Controls:
+      Play: "Redă"
+      Pause: "Întrerupe"
+      Replay: "Redă din nou"
+      Mute: "Dezactivează sunetul"
+      Unmute: "Activează sunetul"
+      Auto: "Automat"
+      Recenter: "Recentrează"
+      Toggle stereoscopic: "Comută la stereoscopic"
     Playing in Picture-in-Picture: Se redă în modul imagine în imagine
     Stream Recovery:
       DASH Fallback: "Fluxul audio a eșuat, se trece la formatele DASH: {error}"
@@ -3160,7 +3183,7 @@ Tooltips:
     Remember Tab Navigation History: Istoricul navigării înapoi și înainte al fiecărei file este salvat și restaurat la repornirea OpenTubeX.
     Yattee Server: Instanța yattee-server din care OpenTubeX încarcă videoclipuri, canale, liste de redare și rezultate ale căutării. Numele de utilizator și parola sunt stocate doar pe acest dispozitiv.
     Proxy Videos Through Yattee Server: Transmite fluxurile video și audio prin server. Lăsați opțiunea activată, cu excepția cazului în care serverul folosește aceeași conexiune la internet ca dvs., deoarece YouTube livrează fluxurile doar adresei care le-a solicitat. Miniaturile se încarcă întotdeauna direct de pe YouTube.
-    Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Cu Doar în aplicație, apar doar în OpenTubeX, iar clopoțelul le păstrează pe cele pe care le-ai ratat. Dezactivate ascunde și opțiunile de notificare.
+    Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcări. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Cu Doar în aplicație, apar doar în OpenTubeX, iar clopoțelul le păstrează pe cele pe care le-ai ratat. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: "Limba pe care YouTube o folosește pentru titlurile și descrierile traduse, date și numere. Doar API-ul local."
@@ -3172,6 +3195,8 @@ Tooltips:
     Expanded Ambient Mode: "Extinde strălucirea pe toată fereastra și o lasă să se vadă prin navigare și prin cardurile din jurul playerului."
     Navigation Keys Follow Focus: Săgețile și alte taste de navigare controlează playerul sau derulează pagina după un clic în afara lui.
     Video Volume Interval: "Cât crește sau scade volumul de fiecare dată când apeși tasta săgeată sus sau jos ori derulezi pentru a-l schimba."
+    Remember Playback Speed: "Alegerea unei viteze schimbă și viteza de redare implicită. Canalele cu o viteză salvată o păstrează pe a lor, iar vitezele alese pentru muzică sau transmisiuni în direct nu sunt reținute."
+    Scroll Playback Rate While Remembering Speed: "Cât timp „{setting}” este activat, clicul revine în schimb la 1x."
     Rewind on Resume: "Sare înapoi cu atâtea secunde când reiei un videoclip pus pe pauză, ca să poți revedea ultimele momente. Setează la 0 pentru a dezactiva."
     Minimum Pause Before Rewinding: "Derulează înapoi doar dacă videoclipul a fost pe pauză cel puțin atât timp. Setează la 0 pentru a derula după fiecare pauză."
     Normalize Loudness: 'Reduce volumul videoclipurilor mai puternice decât majoritatea, astfel încât volumul să nu sară între videoclipuri. Videoclipurile cu volum redus își păstrează volumul. Funcționează doar pentru videoclipurile încărcate prin API-ul local.'
@@ -3179,6 +3204,7 @@ Tooltips:
     Pause When Muted: "Întrerupe videoclipul când îi dezactivezi sunetul sau reduci volumul la 0 și îl reia când mărești din nou volumul. Pe Android și iOS, acest lucru se aplică și volumului media al dispozitivului."
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Picture in Picture Buttons: "Butoanele de lângă Redă și Pauză. Dacă nu sunt disponibile pentru un videoclip, apar celelalte."
+    Unrestricted Battery Use: "Poate ajuta dacă telefonul oprește redarea în fundal."
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
     Seek With Headphone Controls: "Butoanele următorul și anteriorul de pe dispozitivele Bluetooth, căștile cu fir și tastaturi sar înainte și înapoi în videoclip în loc să schimbe videoclipul. Dacă într-un videoclip nu se poate derula, ca în unele transmisiuni în direct, ele schimbă în continuare videoclipul. Comenzile din notificarea media rămân la fel."
@@ -3210,11 +3236,13 @@ Tooltips:
     Enable Timestamp Notes: 'Adaugă în player un buton care pune videoclipul pe pauză și deschide o notă cu link către momentul curent, și un buton Adaugă marcaj care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Ambele au și comenzi rapide de la tastatură. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
+    Prefer Stable Volume: "Redă pista audio Stable Volume de la YouTube, care echilibrează părțile puternice și cele slabe, când un videoclip are una. Videoclipurile dublate trec la ea la scurt timp după început, iar calitatea automată devine atunci o calitate fixă de cel mult 1080p. Puteți alege în continuare altă pistă audio în player."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
     Rotate Wide Videos to Landscape in Fullscreen: 'Cu „Doar cu butonul de ecran complet”, glisarea în sus deschide ecranul complet în modul portret. Atinge acolo butonul de ecran complet pentru a roti în modul peisaj.'
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Download Folder iOS: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul aplicației din Fișiere, care este șters odată cu aplicația.
+    Download Only on Unmetered Networks: Când rețeaua devine contorizată, de exemplu pe date mobile, descărcările în curs se opresc și continuă mai târziu. Pe Android, înregistrările în direct se încheie și sunt salvate.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
@@ -3234,6 +3262,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg este necesar pentru îmbinarea fluxurilor video și audio separate și pentru conversia audio. În mod implicit, OpenTubeX presupune că FFmpeg poate fi găsit prin variabila de mediu PATH. Dacă este necesar, puteți seta aici o cale personalizată.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate din rezultatele căutării, din În continuare pe pagina de redare și din recomandările YouTube de pe pagina principală. Redarea automată le omite și ea."
+    Hide Search Shorts: "Căutările filtrate după Shorts le afișează în continuare. Serverele Invidious și Yattee nu marchează videoclipurile Shorts, așa că ale lor rămân vizibile."
     Hide Playlist Stats: Ascunde numărul de videoclipuri, numărul de vizionări, data ultimei actualizări și durata totală pe paginile listelor de redare.
     Count Watch Time From: "„Toate dispozitivele” numără fiecare dispozitiv care sincronizează statisticile de vizionare. „Acest dispozitiv” numără doar ce vizionați aici."
     When a Limit Is Reached: "„Întrerupe redarea” vă permite să adăugați 15 minute sau să ignorați limita pentru azi. „Redă doar videoclipurile care încap” nu pornește videoclipurile care ar depăși limita și lasă un videoclip aflat în redare să se termine, în timp ce transmisiunile live și videoclipurile în buclă tot se pun în pauză. Cu o parolă pentru setări, puteți mări o limită doar în setări."
@@ -3398,6 +3427,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Salvează reluarea chatului pentru VOD-urile Twitch'
   Chat Not Saved: 'Reluarea chatului nu a fost salvată.'
+  Import From App:
+    Title: 'Importă din Seal sau YTDLnis'
+    Description: 'Alege copia de rezervă exportată din cealaltă aplicație. Pentru a reda aici descărcările ei, alege și dosarul în care se află. Fișierele rămân unde sunt.'
+    Backup File: 'Fișier copie de rezervă'
+    Downloads Folder: 'Dosarul descărcărilor'
+    Saved In: 'Salvat în: {folder}'
+    Invalid Backup: 'Nu s-au găsit descărcări din Seal sau YTDLnis în acest fișier.'
+    Files Found: 'Fișiere găsite: {count}'
+    Files Not Found: 'Fără fișier, în „Anulat” pentru a le descărca din nou: {count}'
+    Already Listed: 'Deja în listă: {count}'
+    Unsupported: 'Neacceptate: {count}'
+    Imported: 'Descărcări importate: {count}'
   Saved Twitch VOD:
     Add: 'Adaugă un VOD Twitch salvat'
     Description: 'Alege un VOD Twitch de pe acest dispozitiv și chatul lui, salvat ca JSON cu TwitchDownloader, pentru a le reda împreună. Fișierele rămân unde sunt.'
@@ -3409,6 +3450,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Această opțiune yt-dlp nu este permisă: {option}'
   Customize Download: 'Personalizează…'
   Download Started: 'A început descărcarea „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” se va descărca într-o rețea necontorizată'
   Already Downloading: '„{title}” se descarcă deja'
   Stop Recording: "Oprește înregistrarea"
   Recording: "Se înregistrează"
@@ -3649,7 +3691,7 @@ App Icon:
 App Lock:
   Title: "Blocarea aplicației"
   Enable: "Cere blocarea ecranului"
-  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Pe Android 13 și versiunile ulterioare, ascunde și previzualizarea din aplicațiile recente."
+  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Ascunde și previzualizarea din aplicațiile recente."
   Lock After: "Blochează după"
   Immediately: "Imediat"
   1 Minute: "1 minut"
@@ -3849,6 +3891,8 @@ Download for Arm64: 'Descarcă pentru Arm64'
 Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot părea defecte sau pot să nu funcționeze. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Update WebView: Actualizează
 Donation Notice: 'Vă place OpenTubeX? Este gratuit și fără reclame. O donație ajută la finanțarea dezvoltării sale. Acest mesaj apare o singură dată și nu va reveni după ce îl închideți.'
+Native Alpha Notice: 'Încercați OpenTubeX Alpha, noua aplicație nativă pentru Android. Se instalează separat, așa că puteți păstra această aplicație. Părerile dvs. ajută la finalizarea ei.'
+Try Native Alpha: 'Încercați versiunea alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"
@@ -4197,3 +4241,17 @@ Restart Confirmation:
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
 Video Hidden From Lists: Videoclip ascuns din căutare, recomandări și abonamente
 Video Shown In Lists Again: Videoclipul apare din nou în căutare, recomandări și abonamente
+Local Files:
+  Open File: 'Deschide fișier'
+  Description: 'Fișierele rămân pe acest dispozitiv și nu apar niciodată în istoric.'
+  Choose Files: 'Alege fișiere'
+  Choose File: 'Alege fișier'
+  Open Folder: 'Deschide dosar'
+  Recent Files: 'Fișiere recente'
+  Clear Recent Files: 'Șterge fișierele recente'
+  No Media Files: 'Nu s-au găsit fișiere video sau audio'
+  File Gone: 'Acest fișier nu mai este disponibil. Alege-l din nou pentru a continua redarea.'
+  Cannot Play: 'Acest fișier nu poate fi redat. Este posibil ca formatul să nu fie acceptat.'
+  Media Files: 'Fișiere video și audio'
+  All Files: 'Toate fișierele'
+  Drop Files: 'Plasează fișiere pentru a le reda'

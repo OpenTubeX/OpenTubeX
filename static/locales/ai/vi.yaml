@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} đã được chuyển đến vị trí {position} trên {total}.'
   Nothing here yet: Chưa có gì ở đây
   Empty description: Video bạn bắt đầu xem, danh sách phát bạn dùng, tệp tải xuống và lời nhắc sẽ xuất hiện tại đây.
+  All sections hidden: Tất cả các mục đều bị ẩn
+  All sections hidden description: Tùy chỉnh Trang chủ để hiển thị lại một mục.
   Hide subscribed channels: Ẩn các kênh đã đăng ký
   Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Đang kiểm tra video không khả dụng trong {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
+  Video Moved: Đã chuyển {title} đến vị trí {position} trong tổng số {total}.
 History:
   Empty Description: "Các video bạn xem sẽ xuất hiện ở đây."
   History Off: "Lịch sử xem đang tắt"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Phát và tạm dừng"
     Video Title: "Tiêu đề video"
     Title and Channel: "Tiêu đề và kênh"
+    Lock Seek Bar: "Khóa thanh tua"
     Desktop Hint: "Các nút xuất hiện theo thứ tự này ở phía dưới trình phát thu nhỏ."
     Mobile Hint: "Vuốt trình phát thu nhỏ lên để quay lại video, hoặc vuốt sang ngang để phát video tiếp theo hoặc trước đó."
     Desktop Mini Player: "Trình phát thu nhỏ trên máy tính"
@@ -637,8 +641,8 @@ Settings:
     Label: Hiệu năng
   Indicators: Chỉ báo
   New Settings:
-    Show New Settings: Đánh dấu các cài đặt được thêm trong phiên bản mới nhất
-    Description: Được thêm trong phiên bản mới nhất
+    Show New Settings: Đánh dấu các cài đặt mới bằng dấu chấm cho đến khi bạn sử dụng chúng
+    Description: Cài đặt mới
   General Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: Không thể điều chỉnh các điều khiển phát lại.
     yt-dlp Streaming: "Phát trực tuyến bằng yt-dlp"
     Continue Playback When Screen Is Locked: 'Tiếp tục phát khi màn hình bị khóa'
+    Unrestricted Battery Use: "Sử dụng pin không hạn chế"
     Switch to Audio in Background: 'Chuyển sang định dạng âm thanh khi chạy nền'
     Ignore Headphone Controls: 'Bỏ qua điều khiển từ tai nghe'
     Seek With Headphone Controls: "Tua lại và tua đi bằng nút trên tai nghe"
@@ -1251,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Dùng video ngắn kiểu YouTube
     Loop Shorts: Lặp lại video ngắn
     Autoplay Next Short: Tự động phát video ngắn tiếp theo
+    Remember Playback Speed: "Ghi nhớ tốc độ phát"
+    Remember Playback Speed Description: "Bắt đầu video ở tốc độ bạn chọn gần nhất trong trình phát"
     Remember Volume: Ghi nhớ âm lượng
     Skip Silence: Bỏ qua đoạn im lặng
     Enable Skip Silence by Default: Bật bỏ qua đoạn im lặng theo mặc định
@@ -1346,6 +1353,7 @@ Settings:
       Cast To: Truyền đến
       Hide Video Description: Làm đen video trong khi video vẫn tiếp tục phát
       Rotate Screen Description: Chuyển toàn màn hình giữa dọc và ngang, kể cả khi đã khóa xoay
+    Prefer Stable Volume: "Ưu tiên Stable Volume"
     Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
     Data Saver:
       Data Saver: "Tiết kiệm dữ liệu"
@@ -1404,6 +1412,8 @@ Settings:
     Update Managed Tools: Cập nhật
     Managed Tools Download Error Template: 'Không thể tải các công cụ được quản lý: {errors}'
     Download Folder: Thư mục tải xuống
+    Download Only on Unmetered Networks: Chỉ tải xuống trên mạng không đo lưu lượng
+    Download Only on Unmetered Networks Description: Các lượt tải xuống sẽ chờ Wi-Fi hoặc mạng không đo lưu lượng khác.
     Global Additional yt-dlp Arguments: Đối số yt-dlp bổ sung
     Concurrent Downloads: Số lượt tải đồng thời
     Bandwidth Limit: Giới hạn băng thông (KiB/s)
@@ -1709,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
+    Hide Search Shorts: "Ẩn Shorts trong kết quả tìm kiếm"
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
     Blocked Items:
       Blocked Items: Mục bị chặn
@@ -1797,6 +1808,7 @@ Settings:
       Sharing Actions: Nút chia sẻ
       Watched in Subscriptions: Video đã xem trong mục đăng ký
       Watched in Search and Recommendations: Video đã xem trong tìm kiếm và đề xuất
+      Search Shorts: "Shorts trong kết quả tìm kiếm"
       Startup Splash: Màn hình khởi động
       Header Sync Indicator: "Trạng thái đồng bộ"
       Featured Channels: Các kênh nổi bật
@@ -1866,6 +1878,7 @@ Settings:
     Profiles and subscriptions: "Hồ sơ và đăng ký"
     Backup exported: "Đã xuất bản sao lưu thành công"
     Backup imported: "Đã nhập bản sao lưu thành công"
+    Backup import incomplete: "Bản sao lưu chưa được nhập hoàn toàn. Hãy nhập lại."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Nhập ZIP YouTube Takeout"
     Select Takeout data: "Chọn dữ liệu cần nhập"
@@ -2177,6 +2190,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ẩn các kênh đăng video AI kém chất lượng"
     Hide AI Slop Channels Tooltip: Ẩn các kênh trong danh sách chặn AiSList do cộng đồng duy trì (aisloplist.com) khỏi kết quả tìm kiếm, xu hướng và đề xuất, đồng thời gắn nhãn cho video từ các kênh trong danh sách cảnh báo của nó. Không ảnh hưởng đến các kênh đã đăng ký. Danh sách được tải xuống từ GitHub mỗi ngày một lần.
+    Label AI Slop Channels: "Gắn nhãn các kênh video AI kém chất lượng thay vì ẩn chúng"
     Downloading: Đang tải xuống danh sách…
     Failed to Download: Không thể tải xuống danh sách
     Loaded Status: "Kênh bị chặn: {blocked} · Kênh bị gắn cờ: {warned} · Cập nhật: {date}"
@@ -2279,6 +2293,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, kiểm duyệt, proxy"
     Download Settings:
       Enable Downloads: "ngoại tuyến, offline, lưu video, tải xuống"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dữ liệu di động, mạng di động
     Password Settings:
       Set Password: "khóa, mã PIN, bảo vệ cài đặt, mật khẩu"
     Distraction Free Settings:
@@ -2343,7 +2358,6 @@ About:
   Documentation: Tài liệu
   Downloads: Tải xuống
   Changelog: Nhật ký thay đổi
-  Commit: Bản commit
   Matrix: Matrix
   Show tutorial: Hiện hướng dẫn
 Profile:
@@ -2561,6 +2575,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Đã bật bản phát lại trò chuyện trực tiếp. Tin nhắn trò chuyện sẽ xuất hiện ở đây khi video phát.
   Premiere started: Đang công chiếu. Bắt đầu {timeAgo}
   Player:
+    Controls:
+      Play: "Phát"
+      Pause: "Tạm dừng"
+      Replay: "Phát lại"
+      Mute: "Tắt tiếng"
+      Unmute: "Bật âm thanh"
+      Auto: "Tự động"
+      Recenter: "Căn lại chính giữa"
+      Toggle stereoscopic: "Bật/tắt chế độ hình nổi"
     Playing in Picture-in-Picture: Đang phát ở chế độ hình trong hình
     Stream Recovery:
       DASH Fallback: "Luồng âm thanh bị lỗi, đang chuyển sang định dạng DASH: {error}"
@@ -3172,7 +3195,7 @@ Tooltips:
     Remember Tab Navigation History: Lịch sử điều hướng tới và lui của từng thẻ sẽ được lưu và khôi phục khi OpenTubeX khởi động lại.
     Yattee Server: Máy chủ yattee-server mà OpenTubeX dùng để tải video, kênh, danh sách phát và kết quả tìm kiếm. Tên người dùng và mật khẩu chỉ được lưu trên thiết bị này.
     Proxy Videos Through Yattee Server: Chuyển tiếp luồng video và âm thanh qua máy chủ. Hãy giữ tùy chọn này bật, trừ khi máy chủ dùng chung kết nối Internet với bạn, vì YouTube chỉ cung cấp luồng cho địa chỉ đã yêu cầu chúng. Ảnh xem trước luôn được tải trực tiếp từ YouTube.
-    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Với Chỉ trong ứng dụng, thông báo chỉ xuất hiện trong OpenTubeX, và chuông sẽ lưu giữ những thông báo bạn đã bỏ lỡ. Tắt cũng ẩn các tùy chọn thông báo.
+    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Với Chỉ trong ứng dụng, thông báo chỉ xuất hiện trong OpenTubeX, và chuông sẽ lưu giữ những thông báo bạn đã bỏ lỡ. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: "Ngôn ngữ YouTube dùng cho tiêu đề và mô tả đã dịch, ngày tháng và số đếm. Chỉ dành cho API cục bộ."
@@ -3184,6 +3207,8 @@ Tooltips:
     Expanded Ambient Mode: "Lan tỏa ánh sáng ra toàn bộ cửa sổ và để nó hiện qua thanh điều hướng cùng các thẻ quanh trình phát."
     Navigation Keys Follow Focus: Phím mũi tên và các phím điều hướng khác điều khiển trình phát, hoặc cuộn trang sau khi bạn nhấp ra ngoài trình phát.
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
+    Remember Playback Speed: "Khi chọn tốc độ, tốc độ phát mặc định cũng thay đổi. Kênh đã lưu tốc độ giữ tốc độ riêng, còn tốc độ chọn cho nhạc hoặc sự kiện phát trực tiếp không được ghi nhớ."
+    Scroll Playback Rate While Remembering Speed: "Khi “{setting}” đang bật, thao tác nhấp sẽ đưa tốc độ về 1x."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
     Normalize Loudness: 'Giảm âm lượng của những video to hơn phần lớn video khác để âm lượng không thay đổi đột ngột giữa các video. Video nhỏ tiếng vẫn giữ nguyên âm lượng. Chỉ hoạt động với video được tải bằng API địa phương.'
@@ -3191,6 +3216,7 @@ Tooltips:
     Pause When Muted: "Tạm dừng video khi bạn tắt tiếng hoặc giảm âm lượng xuống 0, và tiếp tục phát khi bạn tăng âm lượng trở lại. Trên Android và iOS, điều này cũng áp dụng cho âm lượng nội dung nghe nhìn của thiết bị."
     Continue Playback When Screen Is Locked: 'Tiếp tục phát âm thanh trong nền và cung cấp các nút điều khiển phương tiện của Android. Tắt tùy chọn này để tạm dừng khi ứng dụng không còn hiển thị.'
     Picture in Picture Buttons: "Các nút bên cạnh Phát và Tạm dừng. Nếu video không hỗ trợ, các nút còn lại sẽ xuất hiện thay thế."
+    Unrestricted Battery Use: "Có thể hữu ích nếu điện thoại của bạn dừng phát trong nền."
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
     Seek With Headphone Controls: "Nút tiếp theo và trước đó trên thiết bị Bluetooth, tai nghe có dây và bàn phím sẽ tua tới và tua lùi trong video thay vì chuyển video. Nếu không thể tua video, chẳng hạn như một số buổi phát trực tiếp, các nút này vẫn chuyển video. Các điều khiển trong thông báo đa phương tiện vẫn giữ nguyên."
@@ -3222,11 +3248,13 @@ Tooltips:
     Enable Timestamp Notes: 'Thêm một nút trình phát để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại, cùng nút Thêm điểm đánh dấu để lưu thời điểm mà không tạm dừng, để bạn thêm ghi chú sau. Cả hai đều có phím tắt. Trang Ghi chú gom ghi chú của bạn theo video, nơi bạn có thể sửa, sao chép dạng Markdown, lưu vào tệp hoặc, trên máy tính, thêm vào Obsidian.'
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
+    Prefer Stable Volume: "Phát bản âm thanh Stable Volume của YouTube, giúp cân bằng các đoạn to và nhỏ, khi video có bản này. Video có lồng tiếng chuyển sang bản này ngay sau khi bắt đầu, và chất lượng tự động khi đó trở thành chất lượng cố định tối đa 1080p. Bạn vẫn có thể chọn bản âm thanh khác trong trình phát."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
     Rotate Wide Videos to Landscape in Fullscreen: 'Với "Chỉ khi dùng nút toàn màn hình", vuốt lên sẽ mở toàn màn hình ở chế độ dọc. Nhấn nút toàn màn hình ở đó để xoay sang ngang.'
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Download Folder iOS: Video được lưu vào thư mục này. Để trống để dùng thư mục ứng dụng trong Tệp, thư mục này sẽ bị xóa cùng với ứng dụng.
+    Download Only on Unmetered Networks: Khi mạng chuyển sang loại đo lưu lượng, chẳng hạn như dữ liệu di động, các lượt tải xuống đang chạy sẽ dừng và tiếp tục sau. Trên Android, bản ghi phát trực tiếp sẽ kết thúc và được lưu.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
@@ -3246,6 +3274,7 @@ Tooltips:
     FFmpeg Executable Path: Cần FFmpeg để ghép luồng video và âm thanh riêng biệt cũng như chuyển đổi âm thanh. Theo mặc định, OpenTubeX giả định có thể tìm thấy FFmpeg qua biến môi trường PATH. Bạn có thể đặt đường dẫn tùy chỉnh tại đây nếu cần.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem khỏi kết quả tìm kiếm, mục Tiếp theo trên trang xem và các đề xuất của YouTube trên Trang chủ. Tự động phát cũng bỏ qua chúng."
+    Hide Search Shorts: "Các tìm kiếm được lọc theo Shorts vẫn hiển thị chúng. Máy chủ Invidious và Yattee không đánh dấu Shorts nên Shorts từ đó vẫn hiển thị."
     Hide Playlist Stats: Ẩn số lượng video, số lượt xem, ngày cập nhật gần nhất và tổng thời lượng trên các trang danh sách phát.
     Count Watch Time From: "\"Tất cả thiết bị\" tính mọi thiết bị đồng bộ thống kê xem. \"Thiết bị này\" chỉ tính những gì bạn xem tại đây."
     When a Limit Is Reached: "\"Tạm dừng phát\" cho phép bạn thêm 15 phút hoặc bỏ qua giới hạn trong hôm nay. \"Chỉ phát video vừa giới hạn\" không bắt đầu những video vượt quá giới hạn và để video đang phát chạy hết, trong khi video phát trực tiếp và video lặp vẫn bị tạm dừng. Khi có mật khẩu cài đặt, bạn chỉ có thể tăng giới hạn trong Cài đặt."
@@ -3412,6 +3441,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Lưu bản phát lại trò chuyện của VOD Twitch'
   Chat Not Saved: 'Bản phát lại trò chuyện chưa được lưu.'
+  Import From App:
+    Title: 'Nhập từ Seal hoặc YTDLnis'
+    Description: 'Chọn bản sao lưu bạn đã xuất từ ứng dụng kia. Để phát các bản tải xuống của ứng dụng đó tại đây, hãy chọn cả thư mục chứa chúng. Các tệp vẫn ở nguyên vị trí.'
+    Backup File: 'Tệp sao lưu'
+    Downloads Folder: 'Thư mục tải xuống'
+    Saved In: 'Đã lưu trong: {folder}'
+    Invalid Backup: 'Không tìm thấy bản tải xuống nào của Seal hoặc YTDLnis trong tệp này.'
+    Files Found: 'Tệp tìm thấy: {count}'
+    Files Not Found: 'Không có tệp, nằm trong “Đã hủy” để tải lại: {count}'
+    Already Listed: 'Đã có trong danh sách: {count}'
+    Unsupported: 'Không được hỗ trợ: {count}'
+    Imported: 'Bản tải xuống đã nhập: {count}'
   Saved Twitch VOD:
     Add: 'Thêm VOD Twitch đã lưu'
     Description: 'Chọn một VOD Twitch trên thiết bị này và cuộc trò chuyện của nó, được lưu dưới dạng JSON bằng TwitchDownloader, để phát cùng nhau. Các tệp vẫn ở nguyên vị trí.'
@@ -3423,6 +3464,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tùy chọn yt-dlp này không được phép: {option}'
   Customize Download: 'Tùy chỉnh…'
   Download Started: 'Đã bắt đầu tải xuống "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" sẽ được tải xuống trên mạng không đo lưu lượng'
   Already Downloading: '"{title}" đang được tải xuống'
   Stop Recording: "Dừng ghi"
   Recording: "Đang ghi"
@@ -3663,7 +3705,7 @@ App Icon:
 App Lock:
   Title: "Khóa ứng dụng"
   Enable: "Yêu cầu khóa màn hình"
-  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Trên Android 13 trở lên, cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
+  Enable Tooltip: "Yêu cầu vân tay, khuôn mặt, mã PIN, hình mở khóa hoặc mật khẩu khi bạn quay lại OpenTubeX. Cũng ẩn bản xem trước trong danh sách ứng dụng gần đây."
   Lock After: "Khóa sau"
   Immediately: "Ngay lập tức"
   1 Minute: "1 phút"
@@ -3863,6 +3905,8 @@ Download for Arm64: 'Tải xuống cho Arm64'
 Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
 Update WebView: Cập nhật
 Donation Notice: 'Bạn thích OpenTubeX chứ? Ứng dụng miễn phí và không có quảng cáo. Khoản quyên góp giúp tài trợ cho việc phát triển ứng dụng. Thông báo này chỉ xuất hiện một lần và sẽ không quay lại sau khi bạn đóng.'
+Native Alpha Notice: 'Hãy thử OpenTubeX Alpha, ứng dụng Android gốc mới. Ứng dụng được cài đặt riêng nên bạn vẫn có thể giữ ứng dụng này. Phản hồi của bạn giúp hoàn thiện ứng dụng.'
+Try Native Alpha: 'Dùng thử bản alpha'
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"
@@ -4211,3 +4255,17 @@ Restart Confirmation:
   Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
 Video Hidden From Lists: Đã ẩn video khỏi tìm kiếm, đề xuất và mục đăng ký
 Video Shown In Lists Again: Video đã hiển thị lại trong tìm kiếm, đề xuất và mục đăng ký
+Local Files:
+  Open File: 'Mở tệp'
+  Description: 'Tệp ở lại trên thiết bị này và không bao giờ xuất hiện trong lịch sử của bạn.'
+  Choose Files: 'Chọn các tệp'
+  Choose File: 'Chọn tệp'
+  Open Folder: 'Mở thư mục'
+  Recent Files: 'Tệp gần đây'
+  Clear Recent Files: 'Xóa các tệp gần đây'
+  No Media Files: 'Không tìm thấy tệp video hoặc âm thanh nào'
+  File Gone: 'Tệp này không còn khả dụng. Hãy chọn lại để tiếp tục phát.'
+  Cannot Play: 'Không thể phát tệp này. Định dạng của tệp có thể không được hỗ trợ.'
+  Media Files: 'Tệp video và âm thanh'
+  All Files: 'Tất cả tệp'
+  Drop Files: 'Thả tệp để phát'

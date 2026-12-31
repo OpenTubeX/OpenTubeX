@@ -48,7 +48,7 @@
 
 .preferenceChip[aria-checked='true'] {
   border-color: transparent;
-  background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  background-color: var(--material-tonal-color, color-mix(in srgb, var(--primary-color) 20%, transparent));
 }
 
 /* Some, but not all, of the selected channels have it. */

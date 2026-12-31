@@ -63,6 +63,7 @@ import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isEx
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
+import { removeTrackingParameters } from '../trackingParameters'
 import { readHeader, RendererCors } from './rendererCors'
 import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
@@ -124,6 +125,8 @@ import { getSystemAccentColor, setupSystemInfoIpc } from './systemInfoIpc'
 import { setupToastIpc } from './toastIpc'
 import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
+import { getLocalFiles, setupLocalFilesIpc } from './localFiles'
+import { createFileCollector, getFileArgs } from './openedFiles'
 import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
 import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
 import { TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
@@ -166,7 +169,7 @@ async function showIncompleteFactoryReset(undeletedPaths) {
 function printHelp() {
   // eslint-disable-next-line no-console
   console.log(`\
-usage: ${process.argv0} [options...] [url]
+usage: ${process.argv0} [options...] [url | files...]
 Options:
   --help, -h           show this message, then exit
   --version            print the current version, then exit
@@ -483,7 +486,7 @@ function runApp() {
         {
           label: contextMenuLabel('Copy Link'),
           visible: visible && !isInAppUrl,
-          click: () => copy(parameters.linkURL)
+          click: () => copy(removeTrackingParameters(parameters.linkURL))
         },
         {
           label: contextMenuLabel('Copy YouTube Link'),
@@ -614,8 +617,24 @@ function runApp() {
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
   })
-  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl })
+  const notifications = setupNotifications({ userDataPath, rootAppUrl: ROOT_APP_URL, openUrl: openNotificationUrl, showWindow: showWindowForUrl, getMainWindow: () => mainWindow, getBackgroundWindow })
   const { markBackgroundTabNotificationsRead, showUrlNotification } = notifications
+
+  /** @type {Promise<BrowserWindow> | null} */
+  let openingBackgroundWindow = null
+  /**
+   * The window for what the app does on its own or from a notification, which
+   * can be hidden to the tray. Without one, the app opens one there, as it
+   * runs in the background.
+   * @returns {Promise<BrowserWindow | null>} null while the app quits
+   */
+  async function getBackgroundWindow() {
+    if (isQuitting) return null
+    const window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
+    if (window) return window
+    openingBackgroundWindow ??= createWindow({ startHidden: true }).finally(() => { openingBackgroundWindow = null })
+    return openingBackgroundWindow
+  }
 
   /** @param {string} url */
   function openNotificationUrl(url) {
@@ -678,10 +697,8 @@ function runApp() {
         const route = getTwitchLiveAutoplayRoute(login, streamId)
         // The streams play in background tabs, which the app has none of without tabs
         if (!route || isQuitting || !TabManager.areTabsEnabled()) return null
-        // A window hidden to the tray plays it too, and without one, the app
-        // opens one there, as it runs in the background
-        let window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : TabManager.getWindows().find(item => !item.isDestroyed())
-        window ??= await createWindow({ startHidden: true })
+        const window = await getBackgroundWindow()
+        if (!window) return null
         const manager = TabManager.getForWindow(window.id)
         if (!manager) return null
         await manager.initialTabsCreated
@@ -912,7 +929,7 @@ function runApp() {
   const PLAYER_CACHE_PATH = `${userDataPath}/player_cache`
 
   if (process.env.NODE_ENV !== 'development') {
-    app.on('second-instance', async (_, commandLine, __) => {
+    app.on('second-instance', async (_, commandLine, workingDirectory) => {
       // Keep the profile locked until cleanup finishes. Opening a window now
       // would lose the launch when the pending quit closes it again.
       // AppImage cannot use Electron's relaunch on its FUSE mount.
@@ -928,6 +945,12 @@ function runApp() {
       // Someone tried to run a second instance
       if (typeof commandLine !== 'undefined') {
         if (sendSyncServerOidcCallback(commandLine.slice(1))) return
+
+        const files = getFileArgs(commandLine, workingDirectory)
+        if (files.length > 0) {
+          openSystemFiles(files, commandLine.includes('--new-window'))
+          return
+        }
 
         const newStartupUrl = getLinkUrl(commandLine)
 
@@ -1456,6 +1479,7 @@ function runApp() {
       }
     }
     startupWindowsCreated = true
+    startupWindows.resolve(firstWindow)
 
     if (startupUrl) {
       if (directStartupUrl === null || savedSessions.length > 0) {
@@ -1516,6 +1540,8 @@ function runApp() {
 
   const htmlFullscreenWindowIds = new Set()
   // Windows opened while the app runs show right away; see createWindow.
+  /** @type {PromiseWithResolvers<BrowserWindow>} the first of them, once all are open */
+  const startupWindows = Promise.withResolvers()
   let startupWindowsCreated = false
 
   async function createWindow(
@@ -2230,6 +2256,7 @@ function runApp() {
   }, null, { requireFocus: true })
 
   setupYtDlpIpc({ updateSettingFromMain })
+  setupLocalFilesIpc(watchQueues.readAll)
   handleTrusted(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, handleTwitchChatReplayPage, null)
   handleTrusted(IpcChannels.TWITCH_SUB_ONLY_VOD, handleTwitchSubOnlyVod, null)
   handleTrusted(IpcChannels.TWITCH_LIVE_VOD, handleTwitchLiveVod, null)
@@ -2542,28 +2569,59 @@ function runApp() {
     // Like links from the command line, only web links may open, not internal app routes
     const newStartupUrl = getNormalizedLinkArg(url)
     if (!newStartupUrl) return
-    if (!(mainWindow && mainWindow.webContents)) {
+    if (!(mainWindow && mainWindow.webContents) && !app.isReady()) {
       startupUrl = newStartupUrl
-      if (app.isReady()) {
-        await createWindowForOpenUrl(startupUrl, {
-          reuseEmptyRootTab: true
-        })
-        startupUrl = null
-      }
       return
     }
+    await openInRunningApp(newStartupUrl, await readSetting('openDeepLinksInNewWindow'))
+  })
 
-    const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
-    if (!openDeepLinksInNewWindow) {
-      showWindowForUrl(mainWindow)
-      openUrlInWindow(mainWindow, newStartupUrl)
+  /**
+   * Opens what another app passes while this one runs.
+   * @param {import('./openUrl').OpenTarget} target
+   * @param {boolean} inNewWindow
+   * @param {BrowserWindow | null} [window]
+   */
+  async function openInRunningApp(target, inNewWindow, window = mainWindow) {
+    const hasWindow = window && window.webContents
+    if (inNewWindow || !hasWindow) {
+      await createWindowForOpenUrl(target, {
+        ...(hasWindow && { replaceMainWindow: false }),
+        reuseEmptyRootTab: true
+      })
       return
     }
+    showWindowForUrl(window)
+    openUrlInWindow(window, target, { reuseEmptyRootTab: typeof target !== 'string' })
+  }
 
-    await createWindowForOpenUrl(newStartupUrl, {
-      replaceMainWindow: false,
-      reuseEmptyRootTab: true
-    })
+  // Of the files that are being collected, as a window can open meanwhile
+  let filesStartApp = false
+  let filesNeedNewWindow = false
+  const collectSystemFiles = createFileCollector(async paths => {
+    const startsApp = filesStartApp
+    const needsNewWindow = filesNeedNewWindow
+    filesStartApp = false
+    filesNeedNewWindow = false
+    const inNewWindow = !startsApp && (needsNewWindow || await readSetting('openDeepLinksInNewWindow'))
+    const firstWindow = await startupWindows.promise
+    const files = await getLocalFiles().add(paths)
+    // The files that the app starts with open in its first window, even if another one has the focus
+    await openInRunningApp(files, inNewWindow, startsApp && !firstWindow.isDestroyed() ? firstWindow : mainWindow)
+  })
+  /** @param {string[]} paths @param {boolean} [inNewWindow] */
+  function openSystemFiles(paths, inNewWindow = false) {
+    filesStartApp ||= !startupWindowsCreated
+    filesNeedNewWindow ||= inNewWindow
+    collectSystemFiles(paths)
+  }
+
+  /*
+   * The Finder opens files (macOS), which can start the app
+   */
+  app.on('open-file', (event, filePath) => {
+    event.preventDefault()
+    openSystemFiles([filePath])
   })
 
   const realtimeAudio = process.platform === 'linux'
@@ -2613,8 +2671,11 @@ function runApp() {
    * Check if an argument was passed and send it over to the GUI (Linux / Windows).
    * Remove app protocol if present
    */
+  const files = getFileArgs(process.argv, process.cwd())
   const url = getLinkUrl(process.argv)
-  if (url) {
+  if (files.length > 0) {
+    openSystemFiles(files)
+  } else if (url) {
     startupUrl = url
   }
 
@@ -2791,6 +2852,15 @@ function runApp() {
             click: (_menuItem, browserWindow) => {
               if (browserWindow && appShortcutBlockedWindows.has(browserWindow)) return
               reopenClosedWindow()
+            }
+          },
+          { type: 'separator' },
+          {
+            label: t('Local Files.Open File'),
+            accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.OPEN_FILE),
+            click: (_menuItem, browserWindow) => {
+              if (!browserWindow || appShortcutBlockedWindows.has(browserWindow) || !isOpenTubeXUrl(browserWindow.webContents.getURL())) return
+              browserWindow.webContents.send(IpcChannels.SHOW_OPEN_FILE_PROMPT)
             }
           },
           { type: 'separator' },

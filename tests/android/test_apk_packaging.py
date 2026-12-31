@@ -122,6 +122,19 @@ class ApkPackagingTest(unittest.TestCase):
              for abi in apks.ABIS | {"universal"}},
         )
 
+    def test_names_alpha_apks(self):
+        self.metadata["applicationId"] = "org.opentubex.app.alpha"
+        self.metadata["elements"] = [element for element in self.metadata["elements"]
+                                     if element["filters"] and element["filters"][0]["value"] in apks.ALPHA_ABIS]
+        self.write_metadata()
+        with self.assertRaisesRegex(ValueError, "Expected package org.opentubex.app.nightly"):
+            apks.prepare(self.source, self.output)
+        apks.prepare(self.source, self.output, alpha=True)
+        self.assertEqual(
+            {path.name for path in self.output.glob("*.apk")},
+            {f"opentubex-alpha-0.34.0-nightly-1234-{abi}.apk" for abi in ("arm64-v8a", "armeabi-v7a")},
+        )
+
     def test_names_lite_release_apks(self):
         self.metadata["applicationId"] = "org.opentubex.app"
         for element in self.metadata["elements"]:

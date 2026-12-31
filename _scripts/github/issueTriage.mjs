@@ -63,7 +63,9 @@ const sources = {
   sync: 'src/content/guides/sync.md',
   downloads: 'src/content/guides/downloads.md',
   privacy: 'src/content/guides/privacy.md',
-  installing: 'src/content/guides/installing.md'
+  installing: 'src/content/guides/installing.md',
+  'yattee-server': 'src/content/guides/yattee-server.md',
+  'self-hosting': 'src/content/guides/self-hosting.md'
 }
 
 const instructions = `You triage new GitHub issues for OpenTubeX, a privacy-focused YouTube client for desktop, Android, iOS, and the web. Return a decision; code adds the labels and posts at most one short comment.

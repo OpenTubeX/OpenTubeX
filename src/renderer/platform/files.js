@@ -28,7 +28,7 @@ import { saveAndroidFile } from '../helpers/androidStorage'
  */
 
 /** Extensions that mobile pickers cannot match, so they let the user select any file */
-const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.opml', '.srt', '.vtt'])
+export const UNTYPED_PICKER_EXTENSIONS = new Set(['.db', '.json', '.opml', '.srt', '.vtt'])
 
 /**
  * Electron and desktop Chromium browsers support the File System Access API.
@@ -77,7 +77,7 @@ function pickWithFileInput({ acceptedTypes, multiple = true }) {
     fileInput.multiple = multiple
     // WebKit's native picker cannot identify our line-delimited JSON .db files, and Android has
     // no MIME types for .db and .opml files, such as AntennaPod's OPML exports, or, on Android 8,
-    // for subtitle files, so its picker greys them out. Let them select any file; importers still
+    // for JSON and subtitle files, so its picker greys them out. Let them select any file; importers still
     // validate the filename and contents.
     fileInput.accept = process.env.IS_CAPACITOR && extensions.some(extension => UNTYPED_PICKER_EXTENSIONS.has(extension))
       ? ''

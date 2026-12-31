@@ -1600,17 +1600,17 @@ test.describe('with new items', () => {
       const menu = page.locator('.contextMenu')
 
       // Playlists save the item with the details of its feed
-      await news.click({ button: 'right' })
-      await menu.getByRole('menuitem', { name: 'Add to playlist', exact: true }).click()
-      const prompt = page.getByRole('dialog').filter({ has: page.locator('.playlistPromptHeading') })
-      await expect(prompt.locator('.videoSummaryTitle')).toHaveText('Brand new VOD')
-      await expect(prompt.locator('.videoSummaryAuthor')).toHaveText("Streamer's Twitch videos")
-      await page.keyboard.press('Escape')
-      await expect(prompt).toHaveCount(0)
+      const row = page.locator('.notificationRow', { hasText: 'Brand new VOD' })
+      const playlist = await page.evaluate(() => window.$store.getters.getQuickBookmarkPlaylist)
+      await row.hover()
+      await row.getByRole('button', { name: `Add to ${playlist.playlistName}`, exact: true }).click()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getQuickBookmarkPlaylist.videos))
+        .toMatchObject([{ videoId: url, title: 'Brand new VOD', author: "Streamer's Twitch videos" }])
 
       // Marking it as watched saves it in the history and sees it, like on its card
-      await page.getByRole('button', { name: 'Notifications (2 unread)', exact: true }).click()
       await news.click({ button: 'right' })
+      // The notification has a button for this
+      await expect(menu.getByRole('menuitem', { name: 'Add to playlist', exact: true })).toHaveCount(0)
       await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
       await expect.poll(() => page.evaluate(url => window.$store.getters.getHistoryCacheById[url], url)).toMatchObject({
         videoId: url,
@@ -1621,10 +1621,9 @@ test.describe('with new items', () => {
       await expect(card.locator('.newContentDot')).toHaveCount(0)
       await expect(card).toHaveClass(/watched/)
 
-      // The list stays open after the command
-      await news.click({ button: 'right' })
-      await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched', exact: true })).toBeVisible()
-      await expect(menu.getByRole('menuitem', { name: 'Remove From History', exact: true })).toBeVisible()
+      // The list stays open after the command, without the news of the watched item
+      await expect(news).toHaveCount(0)
+      await expect(page.locator('.notificationRow')).toHaveCount(1)
     })
 
     test('items seen on another device read their news', async ({ page }) => {
@@ -1954,9 +1953,11 @@ test.describe('with a long list in the feed manager', () => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedRssFeeds.at(-1).title)).toBe('Feed 00')
 
     await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = 0 })
-    await expect(items.nth(58).locator('.feedRow')).toHaveCount(0)
+    // The row next to the focused one stays for Tab.
+    await expect(items.nth(58).locator('.feedRow')).toHaveCount(1)
+    await expect(items.nth(57).locator('.feedRow')).toHaveCount(0)
     await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect(items.nth(58)).toContainText('Feed 59')
+    await expect(items.nth(57)).toContainText('Feed 58')
   })
 })
 

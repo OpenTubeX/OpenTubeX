@@ -7,6 +7,7 @@ import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.HttpAuthHandler;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
@@ -63,6 +64,11 @@ public final class YouTubeSessionActivity extends AppCompatActivity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(browser, true);
         browser.setWebViewClient(new WebViewClient() {
+            // Unhandled, it would end the whole app
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                finish();
+                return true;
+            }
             @Override public void onReceivedHttpAuthRequest(WebView view, HttpAuthHandler handler, String host, String realm) {
                 if (!AndroidProxy.answerProxyChallenge(handler, host, realm)) super.onReceivedHttpAuthRequest(view, handler, host, realm);
             }

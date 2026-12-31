@@ -180,7 +180,6 @@
             :can-move-video-down="canMoveVideos"
             :playlist-items-length="shownPlaylistItems.length"
             :can-remove-from-playlist="true"
-            :is-video-dragging="isVideoDragging"
             :disable-move-transition="isVideoDragging"
             :video-dragging-possible="videoDraggingPossible"
             @pointerdown.capture="startVideoDrag"
@@ -219,7 +218,6 @@
               :video-index="playlistInVideoSearchMode ? shownPlaylistItemIndex(item) : index"
               :initial-visible-state="index < 10"
               :is-sort-order-custom="isSortOrderCustom"
-              :is-video-dragging="isVideoDragging"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
               @move-video-to-the-top="moveVideoToTheTop"
@@ -270,6 +268,12 @@
         :message="listedSeason ? t('Playlist.Season Empty') : t(&quot;User Playlists['This playlist currently has no videos.']&quot;)"
       />
     </FtCard>
+    <p
+      class="visuallyHidden"
+      role="status"
+    >
+      {{ moveAnnouncement }}
+    </p>
   </div>
 </template>
 
@@ -293,6 +297,7 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { moveTileFocus } from '../../helpers/tileFocus'
@@ -462,6 +467,7 @@ const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
   withPendingOrder,
+  moveAnnouncement,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,
@@ -705,10 +711,13 @@ function playlistBookmarkMetadata() {
 function refreshPlaylistBookmarkMetadata() {
   const id = playlistId.value
   const metadata = playlistBookmarkMetadata()
+  const scope = getDataScope()
 
   // The original owner name can arrive while an earlier save is still running.
   // Saving in order compares each refresh against what the previous one saved.
   const save = bookmarkMetadataSave.then(async () => {
+    // Another profile has its own bookmarks.
+    if (getDataScope() !== scope) return
     const bookmark = store.getters.getPlaylistBookmark(id)
     if (bookmark == null) return
 
@@ -792,12 +801,11 @@ async function preloadPlaylist() {
     })
     reserveYtDlpPlaybackSourceCache(videoIds.length)
 
-    const cacheKey = ytDlpPlaybackCacheKey.value
     const result = await preloadYtDlpPlaybackSources(videoIds, {
       concurrency: store.getters.getYtDlpPreloadConcurrency,
       loadSource: videoId => getYtDlpPlaybackSource(
         videoId,
-        cacheKey,
+        ytDlpPlaybackCacheKey.value,
         ytDlpPlaybackUseAuthentication.value,
         false,
         true,

@@ -670,6 +670,17 @@ test('the proxy sends each call so that the main process runs it with the same a
   }
 })
 
+test('the proxy sends whole channel settings updates, as sync replaces newer saved ones', async () => {
+  const updates = [
+    { channelId, settings: { dailyVideoLimit: undefined, feedTypes: ['videos'] }, updatedAt: 1 },
+    { channelId: otherChannelId, settings: { showMembersOnly: false }, updatedAt: 2, fromSync: true },
+  ]
+  const requests = []
+  const proxy = installDatastoreProxy({}, datastoreApi.profiles, async (_action, data) => { requests.push(data) })
+  await proxy.batchUpdateChannelSettings(updates, ['a'])
+  assert.deepEqual(requests, [[updates, ['a']]])
+})
+
 test('other windows apply every OpenTubeX event the tables send', () => {
   for (const [key, api] of apis) {
     for (const [method, cases] of Object.entries(recorded[key])) {

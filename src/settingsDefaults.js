@@ -268,6 +268,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     ytDlpDownloadCustomArgs: '',
     ytDlpMaxConcurrentDownloads: 2,
     ytDlpDownloadBandwidthLimit: '0',
+    // Only the Android and iOS apps can tell metered networks for downloads.
+    ytDlpDownloadOnlyOnUnmeteredNetworks: false,
     // Removes the downloads of RSS and podcast episodes once they were listened to
     deleteListenedEpisodeDownloads: false,
     // Removes the downloads of other videos and media once they were watched
@@ -346,6 +348,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hidePlaylists: false,
     hideRecommendedVideos: false,
     hideSearchBar: false,
+    hideSearchShorts: false,
     hideSideBarOnWatchPages: true,
     hideSharingActions: false,
     hideSubscriptionsVideos: false,
@@ -599,6 +602,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     useReturnYouTubeDislikes: false,
     returnYouTubeDislikesUrl: 'https://ryd-proxy.kavin.rocks',
     useAiSlopList: false,
+    labelAiSlopInsteadOfHiding: false,
     useSponsorBlock: false,
     videoVolumeMouseScroll: false,
     videoPlaybackRateMouseScroll: false,
@@ -607,6 +611,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     navigationKeysFollowFocus: false,
     videoPlaybackRateInterval: 0.25,
     rememberVolume: true,
+    rememberPlaybackSpeed: false,
     enableVideoZoom: true,
     enableSeekHistory: false,
     showLightsOffToggle: false,
@@ -615,6 +620,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     normalizeLoudness: true,
     // Play a dub in a language the user reads when the original audio is in another language
     autoSelectDubs: false,
+    // Play YouTube's Stable Volume version of the audio when a video has one
+    preferStableVolume: false,
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,
@@ -657,8 +664,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     obsidianVault: '',
     highlightChangedSettings: true,
     showPerformanceImpactIndicators: false,
-    // Marks the settings that the previous release doesn't have
-    showNewSettingIndicators: false,
+    // Marks settings that a new version added until the user has seen them
+    showNewSettingIndicators: true,
+    // New settings that the user interacted with or marked as seen
+    seenNewSettings: [],
     fetchSubscriptionsAutomatically: true,
     showScheduledLiveStreamsFirst: true,
     showNewSubscriptionFeed: true,

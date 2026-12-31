@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} הועבר למיקום {position} מתוך {total}.'
   Nothing here yet: אין כאן כלום עדיין
   Empty description: סרטונים שתתחילו, רשימות השמעה שתשתמשו בהן, הורדות ותזכורות יופיעו כאן.
+  All sections hidden: כל המקטעים מוסתרים
+  All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
   Hide subscribed channels: הסתרת ערוצים שנרשמת אליהם
   Hide subscribed channels description: מסתיר סרטונים מערוצים שנרשמת אליהם, כדי שלערוצים חדשים יהיה יותר מקום.
 Subscriptions:
@@ -432,6 +434,7 @@ User Playlists:
     Create on YouTube: "ליצור גם ב־YouTube"
   YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
+  Video Moved: ‏{title} הועבר למיקום {position} מתוך {total}.
 History:
   Empty Description: "סרטונים שצפית בהם יופיעו כאן."
   History Off: "היסטוריית הצפייה כבויה"
@@ -570,6 +573,7 @@ Settings:
     Play and Pause: "הפעלה והשהיה"
     Video Title: "כותרת הסרטון"
     Title and Channel: "כותרת וערוץ"
+    Lock Seek Bar: "נעילת סרגל ההתקדמות"
     Desktop Hint: "הכפתורים מופיעים בסדר הזה בתחתית הנגן הממוזער."
     Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
     Desktop Mini Player: "נגן ממוזער במחשב"
@@ -642,8 +646,8 @@ Settings:
     Label: ביצועים
   Indicators: מחוונים
   New Settings:
-    Show New Settings: סימון הגדרות שנוספו בגרסה האחרונה
-    Description: נוסף בגרסה האחרונה
+    Show New Settings: סימון הגדרות חדשות בנקודה עד שמשתמשים בהן
+    Description: הגדרה חדשה
   General Settings:
     Vim Navigation:
       Label: 'ניווט בסגנון Vim'
@@ -1185,6 +1189,7 @@ Settings:
       Unavailable: לא ניתן לכוונן את פקדי הניגון.
     yt-dlp Streaming: "הזרמת yt-dlp"
     Continue Playback When Screen Is Locked: 'המשך הפעלה כשהמסך נעול'
+    Unrestricted Battery Use: "שימוש בסוללה ללא הגבלה"
     Switch to Audio in Background: 'מעבר לפורמטי שמע ברקע'
     Ignore Headphone Controls: 'התעלמות מפקדי האוזניות'
     Seek With Headphone Controls: "הרצה אחורה וקדימה עם לחצני האוזניות"
@@ -1262,6 +1267,8 @@ Settings:
     Use YouTube-style Shorts: שימוש בסרטוני Shorts בסגנון YouTube
     Loop Shorts: הפעלה חוזרת של סרטוני Shorts
     Autoplay Next Short: הפעלה אוטומטית של סרטון ה־Shorts הבא
+    Remember Playback Speed: "זכירת מהירות ההפעלה"
+    Remember Playback Speed Description: "מתחיל סרטונים במהירות האחרונה שבחרת בנגן"
     Remember Volume: זכירת עוצמת הקול
     Skip Silence: דילוג על קטעים שקטים
     Enable Skip Silence by Default: הפעלת דילוג על קטעים שקטים כברירת מחדל
@@ -1361,6 +1368,7 @@ Settings:
       Cast To: שידור אל
       Hide Video Description: הופך את הסרטון לשחור בזמן שהוא ממשיך להתנגן
       Rotate Screen Description: מחליף את המסך המלא בין לאורך לרוחב, גם כשהסיבוב נעול
+    Prefer Stable Volume: "העדפת Stable Volume"
     Auto Select Dubs: השמעה מדובבת של סרטונים בשפות שאין ביכולתך לקרוא
     Data Saver:
       Data Saver: "חיסכון בנתונים"
@@ -1419,6 +1427,8 @@ Settings:
     Update Managed Tools: עדכון
     Managed Tools Download Error Template: 'לא ניתן להוריד את הכלים המנוהלים: {errors}'
     Download Folder: תיקיית הורדות
+    Download Only on Unmetered Networks: הורדה רק ברשתות ללא הגבלת נתונים
+    Download Only on Unmetered Networks Description: ההורדות ממתינות ל-Wi-Fi או לרשת אחרת ללא הגבלת נתונים.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp
     Concurrent Downloads: הורדות במקביל
     Bandwidth Limit: מגבלת רוחב פס (KiB/s)
@@ -1724,6 +1734,7 @@ Settings:
     Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
+    Hide Search Shorts: "הסתרת Shorts בתוצאות החיפוש"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
     Blocked Items:
       Blocked Items: פריטים חסומים
@@ -1814,6 +1825,7 @@ Settings:
       Sharing Actions: פעולות שיתוף
       Watched in Subscriptions: סרטונים שנצפו במינויים
       Watched in Search and Recommendations: סרטונים שנצפו בחיפוש ובהמלצות
+      Search Shorts: "Shorts בתוצאות החיפוש"
       Startup Splash: מסך הפתיחה
       Header Sync Indicator: "מצב הסנכרון"
       Featured Channels: ערוצים מומלצים
@@ -1883,6 +1895,7 @@ Settings:
     Profiles and subscriptions: "פרופילים ומנויים"
     Backup exported: "הגיבוי יוצא בהצלחה"
     Backup imported: "הגיבוי יובא בהצלחה"
+    Backup import incomplete: "הגיבוי לא יובא במלואו. יש לייבא אותו שוב."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "ייבוא קובץ ZIP של YouTube Takeout"
     Select Takeout data: "בחרו את הנתונים לייבוא"
@@ -2207,6 +2220,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "הסתרת ערוצים שמפרסמים סרטוני AI באיכות ירודה"
     Hide AI Slop Channels Tooltip: מסתיר ערוצים שמופיעים ברשימת החסימה AiSList המתוחזקת על ידי הקהילה (aisloplist.com) מתוצאות חיפוש, מהסרטונים החמים ומההמלצות, ומסמן סרטונים מערוצים שמופיעים ברשימת האזהרה שלה. המינויים אינם מושפעים. הרשימות מורדות מ־GitHub פעם ביום.
+    Label AI Slop Channels: "סימון ערוצים עם סרטוני AI באיכות ירודה במקום להסתיר אותם"
     Downloading: הרשימות בהורדה…
     Failed to Download: לא ניתן היה להוריד את הרשימות
     Loaded Status: "ערוצים חסומים: {blocked} · ערוצים מסומנים: {warned} · עודכן: {date}"
@@ -2309,6 +2323,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, צנזורה, פרוקסי"
     Download Settings:
       Enable Downloads: "לא מקוון, אופליין, שמירת סרטונים, הורדה"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, ווי פיי, נתונים סלולריים, אינטרנט סלולרי
     Password Settings:
       Set Password: "נעילה, PIN, הגנה על ההגדרות, סיסמה"
     Distraction Free Settings:
@@ -2373,7 +2388,6 @@ About:
   Documentation: תיעוד
   Downloads: הורדות
   Changelog: יומן שינויים
-  Commit: קומיט
   Matrix: Matrix
   Show tutorial: הצגת המדריך
 Profile:
@@ -2601,6 +2615,15 @@ Video:
   Sponsor Block category:
     hook: פתיח/ברכות
   Player:
+    Controls:
+      Play: "הפעלה"
+      Pause: "השהה"
+      Replay: "הפעלה מחדש"
+      Mute: "השתקה"
+      Unmute: "בטל השתקה"
+      Auto: "אוטומטי"
+      Recenter: "מרכוז מחדש"
+      Toggle stereoscopic: "החלפת מצב סטריאוסקופי"
     Playing in Picture-in-Picture: מתנגן במצב תמונה בתוך תמונה
     Stream Recovery:
       DASH Fallback: "זרם השמע נכשל, עובר לתבניות DASH: {error}"
@@ -3213,7 +3236,7 @@ Tooltips:
     Remember Tab Navigation History: היסטוריית הניווט קדימה ואחורה של כל כרטיסייה נשמרת ומשוחזרת בעת הפעלה מחדש של OpenTubeX.
     Yattee Server: עותק yattee-server שממנו OpenTubeX טוען סרטונים, ערוצים, רשימות נגינה ותוצאות חיפוש. שם המשתמש והסיסמה נשמרים במכשיר זה בלבד.
     Proxy Videos Through Yattee Server: מעביר את סטרימי הווידאו והשמע דרך השרת. מומלץ להשאיר אפשרות זו פעילה, אלא אם השרת חולק את חיבור האינטרנט שלך, כי YouTube מגיש סטרימים רק לכתובת שביקשה אותם. תמונות ממוזערות נטענות תמיד ישירות מ־YouTube.
-    Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. באפשרות רק בתוך האפליקציה, ההתראות מופיעות רק בתוך OpenTubeX, והפעמון שומר את אלה שפספסת. כבויות מסתיר גם את אפשרויות ההתראות.
+    Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. באפשרות רק בתוך האפליקציה, ההתראות מופיעות רק בתוך OpenTubeX, והפעמון שומר את אלה שפספסת. כבויות מסתיר גם את אפשרויות ההתראות.
     Ignore System Haptics Setting: רטט בלחיצה ארוכה ובמחוות גם כאשר משוב המגע כבוי בהגדרות Android.
     Share Menu Playlist: הפריט של רשימת הנגינה בתפריט השיתוף של המערכת שומר סרטונים ברשימת נגינה זו.
     Content Language: "השפה ש־YouTube משתמש בה לכותרות ולתיאורים מתורגמים, לתאריכים ולמספרים. ב־API המקומי בלבד."
@@ -3225,6 +3248,8 @@ Tooltips:
     Expanded Ambient Mode: "פורש את הזוהר על פני כל החלון ומאפשר לו להיראות דרך הניווט והכרטיסים שסביב הנגן."
     Navigation Keys Follow Focus: מקשי החיצים ומקשי ניווט אחרים שולטים בנגן, או גוללים את הדף אחרי לחיצה מחוץ לו.
     Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
+    Remember Playback Speed: "בחירת מהירות משנה גם את מהירות ההפעלה המוגדרת כברירת מחדל. ערוצים עם מהירות שמורה שומרים על המהירות שלהם, ומהירויות שנבחרו למוזיקה או לשידורים חיים אינן נזכרות."
+    Scroll Playback Rate While Remembering Speed: "כאשר האפשרות „{setting}” מופעלת, הלחיצה מחזירה את המהירות ל-1x במקום זאת."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."
     Minimum Pause Before Rewinding: "חוזר אחורה רק אם הסרטון היה מושהה לפחות זמן זה. הגדירו ל־0 כדי לחזור אחורה אחרי כל השהיה."
     Normalize Loudness: 'מנמיך סרטונים שרועשים יותר מרוב הסרטונים, כדי שעוצמת הקול לא תקפוץ בין סרטונים. סרטונים שקטים שומרים על עוצמת הקול שלהם. פועל רק בסרטונים שנטענו עם ה־API המקומי.'
@@ -3232,6 +3257,7 @@ Tooltips:
     Pause When Muted: "משהה את הסרטון כשמשתיקים אותו או מנמיכים את עוצמת הקול ל־0, וממשיך אותו כשמגבירים שוב את עוצמת הקול. ב־Android וב־iOS, זה חל גם על עוצמת המדיה של המכשיר."
     Continue Playback When Screen Is Locked: 'משאיר את השמע מתנגן ברקע ומספק פקדי מדיה של Android. יש לכבות אפשרות זו כדי להשהות כשהיישום אינו גלוי עוד.'
     Picture in Picture Buttons: "הכפתורים לצד הפעלה והשהיה. אם הם לא זמינים לסרטון, האחרים מופיעים במקומם."
+    Unrestricted Battery Use: "עשוי לעזור אם הטלפון עוצר את ההפעלה ברקע."
     Switch to Audio in Background: 'מנגן פורמטי שמע כל עוד האפליקציה פועלת ברקע או שהמסך כבוי, וכך חוסך בנתונים ובסוללה. תמונה בתוך תמונה שומרת על הווידאו. הווידאו חוזר כשפותחים שוב את האפליקציה. נדרש שההפעלה תימשך כשהמסך נעול.'
     Ignore Headphone Controls: 'מתעלם מפקודות הפעלה, השהיה ודילוג ממכשירי Bluetooth, מאוזניות חוטיות וממקשי מדיה במקלדות, כדי שנגיעות מקריות באוזניות לא יפריעו להפעלה. הפקדים באפליקציה ובהתראת המדיה ממשיכים לפעול.'
     Seek With Headphone Controls: "הלחצנים הבא והקודם במכשירי Bluetooth, באוזניות חוטיות ובמקלדות מדלגים קדימה ואחורה בתוך הסרטון במקום להחליף סרטון. אם אי אפשר לדלג בסרטון, כמו בחלק מהשידורים החיים, הם עדיין מחליפים סרטון. הפקדים בהתראת המדיה נשארים ללא שינוי."
@@ -3263,11 +3289,13 @@ Tooltips:
     Enable Timestamp Notes: "מוסיף לנגן כפתור שמשהה את הסרטון ופותח הערה עם קישור לרגע הנוכחי, וכן כפתור הוספת סימון ששומר את הרגע בלי להשהות, כדי שתוכלו להוסיף הערה מאוחר יותר. לשניהם יש גם קיצורי מקלדת. דף ההערות אוסף את ההערות שלכם לפי סרטון, ושם אפשר לערוך אותן, להעתיק אותן כ־Markdown, לשמור אותן בקובץ או, במחשב, להוסיף אותן ל־Obsidian."
     Double-Tap the Sides to Skip: "הקישו הקשה כפולה בצד הימני של הסרטון כדי לקפוץ קדימה או בצד השמאלי כדי לחזור אחורה, לפי משך הקפיצה / החזרה. כל הקשה נוספת באותו צד מדלגת שוב."
     Double-Tap With Two Fingers to Skip Chapters: "הקישו פעמיים בשתי אצבעות על הצד הימני של הסרטון כדי לדלג לפרק הבא, או על הצד השמאלי כדי לחזור לתחילת הפרק הנוכחי. ב-3 השניות הראשונות של פרק, הצד השמאלי מעביר במקום זאת לפרק הקודם, כך שחזרה על הפעולה מחזירה אתכם אחורה פרק אחר פרק."
+    Prefer Stable Volume: "השמעת רצועת השמע Stable Volume של YouTube, שמאזנת קטעים רועשים ושקטים, כשיש כזו בסרטון. סרטונים מדובבים עוברים אליה זמן קצר לאחר ההתחלה, ואז האיכות האוטומטית הופכת לאיכות קבועה של 1080p לכל היותר. עדיין אפשר לבחור רצועת שמע אחרת בנגן."
     Auto Select Dubs: כשהשמע המקורי של סרטון הוא בשפה שאין ביכולתך לקרוא, יושמע הדיבוב שלו בשפה שביכולתך לקרוא, אם יש כזה. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. עדיין אפשר לבחור מסלול שמע אחר בנגן.
     Rotate Wide Videos to Landscape in Fullscreen: 'עם "רק עם כפתור המסך המלא", החלקה למעלה פותחת מסך מלא לאורך. יש להקיש שם על כפתור המסך המלא כדי לסובב לרוחב.'
   Download Settings:
     Download Folder: הסרטונים נשמרים בתיקייה זו. השאירו ריק כדי להשתמש בתיקיית ההורדות של המערכת.
     Download Folder iOS: הסרטונים נשמרים בתיקייה הזו. יש להשאיר ריק כדי להשתמש בתיקיית היישום ב״קבצים״, שנמחקת יחד עם היישום.
+    Download Only on Unmetered Networks: כשהרשת הופכת לרשת עם הגבלת נתונים, למשל בנתונים סלולריים, ההורדות הפעילות נעצרות וממשיכות מאוחר יותר. ב-Android, הקלטות של שידורים חיים מסתיימות ונשמרות.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
@@ -3287,6 +3315,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg נדרש למיזוג זרמי וידאו ושמע נפרדים ולהמרת שמע. כברירת מחדל, OpenTubeX מניחה שאפשר למצוא את FFmpeg דרך משתנה הסביבה PATH. במידת הצורך אפשר להגדיר כאן נתיב מותאם אישית.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "מסתיר סרטונים שנצפו מתוצאות החיפוש, מ„הסרטון הבא” בדף הצפייה ומהמלצות YouTube בדף הבית. גם ההפעלה האוטומטית מדלגת עליהם."
+    Hide Search Shorts: "חיפושים שמסוננים לפי Shorts ממשיכים להציג אותם. שרתי Invidious ו־Yattee אינם מסמנים Shorts, ולכן התוצאות שלהם נשארות גלויות."
     Hide Playlist Stats: מסתיר את מספר הסרטונים, מספר הצפיות, תאריך העדכון האחרון ומשך הזמן הכולל בדפי הפלייליסטים.
     Count Watch Time From: "„כל המכשירים” סופר כל מכשיר שמסנכרן סטטיסטיקות צפייה. „המכשיר הזה” סופר רק את מה שנצפה כאן."
     When a Limit Is Reached: "„השהיית הניגון” מאפשרת להוסיף 15 דקות או להתעלם מהמגבלה להיום. „ניגון סרטונים שמתאימים בלבד” לא מתחיל סרטונים שיחרגו מהמגבלה, ומאפשר לסרטון שמתנגן להסתיים, אבל שידורים חיים וסרטונים בלולאה עדיין מושהים. כשמוגדרת סיסמה להגדרות, אפשר להגדיל מגבלה רק בהגדרות."
@@ -3455,6 +3484,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'שמירת השידור החוזר של הצ׳אט ב-VOD של Twitch'
   Chat Not Saved: 'השידור החוזר של הצ׳אט לא נשמר.'
+  Import From App:
+    Title: 'ייבוא מ-Seal או מ-YTDLnis'
+    Description: 'בחרו את הגיבוי שייצאתם מהאפליקציה השנייה. כדי לנגן כאן את ההורדות שלה, בחרו גם את התיקייה שבה הן נמצאות. הקבצים נשארים במקומם.'
+    Backup File: 'קובץ גיבוי'
+    Downloads Folder: 'תיקיית ההורדות'
+    Saved In: 'נשמר ב: {folder}'
+    Invalid Backup: 'לא נמצאו בקובץ הזה הורדות מ-Seal או מ-YTDLnis.'
+    Files Found: 'קבצים שנמצאו: {count}'
+    Files Not Found: 'ללא קובץ, מופיעות תחת „בוטלו” להורדה מחדש: {count}'
+    Already Listed: 'כבר ברשימה: {count}'
+    Unsupported: 'לא נתמכות: {count}'
+    Imported: 'הורדות שיובאו: {count}'
   Saved Twitch VOD:
     Add: 'הוספת VOD שמור של Twitch'
     Description: 'בחרו VOD של Twitch במכשיר הזה ואת הצ׳אט שלו, שנשמר כ-JSON עם TwitchDownloader, כדי לנגן אותם יחד. הקבצים נשארים במקומם.'
@@ -3466,6 +3507,7 @@ Downloads:
   Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
+  Download Waiting for Unmetered Network: '"{title}" ממתין לרשת ללא הגבלת נתונים'
   Already Downloading: '"{title}" כבר בהורדה'
   Stop Recording: "עצירת ההקלטה"
   Recording: "מקליט"
@@ -3708,7 +3750,7 @@ App Icon:
 App Lock:
   Title: "נעילת אפליקציה"
   Enable: "דרישת נעילת מסך"
-  Enable Tooltip: "מבקש טביעת אצבע, זיהוי פנים, קוד PIN, קו ביטול נעילה או סיסמה כשחוזרים אל OpenTubeX. ב־Android 13 ואילך, גם מסתיר את התצוגה המקדימה של האפליקציה באפליקציות האחרונות."
+  Enable Tooltip: "מבקש טביעת אצבע, זיהוי פנים, קוד PIN, קו ביטול נעילה או סיסמה כשחוזרים אל OpenTubeX. גם מסתיר את התצוגה המקדימה של האפליקציה באפליקציות האחרונות."
   Lock After: "נעילה לאחר"
   Immediately: "מיד"
   1 Minute: "דקה אחת"
@@ -3908,6 +3950,8 @@ Download for Arm64: 'הורדה עבור Arm64'
 Outdated WebView: 'Android System WebView {version} ישן מדי עבור OpenTubeX, ולכן חלקים מהאפליקציה עלולים להיראות שבורים או לא לעבוד. יש לעדכן את Android System WebView לגרסה {minimum} ומעלה, או לבחור הטמעת WebView חדשה יותר באפשרויות למפתחים.'
 Update WebView: עדכון
 Donation Notice: 'נהנים מ-OpenTubeX? האפליקציה חינמית וללא פרסומות. תרומה עוזרת לממן את הפיתוח שלה. זוהי הודעה חד־פעמית והיא לא תחזור אחרי שתסגרו אותה.'
+Native Alpha Notice: 'נסו את OpenTubeX Alpha, אפליקציית האנדרואיד הנייטיבית החדשה. היא מותקנת בנפרד, כך שאפשר להשאיר את האפליקציה הזו. המשוב שלכם עוזר להשלים אותה.'
+Try Native Alpha: 'לנסות את האלפא'
 Digital Wellbeing:
   Watch time limit almost reached: "נותרו {duration} עד למגבלת זמן הצפייה היומית"
   Shorts limit almost reached: "נותרו {duration} עד למגבלת ה־Shorts היומית"
@@ -4256,3 +4300,17 @@ Restart Confirmation:
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'
 Video Hidden From Lists: הסרטון הוסתר מהחיפוש, מההמלצות ומהמינויים
 Video Shown In Lists Again: הסרטון מוצג שוב בחיפוש, בהמלצות ובמינויים
+Local Files:
+  Open File: 'פתיחת קובץ'
+  Description: 'הקבצים נשארים במכשיר הזה ואף פעם לא מופיעים בהיסטוריה שלך.'
+  Choose Files: 'בחירת קבצים'
+  Choose File: 'בחירת קובץ'
+  Open Folder: 'פתיחת תיקייה'
+  Recent Files: 'קבצים אחרונים'
+  Clear Recent Files: 'ניקוי הקבצים האחרונים'
+  No Media Files: 'לא נמצאו קובצי וידאו או שמע'
+  File Gone: 'הקובץ הזה כבר לא זמין. יש לבחור אותו שוב כדי להמשיך בניגון.'
+  Cannot Play: 'אי אפשר לנגן את הקובץ הזה. ייתכן שהפורמט שלו לא נתמך.'
+  Media Files: 'קובצי וידאו ושמע'
+  All Files: 'כל הקבצים'
+  Drop Files: 'יש לשחרר קבצים כאן כדי לנגן אותם'

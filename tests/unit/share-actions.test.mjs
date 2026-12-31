@@ -13,6 +13,8 @@ let loadMediaEntry = async () => episode
 let download = async () => ({ result: { id: 1 }, options: {} })
 let nativeDownloads = []
 let profiles = []
+let history = {}
+let feeds = []
 
 const store = {
   get getters() {
@@ -26,6 +28,8 @@ const store = {
       getYtDlpSelectedTemplate: settings.template ?? 'video:best',
       getYtDlpDownloadTemplates: '[]',
       getYtDlpDownloadCustomArgs: '',
+      getHistoryCacheById: history,
+      getFeedVideos: () => feeds,
     }
   },
   commit: (mutation, payload) => calls.push([mutation, payload]),
@@ -34,7 +38,8 @@ const store = {
       const match = /youtu\.be\/([\w-]{11})/.exec(payload)
       return match ? { urlType: 'video', videoId: match[1] } : { urlType: 'channel' }
     }
-    calls.push([action, payload])
+    // Reads leave the data alone.
+    if (!action.startsWith('ensure')) calls.push([action, payload])
     return true
   },
 }
@@ -42,7 +47,6 @@ const store = {
 const { runShareAction, shareActionScope } = await loadModule('src/renderer/helpers/shareActions.js', {
   store,
   i18n: { global: { t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: { value: 'en-US' } } },
-  loadVideoMetadata: (...args) => loadMetadata(...args),
   downloadWithTemplate: (...args) => {
     calls.push(['download', ...args])
     return download()
@@ -55,7 +59,7 @@ const { runShareAction, shareActionScope } = await loadModule('src/renderer/help
   isAndroidBackgroundRenderer: true,
   ytDlp: { ytDlpListDownloads: async () => nativeDownloads },
   loadSharedMediaEntry: (...args) => loadMediaEntry(...args),
-})
+}, { modules: { 'src/renderer/helpers/videoMetadata.js': { loadVideoMetadata: (...args) => loadMetadata(...args) } } })
 
 const signal = new AbortController().signal
 const shared = `Shared video\nhttps://youtu.be/${id}?si=tracking`
@@ -168,6 +172,115 @@ test('shared videos are queued and downloaded with the last used template withou
   assert.equal((await runShareAction('download', shared, signal)).message, 'Downloads.Already Downloading {"title":"Shared video"}')
   assert.deepEqual(calls, [])
   nativeDownloads = []
+})
+
+test('marking a video as watched keeps the details and progress its history has', async () => {
+  const record = { videoId: id, title: 'Watched before', lengthSeconds: 120, watchProgress: 40, isWatched: false, timeWatched: 5, playlists: ['kept'] }
+  const saved = () => calls.find(([action]) => action === 'updateHistory')[1].record
+  history = { [id]: record }
+  calls.length = 0
+  // The history has the details, so nothing loads.
+  loadMetadata = async () => { throw new Error('Offline') }
+  try {
+    assert.deepEqual(await runShareAction('watched', shared, signal), { ok: true, message: 'Video.Video has been marked as watched' })
+    assert.deepEqual(saved(), { ...record, type: 'video', isWatched: true, isLive: false, isStation: false, isUpcoming: false })
+    // A stream that is live again has nothing to mark yet.
+    loadMetadata = async () => ({ ...video, isLive: true })
+    history = { [id]: { ...record, isLive: true } }
+    calls.length = 0
+    assert.deepEqual(await runShareAction('watched', shared, signal), { ok: false, message: 'Video.Live videos cannot be marked as watched' })
+    assert.equal(calls.some(([action]) => action === 'updateHistory'), false)
+  } finally {
+    loadMetadata = async () => video
+  }
+
+  // A notification about a feed item names its link, which can be a page.
+  const loads = []
+  loadMediaEntry = async (url, _signal, options) => {
+    loads.push([url, options])
+    return episode
+  }
+  history = { [episode.videoId]: { ...episode, title: 'Heard before', watchProgress: 60, timeWatched: 7 } }
+  calls.length = 0
+  try {
+    const link = `opentubex://notification?feedItem=${encodeURIComponent(episode.videoId)}`
+    assert.equal((await runShareAction('watched', link, signal)).ok, true)
+    assert.deepEqual(loads, [[episode.videoId, { feedPages: true }]])
+    const { title, watchProgress, timeWatched, isWatched } = saved()
+    assert.deepEqual({ title, watchProgress, timeWatched, isWatched }, { title: 'Heard before', watchProgress: 60, timeWatched: 7, isWatched: true })
+    // A position saved before the history had such media has its address as the title.
+    history = { [episode.videoId]: { videoId: episode.videoId, title: episode.videoId, author: '', published: 0, watchProgress: 60, timeWatched: 7 } }
+    calls.length = 0
+    await runShareAction('watched', link, signal)
+    assert.deepEqual([saved().title, saved().watchProgress], [episode.title, 60])
+  } finally {
+    loadMediaEntry = async () => episode
+    history = {}
+  }
+})
+
+test('videos take the details of the subscription feeds, unless their state can change', async () => {
+  const { loadVideoDetails } = await loadModule('src/renderer/helpers/videoDetails.js', { store, isAndroidBackgroundRenderer: false }, {
+    modules: { 'src/renderer/helpers/videoMetadata.js': { loadVideoMetadata: (...args) => loadMetadata(...args) } },
+  })
+  feeds = [{ ...video, title: 'From the feed', hasSeen: false }]
+  try {
+    const details = await loadVideoDetails(id, true)
+    assert.equal(details.title, 'From the feed')
+    // The history keeps the details, which the feed's own marks don't belong to.
+    assert.equal('hasSeen' in details, false)
+    // An imported history record without a length or a title of its own
+    history = { [id]: { videoId: id, title: id, author: '', lengthSeconds: null, watchProgress: 40 } }
+    const { title, author, lengthSeconds, watchProgress } = await loadVideoDetails(id, false)
+    assert.deepEqual({ title, author, lengthSeconds, watchProgress }, { title: 'From the feed', author: 'Channel', lengthSeconds: 120, watchProgress: 40 })
+    history = {}
+    feeds[0].liveNow = true
+    assert.equal((await loadVideoDetails(id, true)).title, video.title)
+  } finally {
+    feeds = []
+    history = {}
+  }
+})
+
+test('marking a video as watched keeps the progress that playback saved while its details loaded', async () => {
+  loadMetadata = async () => {
+    history = { [id]: { videoId: id, title: 'Playing', lengthSeconds: 120, watchProgress: 70, lastViewedPlaylistId: 'list', timeWatched: 9 } }
+    return video
+  }
+  calls.length = 0
+  try {
+    await runShareAction('watched', shared, signal)
+    const { watchProgress, lastViewedPlaylistId, isWatched } = calls.find(([action]) => action === 'updateHistory')[1].record
+    assert.deepEqual({ watchProgress, lastViewedPlaylistId, isWatched }, { watchProgress: 70, lastViewedPlaylistId: 'list', isWatched: true })
+
+    // An import can add a record without the details meanwhile.
+    loadMetadata = async () => {
+      history = { [id]: { videoId: id, title: id, author: '', authorId: '', published: 0, lengthSeconds: null, watchProgress: 30, timeWatched: 9 } }
+      return video
+    }
+    history = {}
+    calls.length = 0
+    await runShareAction('watched', shared, signal)
+    const { record } = calls.find(([action]) => action === 'updateHistory')[1]
+    for (const field of ['title', 'author', 'authorId', 'published', 'lengthSeconds']) assert.equal(record[field], video[field], field)
+    assert.equal(record.watchProgress, 30)
+  } finally {
+    loadMetadata = async () => video
+    history = {}
+  }
+})
+
+test('a notification saves to the playlist its button named, also after another was chosen', async () => {
+  playlists = [favorites, watchLater, custom]
+  settings = { sharePlaylistId: 'custom' }
+  calls.length = 0
+  try {
+    await runShareAction('playlist', shared, signal, undefined, 'watchLater')
+    assert.deepEqual(calls.map(([, payload]) => payload._id), ['watchLater'])
+    assert.deepEqual(await runShareAction('playlist', shared, signal, undefined, 'deleted'), { ok: false, message: 'Share.Playlist Not Found' })
+  } finally {
+    settings = {}
+  }
 })
 
 test('queued actions run in the data of the profile they were shared to, or in the shared data once it is gone', () => {

@@ -127,7 +127,14 @@
               :select-names="[t('Downloads.Automatic'), 'MP4', 'MKV', 'WebM']"
               :select-values="['', 'mp4', 'mkv', 'webm']"
               @change="setOption('videoFormat', $event)"
-            />
+            >
+              <template #option="{ label, value }">
+                <DownloadSizeOption
+                  :label="label"
+                  :detail="value ? '' : automaticContainer"
+                />
+              </template>
+            </FtSelect>
             <FtSelect
               :placeholder="formatLabel"
               :value="selectedCodec"
@@ -177,7 +184,7 @@
                 #chapters
               >
                 <p
-                  v-if="lookupPending"
+                  v-if="chaptersLoading"
                   class="selectionNote"
                 >
                   {{ t('Downloads.Activity.Fetching Info') }}
@@ -311,7 +318,15 @@
         <p class="downloadFolderRow">
           <FtIcon :icon="['fas', 'folder-open']" />
           <span :title="downloadFolderDisplay">{{ downloadFolderDisplay }}</span>
+          <FtIconButton
+            v-if="activeDownload === null && options.folder !== ''"
+            :title="t('Form Inputs.Use Default Path')"
+            :icon="['fas', 'xmark']"
+            theme="base-no-default"
+            @click="setOption('folder', '')"
+          />
           <FtButton
+            v-if="activeDownload === null"
             type="button"
             class="chooseFolderButton"
             @click="chooseDownloadFolder"
@@ -432,13 +447,13 @@ import {
   getDownloadTemplateOptions,
   invalidDownloadTimes,
   normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
-  replaceAutomaticDownloadTemplateReferences
+  parseCustomDownloadTemplates
 } from '../../helpers/downloadTemplates'
-import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
+import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../helpers/saveDownloadTemplates'
+import { downloadStartedMessage, findActiveDownload, getRssEpisodeChapters, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { recordingStatusText } from '../../helpers/downloadRecording'
@@ -564,22 +579,30 @@ function setOption(key, value) {
 function setSelectedCodec(value) {
   setOption(formatOptionKey.value, value)
 }
-function saveTemplate() {
+let savingTemplate = false
+async function saveTemplate() {
   const name = newTemplateName.value.trim()
-  if (name === '' || optionsInvalid.value) return
-  if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
-    showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
+  if (name === '' || optionsInvalid.value || savingTemplate) return
+  savingTemplate = true
+  const outcome = await saveDownloadTemplate({ name, options: normalizeOptions(options) }, name === selectedCustomTemplate.value?.name ? name : '')
+  savingTemplate = false
+  if (outcome !== 'saved') {
+    showToast({
+      message: outcome === 'taken' ? t('Downloads.Template Name Exists', { name }) : t('Settings.Data Settings.Unable to write file'),
+      icon: ['fas', 'circle-exclamation']
+    })
     return
   }
-  const templates = customTemplates.value.filter(template => template.name !== name)
-  templates.push({ name, options: normalizeOptions(options) })
   const value = `template:${name}`
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-  store.dispatch('updateYtDlpSelectedTemplate', value)
-  selectedTemplate.value = value
-  isDirty.value = false
-  newTemplateName.value = ''
-  showSaveTemplatePrompt.value = false
+  // The user can have changed the options or the name meanwhile
+  if (optionsMatchTemplate(value)) {
+    store.dispatch('updateYtDlpSelectedTemplate', value)
+    selectedTemplate.value = value
+    isDirty.value = false
+  } else if (selectedTemplate.value === value) {
+    isDirty.value = true
+  }
+  if (newTemplateName.value.trim() === name) closeSaveTemplatePrompt()
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
 function openSaveTemplatePrompt() {
@@ -591,48 +614,57 @@ function closeSaveTemplatePrompt() {
   showSaveTemplatePrompt.value = false
   newTemplateName.value = ''
 }
-function deleteTemplate() {
-  if (!selectedCustomTemplate.value) return
-  const deletedValue = `template:${selectedCustomTemplate.value.name}`
-  const templates = customTemplates.value.filter(template => template.name !== selectedCustomTemplate.value.name)
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-  store.dispatch('updateYtDlpSelectedTemplate', 'video:best')
-  store.dispatch('updateYtDlpAutomaticDownloadRules', rules => replaceAutomaticDownloadTemplateReferences(
-    rules,
-    deletedValue,
-    'video:best'
-  ))
-  loadTemplate('video:best')
+async function deleteTemplate() {
+  if (!selectedCustomTemplate.value || savingTemplate) return
+  const { name } = selectedCustomTemplate.value
+  const optionsBefore = JSON.stringify(normalizeOptions(options))
+  savingTemplate = true
+  const deleted = await deleteDownloadTemplate(name)
+  savingTemplate = false
+  if (!deleted) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (selectedTemplate.value !== `template:${name}`) return
+  if (JSON.stringify(normalizeOptions(options)) === optionsBefore) {
+    loadTemplate('video:best')
+  } else {
+    // The user changed the options meanwhile, which stay without the template
+    selectedTemplate.value = 'video:best'
+    isDirty.value = true
+  }
 }
 
 // Positions start at 1, like the file names' playlist index. Videos of YouTube playlists keep
 // their index, which counts the entries the playlist page leaves out.
 const selectableVideos = computed(() => props.isPlaylist
-  ? props.videos.map((video, index) => ({
-      videoId: video.videoId,
-      title: video.title,
-      position: props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-    }))
+  ? props.videos.map((video, index) => {
+      const position = props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
+      // Positions change with the user's own playlists, whose entries have an ID
+      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+    })
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])
 // New pages of a YouTube playlist load as selected, so remember the deselected videos
-const deselectedVideoPositions = ref(new Set())
-const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideoPositions.value.has(video.position)))
+const deselectedVideos = ref(new Set())
+const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideos.value.has(video.id)))
 const partialVideoSelection = computed(() => selectedVideos.value.length < selectableVideos.value.length)
 const selectedVideoPositions = computed({
   get: () => selectedVideos.value.map(video => video.position),
   set: (positions) => {
     const selected = new Set(positions)
-    deselectedVideoPositions.value = new Set(selectableVideos.value
-      .filter(video => !selected.has(video.position)).map(video => video.position))
+    deselectedVideos.value = new Set(selectableVideos.value
+      .filter(video => !selected.has(video.position)).map(video => video.id))
   }
 })
 // Selecting every video downloads the whole playlist, including videos that aren't loaded yet
 const videoSelectionTotal = computed(() => Math.max(selectableVideos.value.length, props.videoCount))
 const selectedVideoCount = computed(() => partialVideoSelection.value ? selectedVideos.value.length : videoSelectionTotal.value)
-const tooManyVideosSelected = computed(() => partialVideoSelection.value && selectedVideos.value.length > MAX_LOCAL_PLAYLIST_VIDEOS)
-const videoSelectionValid = computed(() => !partialVideoSelection.value ||
-  (selectedVideos.value.length > 0 && !tooManyVideosSelected.value && !props.videosLoading))
+// A whole YouTube playlist downloads by its own ID, the user's own playlists by the IDs of their videos
+const tooManyVideosSelected = computed(() =>
+  (partialVideoSelection.value ? selectedVideos.value.length : props.videoIds.length) > MAX_LOCAL_PLAYLIST_VIDEOS)
+const videoSelectionValid = computed(() => !tooManyVideosSelected.value &&
+  (!partialVideoSelection.value || (selectedVideos.value.length > 0 && !props.videosLoading)))
 function handleVideoSelectionToggle(event) {
   if (event.target.open) emit('select-videos')
 }
@@ -647,16 +679,17 @@ const canEstimate = computed(() => canLookUp.value && !subtitlesOnly.value &&
 const lookup = shallowRef(null)
 const lookupPending = computed(() => props.mediaInfo === null && lookup.value?.pending === true)
 const loadingSizes = computed(() => canEstimate.value && lookupPending.value)
-// Only look up a single YouTube video. External pages can supply the formats
-// they already loaded without contacting a pasted URL on opening the dialog.
-watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
+const lookupId = computed(() => props.externalUrl || (isVideoId(props.videoId) ? props.videoId : ''))
+// The page of external media supplies the formats that it loaded
+watch([lookupId, () => canLookUp.value && props.mediaInfo === null], async ([id, enabled]) => {
   if (lookup.value?.id === id) return
   lookup.value = null
-  if (!enabled || props.externalUrl || !isVideoId(id)) return
+  if (!enabled || id === '') return
 
   const request = { id, pending: true }
   lookup.value = request
-  const useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'downloads') &&
+  // Downloads of external media never use the cookies
+  const useCookies = !props.externalUrl && usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'downloads') &&
     hasConfiguredRestrictedPlaybackAuthentication(store.getters)
   try {
     const info = await ytDlp.ytDlpGetPlaybackInfo(id, useCookies, true, false, false, true)
@@ -671,11 +704,9 @@ const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? looku
 // The options that pick the streams, including the audio tracks
 const streamOptions = computed(() => ({
   ...normalizeOptions(options),
+  externalUrl: props.externalUrl,
   audioLanguages: requestedAudioLanguages.value,
-  // The sizes only depend on how long the parts are together
-  ...(chapterDownloads.value === null
-    ? {}
-    : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, chapter) => total + chapter.end - chapter.start, 0)) })
+  ...(chapterDownloads.value === null ? {} : chaptersSizeRange(chapterDownloads.value, playbackInfo.value?.duration))
 }))
 // The video stream each maximum resolution picks, as far as the formats tell
 const qualityVideos = computed(() => {
@@ -705,6 +736,9 @@ const automaticCodec = computed(() => {
   const video = selectDownloadVideo(playbackInfo.value, { ...streamOptions.value, videoCodec: '' }, options.quality)
   return video ? describeVideoFormat(video).codec : ''
 })
+const automaticContainer = computed(() => playbackInfo.value
+  ? selectDownloadContainer(playbackInfo.value, { ...streamOptions.value, videoFormat: '' }, options.quality)
+  : '')
 
 // The chapters that the download can split off, cut to the time range. yt-dlp can only split
 // whole media at all of them, so any other choice downloads each chapter as a section.
@@ -712,15 +746,31 @@ const timeRange = computed(() => {
   const { startTime, endTime } = normalizeOptions(options)
   return { start: parseDownloadTimestamp(startTime), end: parseDownloadTimestamp(endTime) }
 })
+const mediaChapters = computed(() => canLookUp.value
+  ? (props.mediaInfo ?? lookup.value?.info)?.externalMetadata?.chapters ?? []
+  : [])
+const splitsChapters = computed(() => options.splitChapters && !subtitlesOnly.value && canLookUp.value)
+/** The chapters that only the feed of a podcast episode lists, null until they are needed */
+const feedChapters = shallowRef(null)
+watch(() => splitsChapters.value && props.externalUrl !== '' && !lookupPending.value && mediaChapters.value.length === 0, async (needed) => {
+  if (!needed || feedChapters.value !== null) return
+  feedChapters.value = { pending: true, chapters: [] }
+  const chapters = await getRssEpisodeChapters(props.externalUrl, (props.mediaInfo ?? lookup.value?.info)?.duration)
+  feedChapters.value = { pending: false, chapters }
+}, { immediate: true })
+const chaptersLoading = computed(() => lookupPending.value || feedChapters.value?.pending === true)
+const chaptersFromFeed = computed(() => mediaChapters.value.length === 0 || props.mediaInfo?.externalMetadata?.chaptersFromFeed === true)
 const chapters = computed(() => {
   const start = timeRange.value.start ?? 0
   const end = timeRange.value.end ?? Infinity
-  const info = canLookUp.value ? props.mediaInfo ?? lookup.value?.info : null
-  return (info?.externalMetadata?.chapters ?? []).map((chapter, index) => ({
+  const duration = (props.mediaInfo ?? lookup.value?.info)?.duration ?? Infinity
+  const listed = mediaChapters.value.length > 0 ? mediaChapters.value : feedChapters.value?.chapters ?? []
+  return listed.map((chapter, index) => ({
     number: index + 1,
     title: chapter.title,
     start: Math.max(start, chapter.startSeconds),
-    end: Math.min(end, chapter.endSeconds ?? info.duration ?? Infinity)
+    // The length that a feed states can be shorter than the file
+    end: Math.min(end, chaptersFromFeed.value && index === listed.length - 1 ? Infinity : chapter.endSeconds ?? duration)
   })).filter(chapter => chapter.start < chapter.end)
 })
 const deselectedChapterNumbers = ref(new Set())
@@ -733,14 +783,14 @@ const selectedChapterNumbers = computed({
       .concat(listed.filter(number => !numbers.includes(number))))
   }
 })
-// A time range is only split once its chapters are known
-const chaptersPending = computed(() => options.splitChapters && !subtitlesOnly.value && !props.isPlaylist && lookupPending.value &&
-  (timeRange.value.start !== null || timeRange.value.end !== null))
+// A time range, or an episode whose chapters only its feed knows, is only split once they are known
+const chaptersPending = computed(() => splitsChapters.value && chaptersLoading.value &&
+  (props.externalUrl !== '' || timeRange.value.start !== null || timeRange.value.end !== null))
 const chapterDownloads = computed(() => {
   if (!options.splitChapters || subtitlesOnly.value || chapters.value.length === 0) return null
   const selected = chapters.value.filter(chapter => selectedChapterNumbers.value.includes(chapter.number))
   const wholeMedia = timeRange.value.start === null && timeRange.value.end === null
-  return wholeMedia && selected.length === chapters.value.length ? null : selected
+  return wholeMedia && !chaptersFromFeed.value && selected.length === chapters.value.length ? null : selected
 })
 
 // Picked for this download only, as a video's tracks rarely match another's
@@ -750,8 +800,7 @@ const audioTracks = computed(() => canLookUp.value
   : [])
 // Shown from the start while the lookup runs, which can take a while, instead of appearing
 // when it finishes, and kept when the video has one track or the lookup fails
-const audioTracksShown = computed(() => canLookUp.value &&
-  (props.mediaInfo !== null || (!props.externalUrl && isVideoId(props.videoId))))
+const audioTracksShown = computed(() => canLookUp.value && (props.mediaInfo !== null || lookupId.value !== ''))
 const audioTrackValues = computed(() => audioTracks.value.map(track => track.language))
 const audioTrackNames = computed(() => audioTracks.value.map(({ language, kind }) => {
   const name = languageName(language.replace(/-desc$/i, '')) ?? language
@@ -834,7 +883,9 @@ const subtitleLanguagesEmptyLabel = computed(() => {
   return options.subtitleLanguages.trim() === '' ? t('Downloads.Automatic') : t('Global.None')
 })
 
-const downloadFolderPath = computed(() => options.folder || store.getters.getYtDlpDownloadFolderPath)
+// A started download keeps its own folder, whatever the options are by now
+const ownFolder = computed(() => activeDownload.value?.retryPayload ? activeDownload.value.retryPayload.folder : options.folder)
+const downloadFolderPath = computed(() => ownFolder.value || store.getters.getYtDlpDownloadFolderPath)
 const downloadFolderRequired = computed(() => DOWNLOADS_NEED_FOLDER && downloadFolderPath.value === '')
 const downloadFolderDisplay = computed(() => {
   if (downloadFolderPath.value !== '') return displayAndroidPath(downloadFolderPath.value)
@@ -844,11 +895,12 @@ const downloadFolderDisplay = computed(() => {
 
 async function chooseDownloadFolder() {
   try {
-    if (options.folder === '') {
+    // Android has no default folder until the user picks one
+    if (downloadFolderRequired.value) {
       await folders.choose('ytDlpDownloadFolderPath')
       return
     }
-    // The template's own folder, which is the one the prompt shows
+    // Only for this download, or the template that it is saved as
     const folder = await folders.chooseForTemplate()
     if (folder !== null) setOption('folder', folder)
   } catch (error) {
@@ -914,7 +966,7 @@ async function requestDownload() {
     }
     // The prompt shows the progress of a single download
     showToast({
-      message: t('Downloads.Download Started', { title: props.title }),
+      message: downloadStartedMessage(results.find(result => result.waitingFor !== 'unmetered') ?? results[0], props.title, t),
       icon: ['fas', 'download'],
       buttons: [openDownloadsButton(t)]
     })

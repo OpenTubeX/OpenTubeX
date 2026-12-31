@@ -8,7 +8,7 @@ async function openSponsorBlockInfo(page) {
   await page.locator('.videoOptions .moreActions > button').click()
   // The sheet's actions move while it slides in
   await waitForBottomSheet(page)
-  await page.locator('.moreActionsList').getByRole('button', { name: 'Open SponsorBlock info', exact: true }).click()
+  await page.locator('.mobileLinkActions').getByRole('menuitemcheckbox', { name: 'Open SponsorBlock info', exact: true }).click()
 }
 
 test.use({ seed: { settings: { animationSpeed: 0, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })

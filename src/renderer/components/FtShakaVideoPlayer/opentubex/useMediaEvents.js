@@ -279,7 +279,7 @@ export function useMediaEvents({
 
     sponsorBlock.pauseSponsorBlockHighlightLabelCountdown()
     sponsorBlock.cancelSponsorBlockSkipSchedule()
-    sponsorBlock.promptSponsorBlockSegments.value = []
+    sponsorBlock.leaveSponsorBlockSegments()
     abRepeat.clearAbRepeatBoundarySchedule()
 
     tabMediaCoordinator.endPlayback(mediaTabId)
@@ -357,6 +357,7 @@ export function useMediaEvents({
     }
     if (playbackEnded.value || video.value?.ended) {
       controlIcons.syncPlayPauseControlIcons()
+      sponsorBlock.leaveSponsorBlockSegments()
     }
     sponsorBlock.sponsorBlockCurrentTime.value = video.value?.currentTime ?? 0
     secondaryCaptions.updateSecondaryCaptionText()

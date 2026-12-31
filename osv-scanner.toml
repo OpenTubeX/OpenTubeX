@@ -13,14 +13,7 @@ name = "tar"
 version = "7.5.24"
 ecosystem = "npm"
 vulnerability.ignore = true
-reason = "tar: only fixed in 8, which replaces the whole API that node-gyp, electron-builder and the Capacitor CLI use. They only extract the checksum-verified Electron and Node.js header downloads and Capacitor's bundled templates, never untrusted archives."
-
-[[PackageOverrides]]
-name = "glob"
-version = "7.2.3"
-ecosystem = "npm"
-vulnerability.ignore = true
-reason = "glob: only fixed in 14, which replaces the callback API that @electron/asar 3 (pinned by electron-builder) and rimraf 2 use. They only crawl OpenTubeX's own build output and temp directories, without absolute ignore patterns."
+reason = "tar: only fixed in 8, which replaces the whole API that electron-builder and its node-gyp 12 use. They only extract the checksum-verified Electron and Node.js header downloads, never untrusted archives."
 
 [[PackageOverrides]]
 name = "css-what"
@@ -28,3 +21,31 @@ version = "6.2.2"
 ecosystem = "npm"
 vulnerability.ignore = true
 reason = "css-what: only fixed in 8, which css-select 4 does not support. Only renderkid uses it, through html-webpack-plugin's error formatter, to parse its own built-in style selectors, never untrusted input."
+
+[[PackageOverrides]]
+name = "html-minifier-terser"
+version = "6.1.0"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "html-minifier-terser: no fixed release. Its fixed successor, html-minifier 5, is ESM-only and asynchronous, which html-webpack-plugin 5 does not support. It only minifies OpenTubeX's own index.ejs templates at build time, never untrusted input."
+
+[[PackageOverrides]]
+name = "domutils"
+version = "2.8.0"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "domutils: only fixed in 4, which css-select 4 and htmlparser2 6 do not support. Only renderkid uses it, through html-webpack-plugin's error formatter, on its own built-in markup and styles, never untrusted input."
+
+[[PackageOverrides]]
+name = "domutils"
+version = "3.2.2"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "domutils: only fixed in 4, which htmlparser2 9 does not support. Only postcss-html uses that, to parse OpenTubeX's own Vue files for Stylelint, and it never calls domutils."
+
+[[PackageOverrides]]
+name = "parse5"
+version = "7.3.0"
+ecosystem = "npm"
+vulnerability.ignore = true
+reason = "parse5: only fixed in 8, which @intlify/eslint-plugin-vue-i18n does not support yet. It only parses OpenTubeX's own source files while linting."

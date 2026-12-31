@@ -101,6 +101,7 @@ test('browser-extension locales get their language and direction from the folder
 test('Crowdin pull requests count as Crowdin commits however they are merged', () => {
   assert.ok(isCrowdinCommit('New Crowdin translations (#1)'))
   assert.ok(isCrowdinCommit('chore(i18n): update translations from Crowdin'))
+  assert.ok(isCrowdinCommit('chore(i18n): update translations from Crowdin (#1)'))
   assert.ok(isCrowdinCommit('Merge pull request #1 from OpenTubeX/l10n_development'))
   assert.ok(!isCrowdinCommit('Merge pull request #2 from OpenTubeX/upstream-sync'))
   assert.ok(!isCrowdinCommit('fix(i18n): correct a German translation (#3)'))

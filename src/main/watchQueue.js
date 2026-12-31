@@ -3,7 +3,7 @@ import { createWatchQueueState, watchQueueMutations, PERSISTED_MUTATIONS } from 
 import { createSerialQueue } from '../serialQueue.js'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
-import { rm } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 /** @typedef {{ items: object[], revision: number }} WatchQueueSnapshot */
@@ -55,6 +55,7 @@ export function createSharedWatchQueue(storage) {
  * @returns {{
  *   update: (request: any, scope?: string | null) => Promise<WatchQueueSnapshot>,
  *   settled: () => Promise<unknown>,
+ *   readAll: () => Promise<object[]>,
  *   forget: (scope: string) => Promise<void>,
  * }}
  */
@@ -70,10 +71,17 @@ export function createScopedFileWatchQueues(directory, scopeFilePrefix) {
     }
     return update
   }
+  // Queue requests run in order, so a read waits for pending queue writes.
+  const settled = () => Promise.all([queue(null), ...queues.values()].map(update => update({})))
   return {
     update: (request, scope = null) => queue(scope)(request),
-    // Queue requests run in order, so a read waits for pending queue writes.
-    settled: () => Promise.all([queue(null), ...queues.values()].map(update => update({}))),
+    settled,
+    // Also the items of profiles that no window has shown yet
+    async readAll() {
+      await settled()
+      const names = (await readdir(directory)).filter(name => /(?:^|-)watch-queue\.json$/.test(name))
+      return (await Promise.all(names.map(async name => (await readJsonState(join(directory, name), 'watch queue', Array.isArray)) ?? []))).flat()
+    },
     async forget(scope) {
       const update = queues.get(scope)
       queues.delete(scope)

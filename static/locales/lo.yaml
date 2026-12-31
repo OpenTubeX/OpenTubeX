@@ -208,6 +208,8 @@ Home Page:
   Section moved: '{section} ຖືກຍ້າຍໄປຕຳແໜ່ງທີ່ {position} ຈາກທັງໝົດ {total}.'
   Nothing here yet: ຍັງບໍ່ມີຫຍັງຢູ່ບ່ອນນີ້
   Empty description: ວິດີໂອທີ່ເຈົ້າເລີ່ມເບິ່ງ, ເພລລິສທີ່ເຈົ້າໃຊ້, ການດາວໂຫຼດ ແລະ ການແຈ້ງເຕືອນຈະສະແດງຢູ່ບ່ອນນີ້.
+  All sections hidden: ທຸກພາກສ່ວນຖືກເຊື່ອງໄວ້
+  All sections hidden description: ປັບແຕ່ງໜ້າຫຼັກເພື່ອໃຫ້ສະແດງພາກສ່ວນຄືນໃໝ່.
 Subscriptions:
   Subscriptions: ການຕິດຕາມ
   Disabled Automatic Fetching: ເຈົ້າໄດ້ປິດການດຶງຂໍ້ມູນການຕິດຕາມອັດຕະໂນມັດ. ກະລຸນາໂຫຼດຂໍ້ມູນການຕິດຕາມໃໝ່ເພື່ອເບິ່ງຢູ່ບ່ອນນີ້.
@@ -575,7 +577,6 @@ Settings:
       Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: ສີຊົມພູພາດເທວ
-      Hot Pink: ສີຊົມພູເຂັ້ມ
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1400,8 +1401,6 @@ Tutorial:
     Title: ເປີດໜ້າຕ່າງໆໄວ້ໃນແທັບ
 About:
   About: ກ່ຽວກັບ
-  Beta: ເບຕ້າ
-  Commit: ຄອມມິດ
   Source code: ຊອສໂຄດ
   AGPLv3: AGPLv3
   GitHub releases: ລຸ້ນທີ່ປ່ອຍໃນ GitHub

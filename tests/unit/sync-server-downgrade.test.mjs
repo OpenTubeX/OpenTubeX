@@ -238,9 +238,11 @@ async function fixture (overrides = {}, { encrypted = false, respond, connection
         profile.subscriptions = value.subscriptions
         return true
       }
-      if (action === 'updateChannelSettings') {
-        const channel = context.rootState.profiles.profileList[0].subscriptions.find(channel => channel.id === value.channelId)
-        Object.assign(channel, value.settings, { subscriptionSettingsUpdatedAt: value.updatedAt })
+      if (action === 'batchUpdateChannelSettings') {
+        for (const { channelId, settings, updatedAt } of value.updates) {
+          const channel = context.rootState.profiles.profileList[0].subscriptions.find(channel => channel.id === channelId)
+          Object.assign(channel, settings, { subscriptionSettingsUpdatedAt: updatedAt })
+        }
         return true
       }
       if (action === 'setSyncServerAutoSync') return actions.setSyncServerAutoSync(context, value)

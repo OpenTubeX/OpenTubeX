@@ -133,6 +133,15 @@ test('selectPrefetchFormats skips DRC audio in URL xtags and prefers Opus + targ
     networkQualityLimit: 'none',
   })
   assert.equal(picked.audio?.url, 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1')
+
+  const stable = await selectPrefetchFormats(formats, {
+    defaultQuality: '1080',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    networkQualityLimit: 'none',
+    stableVolume: true,
+  })
+  assert.equal(stable.audio, formats[0])
   assert.equal(picked.video?.itag, 248)
 })
 
@@ -375,7 +384,7 @@ test('prefetches the codec that the player will choose, unless the video was lef
       decodingInfo: async config => {
         if (config.video?.framerate === 24) await queriesAnswered
         return {
-          supported: !config.video?.contentType.includes('.10'),
+          supported: !config.video?.contentType.includes('.10') && !config.audio?.contentType.includes('ac-4'),
           smooth: true,
           powerEfficient: !(config.video?.height > 1440)
         }
@@ -399,6 +408,21 @@ test('prefetches the codec that the player will choose, unless the video was lef
     video(134, 'avc1.4d401e', 640, 360, 500_000),
   ]
   const vp9 = video(248, 'vp9', 1920, 1080, 2_500_000)
+  const audio = (codecs, xtags = '') => ({
+    itag: 251,
+    url: `https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&xtags=${xtags}`,
+    mimeType: `audio/mp4; codecs="${codecs}"`,
+    bitrate: 128_000,
+  })
+  const undecodable = [audio('opus'), audio('ac-4.02.01.03', 'drc%3D1')]
+  assert.equal((await selectPrefetchFormats(undecodable, {
+    defaultQuality: '1080',
+    defaultVideoFormat: 'audio',
+    preferredVideoCodec: 'auto',
+    fallbackVideoCodec: 'auto',
+    networkQualityLimit: 'none',
+    stableVolume: true,
+  })).audio, undecodable[0], 'The regular audio, as the device cannot decode Stable Volume')
   const pick = async (available, defaultQuality, fallbackVideoCodec) => (await selectPrefetchFormats(available, {
     defaultQuality,
     defaultVideoFormat: 'dash',

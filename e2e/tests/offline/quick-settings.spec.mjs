@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, expectOverlayScrollRange, expectScrollAtRenderedEnd, goToSettingsSection, readSettings, setWindowSize, openInterfaceCustomizer, settleAnimations } from '../../helpers/app.mjs'
 import { DEFAULT_QUICK_SETTINGS, normalizeQuickSettings } from '../../../src/renderer/helpers/quickSettings.js'
 import { sendTouch } from '../../helpers/touch.mjs'
 
@@ -70,24 +70,18 @@ test.describe('desktop quick settings animation', () => {
     const menu = page.locator('.quickSettingsMenu')
     await expect(menu).toHaveCSS('transform', 'none')
     await page.evaluate(() => {
-      window.quickSettingsWasClosing = null
+      window.quickSettingsWasClosing = false
       const trigger = document.querySelector('.profileTrigger')
       const onTransitionRun = event => {
         if (!event.target.matches('.quickSettingsMenu')) return
-        clearTimeout(timeout)
         document.removeEventListener('transitionrun', onTransitionRun)
         trigger.click()
         window.quickSettingsWasClosing = true
       }
-      const timeout = setTimeout(() => {
-        document.removeEventListener('transitionrun', onTransitionRun)
-        window.quickSettingsWasClosing = false
-      }, 1000)
       document.addEventListener('transitionrun', onTransitionRun)
       trigger.click()
     })
-    await expect.poll(() => page.evaluate(() => window.quickSettingsWasClosing)).not.toBeNull()
-    expect(await page.evaluate(() => window.quickSettingsWasClosing)).toBe(true)
+    await expect.poll(() => page.evaluate(() => window.quickSettingsWasClosing)).toBe(true)
     await expect(menu).toHaveCount(1)
     await expect(menu).toBeVisible()
     await expect(menu).toHaveCSS('opacity', '1')
@@ -745,18 +739,20 @@ test.describe('quick settings menu', () => {
     const menu = page.locator('.quickSettingsMenu')
     const appearance = menu.locator('.menuSection').first()
     const scrollViewport = menu.locator('.quickSettingsScroll')
+    // The system's locale can be British English.
+    const mainColor = appearance.getByRole('combobox', { name: /^Main colou?r theme/i })
+    // The default Tally themes have no main color.
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'dark'))
+    await expect(mainColor).toBeVisible()
     await scrollViewport.evaluate(element => element.scrollTo(0, element.scrollHeight))
 
     const baseTheme = appearance.getByRole('combobox', { name: 'Base Theme' })
-    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'hotPink'))
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
 
     await expect(menu).toBeVisible()
     await expect(baseTheme).toBeVisible()
-    await expect(appearance.getByRole('combobox', { name: 'Main Color Theme' })).toHaveCount(0)
-    await expect.poll(() => scrollViewport.evaluate(element => {
-      const content = element.querySelector('.quickSettingsContent')
-      return element.scrollTop <= Math.max(0, content.offsetTop + content.offsetHeight - element.clientHeight) + 1
-    })).toBe(true)
+    await expect(mainColor).toHaveCount(0)
+    await expectOverlayScrollRange(scrollViewport, '.quickSettingsContent')
   })
 
   test('keeps view headers outside their scrollports and resets switched views', async ({ page }) => {

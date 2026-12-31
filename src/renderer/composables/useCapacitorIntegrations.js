@@ -20,8 +20,10 @@ import { setAndroidAppActive, setAndroidAppVisible } from '../helpers/appVisibil
 import { createAppShortcuts, getAppShortcutPath } from '../helpers/appShortcuts'
 import { capacitorNotificationHistory } from '../helpers/capacitorNotificationHistory'
 import { initializeCapacitorPullToRefresh } from '../helpers/capacitorPullToRefresh'
+import { savedVideoRoute } from '../helpers/externalMediaHistory'
 import { shouldOpenExternalMediaUrl } from '../helpers/externalMediaUrlChecks'
 import { isTwitchSitePage } from '../../twitchUrls'
+import { lastViewedPlaylistQuery } from '../helpers/history'
 import { getHomeWidgetPage } from '../helpers/homeWidgetData'
 import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
@@ -99,12 +101,30 @@ export function useCapacitorIntegrations({
   }
 
   /**
+   * Continues in the video's playlist, like Home's Continue watching shelf.
+   * @param {{ videoId: string, seconds: number }} video
+   * @param {Promise<unknown>} startupHistoryReady
+   */
+  async function openContinueWatchingVideo({ videoId, seconds }, startupHistoryReady) {
+    await startupHistoryReady
+    await store.dispatch('ensureHistoryEntries', [videoId]).catch(error => console.error('Failed to read the watch history', error))
+    return openInternalPath(savedVideoRoute(videoId, {
+      ...(store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+        ? lastViewedPlaylistQuery(store.getters.getHistoryCacheById[videoId])
+        : {}),
+      ...(seconds > 0 ? { timestamp: String(seconds) } : {}),
+    }))
+  }
+
+  /**
    * Registers the native listeners and opens the launch URL. Startup calls it
    * right away, so their bridge round-trips overlap with settings and tabs
    * initialization.
    * @param {Promise<void>} startupTabsReady resolves once the saved tabs are restored
+   * @param {() => Promise<unknown>} getStartupHistoryReady resolves once the history is loaded, or its
+   *   entries can be read. Only called after the tabs are restored.
    */
-  async function enableCapacitorIntegrations(startupTabsReady) {
+  async function enableCapacitorIntegrations(startupTabsReady, getStartupHistoryReady) {
     const openUrl = async url => {
       if (!url) return
       await startupTabsReady
@@ -142,6 +162,7 @@ export function useCapacitorIntegrations({
           if (supportsYtDlp) await playDownloadFromHomeWidget(widgetPage.downloadId)
           return
         }
+        if (widgetPage.videoId !== undefined) return openContinueWatchingVideo(widgetPage, getStartupHistoryReady())
         if (widgetPage.route) return openInternalPath(widgetPage.route)
         const focusSearch = () => {
           if (document.getElementById('app')?.inert) {

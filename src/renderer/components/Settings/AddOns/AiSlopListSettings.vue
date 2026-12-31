@@ -10,6 +10,12 @@
         :title="t('Settings.AiSList Settings.Hide AI Slop Channels')"
         :icon="['fac', 'robot-slash']"
       />
+      <FtSettingSwitchRow
+        v-if="useAiSlopList"
+        setting="labelAiSlopInsteadOfHiding"
+        :title="t('Settings.AiSList Settings.Label AI Slop Channels')"
+        :icon="['fas', 'robot']"
+      />
     </div>
     <p
       v-if="useAiSlopList && status"
@@ -50,7 +56,7 @@ const status = computed(() => {
 
   return t('Settings.AiSList Settings.Loaded Status', {
     blocked: formatNumber(store.getters.getAiSlopBlockedChannels.size),
-    warned: formatNumber(store.getters.getAiSlopWarnedChannels.size),
+    warned: formatNumber(store.getters.getAiSlopLabeledCount),
     date: formatShortDateTime(fetchedAt, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat)
   })
 })

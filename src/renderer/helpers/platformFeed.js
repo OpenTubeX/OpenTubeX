@@ -39,8 +39,11 @@ import { filterByGroup } from './subscription-groups.js'
 /**
  * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
  * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
- * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[] }} FollowedChannel
- * `notifications` are what the channel notifies about, its live streams when missing
+ * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[], dailyVideoLimit?: number | null }} FollowedChannel
+ * `notifications` are what the channel notifies about, when missing its live
+ * streams, where the app checks for them. `dailyVideoLimit` is how many videos,
+ * and how many clips, the feed shows of it per day, `null` for all of them, and
+ * the global limit when missing, like that of subscriptions.
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
  * @typedef {object} PlatformFeedHooks the renderer's own work of a platform
@@ -305,6 +308,24 @@ function itemChannelKey(item) {
 }
 
 /**
+ * The followed channels by key, also those on platforms the user doesn't use right now.
+ * @param {(channel: FollowedChannel) => string | null | undefined} getId
+ */
+function followedChannelsBy(getId) {
+  const channels = /** @type {Map<string, FollowedChannel>} */ (new Map())
+  for (const channel of supportsPlatformFollows ? store.getters.getFollowedChannels : []) {
+    const id = getId(channel)
+    const key = id && getPlatformChannelKey({ platform: channel.platform, id })
+    if (key && !channels.has(key)) channels.set(key, channel)
+  }
+  return channels
+}
+
+const followedChannelsById = computed(() => followedChannelsBy(channel => channel.id))
+/** Only read once the platforms have loaded, as nothing tells it when they do */
+const followedChannelsByAddress = computed(() => followedChannelsBy(channel => getLoadedPlatform(channel.platform)?.parseChannelUrl(channel.url)))
+
+/**
  * The followed channel that an ID from a channel's address or an earlier lookup
  * belongs to, also on a platform the user doesn't use right now.
  * @param {string} platformId
@@ -312,42 +333,86 @@ function itemChannelKey(item) {
  * @returns {FollowedChannel | undefined}
  */
 export function findFollowedChannel(platformId, id) {
-  const platform = getLoadedPlatform(platformId)
-  return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => channel.platform === platformId &&
-    (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
+  const key = getPlatformChannelKey({ platform: platformId, id })
+  return followedChannelsById.value.get(key) ?? (getLoadedPlatform(platformId) ? followedChannelsByAddress.value.get(key) : undefined)
 }
 
 /** What a followed channel can notify about, in the order they show */
 export const PLATFORM_NOTIFICATION_TYPES = /** @type {const} */ (['live', 'videos', 'clips'])
-const DEFAULT_NOTIFICATIONS = /** @type {PlatformNotificationType[]} */ (['live'])
 
 /**
- * What a followed channel notifies about. Only platforms with
- * `liveNotifications` announce live streams.
+ * What the channels of a platform notify about until the user chooses. Only
+ * platforms with `liveNotifications` announce live streams.
+ * @param {string} platform
+ * @returns {readonly PlatformNotificationType[]}
+ */
+function getDefaultNotifications(platform) {
+  return findPlatformMetadata(platform)?.liveNotifications ? ['live'] : []
+}
+
+/**
+ * What turning on the notifications of a channel starts with: its live
+ * streams, which also show without a refresh of the feed, or else its uploads.
+ * @param {string} platform
+ * @returns {PlatformNotificationType}
+ */
+export function getMainNotificationType(platform) {
+  return getDefaultNotifications(platform)[0] ?? 'videos'
+}
+
+/**
+ * What a followed channel notifies about.
  * @param {FollowedChannel} channel
  * @returns {readonly PlatformNotificationType[]}
  */
 export function getPlatformChannelNotifications(channel) {
-  return Array.isArray(channel.notifications) ? channel.notifications : DEFAULT_NOTIFICATIONS
+  return Array.isArray(channel.notifications) ? channel.notifications : getDefaultNotifications(channel.platform)
 }
 
 /**
- * Sets what a followed channel notifies about. The default isn't saved, so
- * the channel follows a later change of it.
- * @param {{ platform: string, id: string }} channel
- * @param {readonly PlatformNotificationType[]} notifications
+ * @param {{ platform: string, id: string }[]} channels
+ * @param {(channel: FollowedChannel) => FollowedChannel} edit
  * @returns {Promise<boolean>} whether it was saved
  */
-export async function updatePlatformChannelNotifications(channel, notifications) {
-  const key = getPlatformChannelKey(channel)
-  const types = PLATFORM_NOTIFICATION_TYPES.filter(type => notifications.includes(type))
-  const isDefault = types.length === DEFAULT_NOTIFICATIONS.length && DEFAULT_NOTIFICATIONS.every(type => types.includes(type))
-  const saved = await store.dispatch('updateFollowedChannels', followed => followed.map((/** @type {FollowedChannel} */ entry) => {
-    if (getPlatformChannelKey(entry) !== key) return entry
-    const { notifications: _, ...rest } = entry
-    return isDefault ? rest : { ...rest, notifications: types }
-  }))
+async function editFollowedChannels(channels, edit) {
+  const keys = new Set(channels.map(getPlatformChannelKey))
+  const saved = await store.dispatch('updateFollowedChannels', followed => (
+    followed.map((/** @type {FollowedChannel} */ channel) => keys.has(getPlatformChannelKey(channel)) ? edit(channel) : channel)
+  ))
   return saved !== false
+}
+
+/**
+ * Changes what followed channels notify about. The default isn't saved, so
+ * the channels follow a later change of it.
+ * @param {{ platform: string, id: string }[]} channels
+ * @param {(notifications: readonly PlatformNotificationType[]) => readonly PlatformNotificationType[]} update
+ */
+export async function updatePlatformChannelNotifications(channels, update) {
+  let announces = false
+  const saved = await editFollowedChannels(channels, (channel) => {
+    const updated = update(getPlatformChannelNotifications(channel))
+    const types = PLATFORM_NOTIFICATION_TYPES.filter(type => updated.includes(type))
+    // Another setting turns the notifications about live streams off
+    announces ||= types.some(type => type !== 'live' || store.getters.getTwitchLiveNotifications)
+    const defaults = getDefaultNotifications(channel.platform)
+    const isDefault = types.length === defaults.length && defaults.every(type => types.includes(type))
+    const { notifications: _, ...rest } = channel
+    return isDefault ? rest : { ...rest, notifications: types }
+  })
+  if (process.env.IS_CAPACITOR && saved && announces) requestCapacitorNotificationPermission()
+  return saved
+}
+
+/**
+ * Sets how many videos, and how many clips, the feed shows of followed channels per day.
+ * @param {{ platform: string, id: string }[]} channels
+ * @param {number | null | undefined} limit `null` for all, `undefined` for the global limit
+ */
+export function updatePlatformChannelDailyLimit(channels, limit) {
+  return editFollowedChannels(channels, ({ dailyVideoLimit: _, ...rest }) => (
+    limit === undefined ? rest : { ...rest, dailyVideoLimit: limit }
+  ))
 }
 
 /**
@@ -612,8 +677,8 @@ async function updateChannelDetails(channels, forgottenBefore) {
     // Channels followed again since keep the details of that follow
     if (!next || timesForgotten.get(key) !== forgottenBefore.get(key)) return channel
     // A response without the avatar keeps the known one
-    const updated = toFollowedChannel({ ...next, avatar: next.avatar || channel.avatar })
-    return Array.isArray(channel.notifications) ? { ...updated, notifications: channel.notifications } : updated
+    const { platform, id, name, url, avatar, ...settings } = channel
+    return { ...toFollowedChannel({ ...next, avatar: next.avatar || avatar }), ...settings }
   }
   const changed = getFollowedChannels().some(channel => JSON.stringify(update(channel)) !== JSON.stringify(channel))
   if (!changed) return

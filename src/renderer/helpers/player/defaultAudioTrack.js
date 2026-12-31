@@ -1,5 +1,6 @@
 import { findCaptionByLocale } from '../../../captionLanguages.js'
 import { selectReadableDub } from '../readable-languages.js'
+import { isEnhancedAudioLabel, isStableVolumeOf } from './sabrAudioTracks.js'
 
 /** Saved instead of a language for the audio that each video was made with */
 export const ORIGINAL_AUDIO = 'original'
@@ -21,6 +22,9 @@ export const DUB_ROLES = ['dub', 'dubbed', 'dubbed-auto']
  */
 function getOriginalAudioVariants(variants) {
   const main = variants.filter(variant => variant.audioRoles?.includes('main'))
+  // DASH manifests give its Stable Volume and Voice Boost versions the role too
+  const unprocessed = main.filter(({ label }) => !isEnhancedAudioLabel(label))
+  if (unprocessed.length > 0) return unprocessed
   if (main.length > 0) return main
 
   const primary = variants.filter(variant => variant.primary)
@@ -44,15 +48,30 @@ export function getAudioTrackLanguage(variants, language) {
 /**
  * The variants of the audio track to play: the one the user picked for the video, else the
  * one in the channel's language, else a dub in a readable language when the original audio is
- * in none, else the original audio.
+ * in none, else the original audio. Unless the user picked it, its Stable Volume version can
+ * replace it.
  * @param {shaka.extern.Track[]} variants
  * @param {object} [choice]
  * @param {PickedAudioTrack | null} [choice.picked]
  * @param {string | null} [choice.channelLanguage] `ORIGINAL_AUDIO` or a language
  * @param {string[] | null} [choice.dubLanguages] the readable languages, when dubs replace other languages
+ * @param {boolean} [choice.stableVolume] whether to prefer Stable Volume
  * @returns {shaka.extern.Track[]}
  */
-export function getDefaultAudioVariants(variants, { picked = null, channelLanguage = null, dubLanguages = null } = {}) {
+export function getDefaultAudioVariants(variants, { stableVolume = false, ...choice } = {}) {
+  const track = getAudioTrackVariants(variants, choice)
+  if (!stableVolume || choice.picked) return track
+
+  const stableVariants = variants.filter(variant => track.some(({ label }) => isStableVolumeOf(variant.label, label)))
+  return stableVariants.length > 0 ? stableVariants : track
+}
+
+/**
+ * @param {shaka.extern.Track[]} variants
+ * @param {{ picked?: PickedAudioTrack | null, channelLanguage?: string | null, dubLanguages?: string[] | null }} choice see `getDefaultAudioVariants`
+ * @returns {shaka.extern.Track[]}
+ */
+function getAudioTrackVariants(variants, { picked = null, channelLanguage = null, dubLanguages = null }) {
   if (picked?.label) {
     const labeled = variants.filter(variant => variant.label === picked.label)
     if (labeled.length > 0) return labeled

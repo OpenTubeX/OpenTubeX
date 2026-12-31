@@ -253,6 +253,8 @@ Home Page:
   Section moved: „{section}“ perkelta į {position} vietą iš {total}.
   Nothing here yet: Čia dar nieko nėra
   Empty description: Čia bus rodomi pradėti vaizdo įrašai, naudoti grojaraščiai, atsisiuntimai ir priminimai.
+  All sections hidden: Visi skyriai paslėpti
+  All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
   Hide subscribed channels: Slėpti prenumeruojamus kanalus
   Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
@@ -544,6 +546,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Ištrinti šį grojaraštį čia ir YouTube? Šio veiksmo anuliuoti negalima."
   YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
+  Video Moved: „{title}“ perkeltas į {position} vietą iš {total}.
 History:
   Empty Description: "Čia bus rodomi jūsų žiūrimi vaizdo įrašai."
   History Off: "Žiūrėjimo istorija išjungta"
@@ -680,6 +683,7 @@ Settings:
     Play and Pause: "Leisti ir pristabdyti"
     Video Title: "Vaizdo įrašo pavadinimas"
     Title and Channel: "Pavadinimas ir kanalas"
+    Lock Seek Bar: "Užrakinti persukimo juostą"
     Desktop Hint: "Mygtukai rodomi šia tvarka mini leistuvo apačioje."
     Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
     Desktop Mini Player: "Kompiuterio mini leistuvas"
@@ -752,8 +756,8 @@ Settings:
     Label: Našumas
   Indicators: Indikatoriai
   New Settings:
-    Show New Settings: Žymėti naujausioje versijoje pridėtus nustatymus
-    Description: Pridėta naujausioje versijoje
+    Show New Settings: Žymėti naujus nustatymus tašku, kol juos panaudosite
+    Description: Naujas nustatymas
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:
@@ -1138,7 +1142,6 @@ Settings:
       Catppuccin Frappe: Catppuccin Frappe
       Catppuccin Latte: Catppuccin Latte
       Pastel Pink: Pastel Pink
-      Hot Pink: Hot Pink
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1364,6 +1367,7 @@ Settings:
       Unavailable: Nepavyko sureguliuoti atkūrimo valdiklių.
     yt-dlp Streaming: "yt-dlp srautinis perdavimas"
     Continue Playback When Screen Is Locked: 'Tęsti atkūrimą, kai ekranas užrakintas'
+    Unrestricted Battery Use: "Neribotas akumuliatoriaus naudojimas"
     Switch to Audio in Background: 'Fone perjungti į garso formatus'
     Ignore Headphone Controls: 'Nepaisyti ausinių valdiklių'
     Seek With Headphone Controls: "Atsukti atgal ir prasukti pirmyn ausinių mygtukais"
@@ -1447,6 +1451,8 @@ Settings:
     Loop Shorts: Kartoti „Shorts“
     Autoplay Next Short: Automatiškai leisti kitą „Shorts“
     Autoplay Interruption Timer: Automatinio atkūrimo pertraukimo laikmatis
+    Remember Playback Speed: "Įsiminti atkūrimo greitį"
+    Remember Playback Speed Description: "Pradeda vaizdo įrašus greičiu, kurį paskutinį kartą pasirinkote grotuve"
     Remember Volume: Įsiminti garsumą
     Skip Silence: Praleisti tylą
     Enable Skip Silence by Default: Įjungti tylos praleidimą pagal numatytuosius nustatymus
@@ -1546,6 +1552,7 @@ Settings:
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
       Rotate Screen Description: Perjungia viso ekrano režimą tarp stačios ir gulsčios padėties, net kai pasukimas užrakintas
+    Prefer Stable Volume: "Teikti pirmenybę „Stable Volume“"
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
     Data Saver:
       Data Saver: "Duomenų taupymas"
@@ -1606,6 +1613,8 @@ Settings:
     Update Managed Tools: Atnaujinti
     Managed Tools Download Error Template: 'Nepavyko atsisiųsti valdomų įrankių: {errors}'
     Download Folder: Atsisiuntimų aplankas
+    Download Only on Unmetered Networks: Atsisiųsti tik nematuojamuose tinkluose
+    Download Only on Unmetered Networks Description: Atsisiuntimai laukia „Wi-Fi“ arba kito nematuojamo tinklo.
     Global Additional yt-dlp Arguments: Papildomi yt-dlp argumentai
     Concurrent Downloads: Vienalaikiai atsisiuntimai
     Bandwidth Limit: Pralaidumo riba (KiB/s)
@@ -1924,6 +1933,7 @@ Settings:
     Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
+    Hide Search Shorts: "Slėpti „Shorts“ paieškos rezultatuose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
     Blocked Items:
       Blocked Items: Užblokuoti elementai
@@ -2032,6 +2042,7 @@ Settings:
       Sharing Actions: Bendrinimo veiksmai
       Watched in Subscriptions: Peržiūrėti vaizdo įrašai prenumeratose
       Watched in Search and Recommendations: Peržiūrėti vaizdo įrašai paieškoje ir rekomendacijose
+      Search Shorts: "„Shorts“ paieškos rezultatuose"
       Startup Splash: Paleidimo ekranas
       Header Sync Indicator: "Sinchronizavimo būsena"
       Featured Channels: Teminiai kanalai
@@ -2101,6 +2112,7 @@ Settings:
     Profiles and subscriptions: "Profiliai ir prenumeratos"
     Backup exported: "Atsarginė kopija sėkmingai eksportuota"
     Backup imported: "Atsarginė kopija sėkmingai importuota"
+    Backup import incomplete: "Atsarginė kopija importuota ne visa. Importuokite ją dar kartą."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importuoti YouTube Takeout ZIP"
     Select Takeout data: "Pasirinkite importuojamus duomenis"
@@ -2446,6 +2458,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Slėpti kanalus, skelbiančius prastos kokybės DI vaizdo įrašus"
     Hide AI Slop Channels Tooltip: Paslepia bendruomenės prižiūrimame AiSList blokavimo sąraše (aisloplist.com) esančius kanalus paieškos rezultatuose, populiariuose vaizdo įrašuose ir rekomendacijose bei pažymi vaizdo įrašus iš kanalų, esančių jo įspėjimų sąraše. Prenumeratoms tai neturi įtakos. Sąrašai atsisiunčiami iš GitHub kartą per dieną.
+    Label AI Slop Channels: "Žymėti prastos kokybės DI vaizdo įrašų kanalus, užuot juos slėpus"
     Downloading: Atsisiunčiami sąrašai…
     Failed to Download: Nepavyko atsisiųsti sąrašų
     Loaded Status: "Užblokuoti kanalai: {blocked} · Pažymėti kanalai: {warned} · Atnaujinta: {date}"
@@ -2548,6 +2561,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzūra, tarpinis serveris"
     Download Settings:
       Enable Downloads: "neprisijungus, išsaugoti vaizdo įrašus, atsisiųsti"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, belaidis tinklas, mobilieji duomenys
     Password Settings:
       Set Password: "užrakinti, PIN, apsaugoti nustatymus, slaptažodis"
     Distraction Free Settings:
@@ -2612,7 +2626,6 @@ About:
   Documentation: Dokumentacija
   Downloads: Atsisiuntimai
   Changelog: Pakeitimų žurnalas
-  Commit: Pataisa
   AGPLv3: AGPLv3
   Discussions: Diskusijos
   Matrix: Matrix
@@ -2902,6 +2915,15 @@ Video:
     music offtopic: Ne muzika
     filler: Nukrypimai
   Player:
+    Controls:
+      Play: "Žaisti"
+      Pause: "Pristabdyti"
+      Replay: "Pakartoti"
+      Mute: "Nutildyti"
+      Unmute: "Įjungti garsą"
+      Auto: "Automatiškai"
+      Recenter: "Iš naujo centruoti"
+      Toggle stereoscopic: "Perjungti stereoskopinį vaizdą"
     Playing in Picture-in-Picture: Leidžiama vaizdo vaizde režimu
     Stream Recovery:
       DASH Fallback: "Garso srautas nepavyko, perjungiama į DASH formatus: {error}"
@@ -3567,7 +3589,7 @@ Tooltips:
     Remember Tab Navigation History: Kiekvienos kortelės naršymo pirmyn ir atgal istorija išsaugoma ir atkuriama iš naujo paleidus OpenTubeX.
     Yattee Server: Tai yattee-server egzempliorius, iš kurio OpenTubeX įkelia vaizdo įrašus, kanalus, grojaraščius ir paieškos rezultatus. Naudotojo vardas ir slaptažodis saugomi tik šiame įrenginyje.
     Proxy Videos Through Yattee Server: Perduoda vaizdo ir garso srautus per serverį. Palikite įjungtą, nebent serveris naudoja tą patį interneto ryšį kaip jūs, nes YouTube srautus teikia tik tam adresui, iš kurio jų buvo užklausta. Miniatiūros visada įkeliamos tiesiai iš YouTube.
-    Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Pasirinkus Tik programoje, pranešimai rodomi tik OpenTubeX, o varpelis išsaugo praleistus. Išjungta taip pat paslepia pranešimų parinktis.
+    Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Pasirinkus Tik programoje, pranešimai rodomi tik OpenTubeX, o varpelis išsaugo praleistus. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
     Share Menu Playlist: Sistemos bendrinimo meniu grojaraščio įrašas išsaugo vaizdo įrašus į šį grojaraštį.
     Content Language: "Kalba, kurią „YouTube“ naudoja išverstiems pavadinimams ir aprašams, datoms bei skaičiams. Tik vietinė API."
@@ -3579,6 +3601,8 @@ Tooltips:
     Expanded Ambient Mode: "Paskleidžia švytėjimą po visą langą ir leidžia jam prasišviesti pro naršymo juostas ir korteles aplink leistuvą."
     Navigation Keys Follow Focus: Rodyklės ir kiti naršymo klavišai valdo grotuvą arba slenka puslapį, kai spustelite už grotuvo ribų.
     Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
+    Remember Playback Speed: "Pasirinkus greitį pasikeičia ir numatytasis atkūrimo greitis. Kanalai su išsaugotu greičiu išlaiko savąjį, o muzikai ar tiesioginėms transliacijoms pasirinkti greičiai neįsimenami."
+    Scroll Playback Rate While Remembering Speed: "Kai įjungta „{setting}“, spustelėjus vietoj to grąžinamas 1x greitis."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'
@@ -3586,6 +3610,7 @@ Tooltips:
     Pause When Muted: "Pristabdo vaizdo įrašą, kai jį nutildote arba sumažinate garsumą iki 0, ir tęsia, kai vėl padidinate garsumą. „Android“ ir „iOS“ sistemose tai taikoma ir įrenginio medijos garsumui."
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
     Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
+    Unrestricted Battery Use: "Gali padėti, jei telefonas sustabdo atkūrimą fone."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
     Seek With Headphone Controls: "„Bluetooth“ įrenginių, laidinių ausinių ir klaviatūrų mygtukai „Kitas“ ir „Ankstesnis“ persuka vaizdo įrašą pirmyn ir atgal, o ne perjungia vaizdo įrašus. Jei vaizdo įrašo negalima persukti, pavyzdžiui, kai kurių tiesioginių transliacijų, jie toliau perjungia vaizdo įrašus. Medijos pranešimo valdikliai lieka tokie patys."
@@ -3618,6 +3643,7 @@ Tooltips:
     Enable Timestamp Notes: 'Prideda grotuvo mygtuką, kuris pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę, kuris įrašo akimirką nepristabdydamas, kad pastabą galėtumėte pridėti vėliau. Abiem mygtukams yra ir sparčiųjų klavišų. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap the Sides to Skip: "Dukart bakstelėkite dešinę vaizdo įrašo pusę, kad persuktumėte pirmyn, arba kairę, kad persuktumėte atgal, greito persukimo pirmyn / atgal intervalu. Kiekvienas kitas bakstelėjimas toje pačioje pusėje persuka dar kartą."
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
+    Prefer Stable Volume: "Leidžia „YouTube“ garso takelį „Stable Volume“, kuris suvienodina garsias ir tylias vietas, kai vaizdo įrašas jį turi. Įgarsinti vaizdo įrašai į jį persijungia netrukus po pradžios, o automatinė kokybė tada tampa fiksuota, ne didesne kaip 1080p. Leistuvėje vis tiek galite pasirinkti kitą garso takelį."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
     Rotate Wide Videos to Landscape in Fullscreen: 'Pasirinkus „Tik viso ekrano mygtuku“, perbraukus aukštyn viso ekrano režimas atidaromas vertikaliai. Ten bakstelėkite viso ekrano mygtuką, kad pasuktumėte horizontaliai.'
   External Player Settings:
@@ -3625,6 +3651,7 @@ Tooltips:
   Download Settings:
     Download Folder: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti sistemos atsisiuntimų aplanką.
     Download Folder iOS: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti programėlės aplanką programoje „Failai“, kuris ištrinamas kartu su programėle.
+    Download Only on Unmetered Networks: Tinklui tapus matuojamu, pavyzdžiui, naudojant mobiliuosius duomenis, vykdomi atsisiuntimai sustabdomi ir tęsiami vėliau. „Android“ įrenginiuose tiesioginių transliacijų įrašai užbaigiami ir išsaugomi.
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
@@ -3644,6 +3671,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg reikalingas atskiriems vaizdo ir garso srautams sujungti bei garsui konvertuoti. Pagal numatymą OpenTubeX laikys, kad FFmpeg galima rasti naudojant PATH aplinkos kintamąjį. Jei reikia, čia galima nurodyti pasirinktinį kelią.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slepia peržiūrėtus vaizdo įrašus paieškos rezultatuose, peržiūros puslapio skiltyje „Sekantis“ ir YouTube rekomendacijose pagrindiniame puslapyje. Automatinis paleidimas juos taip pat praleidžia."
+    Hide Search Shorts: "Pagal „Shorts“ filtruotos paieškos juos vis tiek rodo. „Invidious“ ir „Yattee“ serveriai „Shorts“ nepažymi, todėl jų rezultatai lieka matomi."
     Hide Playlist Stats: Grojaraščių puslapiuose paslepia vaizdo įrašų skaičių, peržiūrų skaičių, paskutinio atnaujinimo datą ir bendrą trukmę.
     Count Watch Time From: "„Visi įrenginiai“ skaičiuoja kiekvieną įrenginį, kuris sinchronizuoja žiūrėjimo statistiką. „Šis įrenginys“ skaičiuoja tik tai, ką žiūrite čia."
     When a Limit Is Reached: "„Pristabdyti atkūrimą“ leidžia pridėti 15 minučių arba šiandien ignoruoti limitą. „Atkurti tik tuos vaizdo įrašus, kurie telpa“ nepradeda vaizdo įrašų, kurie viršytų limitą, ir leidžia atkuriamam vaizdo įrašui baigtis, o tiesioginės transliacijos ir kartojami vaizdo įrašai vis tiek pristabdomi. Nustačius nustatymų slaptažodį, limitą padidinti galima tik nustatymuose."
@@ -3891,6 +3919,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Įrašyti „Twitch“ VOD pokalbio pakartojimą'
   Chat Not Saved: 'Pokalbio pakartojimas neįrašytas.'
+  Import From App:
+    Title: 'Importuoti iš „Seal“ arba „YTDLnis“'
+    Description: 'Pasirinkite atsarginę kopiją, eksportuotą iš kitos programos. Kad galėtumėte čia leisti jos atsisiuntimus, pasirinkite ir aplanką, kuriame jie yra. Failai lieka savo vietoje.'
+    Backup File: 'Atsarginės kopijos failas'
+    Downloads Folder: 'Atsisiuntimų aplankas'
+    Saved In: 'Įrašyta į: {folder}'
+    Invalid Backup: 'Šiame faile nerasta „Seal“ arba „YTDLnis“ atsisiuntimų.'
+    Files Found: 'Rasta failų: {count}'
+    Files Not Found: 'Failas nerastas, skiltyje „Atšaukta“ galima atsisiųsti iš naujo: {count}'
+    Already Listed: 'Jau yra sąraše: {count}'
+    Unsupported: 'Nepalaikoma: {count}'
+    Imported: 'Importuota atsisiuntimų: {count}'
   Saved Twitch VOD:
     Add: 'Pridėti įrašytą „Twitch“ VOD'
     Description: 'Pasirinkite šiame įrenginyje esantį „Twitch“ VOD ir jo pokalbį, su „TwitchDownloader“ įrašytą kaip JSON, kad leistumėte juos kartu. Failai lieka savo vietoje.'
@@ -3902,6 +3942,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
+  Download Waiting for Unmetered Network: '„{title}“ bus atsisiųsta nematuojamame tinkle'
   Already Downloading: '„{title}“ jau atsisiunčiamas'
   Stop Recording: "Stabdyti įrašymą"
   Recording: "Įrašoma"
@@ -4144,7 +4185,7 @@ App Icon:
 App Lock:
   Title: "Programėlės užraktas"
   Enable: "Reikalauti ekrano užrakto"
-  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje."
+  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. Peržiūra paslepiama ir paskutinių programėlių rodinyje."
   Lock After: "Užrakinti po"
   Immediately: "Iš karto"
   1 Minute: "1 minutės"
@@ -4330,6 +4371,8 @@ Download for Arm64: 'Atsisiųsti Arm64 versiją'
 Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Update WebView: Atnaujinti
 Donation Notice: 'Patinka „OpenTubeX“? Programa nemokama ir be reklamų. Parama padeda finansuoti jos kūrimą. Tai vienkartinis pranešimas ir jį uždarius jis daugiau nebepasirodys.'
+Native Alpha Notice: 'Išbandykite „OpenTubeX Alpha“, naują savąją „Android“ programą. Ji įdiegiama atskirai, todėl šią programą galite pasilikti. Jūsų atsiliepimai padeda ją užbaigti.'
+Try Native Alpha: 'Išbandyti alfa versiją'
 Digital Wellbeing:
   Watch time limit almost reached: "Iki dienos žiūrėjimo laiko limito liko {duration}"
   Shorts limit almost reached: "Iki dienos „Shorts“ limito liko {duration}"
@@ -4676,3 +4719,17 @@ Restart Confirmation:
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
 Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
 Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose
+Local Files:
+  Open File: 'Atidaryti failą'
+  Description: 'Failai lieka šiame įrenginyje ir niekada nerodomi jūsų istorijoje.'
+  Choose Files: 'Pasirinkti failus'
+  Choose File: 'Pasirinkti failą'
+  Open Folder: 'Atidaryti aplanką'
+  Recent Files: 'Naujausi failai'
+  Clear Recent Files: 'Išvalyti naujausius failus'
+  No Media Files: 'Vaizdo ar garso failų nerasta'
+  File Gone: 'Šis failas nebepasiekiamas. Pasirinkite jį dar kartą, kad tęstumėte atkūrimą.'
+  Cannot Play: 'Šio failo negalima atkurti. Jo formatas gali būti nepalaikomas.'
+  Media Files: 'Vaizdo ir garso failai'
+  All Files: 'Visi failai'
+  Drop Files: 'Vilkite failus čia, kad juos atkurtumėte'

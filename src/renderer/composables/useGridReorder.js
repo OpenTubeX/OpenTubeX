@@ -3,9 +3,9 @@ import { nextTick, onBeforeUnmount, ref } from 'vue'
 import { createEdgeAutoScroll, edgeScrollSpeed } from '../helpers/edgeAutoScroll'
 import { lightHaptic } from '../helpers/mobileHaptics.js'
 import { createFrameWrite } from '../helpers/frameWrite'
+import { getPinnedBarsEdge } from '../helpers/pinnedBars'
 import { DRAG_HOLD_DELAY, startPointerHold, suppressReleaseClick } from '../helpers/pointerHold'
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
-import { getViewportHeight } from '../helpers/viewport'
 
 const DRAG_THRESHOLD = 4
 // Touch picks up clickable handles after a still hold, like the tablet tab strip.
@@ -14,6 +14,8 @@ const TOUCH_SLOP = 8
 const SCROLL_EDGE = 64
 // CSS pixels per millisecond with the pointer at the scroller's edge.
 const SCROLL_SPEED = 0.9
+// Holding there crosses a playlist of hundreds of videos in seconds.
+const SCROLL_HOLD_BOOST = 4
 
 /**
  * Saves a step of a row's move buttons. Vue can take the row out of the document to move it,
@@ -60,16 +62,63 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   const moveWrite = createFrameWrite()
   const autoScroll = createEdgeAutoScroll({
     pixelsPerMs: SCROLL_SPEED,
+    holdBoost: SCROLL_HOLD_BOOST,
     getSpeed: () => {
       if (!session?.started || session.dropping) return 0
-      const { scroller, y } = session
-      const view = scroller === document.scrollingElement
-        ? { top: 0, bottom: getViewportHeight() }
-        : scroller.getBoundingClientRect()
-      return edgeScrollSpeed(y, view.top, view.bottom, Math.min(SCROLL_EDGE, (view.bottom - view.top) / 4))
+      if (session.scrollers.length === 0) return 0
+      const areas = visibleAreas()
+      const { top, bottom } = areas[0]
+      const speed = edgeScrollSpeed(session.y, top, bottom, Math.max(1, Math.min(SCROLL_EDGE, (bottom - top) / 4)))
+      if (speed !== 0) session.scroll = findScroll(areas, speed)
+      return speed
     },
-    scrollBy: distance => session.scroller.scrollBy({ top: distance, behavior: 'instant' }),
+    scrollBy: distance => {
+      if (!session.scroll) return
+      const { scroller, limit } = session.scroll
+      scroller.scrollBy({ top: Math.max(-limit, Math.min(limit, distance)), behavior: 'instant' })
+    },
   })
+
+  /**
+   * What shows of the drag's scrollers, innermost first: the page's bars can
+   * cover the start or end of the list, and so can the scrollers around it.
+   */
+  function visibleAreas() {
+    const { list, scrollers, bounds } = session
+    if (!session.uncovered) {
+      const x = getOrigin().left + (bounds.left + bounds.right) / 2
+      session.uncovered = { top: getPinnedBarsEdge(list, x), bottom: getPinnedBarsEdge(list, x, 'bottom') }
+    }
+    let { top, bottom } = session.uncovered
+    return scrollers.toReversed().map(scroller => {
+      if (scroller === document.scrollingElement) return { scroller, top, bottom, hiddenStart: 0, hiddenEnd: 0 }
+      const rect = scroller.getBoundingClientRect()
+      const hiddenStart = top - rect.top
+      const hiddenEnd = rect.bottom - bottom
+      top = Math.max(top, rect.top)
+      bottom = Math.min(bottom, rect.bottom)
+      return { scroller, top, bottom, hiddenStart, hiddenEnd }
+    }).reverse()
+  }
+
+  /**
+   * The list scrolls first. Once it reaches its end, the scroller around it
+   * reveals the part of the list that is still hidden.
+   * @param {ReturnType<typeof visibleAreas>} areas
+   * @param {number} speed
+   * @returns {{ scroller: Element, limit: number } | null}
+   */
+  function findScroll(areas, speed) {
+    let limit = Infinity
+    for (const { scroller, hiddenStart, hiddenEnd } of areas) {
+      const { scrollTop, scrollHeight, clientHeight } = scroller
+      if (speed < 0 ? scrollTop > 0 : scrollTop + clientHeight < scrollHeight - 1) return { scroller, limit }
+      limit = speed < 0 ? hiddenStart : hiddenEnd
+      // Fractional UI Scale values can leave less than a pixel hidden.
+      if (limit <= 1) return null
+    }
+    return null
+  }
 
   /** @param {PointerEvent} event */
   function onPointerDown(event) {
@@ -138,7 +187,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
       return
     }
     const ids = items.map(getId)
-    Object.assign(session, { started: true, items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex })
+    Object.assign(session, { started: true, offsets: new Map(), items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex })
     if (clickableHandles) {
       list.setPointerCapture(session.pointerId)
       suppressReleaseClick()
@@ -149,10 +198,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     // Keep the card's grab point under the pointer.
     session.grabX = session.startX - origin.left - source.left
     session.grabY = session.startY - origin.top - source.top
-    // The list can scroll itself, like the watch page playlist.
-    let scroller = list
-    while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
-    session.scroller = scroller ?? document.scrollingElement
+    session.scrollers = findScrollers(list)
     // Cards that render or reflow during the drag move the slots.
     session.observer = new ResizeObserver(() => {
       measure()
@@ -162,6 +208,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     session.mutationObserver = new MutationObserver(addItems)
     session.mutationObserver.observe(list, { childList: true })
     document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    window.addEventListener('resize', onResize)
     document.addEventListener('keydown', cancelFromKeyboard, true)
     list.classList.add('reorderActive')
     item.classList.add('reorderDragged')
@@ -169,21 +216,25 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   }
 
   /**
-   * Takes in the items a next page appends. Any other change, such as another
-   * window removing an item, no longer matches the measured items, so it also
-   * cancels a drop that still settles.
+   * Takes in the items that join at either end, such as from a next page. Any
+   * other change, such as another window removing an item, no longer matches the
+   * measured items, so it also cancels a drop that still settles.
    * @param {MutationRecord[]} records
    */
   function addItems(records) {
     const items = [...session.list.children].filter(element => element.matches(itemSelector))
-    if (records.some(record => record.removedNodes.length > 0) || session.items.some((element, index) => items[index] !== element)) {
+    const prepended = items.indexOf(session.items[0])
+    const isItem = node => node instanceof Element && node.matches(itemSelector)
+    if (prepended === -1 || records.some(record => [...record.removedNodes].some(isItem)) ||
+        session.items.some((element, index) => items[prepended + index] !== element)) {
       finish()
       return
     }
     if (session.dropping) return
     const ids = items.map(getId)
-    items.slice(session.items.length).forEach(element => session.observer.observe(element))
-    Object.assign(session, { items, ids, indexById: new Map(ids.map((id, index) => [id, index])) })
+    const known = new Set(session.items)
+    items.forEach(element => { if (!known.has(element)) session.observer.observe(element) })
+    Object.assign(session, { items, ids, indexById: new Map(ids.map((id, index) => [id, index])), sourceIndex: session.sourceIndex + prepended })
     measure()
     update()
   }
@@ -248,10 +299,22 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     return session.origin
   }
 
-  function onScroll() {
+  /** @param {Event} event */
+  function onScroll(event) {
     if (!session?.started || session.dropping) return
     session.origin = null
+    // Bars can stick or hide as the page scrolls, but not as the list scrolls itself.
+    if (event.target !== session.scrollers[0]) session.uncovered = null
     update()
+  }
+
+  function onResize() {
+    if (session.dropping) return
+    session.origin = null
+    session.uncovered = null
+    update()
+    // The edge can reach a pointer that rests.
+    autoScroll.start()
   }
 
   function update() {
@@ -304,9 +367,12 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (draggedOffset) offsets.set(draggedItemId, draggedOffset)
     items.forEach((element, index) => {
       const [x, y] = offsets.get(ids[index]) ?? [0, 0]
-      const translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`
-      // Long lists only restyle the cards that move.
-      if (element.style.translate !== translate) element.style.translate = translate
+      // Long lists only restyle the cards that move. The offsets are sums, whose
+      // rounding errors change with every measurement.
+      const [previousX, previousY] = session.offsets.get(element) ?? [0, 0]
+      if (Math.abs(x - previousX) < 0.01 && Math.abs(y - previousY) < 0.01) return
+      session.offsets.set(element, [x, y])
+      element.style.translate = x === 0 && y === 0 ? '' : `${x}px ${y}px`
     })
   }
 
@@ -401,6 +467,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     active.observer.disconnect()
     active.mutationObserver.disconnect()
     document.removeEventListener('scroll', onScroll, { capture: true })
+    window.removeEventListener('resize', onResize)
     document.removeEventListener('keydown', cancelFromKeyboard, true)
     active.list.classList.remove('reorderActive', 'reorderGrid')
     active.item.classList.remove('reorderDragged', 'reorderDropping')
@@ -410,6 +477,22 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   onBeforeUnmount(finish)
 
   return { draggedId, onPointerDown, onTouchMove }
+}
+
+/**
+ * What can scroll the list, innermost first. The list can scroll itself, like
+ * the watch page playlist.
+ * @param {Element} list
+ */
+function findScrollers(list) {
+  const scrollers = []
+  for (let element = list; element && element !== document.body; element = element.parentElement) {
+    const { overflowY, position } = getComputedStyle(element)
+    if (/auto|scroll/.test(overflowY)) scrollers.push(element)
+    // The page behind a dialog doesn't move it.
+    if (position === 'fixed') return scrollers
+  }
+  return [...scrollers, document.scrollingElement]
 }
 
 /**

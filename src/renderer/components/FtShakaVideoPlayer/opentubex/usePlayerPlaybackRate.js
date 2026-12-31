@@ -3,6 +3,7 @@ import store from '../../../store/index'
 import { showToast } from '../../../helpers/utils'
 import { usePlaybackRate } from './usePlaybackRate'
 import { getPlaybackRatePresets } from '../../../helpers/player/playbackRates'
+import { remembersPlaybackSpeed, rememberPlaybackSpeed } from '../../../helpers/player/rememberedPlaybackSpeed'
 
 /**
  * The playback rate, with the channel's saved rate, and the related settings of the controls.
@@ -104,15 +105,26 @@ export function usePlayerPlaybackRate({
     savedChannelPlaybackRate,
     holdPlaybackRateMultiplier,
     onPlaybackRateUpdated: rate => emit('playback-rate-updated', rate),
-    onPlaybackRateUserSet: rate => emit('playback-rate-user-set', rate),
+    onPlaybackRateUserSet: rate => {
+      emit('playback-rate-user-set', rate)
+      if (!shouldUseNormalPlaybackRateByDefault.value) rememberPlaybackSpeed(store, props.channelId, rate)
+    },
     updatePendingPlaybackRateMenu,
     showValueChange: valueChangePopup.showValueChange,
     showToast,
     t,
   })
-  const { getDefaultPlaybackRateForVideo } = playbackRate
+  const { getDefaultPlaybackRateForVideo, shouldUseNormalPlaybackRateByDefault } = playbackRate
 
-  return { ...playbackRate, maxVideoPlaybackRate, showPlaybackRateControls }
+  /**
+   * The rate that resetting returns to. The default one is the last pick while that is remembered.
+   * @returns {number}
+   */
+  function getResetPlaybackRate() {
+    return getDefaultPlaybackRateForVideo(remembersPlaybackSpeed(store) ? 1 : undefined)
+  }
+
+  return { ...playbackRate, getResetPlaybackRate, maxVideoPlaybackRate, showPlaybackRateControls }
 }
 
 /** @typedef {ReturnType<typeof usePlayerPlaybackRate>} PlayerPlaybackRate */

@@ -220,7 +220,7 @@
 <script setup>
 import FtRetryImage from '../../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
@@ -283,9 +283,12 @@ watch(showManager, (open) => {
   if (open) resetChannelPage()
 })
 
-const pendingRules = ref(null)
-let ruleUpdateSequence = 0
-const rules = computed(() => parseAutomaticDownloadRules(pendingRules.value ?? store.getters.getYtDlpAutomaticDownloadRules))
+// Keep unsaved edits in the editor so background downloads use saved rules.
+const pendingRuleUpdates = shallowRef([])
+const rules = computed(() => pendingRuleUpdates.value.reduce(
+  (currentRules, updateRules) => updateRules(currentRules),
+  parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules)
+))
 const channels = computed(() => {
   const collator = new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' })
   return [...store.getters.getSubscriptionRootProfile.subscriptions]
@@ -337,11 +340,9 @@ function downloadsMedia(channelId) {
 }
 
 function saveRules(updateRules) {
-  const sequence = ++ruleUpdateSequence
-  // Keep unsaved edits in the editor so background downloads use saved rules.
-  pendingRules.value = JSON.stringify(updateRules(rules.value))
+  pendingRuleUpdates.value = [...pendingRuleUpdates.value, updateRules]
   store.dispatch('updateYtDlpAutomaticDownloadRules', value => JSON.stringify(updateRules(parseAutomaticDownloadRules(value)))).finally(() => {
-    if (sequence === ruleUpdateSequence) pendingRules.value = null
+    pendingRuleUpdates.value = pendingRuleUpdates.value.filter(pending => pending !== updateRules)
   }).catch(error => console.error(error))
 }
 

@@ -1,6 +1,7 @@
 import { getPlatformChannelKey, isKnownPlatform, parsePlatformChannelKey } from '../../platforms/routes.js'
 import { isHistoryEntryWatched } from '../../history.js'
 import { parseKickChannelSlug } from '../../kickUrls.js'
+import { getLocalFileId } from '../../localFiles.js'
 import { normalizeHttpUrl } from '../../sharedUtils.js'
 import { parseTwitchChannelLogin } from '../../twitchUrls.js'
 import { writeStored } from './deviceStorage.js'
@@ -23,8 +24,9 @@ export function getExternalMediaHistoryId(url) {
  * @returns {videoId is string}
  */
 export function isExternalMediaHistoryId(videoId) {
-  // Schemes are case-insensitive, and imports can have any case.
-  return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
+  // Schemes are case-insensitive, and imports can have any case. Queued files of
+  // this device are media from elsewhere too, but never join the history.
+  return typeof videoId === 'string' && (/^https?:\/\//i.test(videoId) || getLocalFileId(videoId) !== null)
 }
 
 /**

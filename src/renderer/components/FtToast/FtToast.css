@@ -573,8 +573,9 @@
 
 /* Phones redraw the blur whenever the page or video behind the toast moves.
    Without it, the page would show through the translucent background unblurred,
-   so the toast is opaque there instead. */
-:root.appCapacitorTabs :is(.toast-holder, .progress-toast-holder) .toast {
+   so the toast is opaque there instead. The same goes for HDR displays on Windows,
+   where a blur changes the video's black levels, see hdrDisplay.js. */
+:root:is(.appCapacitorTabs, .appVideoBlurDisabled) :is(.toast-holder, .progress-toast-holder) .toast {
   background-color: rgb(28 28 28);
   backdrop-filter: none;
 }

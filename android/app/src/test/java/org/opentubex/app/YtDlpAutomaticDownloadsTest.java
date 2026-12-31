@@ -24,6 +24,9 @@ public class YtDlpAutomaticDownloadsTest {
         assertEquals("charging", YtDlpAutomaticDownloads.waitingFor(automatic, config, true, false));
         assertNull(YtDlpAutomaticDownloads.waitingFor(automatic, config, true, true));
         assertNull("Manual downloads ignore the requirements", YtDlpAutomaticDownloads.waitingFor(new JSONObject(), config, false, false));
+        JSONObject all = new JSONObject().put("requireUnmetered", true).put("automaticRequireCharging", true);
+        assertEquals("unmetered", YtDlpAutomaticDownloads.waitingFor(new JSONObject(), all, false, false));
+        assertNull("Manual downloads only wait for the network", YtDlpAutomaticDownloads.waitingFor(new JSONObject(), all, true, false));
         assertNull(YtDlpAutomaticDownloads.waitingFor(automatic, new JSONObject(), false, false));
     }
 }

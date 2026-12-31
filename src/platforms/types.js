@@ -46,7 +46,8 @@
  *   categoryId?: string,
  *   collaborators?: PlatformCollaborator[],
  *   collaborationViewerCount?: number,
- *   isNew?: boolean
+ *   isNew?: boolean,
+ *   subscriptionHiddenVideoCount?: number
  * }} PlatformItem A video, track, clip or live stream. `url` is the page that
  * yt-dlp plays. `channelId` is the `id` of its PlatformChannel, or empty when
  * unknown. `authorAvatar` is the channel's avatar, where the response that
@@ -61,7 +62,8 @@
  * topic it belongs to, and `categoryId` the `id` of that PlatformCategory, where known.
  * `collaborators` are the other channels a live stream streams together with,
  * in the platform's order, and `collaborationViewerCount` counts the viewers
- * of all of them together.
+ * of all of them together. `subscriptionHiddenVideoCount` is how many others
+ * the limit of the channel hides from the feed.
  *
  * @typedef {{ id: string, name: string, url: string, avatar?: string, viewerCount?: number }} PlatformCollaborator
  * A channel that streams together with another one. `viewerCount` is left out

@@ -2,12 +2,11 @@
   <div
     ref="homePage"
     class="homePage"
-    :class="{ blank }"
     :aria-busy="!activityReady"
   >
     <FtCard class="homeIntro">
       <div class="homeHeading">
-        <h1 :class="blank ? 'visuallyHidden' : 'pageTitle'">
+        <h1 class="pageTitle">
           <FtIcon
             :icon="['fas', 'house']"
             class="headingIcon"
@@ -26,13 +25,12 @@
             <FtButton
               :title="customizeLabel"
               :icon="customizing ? ['fas', 'check'] : ['fas', 'sliders']"
-              :variant="blank ? 'text' : ''"
               :background-color="customizing ? 'var(--primary-color)' : 'var(--secondary-card-bg-color)'"
               :text-color="customizing ? 'var(--text-with-main-color)' : 'var(--primary-text-color)'"
               @click="customizing = !customizing"
             >
               <template #label>
-                <span :class="blank ? 'visuallyHidden' : 'buttonLabel'">{{ customizeLabel }}</span>
+                <span class="buttonLabel">{{ customizeLabel }}</span>
               </template>
             </FtButton>
           </FtButtonGroup>
@@ -123,16 +121,16 @@
     </FtCard>
 
     <FtStatusMessage
-      v-if="activeTab === 'overview' && !allSectionsHidden && activityReady && !hasVisibleActivity"
+      v-if="activeTab === 'overview' && (allSectionsHidden || (activityReady && !hasVisibleActivity))"
       card
       class="emptyState"
       tone="neutral"
       :icon="['fas', 'clapperboard']"
-      :message="t('Home Page.Nothing here yet')"
-      :description="t('Home Page.Empty description')"
+      :message="allSectionsHidden ? t('Home Page.All sections hidden') : t('Home Page.Nothing here yet')"
+      :description="allSectionsHidden ? t('Home Page.All sections hidden description') : t('Home Page.Empty description')"
     >
       <!-- A remote can't reach the header's search, nor easily the settings. -->
-      <template v-if="tvLayout">
+      <template v-if="tvLayout && !allSectionsHidden">
         <FtButton
           v-if="!store.getters.getHideSearchBar"
           :label="t('Search Bar.Search')"
@@ -183,6 +181,7 @@
                     @click.capture="activateExistingContinueWatchingTab($event, video)"
                   >
                     <HomeMediaTile
+                      :video-id="video.videoId"
                       :thumbnail="videoThumbnail(video)"
                       :title="video.title"
                       :subtitle="video.author"
@@ -347,6 +346,7 @@
                         @auxclick="recordRecommendationClick(video, $event)"
                       >
                         <HomeMediaTile
+                          :video-id="video.videoId"
                           :thumbnail="videoThumbnail(video)"
                           :title="video.title"
                           :subtitle="video.author"
@@ -452,6 +452,7 @@
                           :data-tab-title="video.title"
                         >
                           <HomeMediaTile
+                            :video-id="video.videoId"
                             :thumbnail="videoThumbnail(video)"
                             :title="video.title"
                             :subtitle="video.author"
@@ -512,6 +513,7 @@
                       :data-tab-title="newSubscriptionEntryTabTitle(item.entry)"
                     >
                       <HomeMediaTile
+                        :video-id="item.entry.videoId ?? null"
                         :thumbnail="item.entry.videoId ? videoThumbnail(item.entry) : null"
                         :title="newSubscriptionEntryTitle(item.entry)"
                         :subtitle="item.entry.author"
@@ -569,6 +571,7 @@
                     @click="playQueuedVideo(video, $event)"
                   >
                     <HomeMediaTile
+                      :video-id="video.videoId"
                       :thumbnail="videoThumbnail(video)"
                       :title="video.title"
                       :subtitle="video.author"
@@ -783,7 +786,8 @@ import { afterPageGestures } from '../../helpers/pageGestures'
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
 import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { getExternalMediaHistoryId, isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
+import { lastViewedPlaylistQuery } from '../../helpers/history'
 import { getVideoThumbnailUrl } from '../../helpers/utils'
 import { queueItemListData } from '../../helpers/videoBadge'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
@@ -835,8 +839,6 @@ const visibleSections = computed(() => {
 })
 const onlySection = computed(() => visibleSections.value.length === 1)
 const allSectionsHidden = computed(() => visibleSections.value.length === 0)
-// Hiding every section makes Home a blank start page, which keeps only the way back.
-const blank = computed(() => allSectionsHidden.value && !customizing.value)
 const {
   enabled: recommendationsEnabled,
   hasHistory: recommendationsHaveHistory,
@@ -878,7 +880,7 @@ async function loadMoreRecommendations() {
   }
   recommendationsPaused.value = true
 }
-const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length)
+const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length, () => autoLoadSectionId.value === 'recommendations')
 
 const youtubeRecommendationFeed = reactive(useHomeYouTubeRecommendations(
   computed(() => visibleSections.value.some(section => section.id === 'youtubeRecommendations'))
@@ -1228,13 +1230,14 @@ function playQueuedVideo(video, event) {
   }
 
   store.commit('removeVideoFromWatchQueue', video.queueItemId)
-  store.commit('setPlayedQueueVideoId', video.videoId)
+  store.commit('setPlayedQueueVideo', video)
 }
 
 function continueWatchingRoute(video) {
-  return isExternalMediaHistoryId(video.videoId)
-    ? { path: '/external-media', query: { url: video.videoId } }
-    : `/watch/${video.videoId}`
+  // The shelf holds raw records, so read the playlist through the reactive cache
+  return savedVideoRoute(video.videoId, store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+    ? lastViewedPlaylistQuery(store.state.history.historyCacheById[video.videoId])
+    : {})
 }
 
 function activateExistingContinueWatchingTab(event, video) {
@@ -1250,9 +1253,12 @@ function activateExistingContinueWatchingTab(event, video) {
   }
 
   const external = isExternalMediaHistoryId(video.videoId)
+  const { playlistId } = continueWatchingRoute(video).query
   const videoTab = store.getters.getTabs.find(tab => tab.isActivatable && (external
     ? tab.route.path === '/external-media' && getExternalMediaHistoryId(tab.route.query?.url) === video.videoId
-    : tab.route.path === `/watch/${video.videoId}`))
+    : tab.route.path === `/watch/${video.videoId}`) &&
+    // A tab that plays the video on its own can't continue in its playlist
+    (!playlistId || tab.route.query?.playlistId === playlistId))
   if (videoTab == null) { return }
 
   event.preventDefault()

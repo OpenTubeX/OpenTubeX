@@ -1,0 +1,257 @@
+package org.opentubex.app.library
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import org.opentubex.app.core.Core
+import org.opentubex.app.core.CoreException
+import org.opentubex.app.core.t
+import org.opentubex.app.design.ButtonVariant
+import org.opentubex.app.design.FtButton
+import org.opentubex.app.design.FtClampedText
+import org.opentubex.app.design.FtIconButton
+import org.opentubex.app.design.FtLinearProgress
+import org.opentubex.app.design.FtLoader
+import org.opentubex.app.design.FtSelect
+import org.opentubex.app.design.FtStatusMessage
+import org.opentubex.app.design.FtTextField
+import org.opentubex.app.design.IconButtonVariant
+import org.opentubex.app.design.Otx
+import org.opentubex.app.design.RingedRipple
+import org.opentubex.app.design.SelectOption
+import org.opentubex.app.design.Tone
+import org.opentubex.app.design.TooltipArea
+import org.opentubex.app.design.outlineBounds
+import org.opentubex.app.design.rememberHaptics
+import org.opentubex.app.design.userText
+import org.opentubex.app.items.ActiveTabNavigator
+import org.opentubex.app.items.Effects
+import org.opentubex.app.items.ItemActions
+import org.opentubex.app.items.ItemGrid
+import org.opentubex.app.items.act
+import org.opentubex.app.items.cards.CardPlace
+import org.opentubex.app.items.cards.ItemImage
+import org.opentubex.app.items.cards.SwipeBox
+import org.opentubex.app.items.rememberItemActions
+import org.opentubex.app.items.rememberItemList
+import org.opentubex.app.items.rememberPageSlice
+import org.opentubex.app.model.Choice
+import org.opentubex.app.model.DownloadFilters
+import org.opentubex.app.model.DownloadRow
+import org.opentubex.app.model.DownloadsPage
+import org.opentubex.app.model.ListItem
+import org.opentubex.app.model.Menu
+import org.opentubex.app.model.PageInput
+import org.opentubex.app.model.SwipeAction
+import org.opentubex.app.settings.LocalPageInsets
+import org.opentubex.app.shell.LocalOverlays
+import org.opentubex.app.shell.MenuEntry
+
+@Serializable
+private data class FilterDownloads(val page: String, val query: String? = null, val format: String? = null, val period: String? = null, val sort: String? = null)
+
+@Serializable
+private data class BulkInput(val page: String, val action: String)
+
+@Serializable
+private data class RowInput(val page: String, val id: Long)
+
+@Serializable
+private data class RowSwipe(val page: String, val id: Long, val direction: String)
+
+@Serializable
+private data class RowAction(val id: Long, val action: String)
+
+private const val CORE_PAGE = "downloads-window"
+
+/** All downloads by what they do. It fills the settings window, which has no page of a tab. */
+@Composable
+internal fun DownloadsScreen() {
+    val state = rememberPageSlice<PageInput, DownloadsPage>("downloads.page", PageInput(CORE_PAGE))
+    val lists = state?.sections.orEmpty().map { it to rememberItemList(it.list) }
+    val insets = LocalPageInsets.current
+    val actions = rememberItemActions(ActiveTabNavigator)
+    var showsFilters by rememberSaveable { mutableStateOf(false) }
+    ItemGrid(Modifier.imePadding(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp + insets.calculateBottomPadding()), actions = actions) {
+        if (state == null) return@ItemGrid item("loading") { Box(Modifier.fillMaxWidth().padding(60.dp), Alignment.Center) { FtLoader() } }
+        if (state.isEmpty) {
+            if (state.refreshing) return@ItemGrid item("loading") { Box(Modifier.fillMaxWidth().padding(60.dp), Alignment.Center) { FtLoader() } }
+            return@ItemGrid item("empty") {
+                FtStatusMessage(t("Downloads.No Downloads"), Modifier, "download", t("Downloads.No Downloads Description"), actions = if (!state.enabled) null else ({ AddButtons() }))
+            }
+        }
+        val width = metrics.width
+        item("header") { DownloadsHeader(state, isWide = width > 600.dp) }
+        lists.forEachIndexed { index, (section, list) ->
+            item("heading:${section.id}", "heading") {
+                val isFinished = section.id == "finished"
+                val end = if (isFinished && !(showsFilters && state.filters != null)) 10.dp else 0.dp
+                // 28 dp apart, of which the last row above has 2.
+                Row(Modifier.fillMaxWidth().padding(top = (if (index == 0) 0.dp else 26.dp) + (if (isFinished) 20.dp else 0.dp), bottom = 20.dp + end), verticalAlignment = Alignment.CenterVertically) {
+                    Text(section.title, Modifier.weight(1f).semantics { heading() }, style = Otx.type.pageTitle.copy(lineHeight = 31.sp))
+                    // What it takes for touches is not part of the row, nor of the page's margin.
+                    if (isFinished && state.filters != null) Box(Modifier.offset(x = 4.dp).requiredHeight(31.dp).wrapContentHeight(unbounded = true)) {
+                        FtIconButton("filter", t("Search Filters.Search Filters"), { showsFilters = !showsFilters }, variant = IconButtonVariant.Accent, selected = showsFilters || state.filters.isFiltered)
+                    }
+                }
+            }
+            val filters = state.filters
+            if (section.id == "finished" && filters != null) {
+                if (showsFilters) item("filters") { Filters(filters, columns = if (width <= 420.dp) 1 else if (width <= 600.dp) 2 else 3) }
+                filters.noMatches?.let { text -> item("noMatches") { Text(text, Modifier.fillMaxWidth().padding(vertical = 24.dp), Otx.colors.textSecondary, textAlign = TextAlign.Center, style = Otx.type.body) } }
+            }
+            if (list != null) rows(list) { item, place ->
+                Download(item, place, actions, isNarrow = width <= 420.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddButtons() {
+    FtButton(t("Downloads.Add Download"), { showAddDownload() }, icon = "plus", tone = Tone.Primary)
+}
+
+@Composable
+private fun DownloadsHeader(state: DownloadsPage, isWide: Boolean) = FlowRow(Modifier.fillMaxWidth().padding(bottom = 20.dp), Arrangement.SpaceBetween, Arrangement.spacedBy(20.dp), Alignment.CenterVertically) {
+    val overlays = LocalOverlays.current
+    state.totalSize?.let { Text(t("Downloads.Total Size", "size" to it), Modifier.padding(end = 20.dp), Otx.colors.textSecondary, style = Otx.type.plain) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (state.enabled) AddButtons()
+        if (isWide) for (action in state.actions) FtButton(action.label, { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) }, icon = action.icon, variant = ButtonVariant.Outlined)
+        else if (state.actions.isNotEmpty()) FtIconButton("ellipsis-vertical", t("Video.More Options"), {
+            overlays.menu(t("Video.More Options"), state.actions.map { action -> MenuEntry(action.label, action.icon) { act("downloads.bulk", BulkInput(CORE_PAGE, action.id)) } })
+        }, size = 48.dp)
+    }
+}
+
+@Composable
+private fun Filters(filters: DownloadFilters, columns: Int) = Column(Modifier.padding(top = 12.dp, bottom = 20.dp)) {
+    fun set(change: FilterDownloads) = act("downloads.setFilter", change)
+    fun options(choices: List<Choice>) = choices.map { SelectOption(it.value, it.label) }
+    val text = rememberTypedText(filters.query) { set(FilterDownloads(CORE_PAGE, query = it)) }
+    FtTextField(text.value, text::type, t("Downloads.Search Completed"), Modifier.widthIn(max = 420.dp).fillMaxWidth().outlineBounds(), icon = "magnifying-glass", placeholder = t("Search Bar.Search"), clearable = true, maxLength = 255)
+    val fields = listOf<@Composable (Modifier) -> Unit>(
+        { FtSelect(t("Downloads.Format"), options(filters.formats), filters.format, { set(FilterDownloads(CORE_PAGE, format = it)) }, it) },
+        { FtSelect(t("Search Filters.Time.Time"), options(filters.periods), filters.period, { set(FilterDownloads(CORE_PAGE, period = it)) }, it) },
+        { FtSelect(t("Global.Sort By"), options(filters.sorts), filters.sort, { set(FilterDownloads(CORE_PAGE, sort = it)) }, it) },
+    )
+    fields.chunked(columns).forEachIndexed { index, row -> Row(Modifier.fillMaxWidth().padding(top = if (index == 0) 50.dp else 42.dp), Arrangement.spacedBy(12.dp)) {
+        for (field in row) field(Modifier.weight(1f).outlineBounds())
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    } }
+}
+
+/** A download, which a swipe can cancel, remove, queue, save, share or mark as watched, by the settings for thumbnails. */
+@Composable
+private fun Download(item: ListItem, place: CardPlace, actions: ItemActions, isNarrow: Boolean) {
+    val row = item.download ?: return
+    val id = item.id.toLongOrNull() ?: return
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    fun openMenu() {
+        scope.launch { ask<RowInput, Menu>("downloads.menu", RowInput(CORE_PAGE, id))?.let(actions::show) }
+    }
+    SwipeBox(
+        { direction ->
+            try {
+                Core.call<RowSwipe, SwipeAction?>("downloads.swipe", RowSwipe(CORE_PAGE, id, direction))
+            } catch (error: CoreException) {
+                null
+            }
+        },
+        { actions.run(it.menu, it.item) },
+    ) {
+        val run = row.action?.let { action -> { Effects.call("downloads.run", RowAction(id, action.id), actions.navigator) } }
+        val shape = segmentShape(place)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 2.dp)
+                .clip(shape)
+                .background(Otx.colors.cardInset)
+                .combinedClickable(
+                    null, RingedRipple(shape),
+                    onLongClick = { haptics.tap(); openMenu() }, onLongClickLabel = t("Video.More Options"), hapticFeedbackEnabled = false,
+                    onClickLabel = row.action?.label, onClick = { if (row.action?.id == "play") run?.invoke() else openMenu() },
+                )
+                .padding(if (isNarrow) 8.dp else 12.dp),
+        ) { RowContent(item, row, isNarrow, run, ::openMenu) }
+    }
+}
+
+@Composable
+private fun RowContent(item: ListItem, row: DownloadRow, isNarrow: Boolean, run: (() -> Unit)?, openMenu: () -> Unit) {
+    val secondary = Otx.colors.textSecondary
+    val style = detailStyle
+    val summary = @Composable { modifier: Modifier -> row.summary?.takeIf(String::isNotEmpty)?.let { Text(it, modifier, secondary, style = style) } ?: Spacer(modifier) }
+    val buttons = @Composable {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            row.action?.let { action ->
+                FtIconButton(action.icon ?: "play", action.label, { run?.invoke() }, variant = IconButtonVariant.Primary, enabled = !row.retrying, spins = row.retrying && action.id == "retry")
+            }
+            FtIconButton("ellipsis-vertical", t("Video.More Options"), openMenu, size = 48.dp)
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 8.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        ItemImage(item.thumbnail, Modifier.width(if (isNarrow) 80.dp else 96.dp).aspectRatio(16f / 9f).clip(Otx.shapes.medium), isDownloaded = row.action?.id == "play")
+        Column(Modifier.weight(1f)) { Column(Modifier.padding(bottom = 4.dp), Arrangement.spacedBy(4.dp)) {
+            FtClampedText(item.title, style = Otx.type.plain.copy(fontSize = 18.7.sp, lineHeight = 24.2.sp, fontWeight = FontWeight.Bold).userText())
+            row.channel?.let { Text(it, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style.userText()) }
+            row.currentVideo?.takeIf(String::isNotEmpty)?.let { TooltipArea(it) { Text(it, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style.userText()) } }
+            row.text?.let { DownloadStatus(it, row.since, style = style) }
+            DownloadDetailLine(row.output, row.transfer, keepsPlace = row.status == "downloading")
+            }
+            // The buttons follow the text while there is no progress between them.
+            if (!row.showsProgress) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                summary(Modifier.weight(1f))
+                buttons()
+            }
+        }
+    }
+    if (row.showsProgress) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            FtLinearProgress(row.percent?.let { percent -> { percent / 100f } }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
+            summary(Modifier.padding(vertical = 4.dp))
+        }
+        buttons()
+    }
+    ActiveVideos(row.videos)
+    for (warning in row.warnings) DownloadWarning(warning)
+    DownloadFailure(row.error, row.hint)
+}

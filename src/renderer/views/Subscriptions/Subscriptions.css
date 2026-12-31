@@ -762,7 +762,7 @@
   }
 
   .headerControls .select.outlined.headerFilterSelect :deep(.select-text) {
-    --icon-button-rest: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg-color));
+    --icon-button-rest: var(--accent-tonal-container-color);
 
     justify-content: center;
     inline-size: 36px;

@@ -534,6 +534,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     ? payload.filenameTemplate.trim()
     : '{title} [{id}].{ext}'
   const truncatesLongTitles = outputTemplate.includes('{title}')
+  const namesPlaylist = /\{playlist(?:_index)?\}/.test(outputTemplate)
   const localPlaylistTitle = literalPathPart(typeof payload.title === 'string' ? payload.title : '', 'Playlist', 120)
   const chapter = Number.isSafeInteger(payload.chapter?.number) && typeof payload.chapter.title === 'string' ? payload.chapter : null
   const templateFields = {
@@ -561,7 +562,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     outputTemplate = `${outputTemplate.slice(0, outputTemplate.length - extension.length)} - ` +
       `${String(chapter.number).padStart(3, '0')} ${literalPathPart(shortTitle, 'Chapter', 90)}${extension}`
   }
-  if (payload.isPlaylist === true && !outputTemplate.includes('%(playlist') && !outputTemplate.startsWith(`${localPlaylistTitle}/`)) {
+  if (payload.isPlaylist === true && !namesPlaylist && !outputTemplate.startsWith(`${localPlaylistTitle}/`)) {
     outputTemplate = isRemotePlaylist
       ? `%(playlist_title)s/%(playlist_index)03d - ${outputTemplate}`
       : `${localPlaylistTitle}/${templateFields.playlist_index} - ${outputTemplate}`

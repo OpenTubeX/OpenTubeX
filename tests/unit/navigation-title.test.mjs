@@ -88,6 +88,16 @@ test('a Short queued behind Back does not replace the page Back reached', async 
   assert.equal(tab().route.path, '/channel/UC-test')
   assert.equal(tab().history[0].route.path, '/channel/UC-test')
   assert.equal(tab().history.some(entry => entry.route.path === '/watch/second'), false)
+
+  // One that the user chose for the page it replaces opens after the page that took its place
+  const { fullPath } = tab().route
+  await Promise.all([
+    navigation.push('tab', '/subscriptions'),
+    navigation.replace('tab', { path: '/channel/UC-other', state: { replacesPage: fullPath } }),
+  ])
+  assert.deepEqual(tab().history.slice(-3).map(entry => entry.route.path), ['/channel/UC-test', '/subscriptions', '/channel/UC-other'])
+  await navigation.replace('tab', { path: '/watch/third', state: { replacesPage: tab().route.fullPath } })
+  assert.deepEqual(tab().history.slice(-2).map(entry => entry.route.path), ['/subscriptions', '/watch/third'])
 })
 
 test('Back queued behind an unfinished navigation remembers where the page was left', async () => {

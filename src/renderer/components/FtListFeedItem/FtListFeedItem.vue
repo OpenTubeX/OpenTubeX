@@ -149,6 +149,7 @@
         >
           {{ t('Video.Watched') }}
         </div>
+        <FtQuickBookmarkBadge v-if="showQuickBookmarkBadge" />
         <FtActionIconButton
           v-if="canOpenInExternalPlayer && !externalPlayerIsDefaultViewingMode"
           :title="externalPlayerItem.label"
@@ -288,7 +289,7 @@
             />
           </component>
           <FtInlineMetadata
-            v-if="publishedText || viewCountText || streamCategory"
+            v-if="publishedText || viewCountText || streamCategory || hiddenByLimit > 0"
             class="videoInfo"
             icon-labels
           >
@@ -321,6 +322,10 @@
               :icon="['fas', 'clock']"
               class="statIcon"
             />{{ publishedText }}</span>
+            <span v-if="hiddenByLimit > 0"><FtIcon
+              :icon="['fas', 'eye-slash']"
+              class="statIcon"
+            />{{ t('Channel.More videos hidden', { count: formatNumber(hiddenByLimit) }, hiddenByLimit) }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
             v-if="watchDateText"
@@ -443,6 +448,7 @@ import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 
@@ -456,7 +462,8 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
+import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history'
+import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -480,6 +487,7 @@ import {
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { share } from '../../platform/share'
+import { removeTrackingParameters } from '../../../trackingParameters'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
@@ -497,7 +505,7 @@ const props = defineProps({
    * Items from other platforms can also say how long they are, how often they
    * were viewed, whether they are live, what their channel's avatar is, and
    * details like chapters, see PlatformItem.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount' | 'subscriptionHiddenVideoCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
    */
   data: {
     type: Object,
@@ -567,6 +575,11 @@ const props = defineProps({
   playlistItemId: {
     type: String,
     default: null
+  },
+  /** Like on YouTube videos, opens the item in the playlist it was last played from */
+  showVideoWithLastViewedPlaylist: {
+    type: Boolean,
+    default: false
   },
   alwaysShowAddToPlaylistButton: {
     type: Boolean,
@@ -654,7 +667,9 @@ const to = computed(() => ({
     url: props.data.url,
     ...(inUserPlaylist.value
       ? { playlistId: props.playlistId, playlistType: 'user', ...(props.playlistItemId ? { playlistItemId: props.playlistItemId } : {}) }
-      : {})
+      : props.showVideoWithLastViewedPlaylist && store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+        ? lastViewedPlaylistQuery(historyEntry.value)
+        : {})
   }
 }))
 // Items from other platforms link to the page of their channel
@@ -702,6 +717,8 @@ const publishedText = computed(() => {
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
+/** How many others the limit of the channel hides */
+const hiddenByLimit = computed(() => props.data.subscriptionHiddenVideoCount ?? 0)
 // Like YouTube's, scheduled streams say so until they start
 const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
   (props.data.published === null || props.data.published > now.value))
@@ -1002,7 +1019,10 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, setSeen)
+    if (saved !== false) {
+      markAsSeen(data, setSeen)
+      removeWatchedVideoNotifications([id])
+    }
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null
@@ -1033,10 +1053,10 @@ function openElsewhere(options) {
 const copyLinkItem = computed(() => ({
   label: t('Share.Copy Link'),
   icon: ['fas', 'link'],
-  run: () => copyToClipboard(props.data.url)
+  run: () => copyToClipboard(removeTrackingParameters(props.data.url))
 }))
 const shareLinkItem = computed(() => process.env.IS_CAPACITOR
-  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.data.url) }
+  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(removeTrackingParameters(props.data.url)) }
   : null)
 // The queue opens the item's media page, like the item itself.
 const queueVideo = computed(() => ({
@@ -1048,6 +1068,10 @@ const queueVideo = computed(() => ({
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
   // Like on the media page, live streams start live and stay out of the history in the external player.
   ...(props.data.isLive ? { isLive: true } : {}),
+  // Like when adding the whole playlist
+  ...(inUserPlaylist.value
+    ? { fromPlaylist: { playlistId: props.playlistId, playlistType: 'user', playlistItemId: props.playlistItemId } }
+    : {}),
   route: { path: '/external-media', query: { url: props.data.url } }
 }))
 // The media page only exists where yt-dlp plays the item.
@@ -1083,7 +1107,10 @@ const playlistSaving = useMediaPlaylistSaving(() => playlistEntry.value, () => t
 const showQuickBookmarkButton = computed(() => playlistSaving.quickBookmarkEnabled.value && props.quickBookmarkButtonEnabled)
 const showQuickRemoveButton = computed(() => props.playlistRowMenu && inUserPlaylist.value && props.canRemoveFromPlaylist)
 const phoneLayout = usePhoneLayout()
-const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
+// Phones and TVs have the buttons of the thumbnail in the menu instead.
+const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value || store.state.settings.tvLayout)
+const showQuickBookmarkBadge = computed(() => useMobileThumbnailActions.value && showQuickBookmarkButton.value &&
+  playlistSaving.isQuickBookmarked.value)
 const mobilePlaylistPickerOpen = ref(false)
 const verticalMoveControls = computed(() => props.layout === 'list')
 const playlistIconPadding = computed(() => props.appearance === 'watchPlaylistItem' ? 5 : 6)
@@ -1196,7 +1223,7 @@ const openWebsiteItem = computed(() => ({
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
   icon: platformIcon.value ?? ['fas', 'up-right-from-square'],
   enabled: true,
-  run: () => openExternalLink(props.data.url)
+  run: () => openExternalLink(removeTrackingParameters(props.data.url))
 }))
 
 // The extra thumbnail button of the settings, like on YouTube videos, with
@@ -1370,7 +1397,13 @@ const card = useTemplateRef('card')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
   openContextMenu, openOptionsMenu: openCardOptionsMenu, handleMenuKeydown,
-} = useCardContextMenu({ items: menuItems, title: () => props.data.title, thumbnailActions, beforeOpen: () => cancelThumbnailSwipe() })
+} = useCardContextMenu({
+  items: menuItems,
+  title: () => props.data.title,
+  thumbnailActions,
+  thumbnailButtonsHidden: useMobileThumbnailActions,
+  beforeOpen: () => cancelThumbnailSwipe(),
+})
 
 function openOptionsMenu() {
   openCardOptionsMenu(menuButton.value.$el.querySelector('button'))

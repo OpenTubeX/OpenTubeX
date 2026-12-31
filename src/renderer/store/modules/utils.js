@@ -138,6 +138,7 @@ const state = {
   progressOperations: [],
   showAddToPlaylistPrompt: false,
   showCreatePlaylistPrompt: false,
+  showOpenFilePrompt: false,
   isKeyboardShortcutPromptShown: false,
   settingsWindowOpen: false,
   settingsWindowMinimized: false,
@@ -190,6 +191,10 @@ const getters = {
   /** A TV's remote also comes with the TV layout on other devices. */
   getTelevision(state, getters) {
     return state.television || getters.getTvLayout
+  },
+
+  getTelevisionDevice(state) {
+    return state.television
   },
 
   getSessionSearchHistory(state) {
@@ -292,6 +297,10 @@ const getters = {
 
   getShowAddToPlaylistPrompt(state) {
     return state.showAddToPlaylistPrompt
+  },
+
+  getShowOpenFilePrompt(state) {
+    return state.showOpenFilePrompt
   },
 
   getShowCreatePlaylistPrompt(state) {
@@ -1029,6 +1038,10 @@ const mutations = {
 
   setShowAddToPlaylistPrompt (state, payload) {
     state.showAddToPlaylistPrompt = payload
+  },
+
+  setShowOpenFilePrompt (state, payload) {
+    state.showOpenFilePrompt = payload
   },
 
   setShowCreatePlaylistPrompt (state, payload) {

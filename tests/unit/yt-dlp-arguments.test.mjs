@@ -168,6 +168,25 @@ test('local playlists number files by playlist position and escape literal title
   assert.throws(() => buildYtDlpDownloadArguments({ videoIds: [videoId], playlistIndexes: [0], mode: 'video', isPlaylist: true }), /invalid-playlist-indexes/)
 })
 
+test('file name templates that name the playlist or its index place the files on their own', () => {
+  const output = payload => {
+    const { args } = buildYtDlpDownloadArguments({ mode: 'video', isPlaylist: true, ...payload })
+    return args[args.indexOf('--output') + 1]
+  }
+  const remote = { playlistId: 'PL1234567890' }
+  const local = { videoIds: [videoId], title: 'My List' }
+  for (const [filenameTemplate, expectedRemote, expectedLocal] of [
+    ['Music/{playlist}/{id}.{ext}', 'Music/%(playlist_title)s/%(id)s.%(ext)s', 'Music/My List/%(id)s.%(ext)s'],
+    ['{playlist_index} - {id}.{ext}', '%(playlist_index)03d - %(id)s.%(ext)s', '%(opentubex_playlist_index)03d - %(id)s.%(ext)s'],
+    ['{id}.{ext}', '%(playlist_title)s/%(playlist_index)03d - %(id)s.%(ext)s', 'My List/%(opentubex_playlist_index)03d - %(id)s.%(ext)s'],
+  ]) {
+    assert.equal(output({ ...remote, filenameTemplate }), expectedRemote)
+    assert.equal(output({ ...local, filenameTemplate }), expectedLocal)
+  }
+  // A template can also spell out the name of the playlist's folder.
+  assert.equal(output({ ...local, filenameTemplate: 'My List/{id}.{ext}' }), 'My List/%(id)s.%(ext)s')
+})
+
 test('playlists split into processes that keep playlist order and numbering', () => {
   const remote = { playlistId: 'PL1234567890', isPlaylist: true, videoCount: 2, mode: 'video' }
   const remoteArgs = buildYtDlpDownloadArguments(remote).args

@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isHistoryEntryWatched } from '../../src/history.js'
+import { reactive } from 'vue'
+import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../src/history.js'
 import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
-const { methods } = await loadWatch({ isHistoryEntryWatched, trackAppExitWrite: write => write })
+let removedItemId = null
+const { methods } = await loadWatch({
+  getDataScope: () => null,
+  hasReachedWatchedThreshold,
+  isHistoryEntryWatched,
+  trackAppExitWrite: write => write,
+  isListedInPlaylist: (_playlistId, { playlistItemId }) => playlistItemId !== removedItemId,
+})
 const { _saveWatchProgress, addToHistory, lastViewedPlaylistUpdate, refreshHistoryMetadata, startPlaybackHistory, writeHistory } = methods
 
 test('receiver buffering resets watched-time accounting without changing pause state', () => {
@@ -243,6 +251,7 @@ test('late /next metadata replaces the /player metadata once the pending history
     videoId: 'aaaaaaaaaaa',
     videoTitle: '/next title',
     videoLengthSeconds: 60,
+    watchedMarkPendingVideoIds: new Set(),
     channelId: 'channel',
     // A history or progress write still in flight, which stores progress 42 when it lands
     latestHistoryWrite: new Promise(resolve => { finishFirstWrite = resolve }),
@@ -329,6 +338,7 @@ test('a save while the startup history read failed keeps the stored record once 
     get historyEntry() { return history.get(this.videoId) },
     updateHistory: async record => { writes.push(record) },
     videoId: 'aaaaaaaaaaa',
+    watchedMarkPendingVideoIds: new Set(),
     rememberHistory: true,
     savesHistory: true,
     videoTitle: 'Title',
@@ -359,6 +369,7 @@ function playlistHistoryView(view) {
     startPlaybackHistory,
     addToHistory,
     writeHistory,
+    saveLastViewedPlaylist: methods.saveLastViewedPlaylist,
     lastViewedPlaylistUpdate,
     saveVideoHistoryWithLastViewedPlaylist: true,
     playlistId: 'playlist',
@@ -452,4 +463,161 @@ test('while history is deferred, the playlist is saved after the next record wri
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(writes.length, 2)
   assert.equal(writes[1].lastViewedPlaylistId, 'playlist')
+})
+
+test('playing a video on its own keeps its saved playlist, and a link to a playlist without the video clears it', () => {
+  const update = view => lastViewedPlaylistUpdate.call(playlistHistoryView({ playlistItemId: null, ...view }))
+  assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} } }), null)
+  assert.equal(update({ playlistId: '', playlistType: '', tabRoute: { query: { playlistId: 'playlist' } } }).lastViewedPlaylistId, '')
+  // Played from the queue, it was last played from the playlist it was queued from
+  const queuedFromPlaylist = { playlistId: 'queued', playlistType: 'user', playlistItemId: 'item' }
+  assert.deepEqual(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} }, queuedFromPlaylist }), {
+    videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'queued', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item',
+  })
+  assert.equal(update({ tabRoute: { query: { playlistId: 'playlist' } }, queuedFromPlaylist }).lastViewedPlaylistId, 'playlist')
+  // Removing it from the playlist while it was queued already cleared the playlist
+  removedItemId = 'item'
+  assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} }, queuedFromPlaylist }), null)
+  removedItemId = null
+})
+
+test('a replay from the queue saves its playlist after the one the first play is still saving', async () => {
+  const saved = []
+  let finishRead
+  const view = playlistHistoryView({
+    $store: {
+      state: { history: { historyDeferred: true } },
+      dispatch: () => new Promise(resolve => { finishRead = resolve }),
+    },
+    updateHistory: async () => true,
+    updateLastViewedPlaylist: async playlist => { saved.push(playlist.lastViewedPlaylistId) },
+    handleQueuedReplay: methods.handleQueuedReplay,
+    persistReplayedPlaylist: methods.persistReplayedPlaylist,
+    tabRoute: { query: {} },
+    playlistId: '',
+    queuedFromPlaylist: { playlistId: 'first', playlistType: 'user', playlistItemId: 'item' },
+  })
+  view.startPlaybackHistory()
+  view.handleQueuedReplay({ fromPlaylist: { playlistId: 'second', playlistType: 'user', playlistItemId: 'item' } })
+  finishRead()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(saved.at(-1), 'second')
+})
+
+test('a record saved while the playlist of a replay is still saving keeps that playlist', async () => {
+  let stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false, lastViewedPlaylistId: 'first' }
+  let queue = Promise.resolve()
+  // The datastore applies writes in order, and the cache follows once each completes
+  const write = change => (queue = queue.then(() => new Promise(resolve => setImmediate(() => {
+    stored = change(stored)
+    resolve(true)
+  }))))
+  const sent = []
+  // Reactive like the component, whose state reads back as proxies
+  const view = reactive(playlistHistoryView({
+    $store: { state: { history: { historyDeferred: false } } },
+    get historyEntry() { return stored },
+    pendingLastViewedPlaylist: null,
+    latestHistoryWrite: null,
+    playbackHistoryStarted: true,
+    updateHistory: record => write(() => ({ ...record })),
+    updateLastViewedPlaylist: playlist => {
+      sent.push(playlist.lastViewedPlaylistId)
+      return write(record => ({ ...record, ...playlist }))
+    },
+    persistReplayedPlaylist: methods.persistReplayedPlaylist,
+    tabRoute: { query: {} },
+    playlistId: '',
+    queuedFromPlaylist: null,
+  }))
+  methods.handleQueuedReplay.call(view, { fromPlaylist: { playlistId: 'second', playlistType: 'user', playlistItemId: 'item' } })
+  await Promise.resolve()
+  assert.deepEqual(sent, ['second'])
+  await view.addToHistory(40)
+  await view.latestHistoryWrite
+  await queue
+  assert.equal(stored.watchProgress, 40)
+  assert.equal(stored.lastViewedPlaylistId, 'second')
+})
+
+test('refreshing the metadata of a video that just joined the history keeps the playlist still being saved', async () => {
+  let stored
+  let queue = Promise.resolve()
+  // The datastore applies writes in order, and the cache follows once each completes
+  const write = change => (queue = queue.then(() => new Promise(resolve => setImmediate(() => {
+    stored = change(stored)
+    resolve(true)
+  }))))
+  const view = playlistHistoryView({
+    $store: { state: { history: { historyDeferred: false } } },
+    get historyEntry() { return stored },
+    get historyEntryExists() { return stored !== undefined },
+    latestHistoryWrite: null,
+    isCurrentVideoLoad: () => true,
+    refreshHistoryMetadata,
+    handlePlaylistPersisting: methods.handlePlaylistPersisting,
+    updateHistory: record => write(() => ({ ...record })),
+    updateLastViewedPlaylist: playlist => write(record => ({ ...record, ...playlist })),
+  })
+  view.startPlaybackHistory()
+  await view.refreshHistoryMetadata(1, view.videoId)
+  await view.latestHistoryWrite
+  await queue
+  assert.equal(stored.lastViewedPlaylistId, 'playlist')
+})
+
+test('unmarking the playing video as watched stays until it plays again', async () => {
+  const history = new Map()
+  let paused = false
+  const view = {
+    ...Object.fromEntries(Object.entries(methods).filter(([name]) => [
+      'addToHistory', 'writeHistory', 'markAsWatchedIfFinished', 'hasWatchedEnough', 'saveWatchedMark', 'isWatchedMarkApplied', 'handlePlayerEnded',
+    ].includes(name))),
+    $store: { state: { history: { historyDeferred: false } } },
+    savesHistory: true,
+    playbackHistoryStarted: true,
+    watchedProgressSavingEnabled: true,
+    watchedPercentageThreshold: 90,
+    watchedMarkPendingVideoIds: new Set(),
+    watchedMarkScopes: new Set(),
+    videoId: 'aaaaaaaaaaa',
+    videoLengthSeconds: 100,
+    isPlaybackPaused: () => paused,
+    isPlaybackPresented: () => true,
+    get historyEntry() { return history.get(this.videoId) },
+    updateHistory: async record => { history.set(record.videoId, record) },
+    removeFromPlaylistIfWatched() {},
+    markWatchTimeCompleted() {},
+    engageHistory() {},
+    handleVideoEnded() {},
+  }
+  const isWatched = () => history.get(view.videoId)?.isWatched === true
+  const unmark = () => history.set(view.videoId, { ...history.get(view.videoId), isWatched: false })
+  const playTo = async seconds => {
+    view.markAsWatchedIfFinished(seconds)
+    await new Promise(setImmediate)
+  }
+
+  // A video watched earlier, unmarked before this playback reaches the threshold
+  history.set(view.videoId, { videoId: view.videoId, isWatched: true })
+  await playTo(10)
+  unmark()
+  await playTo(89)
+  assert.equal(isWatched(), false)
+  await playTo(91)
+  assert.equal(isWatched(), true, 'Watching it to the threshold still marks it')
+
+  unmark()
+  await playTo(92)
+  assert.equal(isWatched(), false, 'The next time update keeps it unmarked')
+  view.handlePlayerEnded()
+  paused = true
+  await playTo(100)
+  assert.equal(isWatched(), false, 'So does its end')
+
+  paused = false
+  await playTo(1)
+  assert.equal(isWatched(), false)
+  await playTo(91)
+  assert.equal(isWatched(), true, 'Playing it again marks it')
 })

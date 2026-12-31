@@ -49,6 +49,7 @@ export function getSubscriptionSettingsForSync(profile) {
 export async function applySubscriptionSettingsSync(store, value, profile, merged = getSubscriptionSettingsForSync(profile)) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return
 
+  const updates = []
   for (const channel of profile.subscriptions) {
     if (!Object.hasOwn(value, channel.id)) continue
     const updatedAt = value[channel.id]?.updatedAt
@@ -69,9 +70,11 @@ export async function applySubscriptionSettingsSync(store, value, profile, merge
     if (!areJsonValuesEqual(getChannelSettingsEntry(channel), merged[channel.id])) {
       throw new Error(SYNC_SUBSCRIPTION_SETTINGS_CHANGED_MESSAGE)
     }
-    const saved = await store.dispatch('updateChannelSettings', {
-      channelId: channel.id, settings, fromSync: true, updatedAt, profileId: profile._id
-    })
-    if (!saved) throw new Error('Failed to apply synced subscription settings')
+    updates.push({ channelId: channel.id, settings, updatedAt })
+  }
+  if (updates.length === 0) return
+  // One write, as each one saves the whole subscription list of every profile.
+  if (!await store.dispatch('batchUpdateChannelSettings', { updates, profileId: profile._id, fromSync: true })) {
+    throw new Error('Failed to apply synced subscription settings')
   }
 }

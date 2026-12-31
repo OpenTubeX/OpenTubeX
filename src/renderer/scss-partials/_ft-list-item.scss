@@ -187,6 +187,7 @@ $grid-mode-grab-bar-padding: 1em;
     .videoWatched,
     .videoDuration,
     .playlistIndexBadge,
+    .quickBookmarkBadge,
     .externalPlayerIcon,
     .playlistIcons,
     .videoCountContainer,
@@ -252,6 +253,26 @@ $grid-mode-grab-bar-padding: 1em;
       place-self: start start;
       margin: 4px;
       font-size: 12px;
+    }
+
+    .quickBookmarkBadge {
+      // Paint above the positioned thumbnail link.
+      position: relative;
+      place-self: start end;
+      margin: 4px;
+
+      @include is-watch-playlist-item {
+        font-size: 12px;
+      }
+    }
+
+    // A long translation of Watched must not cover it in the opposite corner.
+    &:has(> .quickBookmarkBadge) .videoWatched {
+      box-sizing: border-box;
+      max-inline-size: calc(100% - 35px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .videoDuration {

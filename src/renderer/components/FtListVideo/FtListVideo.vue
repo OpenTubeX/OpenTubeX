@@ -272,6 +272,7 @@
             @click="toggleLiveReminder"
           />
         </span>
+        <FtQuickBookmarkBadge v-if="showQuickBookmarkBadge" />
         <div
           v-if="addWatchedStyle"
           class="videoWatched"
@@ -575,6 +576,7 @@ import '../FtInlineMetadata/FtInlineMetadata.css'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import FtQuickBookmarkBadge from '../FtQuickBookmarkBadge.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -633,15 +635,14 @@ import { createCleanupSignal } from '../../helpers/abortable.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
-import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
-import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
-import { withThumbnail } from '../../helpers/notificationHistory'
+import { removeWatchedVideoNotifications, withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
+import { getDeArrowTitle, getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
@@ -815,8 +816,7 @@ const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
   : uploadedTime.value)
 const isLive = ref(false)
 const isPremiere = ref(false)
-/** Channels on the AiSList warnlist are labelled instead of being hidden */
-const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, props.data))
+const isAiSlopWarned = computed(() => store.getters.getIsAiSlopLabeled(props.data))
 const isUpcoming = ref(false)
 const isStation = ref(false)
 const showDownloadPrompt = ref(false)
@@ -1584,7 +1584,10 @@ const videoContextMenuItems = computed(() => {
 })
 
 const phoneLayout = usePhoneLayout()
-const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
+// Phones and TVs have the buttons of the thumbnail in the menu instead.
+const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value || store.state.settings.tvLayout)
+const showQuickBookmarkBadge = computed(() => useMobileThumbnailActions.value && isQuickBookmarkEnabled.value &&
+  props.quickBookmarkButtonEnabled && isInQuickBookmarkPlaylist.value)
 const mobilePlaylistPickerOpen = ref(false)
 const mobileThumbnailActions = computed(() => {
   const actions = []
@@ -1664,6 +1667,7 @@ const {
   sheetItems: sheetVideoContextMenuItems,
   title: () => displayTitle.value,
   thumbnailActions: mobileThumbnailActions,
+  thumbnailButtonsHidden: useMobileThumbnailActions,
   beforeOpen: () => cancelThumbnailSwipe(),
 })
 
@@ -1895,7 +1899,13 @@ function handleOptionsClick(option) {
 
 function addToWatchQueue(playNext) {
   store.commit('addVideoToWatchQueue', {
-    video: deepCopy(props.data),
+    video: {
+      ...deepCopy(props.data),
+      // Like when adding the whole playlist
+      ...(props.playlistId
+        ? { fromPlaylist: { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: props.playlistItemId } }
+        : {}),
+    },
     playNext
   })
   showToast({
@@ -2075,7 +2085,7 @@ const statusLabel = computed(() => {
   return null
 })
 
-/** @type {import('vue').ComputedRef<{ playlistId: string | undefined, playlistType: string | undefined, playlistItemId: string | undefined } | undefined>} */
+/** @type {import('vue').ComputedRef<{ playlistId?: string, playlistType?: string, playlistItemId?: string } | undefined>} */
 const playlistIdTypePairFinal = computed(() => {
   if (props.playlistId) {
     return {
@@ -2090,11 +2100,7 @@ const playlistIdTypePairFinal = computed(() => {
     return
   }
 
-  return {
-    playlistId: historyEntry.value?.lastViewedPlaylistId,
-    playlistType: historyEntry.value?.lastViewedPlaylistType,
-    playlistItemId: historyEntry.value?.lastViewedPlaylistItemId,
-  }
+  return lastViewedPlaylistQuery(historyEntry.value)
 })
 
 const playlistIdFinal = computed(() => playlistIdTypePairFinal.value?.playlistId)
@@ -2174,7 +2180,7 @@ const watchPageLinkQuery = computed(() => {
 })
 
 // The title the watch page shows, which follows DeArrow even after this card's toggle
-const watchTabTitle = computed(() => (useDeArrowTitles.value && deArrowCache.value?.title) || title.value)
+const watchTabTitle = computed(() => getDeArrowTitle(id.value) ?? title.value)
 
 const watchVideoRouterLink = computed(() => ({
   path: `/watch/${id.value}`,
@@ -2354,6 +2360,8 @@ function handleChannelLinkClick(event) {
 
 function fetchDeArrowThumbnail(signal) {
   if (thumbnailPreference.value === 'hidden' || !showDeArrowThumbnail.value || !deArrowCache.value) { return }
+  // The player can have loaded it during the delay
+  if (deArrowCache.value.thumbnail != null) return
 
   loadDeArrowThumbnail(toRaw(deArrowCache.value), signal)
 }
@@ -2714,6 +2722,7 @@ async function markAsWatched(fullySeen = false) {
     showHistoryUpdateFailed()
     return
   }
+  removeWatchedVideoNotifications([videoId])
   // The card shows another video now, whose thumbnail the toast would show.
   if (id.value !== videoId) return
 
@@ -2863,6 +2872,8 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
   if (ts > 0 && !removeLiveReminderUpdatedListener) {
     removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
       if (videoId === id.value) {
+        // Also invalidates a pending sync, like a toggle on this card.
+        liveReminderLoadGeneration++
         liveReminderActive.value = scheduled
       }
     })

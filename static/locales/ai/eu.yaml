@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} {position}. posiziora eraman da, {total} posiziotatik.'
   Nothing here yet: Oraindik ez dago ezer hemen
   Empty description: Hasten dituzun bideoak, erabiltzen dituzun erreprodukzio-zerrendak, deskargak eta gogorarazpenak hemen agertuko dira.
+  All sections hidden: Atal guztiak ezkutatuta daude
+  All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
   Hide subscribed channels: Ezkutatu harpidetutako kanalak
   Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Sortu YouTube-n ere"
   YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
+  Video Moved: '{title} {position}. kokapenera eraman da, {total} kokapenetatik.'
 History:
   Empty Description: "Ikusten dituzun bideoak hemen agertuko dira."
   History Off: "Ikusitakoen historia desaktibatuta dago"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Erreproduzitu eta pausatu"
     Video Title: "Bideoaren izenburua"
     Title and Channel: "Izenburua eta kanala"
+    Lock Seek Bar: "Blokeatu aurrerapen-barra"
     Desktop Hint: "Botoiak ordena honetan agertzen dira minierreproduzigailuaren behealdean."
     Mobile Hint: "Irristatu minierreproduzigailua gora bideora itzultzeko, edo alboetara hurrengo edo aurreko bideoa erreproduzitzeko."
     Desktop Mini Player: "Mahaigaineko minierreproduzigailua"
@@ -637,8 +641,8 @@ Settings:
     Label: Errendimendua
   Indicators: Adierazleak
   New Settings:
-    Show New Settings: Markatu azken bertsioan gehitutako ezarpenak
-    Description: Azken bertsioan gehitua
+    Show New Settings: Markatu ezarpen berriak puntu batekin erabili arte
+    Description: Ezarpen berria
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
@@ -1177,6 +1181,7 @@ Settings:
       Unavailable: Ezin izan dira erreprodukzio-kontrolak doitu.
     yt-dlp Streaming: "yt-dlp transmisioa"
     Continue Playback When Screen Is Locked: 'Jarraitu erreproduzitzen pantaila blokeatuta dagoenean'
+    Unrestricted Battery Use: "Bateriaren erabilera mugagabea"
     Switch to Audio in Background: 'Aldatu audio-formatuetara atzeko planoan'
     Ignore Headphone Controls: 'Ez ikusi egin entzungailuen kontrolei'
     Seek With Headphone Controls: "Atzeratu eta aurreratu entzungailuen botoiekin"
@@ -1250,6 +1255,8 @@ Settings:
     Use YouTube-style Shorts: Erabili YouTube estiloko Shorts bideoak
     Loop Shorts: Erreproduzitu Shorts bideoak begiztan
     Autoplay Next Short: Erreproduzitu automatikoki hurrengo Shorts bideoa
+    Remember Playback Speed: "Gogoratu erreprodukzio-abiadura"
+    Remember Playback Speed Description: "Bideoak erreproduzigailuan aukeratu duzun azken abiaduran hasten ditu"
     Remember Volume: Gogoratu bolumena
     Skip Silence: Saltatu isiluneak
     Enable Skip Silence by Default: Gaitu isiluneak saltatzea modu lehenetsian
@@ -1345,6 +1352,7 @@ Settings:
       Cast To: Igorri hona
       Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
       Rotate Screen Description: Pantaila osoa bertikal eta horizontal artean aldatzen du, biraketa blokeatuta egon arren
+    Prefer Stable Volume: "Hobetsi Stable Volume"
     Auto Select Dubs: Erreproduzitu bikoiztuta irakur ez ditzakezun hizkuntzetako bideoak
     Data Saver:
       Data Saver: "Datu-aurrezlea"
@@ -1403,6 +1411,8 @@ Settings:
     Update Managed Tools: Eguneratu
     Managed Tools Download Error Template: 'Ezin izan dira kudeatutako tresnak deskargatu: {errors}'
     Download Folder: Deskargen karpeta
+    Download Only on Unmetered Networks: Deskargatu neurtu gabeko sareetan soilik
+    Download Only on Unmetered Networks Description: Deskargek Wi-Fi bat edo neurtu gabeko beste sare bat itxaroten dute.
     Global Additional yt-dlp Arguments: yt-dlp argumentu gehigarriak
     Concurrent Downloads: Aldibereko deskargak
     Bandwidth Limit: Banda-zabaleraren muga (KiB/s)
@@ -1708,6 +1718,7 @@ Settings:
     Notify About Inactive Channels: Jakinarazi igoerarik gabeko kanalak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
+    Hide Search Shorts: "Ezkutatu bideo laburrak bilaketa-emaitzetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
     Blocked Items:
       Blocked Items: Blokeatutako elementuak
@@ -1795,6 +1806,7 @@ Settings:
       Sharing Actions: Partekatze-ekintzak
       Watched in Subscriptions: Ikusitako bideoak harpidetzetan
       Watched in Search and Recommendations: Ikusitako bideoak bilaketan eta gomendioetan
+      Search Shorts: "Bideo laburrak bilaketa-emaitzetan"
       Startup Splash: Abio-pantaila
       Header Sync Indicator: "Sinkronizazioaren egoera"
       Featured Channels: Nabarmendutako kanalak
@@ -1864,6 +1876,7 @@ Settings:
     Profiles and subscriptions: "Profilak eta harpidetzak"
     Backup exported: "Babeskopia behar bezala esportatu da"
     Backup imported: "Babeskopia behar bezala inportatu da"
+    Backup import incomplete: "Babeskopia ez da osorik inportatu. Inportatu berriro."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Inportatu YouTube Takeout ZIPa"
     Select Takeout data: "Hautatu inportatu beharreko datuak"
@@ -2170,6 +2183,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ezkutatu esfortzu gutxiko AA bideoak argitaratzen dituzten kanalak"
     Hide AI Slop Channels Tooltip: Komunitateak mantentzen duen AiSList blokeo-zerrendako (aisloplist.com) kanalak ezkutatzen ditu bilaketa-emaitzetatik, joeretatik eta gomendioetatik, eta haren abisu-zerrendako kanalen bideoak etiketatzen ditu. Harpidetzei ez die eragiten. Zerrendak egunean behin deskargatzen dira GitHub-etik.
+    Label AI Slop Channels: "Etiketatu esfortzu gutxiko AA bideoen kanalak ezkutatu beharrean"
     Downloading: Zerrendak deskargatzen…
     Failed to Download: Ezin izan dira zerrendak deskargatu
     Loaded Status: "Blokeatutako kanalak: {blocked} · Markatutako kanalak: {warned} · Eguneratua: {date}"
@@ -2272,6 +2286,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zentsura, proxya"
     Download Settings:
       Enable Downloads: "konexiorik gabe, offline, gorde bideoak, deskargatu"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datu mugikorrak
     Password Settings:
       Set Password: "blokeoa, PIN, pasahitza, babestu ezarpenak"
     Distraction Free Settings:
@@ -2336,7 +2351,6 @@ About:
   Documentation: Dokumentazioa
   Downloads: Deskargak
   Changelog: Aldaketen erregistroa
-  Commit: Commit-a
   Matrix: Matrix
   Show tutorial: Erakutsi tutoriala
 Profile:
@@ -2558,6 +2572,15 @@ Video:
     music offtopic: Musikaz bestelakoa
     filler: Gaitik kanpokoak
   Player:
+    Controls:
+      Play: "Erreproduzitu"
+      Pause: "Pausatu"
+      Replay: "Erreproduzitu berriro"
+      Mute: "Mututu"
+      Unmute: "Aktibatu audioa"
+      Auto: "Automatikoa"
+      Recenter: "Zentratu berriro"
+      Toggle stereoscopic: "Txandakatu ikuspegi estereoskopikoa"
     Playing in Picture-in-Picture: Irudiz irudi moduan erreproduzitzen
     Stream Recovery:
       DASH Fallback: "Audio-jarioak huts egin du, DASH formatuetara aldatzen: {error}"
@@ -3164,7 +3187,7 @@ Tooltips:
     Remember Tab Navigation History: Fitxa bakoitzaren atzerako eta aurrerako nabigazio-historia gorde eta leheneratzen da OpenTubeX berrabiaraztean.
     Yattee Server: OpenTubeXk bideoak, kanalak, erreprodukzio-zerrendak eta bilaketa-emaitzak kargatzeko erabiltzen duen yattee-server instantzia. Erabiltzaile-izena eta pasahitza gailu honetan soilik gordetzen dira.
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
-    Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Aplikazioan soilik aukerarekin, OpenTubeX-en bakarrik agertzen dira, eta kanpaiak galdu dituzunak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
+    Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskargak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Aplikazioan soilik aukerarekin, OpenTubeX-en bakarrik agertzen dira, eta kanpaiak galdu dituzunak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: "YouTube-k itzulitako izenburu eta deskribapenetarako, datetarako eta zenbaketetarako erabiltzen duen hizkuntza. API lokala soilik."
@@ -3176,6 +3199,8 @@ Tooltips:
     Expanded Ambient Mode: "Distira leiho osoan zehar hedatzen du eta nabigazioaren eta erreproduzigailuaren inguruko txartelen artetik ikusten uzten du."
     Navigation Keys Follow Focus: Geziek eta beste nabigazio-teklek erreproduzigailua kontrolatzen dute, edo orria korritzen dute kanpoan klik egin ondoren.
     Video Volume Interval: "Zenbat igotzen edo jaisten den bolumena gora edo behera gezi-tekla sakatzen duzun edo hura aldatzeko korritzen duzun bakoitzean."
+    Remember Playback Speed: "Abiadura bat aukeratzean lehenetsitako erreprodukzio-abiadura ere aldatzen da. Gordetako abiadura duten kanalek berea mantentzen dute, eta musikarako edo zuzenekoetarako aukeratutako abiadurak ez dira gogoratzen."
+    Scroll Playback Rate While Remembering Speed: "“{setting}” aktibatuta dagoen bitartean, klikak 1x abiadurara itzultzen du."
     Rewind on Resume: "Pausatutako bideo bat berrekitean, segundo kopuru hori atzera egiten du azken uneak berriro ikus ditzazun. Ezarri 0 desaktibatzeko."
     Minimum Pause Before Rewinding: "Bideoa gutxienez denbora horretan pausatuta egon bada bakarrik egiten du atzera. Ezarri 0 pausa bakoitzaren ondoren atzera egiteko."
     Normalize Loudness: 'Gehienak baino ozenagoak diren bideoen bolumena jaisten du, bideoen artean bolumenak jauzirik egin ez dezan. Bideo isilek beren bolumena mantentzen dute. Tokiko APIarekin kargatutako bideoekin soilik dabil.'
@@ -3183,6 +3208,7 @@ Tooltips:
     Pause When Muted: "Bideoa pausatzen du isilarazten duzunean edo bolumena 0ra jaisten duzunean, eta berriro abiarazten du bolumena berriro igotzen duzunean. Android-en eta iOS-en, gailuaren multimedia-bolumenari ere aplikatzen zaio."
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
     Picture in Picture Buttons: "Erreproduzitu eta Pausatu ondoko botoiak. Bideo baterako erabilgarri ez badaude, besteak agertzen dira."
+    Unrestricted Battery Use: "Lagungarria izan daiteke telefonoak atzeko planoko erreprodukzioa gelditzen badu."
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
     Seek With Headphone Controls: "Bluetooth gailuetako, kabledun entzungailuetako eta teklatuetako hurrengoa eta aurrekoa botoiek bideoan aurrera eta atzera egiten dute, bideoz aldatu beharrean. Bideo batean ezin bada aurreratu edo atzeratu, zuzeneko emankizun batzuetan bezala, bideoz aldatzen jarraitzen dute. Multimedia-jakinarazpeneko kontrolak ez dira aldatzen."
@@ -3214,11 +3240,13 @@ Tooltips:
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
+    Prefer Stable Volume: "YouTuberen Stable Volume audio-pista erreproduzitzen du, zati ozenak eta isilak berdintzen dituena, bideoak halakorik duenean. Bideo bikoiztuak hasi eta gutxira aldatzen dira hartara, eta kalitate automatikoa kalitate finko bihurtzen da orduan, gehienez 1080p. Oraindik beste audio-pista bat hauta dezakezu erreproduzigailuan."
     Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
     Rotate Wide Videos to Landscape in Fullscreen: '«Pantaila osoko botoiarekin soilik» aukerarekin, gora irristatzean pantaila osoa bertikalean irekitzen da. Sakatu han pantaila osoko botoia horizontalera biratzeko.'
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Download Folder iOS: Bideoak karpeta honetan gordetzen dira. Utzi hutsik Fitxategiak aplikazioko aplikazioaren karpeta erabiltzeko; karpeta hori aplikazioarekin batera ezabatzen da.
+    Download Only on Unmetered Networks: Sarea neurtua bihurtzen denean, datu mugikorrekin adibidez, abian diren deskargak gelditu eta geroago jarraitzen dute. Android-en, zuzeneko grabazioak amaitu eta gorde egiten dira.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
@@ -3238,6 +3266,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg beharrezkoa da bideo- eta audio-korronte bereiziak bateratzeko eta audioa bihurtzeko. Modu lehenetsian, OpenTubeX aplikazioak FFmpeg PATH ingurune-aldagaiaren bidez aurki daitekeela joko du. Behar izanez gero, bide-izen pertsonalizatu bat ezar daiteke hemen.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ikusitako bideoak ezkutatzen ditu bilaketa-emaitzetatik, ikusteko orriko Hurrengoa ataletik eta Hasierako YouTube gomendioetatik. Erreprodukzio automatikoak ere saltatu egiten ditu."
+    Hide Search Shorts: "Bideo laburren arabera iragazitako bilaketek erakusten jarraitzen dituzte. Invidious eta Yattee zerbitzariek ez dituzte bideo laburrak markatzen; beraz, haienak ikusgai geratzen dira."
     Hide Playlist Stats: Erreprodukzio-zerrenden orrietan bideo kopurua, ikustaldi kopurua, azken eguneratzearen data eta iraupen osoa ezkutatzen ditu.
     Count Watch Time From: "«Gailu guztiak» aukerak ikustaldi-estatistikak sinkronizatzen dituen gailu oro zenbatzen du. «Gailu hau» aukerak hemen ikusten duzuna soilik zenbatzen du."
     When a Limit Is Reached: "«Pausatu erreprodukzioa» aukerarekin 15 minutu gehi ditzakezu edo gaurko muga ez ikusi egin. «Erreproduzitu mugan sartzen diren bideoak soilik» aukerak ez ditu muga gaindituko lituzkeen bideoak hasten eta erreproduzitzen ari den bideoa amaitzen uzten du, baina zuzeneko emankizunak eta begizta moduko bideoak oraindik ere pausatu egiten dira. Ezarpenen pasahitz batekin, muga Ezarpenetan bakarrik igo dezakezu."
@@ -3402,6 +3431,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Gorde Twitch VODen txataren errepikapena'
   Chat Not Saved: 'Txataren errepikapena ez da gorde.'
+  Import From App:
+    Title: 'Inportatu Seal edo YTDLnis-etik'
+    Description: 'Aukeratu beste aplikaziotik esportatu duzun babeskopia. Haren deskargak hemen erreproduzitzeko, aukeratu dauden karpeta ere. Fitxategiak dauden lekuan geratzen dira.'
+    Backup File: 'Babeskopia-fitxategia'
+    Downloads Folder: 'Deskargen karpeta'
+    Saved In: 'Hemen gordeta: {folder}'
+    Invalid Backup: 'Ez da Seal edo YTDLnis-en deskargarik aurkitu fitxategi honetan.'
+    Files Found: 'Aurkitutako fitxategiak: {count}'
+    Files Not Found: 'Fitxategirik gabe, “Bertan behera utzita” atalean berriro deskargatzeko: {count}'
+    Already Listed: 'Dagoeneko zerrendan: {count}'
+    Unsupported: 'Ez dira onartzen: {count}'
+    Imported: 'Inportatutako deskargak: {count}'
   Saved Twitch VOD:
     Add: 'Gehitu gordetako Twitch VOD bat'
     Description: 'Aukeratu gailu honetako Twitch VOD bat eta haren txata, TwitchDownloader-ekin JSON gisa gordea, elkarrekin erreproduzitzeko. Fitxategiak dauden lekuan geratzen dira.'
@@ -3413,6 +3454,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
+  Download Waiting for Unmetered Network: '"{title}" neurtu gabeko sare batean deskargatuko da'
   Already Downloading: '"{title}" deskargatzen ari da dagoeneko'
   Stop Recording: "Gelditu grabazioa"
   Recording: "Grabatzen"
@@ -3639,7 +3681,7 @@ App Icon:
 App Lock:
   Title: "Aplikazioaren blokeoa"
   Enable: "Eskatu pantaila-blokeoa"
-  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Android 13 eta berriagoetan, aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
+  Enable Tooltip: "Hatz-marka, aurpegia, PINa, eredua edo pasahitza eskatzen du OpenTubeX-era itzultzean. Aplikazioaren aurrebista ere ezkutatzen du azken aplikazioetan."
   Lock After: "Blokeatu hau igarotakoan"
   Immediately: "Berehala"
   1 Minute: "1 minutu"
@@ -3854,6 +3896,8 @@ Download for Arm64: 'Deskargatu Arm64rentzat'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Update WebView: Eguneratu
 Donation Notice: 'OpenTubeX gustatzen zaizu? Doakoa da eta ez du iragarkirik. Dohaintza batek garapena finantzatzen laguntzen du. Mezu hau behin bakarrik agertzen da, eta ez da berriro agertuko itxi ondoren.'
+Native Alpha Notice: 'Probatu OpenTubeX Alpha, Androiderako aplikazio natibo berria. Bereizita instalatzen da, beraz, aplikazio hau gorde dezakezu. Zure iritziek amaitzen laguntzen dute.'
+Try Native Alpha: 'Probatu alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} geratzen zaizu eguneko ikusteko denbora-mugara iristeko"
   Shorts limit almost reached: "{duration} geratzen zaizu eguneko Shorts bideoen mugara iristeko"
@@ -4202,3 +4246,17 @@ Restart Confirmation:
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
 Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
 Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan
+Local Files:
+  Open File: 'Ireki fitxategia'
+  Description: 'Fitxategiak gailu honetan geratzen dira eta ez dira inoiz zure historian agertzen.'
+  Choose Files: 'Aukeratu fitxategiak'
+  Choose File: 'Aukeratu fitxategia'
+  Open Folder: 'Ireki karpeta'
+  Recent Files: 'Azken fitxategiak'
+  Clear Recent Files: 'Garbitu azken fitxategiak'
+  No Media Files: 'Ez da bideo- edo audio-fitxategirik aurkitu'
+  File Gone: 'Fitxategi hau ez dago jada erabilgarri. Aukeratu berriro erreproduzitzen jarraitzeko.'
+  Cannot Play: 'Ezin da fitxategi hau erreproduzitu. Baliteke formatua bateragarria ez izatea.'
+  Media Files: 'Bideo- eta audio-fitxategiak'
+  All Files: 'Fitxategi guztiak'
+  Drop Files: 'Jaregin fitxategiak erreproduzitzeko'

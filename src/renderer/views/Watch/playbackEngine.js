@@ -4,8 +4,22 @@ import { mapLocalLegacyFormat } from '../../helpers/api/local'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { getWebOnlyAudioTracks } from '../../helpers/player/sabrAudioTracks'
 import { MANIFEST_TYPE_DASH, MANIFEST_TYPE_HLS } from '../../helpers/player/utils'
+import { ORIGINAL_AUDIO } from '../../helpers/player/defaultAudioTrack'
 import { showToast } from '../../helpers/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
+
+const STABLE_VOLUME_RETRY_DELAY_MS = 10 * 60_000
+let stableVolumePausedUntil = 0
+
+/**
+ * YouTube rejects the WEB streams of some sessions after a while, which interrupts the
+ * video, so the next videos don't change to them unless the user picks their tracks.
+ */
+export function pausePreferredStableVolume() {
+  stableVolumePausedUntil = Date.now() + STABLE_VOLUME_RETRY_DELAY_MS
+}
+
+const isStableVolumePaused = () => Date.now() < stableVolumePausedUntil
 
 /** Which playback engine and stream formats a video can use, and switching between them. */
 export const playbackEngineComputed = {
@@ -87,6 +101,14 @@ export const playbackEngineComputed = {
       this.manifestMimeType === MANIFEST_TYPE_DASH && this.activeFormat !== 'legacy'
       ? this.webAudio.tracks
       : []
+  },
+  /** The Stable Volume version of the playing track, unless the streams have it or the user picked a track */
+  webStableVolumeTrack: function () {
+    if (!this.audioTrackReported || this.pickedAudioTracks.has(this.videoId)) return null
+
+    const language = this.currentAudioTrack
+    return this.webAudioTracks.find(track => track.isStableVolume &&
+      (language === null || language === ORIGINAL_AUDIO ? track.isOriginal : track.language === language)) ?? null
   },
   audioFormatAvailable: function () {
     if (this.manifestSrc === null) {
@@ -196,26 +218,54 @@ export const playbackEngineMethods = {
   },
 
   /**
-   * Whether the video loads the WEB client's streams, for a picked audio track that visionOS lacks.
+   * Whether the video loads the WEB client's streams, for a picked audio track or the preferred
+   * Stable Volume that visionOS lacks.
    * Picking another track lets the next load return to visionOS.
    * @param {string} videoId
    */
   needsWebStreams: function (videoId) {
-    return this.webStreamsAudioLabels.get(videoId)?.has(this.pickedAudioTracks.get(videoId)?.label) === true
+    const labels = this.webStreamsAudioLabels.get(videoId)
+    if (!labels) return false
+    return this.automaticAudioTracks.has(videoId) ? !isStableVolumePaused() : labels.has(this.pickedAudioTracks.get(videoId)?.label)
+  },
+
+  /** Changes to the Stable Volume track that the playing streams lack, when the user prefers it. */
+  playPreferredStableVolume: function () {
+    const track = this.webStableVolumeTrack
+    if (track === null || !this.$store.getters.getPreferStableVolume || isStableVolumePaused()) return
+    // The user picked a track that still loads
+    if (this.pendingWebAudioTrack !== null && !this.automaticAudioTracks.has(this.videoId)) return
+    this.playWebAudioTrack({ label: track.label, language: this.currentAudioTrack }, false)
+  },
+
+  /**
+   * Lets the videos that changed to Stable Volume by themselves load as usual again once the
+   * setting is off. What plays goes on.
+   * @param {boolean} preferred
+   */
+  forgetPreferredStableVolume: function (preferred) {
+    if (preferred) return
+    if (this.automaticAudioTracks.has(this.videoId)) this.pendingWebAudioTrack = null
+    this.automaticAudioTracks.clear()
   },
 
   /**
    * Replaces the visionOS streams with the WEB client's, which have the picked
    * audio track. The current streams keep playing until those have loaded.
    * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
+   * @param {boolean} [pickedByUser] whether to tell the user when the track can't play
    */
-  playWebAudioTrack: async function (track) {
+  playWebAudioTrack: async function (track, pickedByUser = true) {
     this.pendingWebAudioTrack = track
     // Vue wraps the track, so compare with what the page keeps
     const pending = this.pendingWebAudioTrack
     const { webAudio, videoId } = this
+    if (pickedByUser) this.automaticAudioTracks.delete(videoId)
+    else this.automaticAudioTracks.add(videoId)
     const load = this.captureLoad({ engine: true, format: true })
-    const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0
+    const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0 &&
+      // The player can change to a dub right after it loaded
+      (pickedByUser || (!isStableVolumePaused() && this.webStableVolumeTrack?.label === track.label))
     try {
       const { info, poToken, mintPoToken, clientInfo } = await webAudio.load()
       if (!isPending()) return
@@ -229,7 +279,8 @@ export const playbackEngineMethods = {
       const manifestSrc = this.createLocalSabrManifest(info, { poToken, mintPoToken }, clientInfo,
         storyboards?.type === 'PlayerStoryboardSpec' ? this.chooseLocalStoryboard(storyboards) : undefined)
 
-      this.pickedAudioTracks.set(videoId, track)
+      // Without a pick, the player chooses Stable Volume itself
+      if (pickedByUser) this.pickedAudioTracks.set(videoId, track)
       // Reloads, and returning to this Short, start with these streams
       this.webStreamsAudioLabels.set(videoId, new Set(webAudio.tracks.map(({ label }) => label)))
       this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))
@@ -239,7 +290,7 @@ export const playbackEngineMethods = {
       this.playbackSourceKey++
     } catch (error) {
       console.error('Could not load the WEB streams of %s for another audio track', videoId, error)
-      if (isPending()) {
+      if (isPending() && pickedByUser) {
         showToast({
           message: this.t('Change Format.Audio formats are not available for this video'),
           icon: ['fas', 'circle-exclamation'],

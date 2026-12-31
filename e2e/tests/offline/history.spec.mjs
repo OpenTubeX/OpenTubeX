@@ -382,6 +382,24 @@ test.describe('returning to scrolled history', () => {
     }
     expect(row).toBe(target)
   })
+
+  test('tabs to the row before the focused one after scrolling away from it', async ({ page }) => {
+    await goTo(page, 'history')
+    const rows = page.locator('.tabContent[aria-hidden="false"] [data-feed-item-key]')
+    const focusedRow = () => rows.evaluateAll(elements => elements.findIndex(element => element.contains(document.activeElement)))
+    await rows.nth(6).locator('a, button').first().focus()
+    // Scroll like a reader, so that the rows left behind unmount.
+    await page.evaluate(async () => {
+      for (let top = 0; top <= 9000; top += 500) {
+        window.scrollTo(0, top)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }
+    })
+    await expect(rows.nth(3).locator('a.title')).toHaveCount(0)
+    expect(await focusedRow()).toBe(6)
+    await page.keyboard.press('Shift+Tab')
+    await expect.poll(focusedRow).toBe(5)
+  })
 })
 
 test.describe('history search pagination', () => {

@@ -85,8 +85,10 @@ export function useMiniPlayerButtons({
   }
 
   const mobileMiniBarSeekDisabled = computed(() => gestures.mobileMiniBarControlsDisabled.value || !hasLoaded.value || !seekingIsPossible.value || !scrollMiniPlayer.mobileMiniBarHasSeekRange.value)
+  const miniPlayerSeekBarDisabled = computed(() => mobileMiniBarSeekDisabled.value ||
+    (scrollMiniPlayer.mobileMiniBar.value ? scrollMiniPlayer.phoneMiniPlayerControls : floatingMiniPlayerControls).value.includes('lockSeekBar'))
   const mobileMiniBarSeeking = ref(false)
-  watch([mobileMiniBarSeekDisabled, scrollMiniPlayer.scrollMiniPlayerActive], ([disabled, active]) => {
+  watch([miniPlayerSeekBarDisabled, scrollMiniPlayer.scrollMiniPlayerActive], ([disabled, active]) => {
     if (disabled || !active) mobileMiniBarSeeking.value = false
   })
   const mobileMiniBarProgressFill = shallowRef(null)
@@ -120,7 +122,7 @@ export function useMiniPlayerButtons({
 
   /** @param {Event} event */
   function handleMobileMiniBarSeekInput(event) {
-    if (mobileMiniBarSeekDisabled.value || !(event.target instanceof HTMLInputElement)) return
+    if (miniPlayerSeekBarDisabled.value || !(event.target instanceof HTMLInputElement)) return
     const fraction = Math.min(1, Math.max(0, event.target.valueAsNumber / 100))
     if (!Number.isFinite(fraction)) return
     const range = getPlayer().seekRange()
@@ -132,7 +134,7 @@ export function useMiniPlayerButtons({
 
   /** @param {PointerEvent} event */
   function startMobileMiniBarSeek(event) {
-    if (mobileMiniBarSeekDisabled.value || !event.isPrimary || event.button !== 0) return
+    if (miniPlayerSeekBarDisabled.value || !event.isPrimary || event.button !== 0) return
     mobileMiniBarSeeking.value = true
     setSeekHistoryJump(null)
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -152,6 +154,7 @@ export function useMiniPlayerButtons({
     getMiniPlayerButtonLabel,
     runMiniPlayerButton,
     mobileMiniBarSeekDisabled,
+    miniPlayerSeekBarDisabled,
     mobileMiniBarSeeking,
     mobileMiniBarProgressFill,
     mobileMiniBarSeekInput,

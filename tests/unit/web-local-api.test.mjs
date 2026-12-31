@@ -15,7 +15,7 @@ test('the web build requests YouTube without cookies or a script User-Agent', as
   const { localApiFetch } = await loadLocalApi({
     process: { env: { SUPPORTS_LOCAL_API: true } },
     warmLocalVisitorData: () => {},
-    fetch: async (input, init) => {
+    fetchFromBackend: async (input, init) => {
       requests.push({ input, init })
       return new Response('{}')
     }

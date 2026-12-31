@@ -1,9 +1,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { Capacitor } from '@capacitor/core'
 
 import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
+import { blendHexColors, cssColorToHex } from '../../customTheme.js'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
-import { resolveBaseTheme, resolveSystemThemeSettings } from '../../appearanceSettings'
 import {
   androidDynamicColors,
   desktopSystemAccentColor,
@@ -13,7 +13,7 @@ import {
   isMaterialThemeLoaded,
   onAndroidDynamicColorsChanged
 } from '../helpers/dynamicColors'
-import { setAndroidSystemBarsBackground } from '../helpers/androidUi'
+import { setAndroidSystemBarsBackground, setAndroidThemeAccent, setSystemBarIcons } from '../helpers/androidUi'
 import {
   applyThemeToDocument,
   getThemeBackground,
@@ -22,8 +22,9 @@ import {
   isThemeApplied,
 } from '../helpers/customTheme'
 import { repairSystemThemeSettings } from '../helpers/customThemeSync'
+import { repairAppearanceSettings } from '../helpers/repairAppearanceSettings'
 import { updateAppIcon, updateTrayIcon } from '../helpers/desktopIcons'
-import { calculateColorLuminance, resolveColor } from '../helpers/colors'
+import { calculateColorLuminance } from '../helpers/colors'
 import { cacheStartupAppearance, isStartupRevealPending, whenStartupSplashHidden } from '../helpers/startupSplash'
 import { revealTheme } from '../helpers/themeReveal'
 import { settingWritesSettled } from '../store/modules/settings'
@@ -54,6 +55,8 @@ export function useAppTheme({ store }) {
       const theme = getShownTheme()
       if (MATERIAL_THEME_VALUES.includes(theme) ||
         (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
+      // The theme of the other color scheme can follow the wallpaper as well.
+      else cacheNextStartupAppearance()
     }
     onMounted(() => {
       whenStartupSplashHidden(async () => {
@@ -120,7 +123,7 @@ export function useAppTheme({ store }) {
     store.getters.getSecColor,
   ], () => {
     if (!customThemesLoaded) return
-    sanitizeAppearanceSettings(store.getters.getCustomThemes, true).catch(error => console.error(error))
+    repairAppearanceSettings(store, store.getters.getCustomThemes, true).catch(error => console.error(error))
   })
 
   let appearanceSettingsReady = false
@@ -239,11 +242,13 @@ export function useAppTheme({ store }) {
       )
       return { background, dark: calculateColorLuminance(background) !== '#000000', primary }
     }
-    cacheStartupAppearance({
-      light: appearance(false),
-      dark: appearance(true),
-      hideSplash: store.getters.getHideStartupSplash
-    })
+    const light = appearance(false)
+    const dark = appearance(true)
+    cacheStartupAppearance({ light, dark, hideSplash: store.getters.getHideStartupSplash })
+    const accents = [light, dark].map(({ primary }) => cssColorToHex(primary))
+    if (accents.every(accent => accent !== null)) {
+      setAndroidThemeAccent(...accents).catch(error => console.error('Failed to save the theme accent:', error))
+    }
   }
 
   function updateSystemBarsStyle() {
@@ -252,41 +257,16 @@ export function useAppTheme({ store }) {
     // Native video needs a transparent WebView; use the theme backdrop behind it.
     const bodyStyle = getComputedStyle(document.body)
     const backgroundColor = bodyStyle.getPropertyValue('--bg-color').trim() || bodyStyle.backgroundColor
-    const usesDarkIcons = calculateColorLuminance(backgroundColor) === '#000000'
+    // Custom themes can show the page through the header.
+    const headerColor = blendHexColors(bodyStyle.getPropertyValue('--card-bg-color').trim() || backgroundColor, backgroundColor)
+    /** @param {string} color */
+    const takesDarkIcons = color => calculateColorLuminance(color) === '#000000'
     Promise.all([
       setAndroidSystemBarsBackground(backgroundColor, followsSystemScheme(baseTheme.value)),
-      SystemBars.setStyle({
-        style: usesDarkIcons ? SystemBarsStyle.Light : SystemBarsStyle.Dark
-      })
+      setSystemBarIcons({ onPage: takesDarkIcons(backgroundColor), onHeader: takesDarkIcons(headerColor) })
     ]).catch((error) => {
       console.error('Failed to update system bar style:', error)
     })
-  }
-
-  /**
-   * Replaces theme settings that name missing custom themes and invalid colors.
-   * @param {object[]} customThemes
-   * @param {boolean} [profileOnly] only those the active profile replaces with
-   *   its own values. The main process repairs the shared ones.
-   */
-  async function sanitizeAppearanceSettings(customThemes, profileOnly = false) {
-    const replaced = store.state.settings.profileSettingsState.shared
-    const systemThemes = resolveSystemThemeSettings({
-      systemLightTheme: store.getters.getSystemLightTheme,
-      systemDarkTheme: store.getters.getSystemDarkTheme,
-    }, customThemes)
-    const settings = [
-      ['BaseTheme', resolveBaseTheme(store.getters.getBaseTheme, 'system', customThemes)],
-      ['SystemLightTheme', systemThemes.systemLightTheme],
-      ['SystemDarkTheme', systemThemes.systemDarkTheme],
-      ['MainColor', resolveColor(store.getters.getMainColor, 'Red')],
-      ['SecColor', resolveColor(store.getters.getSecColor, 'Blue')],
-    ]
-
-    await Promise.all(settings.map(([name, value]) => {
-      if (profileOnly && !Object.hasOwn(replaced, name.charAt(0).toLowerCase() + name.slice(1))) return null
-      return store.getters[`get${name}`] === value ? null : store.dispatch('repairShownSetting', { settingId: name.charAt(0).toLowerCase() + name.slice(1), value })
-    }))
   }
 
   function handleSystemColorSchemeChange(event) {
@@ -309,7 +289,7 @@ export function useAppTheme({ store }) {
         if (baseTheme.value === 'custom' && themes.length > 0) {
           await store.dispatch('repairShownSetting', { settingId: 'baseTheme', value: `custom:${themes[0].id}` })
         }
-        await sanitizeAppearanceSettings(themes)
+        await repairAppearanceSettings(store, themes)
       } catch (error) {
         console.error('Failed to load custom theme:', error)
       }
@@ -320,7 +300,7 @@ export function useAppTheme({ store }) {
       // A later update can commit newer themes while this one repairs settings.
       await repairSystemThemeSettings(store, store.getters.getCustomThemes)
       // Another window can have deleted a custom theme of the active profile's own settings.
-      await sanitizeAppearanceSettings(store.getters.getCustomThemes, true)
+      await repairAppearanceSettings(store, store.getters.getCustomThemes, true)
       updateTheme()
     })
     appearanceSettingsReady = true

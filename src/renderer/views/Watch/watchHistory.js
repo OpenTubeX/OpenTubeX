@@ -1,3 +1,5 @@
+import { markRaw } from 'vue'
+
 import { sampleRecommendationPlayback } from '../../../recommendation-learning'
 import {
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -9,7 +11,8 @@ import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
-import { removeVideoFromPlaylist } from '../../helpers/playlistVideos'
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
+import { isListedInPlaylist, removeVideoFromPlaylist } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -128,9 +131,9 @@ export const watchHistoryMethods = {
 
   /**
    * @param {number | (() => number)} watchProgress a function reads it once the entry is read
-   * @param {boolean} [isWatched]
+   * @param {boolean} [isWatched] by default what the entry says, or the watched mark still on its way to it
    */
-  writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+  writeHistory: function (watchProgress, isWatched = this.watchedMarkPendingVideoIds.has(this.videoId) || isHistoryEntryWatched(this.historyEntry)) {
     if (typeof watchProgress === 'function') watchProgress = watchProgress()
     const now = Date.now()
     // Local playback can start before channel metadata is available.
@@ -168,12 +171,35 @@ export const watchHistoryMethods = {
       : null
     const write = Promise.resolve(this.updateHistory(videoData))
     write.then(saved => {
-      if (saved === false || !playlist) return
-      if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
-      this.updateLastViewedPlaylist(playlist)
+      if (saved !== false && playlist) this.saveLastViewedPlaylist(playlist)
     }, () => {})
     this.latestHistoryWrite = trackAppExitWrite(write)
     return this.latestHistoryWrite
+  },
+
+  // A record built before the playlist reaches the cache would replace it. So
+  // `refreshHistoryMetadata` waits for this write too, and the playlist stays
+  // pending until then, for `writeHistory` to save it again after its record.
+  saveLastViewedPlaylist(playlist) {
+    const pending = this.pendingLastViewedPlaylist
+    // A replay chose another playlist meanwhile, which it saves itself
+    if (pending && pending !== playlist && pending.videoId === playlist.videoId) return
+    const write = Promise.resolve(this.updateLastViewedPlaylist(playlist))
+    write.then(saved => {
+      if (saved !== false && this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
+    }, () => {})
+    this.latestHistoryWrite = trackAppExitWrite(write)
+  },
+
+  /** Saves the playlist of a replay after the first play's record and playlist, which can still be saving. */
+  persistReplayedPlaylist() {
+    const playlist = this.lastViewedPlaylistUpdate()
+    if (!playlist) return
+    this.pendingLastViewedPlaylist = playlist
+    Promise.resolve(this.latestHistoryWrite).then(saved => {
+      // After a failed write, the next record saves it.
+      if (saved !== false) this.saveLastViewedPlaylist(playlist)
+    }, () => {})
   },
 
   /**
@@ -202,9 +228,7 @@ export const watchHistoryMethods = {
       // At a 0% threshold, joining the history already counts as watched, even
       // when the viewer pauses or leaves before the next time update could mark it.
       const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
-        !isHistoryEntryWatched(this.historyEntry)
-      const videoId = this.videoId
-      if (marksWatched) this.watchedMarkPendingVideoIds.add(videoId)
+        !isHistoryEntryWatched(this.historyEntry) && !this.isWatchedMarkApplied()
       // With progress saving off, a seek or timestamp link only sets where playback continues.
       // Otherwise, the chosen position also keeps this write from overtaking the progress
       // saved right after it, such as when leaving.
@@ -215,8 +239,9 @@ export const watchHistoryMethods = {
       const writeWaits = this.$store.state.history.historyDeferred
       // This playback's playlist replaces one an earlier playback kept.
       this.pendingLastViewedPlaylist = writeWaits ? this.lastViewedPlaylistUpdate() : null
-      const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
-      if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
+      const watchProgress = () => chosen ?? this.historyEntry?.watchProgress ?? 0
+      if (marksWatched) this.saveWatchedMark(watchProgress)
+      else this.addToHistory(watchProgress)
 
       // Must be called AFTER history entry inserted
       // Otherwise the value is not saved for first time watched videos
@@ -275,6 +300,23 @@ export const watchHistoryMethods = {
     this._saveWatchProgress(true)
   },
 
+  /** Whether this playback had its watched mark, which the viewer can have removed since. */
+  isWatchedMarkApplied() {
+    return this.watchedMarkScopes.has(getDataScope())
+  },
+
+  /** @param {number | (() => number)} watchProgress see `writeHistory` */
+  saveWatchedMark(watchProgress) {
+    const videoId = this.videoId
+    const scope = getDataScope()
+    this.watchedMarkScopes.add(scope)
+    this.watchedMarkPendingVideoIds.add(videoId)
+    this.addToHistory(watchProgress, true).then(saved => {
+      // The next time update tries again
+      if (saved === false && this.videoId === videoId) this.watchedMarkScopes.delete(scope)
+    }).finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
+  },
+
   markAsWatchedIfFinished(currentSeconds, isFinished = false) {
     this.removeFromPlaylistIfWatched(currentSeconds, isFinished)
     this.markWatchTimeCompleted(currentSeconds, isFinished)
@@ -289,7 +331,7 @@ export const watchHistoryMethods = {
       // Switching from a saved download to the trailer keeps the started history
       this.isPaidTrailer ||
       this.isLive ||
-      isHistoryEntryWatched(this.historyEntry) ||
+      this.isWatchedMarkApplied() ||
       // The cache only reflects the watched state once the datastore write
       // completes; this runs on every time update, so do not queue the same
       // write again while the first one is still in flight.
@@ -298,17 +340,14 @@ export const watchHistoryMethods = {
       return
     }
 
-    if (this.hasWatchedEnough(currentSeconds, isFinished)) {
-      const watchProgress = this.watchedProgressSavingEnabled
-        ? currentSeconds
-        : () => this.historyEntry?.watchProgress ?? 0
-
-      const videoId = this.videoId
-      this.watchedMarkPendingVideoIds.add(videoId)
-      this.addToHistory(watchProgress, true).finally(() => {
-        this.watchedMarkPendingVideoIds.delete(videoId)
-      })
+    if (!this.hasWatchedEnough(currentSeconds, isFinished)) return
+    if (isHistoryEntryWatched(this.historyEntry)) {
+      this.watchedMarkScopes.add(getDataScope())
+      return
     }
+    this.saveWatchedMark(this.watchedProgressSavingEnabled
+      ? currentSeconds
+      : () => this.historyEntry?.watchProgress ?? 0)
   },
 
   /** Whether the video ended or played past the threshold, which seeking while paused doesn't count for */
@@ -478,13 +517,21 @@ export const watchHistoryMethods = {
     // Only save playlist ID if enabled, and it's not special video types
     if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
     if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
+    // Played from the queue, it was last played from the playlist it was queued from.
+    // Played on its own, the video keeps the playlist it was last played from.
+    // A link to a playlist that no longer has the video clears it.
+    const playlist = this.playlistId || this.tabRoute.query?.playlistId ? this : this.queuedFromPlaylist
+    if (!playlist) { return null }
+    // The video can have left the playlist while it was queued.
+    if (playlist !== this && playlist.playlistType === 'user' &&
+      !isListedInPlaylist(playlist.playlistId, { videoId: this.videoId, playlistItemId: playlist.playlistItemId })) { return null }
 
-    return {
+    // Raw, so that the pending one still compares as the same object
+    return markRaw({
       videoId: this.videoId,
-      // Whether there is a playlist ID or not, save it
-      lastViewedPlaylistId: this.playlistId,
-      lastViewedPlaylistType: this.playlistType,
-      lastViewedPlaylistItemId: this.playlistItemId,
-    }
+      lastViewedPlaylistId: playlist.playlistId,
+      lastViewedPlaylistType: playlist.playlistType,
+      lastViewedPlaylistItemId: playlist.playlistItemId,
+    })
   },
 }

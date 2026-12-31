@@ -6,6 +6,14 @@ export function createVideoState() {
     mobilePanel: null,
     // The video plays while its /next data is still loading
     watchNextPending: false,
+    /**
+     * Loads the next page of `recommendedVideos`, null after the last one
+     * @type {(() => Promise<import('../../helpers/api/local').LocalWatchNextPage>) | null}
+     */
+    loadNextRecommendations: null,
+    recommendationsLoading: false,
+    /** @type {string | null} why the next page failed to load */
+    recommendationsError: null,
     commentsDisabled: false,
     commentsLoaded: false,
     commentPreviews: [],
@@ -139,6 +147,8 @@ export function createVideoState() {
     playbackRateAdjustable: null,
     /** @type {string|null} the language to save for the playing audio track, also null without a choice */
     currentAudioTrack: null,
+    /** Whether the player has reported `currentAudioTrack` */
+    audioTrackReported: false,
     /** @type {boolean|null} */
     currentSubtitlesState: null,
     /** @type {number|null} */

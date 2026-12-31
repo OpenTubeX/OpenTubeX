@@ -151,6 +151,8 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerTokenRotation: { transferable: false },
   syncServerSnapshot: { transferable: false },
   syncServerActivityClearedThrough: { transferable: false },
+  // Which new settings no longer show their dot on this device
+  seenNewSettings: { transferable: false },
   // Seen marks sync with the history.
   subscriptionSeenVideos: { transferable: false },
   subscriptionSeenPosts: { transferable: false },
@@ -229,6 +231,7 @@ export const SETTING_TRAITS = Object.freeze({
   saveChannelData: { sharedOnly: true, deviceLocal: true },
   ytDlpMaxConcurrentDownloads: { sharedOnly: true },
   ytDlpDownloadBandwidthLimit: { sharedOnly: true },
+  ytDlpDownloadOnlyOnUnmeteredNetworks: { sharedOnly: true },
   // Each device downloads on its own, and its rules can name custom templates
   // that stay on that device. Backups keep the rules for the same device.
   ytDlpAutomaticDownloadRules: { sharedOnly: true, deviceLocal: true },

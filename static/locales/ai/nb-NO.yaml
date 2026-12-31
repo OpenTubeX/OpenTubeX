@@ -220,6 +220,8 @@ Home Page:
   Section moved: "{section} flyttet til posisjon {position} av {total}."
   Nothing here yet: Ingenting her ennå
   Empty description: Videoer du starter, spillelister du bruker, nedlastinger og påminnelser vises her.
+  All sections hidden: Alle deler er skjult
+  All sections hidden description: Tilpass startsiden for å vise en del igjen.
   Hide subscribed channels: Skjul abonnerte kanaler
   Hide subscribed channels description: Skjuler videoer fra kanaler du abonnerer på, så nye kanaler får mer plass.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Opprett også på YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-spillelister tar bare YouTube-videoer
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-spilleliste, som bare tar YouTube-videoer"
+  Video Moved: Flyttet {title} til plass {position} av {total}.
 History:
   Empty Description: "Videoer du ser på, vises her."
   History Off: "Visningslogg er slått av"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Spill av og sett på pause"
     Video Title: "Videotittel"
     Title and Channel: "Tittel og kanal"
+    Lock Seek Bar: "Lås tidslinjen"
     Desktop Hint: "Knappene vises i denne rekkefølgen nederst i minispilleren."
     Mobile Hint: "Sveip minispilleren opp for å gå tilbake til videoen, eller til siden for å spille av neste eller forrige video."
     Desktop Mini Player: "Minispiller på datamaskin"
@@ -637,8 +641,8 @@ Settings:
     Label: Ytelse
   Indicators: Indikatorer
   New Settings:
-    Show New Settings: Merk innstillinger som ble lagt til i den nyeste versjonen
-    Description: Lagt til i den nyeste versjonen
+    Show New Settings: Merk nye innstillinger med en prikk til du bruker dem
+    Description: Ny innstilling
   General Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: Kunne ikke justere avspillingskontrollene.
     yt-dlp Streaming: "yt-dlp-strømming"
     Continue Playback When Screen Is Locked: 'Fortsett avspillingen når skjermen er låst'
+    Unrestricted Battery Use: "Ubegrenset batteribruk"
     Switch to Audio in Background: 'Bytt til lydformater i bakgrunnen'
     Ignore Headphone Controls: 'Ignorer hodetelefonkontroller'
     Seek With Headphone Controls: "Spol med hodetelefonknapper"
@@ -1251,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Bruk Shorts i YouTube-stil
     Loop Shorts: Gjenta Shorts
     Autoplay Next Short: Spill av neste Short automatisk
+    Remember Playback Speed: "Husk avspillingshastigheten"
+    Remember Playback Speed Description: "Starter videoer med hastigheten du sist valgte i avspilleren"
     Remember Volume: Husk lydstyrken
     Skip Silence: Hopp over stillhet
     Enable Skip Silence by Default: Hopp over stillhet som standard
@@ -1346,6 +1353,7 @@ Settings:
       Cast To: Cast til
       Hide Video Description: Gjør videoen svart mens den fortsetter å spille
       Rotate Screen Description: Bytter fullskjerm mellom stående og liggende, også når rotasjon er låst
+    Prefer Stable Volume: "Foretrekk Stable Volume"
     Auto Select Dubs: Spill av videoer på språk du ikke kan lese, med dubbing
     Data Saver:
       Data Saver: "Datasparing"
@@ -1404,6 +1412,8 @@ Settings:
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Kunne ikke laste ned de administrerte verktøyene: {errors}'
     Download Folder: Nedlastingsmappe
+    Download Only on Unmetered Networks: Last ned bare på nettverk uten datamåling
+    Download Only on Unmetered Networks Description: Nedlastinger venter på Wi-Fi eller et annet nettverk uten datamåling.
     Global Additional yt-dlp Arguments: Ekstra yt-dlp-argumenter
     Concurrent Downloads: Samtidige nedlastinger
     Bandwidth Limit: Båndbreddegrense (KiB/s)
@@ -1709,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Varsle om kanaler uten opplastinger
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
+    Hide Search Shorts: "Skjul Shorts i søkeresultater"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindu / fullskjerm
     Blocked Items:
       Blocked Items: Blokkerte elementer
@@ -1796,6 +1807,7 @@ Settings:
       Sharing Actions: Delingshandlinger
       Watched in Subscriptions: Sette videoer i abonnementer
       Watched in Search and Recommendations: Sette videoer i søk og anbefalinger
+      Search Shorts: "Shorts i søkeresultater"
       Startup Splash: Oppstartsskjerm
       Header Sync Indicator: "Synkroniseringsstatus"
       Featured Channels: Fremhevede kanaler
@@ -1865,6 +1877,7 @@ Settings:
     Profiles and subscriptions: "Profiler og abonnementer"
     Backup exported: "Sikkerhetskopien ble eksportert"
     Backup imported: "Sikkerhetskopien ble importert"
+    Backup import incomplete: "Sikkerhetskopien ble ikke fullstendig importert. Importer den på nytt."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importer YouTube Takeout-ZIP"
     Select Takeout data: "Velg dataene som skal importeres"
@@ -2171,6 +2184,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skjul kanaler som legger ut lettvinte KI-videoer"
     Hide AI Slop Channels Tooltip: Skjuler kanaler på den fellesskapsdrevne AiSList-blokkeringslisten (aisloplist.com) fra søkeresultater, På vei opp og anbefalinger, og merker videoer fra kanaler på advarselslisten. Abonnementer påvirkes ikke. Listene lastes ned fra GitHub én gang om dagen.
+    Label AI Slop Channels: "Merk kanaler med lettvinte KI-videoer i stedet for å skjule dem"
     Downloading: Laster ned listene…
     Failed to Download: Kunne ikke laste ned listene
     Loaded Status: "Blokkerte kanaler: {blocked} · Flaggede kanaler: {warned} · Oppdatert: {date}"
@@ -2273,6 +2287,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensur, proxy, mellomtjener"
     Download Settings:
       Enable Downloads: "frakoblet, offline, lagre videoer, last ned"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, trådløst nett, mobildata
     Password Settings:
       Set Password: "lås, PIN-kode, beskytt innstillinger"
     Distraction Free Settings:
@@ -2337,7 +2352,6 @@ About:
   Documentation: Dokumentasjon
   Downloads: Nedlastinger
   Changelog: Endringslogg
-  Commit: Revisjon
   Matrix: Matrix
   Show tutorial: Vis veiledning
 Profile:
@@ -2554,6 +2568,15 @@ Video:
   Sponsor Block category short:
     filler: Avsporinger
   Player:
+    Controls:
+      Play: "Spill av"
+      Pause: "Pause"
+      Replay: "Spill av på nytt"
+      Mute: "Kutt lyden"
+      Unmute: "Slå på lyden"
+      Auto: "Automatisk"
+      Recenter: "Sentrer på nytt"
+      Toggle stereoscopic: "Slå stereoskopisk modus av/på"
     Playing in Picture-in-Picture: Spilles av i bilde-i-bilde
     Stream Recovery:
       DASH Fallback: "Lydstrømmen mislyktes, bytter til DASH-formater: {error}"
@@ -3160,7 +3183,7 @@ Tooltips:
     Remember Tab Navigation History: Navigeringshistorikken fremover og bakover lagres for hver fane og gjenopprettes når OpenTubeX starter på nytt.
     Yattee Server: Instansen av yattee-server som OpenTubeX laster inn videoer, kanaler, spillelister og søkeresultater fra. Brukernavnet og passordet lagres bare på denne enheten.
     Proxy Videos Through Yattee Server: Videresender video- og lydstrømmer gjennom tjeneren. La dette være på med mindre tjeneren deler internettforbindelsen din, fordi YouTube bare leverer strømmer til adressen som ba om dem. Miniatyrbilder lastes alltid direkte fra YouTube.
-    Notifications: Velg hvordan OpenTubeX varsler deg om direktesendinger, nye opplastinger og automatiske nedlastinger. Med System og i appen vises varsler i OpenTubeX mens du bruker det, og ellers som systemvarsler, og bjellen tar vare på dem. Med Bare i appen vises de bare i OpenTubeX, og bjellen tar vare på dem du gikk glipp av. Av skjuler også varselvalgene.
+    Notifications: Velg hvordan OpenTubeX varsler deg om direktesendinger, nye opplastinger og nedlastinger. Med System og i appen vises varsler i OpenTubeX mens du bruker det, og ellers som systemvarsler, og bjellen tar vare på dem. Med Bare i appen vises de bare i OpenTubeX, og bjellen tar vare på dem du gikk glipp av. Av skjuler også varselvalgene.
     Ignore System Haptics Setting: Vibrer ved lange trykk og bevegelser selv når berøringstilbakemelding er slått av i Android-innstillingene.
     Share Menu Playlist: Spillelisteoppføringen i systemets delingsmeny lagrer videoer i denne spillelisten.
     Content Language: "Språket YouTube bruker for oversatte titler og beskrivelser, datoer og antall. Bare lokalt API."
@@ -3172,6 +3195,8 @@ Tooltips:
     Expanded Ambient Mode: "Sprer gløden over hele vinduet og lar den skinne gjennom navigasjonen og kortene rundt spilleren."
     Navigation Keys Follow Focus: Piltaster og andre navigasjonstaster styrer avspilleren, eller ruller siden etter at du har klikket utenfor den.
     Video Volume Interval: "Hvor mye volumet går opp eller ned hver gang du trykker på pil opp eller pil ned eller ruller for å endre det."
+    Remember Playback Speed: "Når du velger en hastighet, endres også standard avspillingshastighet. Kanaler med en lagret hastighet beholder sin, og hastigheter valgt for musikk eller direktesendinger huskes ikke."
+    Scroll Playback Rate While Remembering Speed: "Når «{setting}» er på, går klikket tilbake til 1x i stedet."
     Rewind on Resume: "Hopper så mange sekunder tilbake når du gjenopptar en video på pause, slik at du kan se de siste øyeblikkene igjen. Sett til 0 for å slå det av."
     Minimum Pause Before Rewinding: "Spoler bare tilbake når videoen har vært satt på pause minst så lenge. Sett til 0 for å spole tilbake etter hver pause."
     Normalize Loudness: 'Skrur ned videoer som er høyere enn de fleste, slik at lydstyrken ikke hopper mellom videoer. Stille videoer beholder lydstyrken sin. Fungerer bare for videoer som er lastet inn med det lokale API-et.'
@@ -3179,6 +3204,7 @@ Tooltips:
     Pause When Muted: "Setter videoen på pause når du demper den eller skrur volumet ned til 0, og fortsetter den når du skrur volumet opp igjen. På Android og iOS gjelder dette også enhetens medievolum."
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
     Picture in Picture Buttons: "Knappene ved siden av Spill av og Pause. Hvis de ikke er tilgjengelige for en video, vises de andre i stedet."
+    Unrestricted Battery Use: "Kan hjelpe hvis telefonen stopper avspillingen i bakgrunnen."
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
     Seek With Headphone Controls: "Neste og forrige på Bluetooth-enheter, kablede hodetelefoner og tastaturer hopper fremover og bakover i videoen i stedet for å bytte video. Hvis det ikke går an å spole i en video, som i noen direktesendinger, bytter de fortsatt video. Kontrollene i medievarselet forblir de samme."
@@ -3210,11 +3236,13 @@ Tooltips:
     Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
     Double-Tap the Sides to Skip: "Dobbelttrykk på høyre side av videoen for å spole frem eller på venstre side for å spole tilbake med intervallet for spoling frem og tilbake. Hvert nytt trykk på samme side spoler igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
+    Prefer Stable Volume: "Spiller av YouTubes lydspor Stable Volume, som jevner ut høye og lave partier, når en video har det. Dubbede videoer bytter til det kort tid etter starten, og automatisk kvalitet blir da til en fast kvalitet på høyst 1080p. Du kan fortsatt velge et annet lydspor i spilleren."
     Auto Select Dubs: Når originallyden i en video er på et språk du ikke kan lese, spilles dubbingen på et språk du kan lese, hvis den finnes. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Du kan fortsatt velge et annet lydspor i spilleren.
     Rotate Wide Videos to Landscape in Fullscreen: 'Med «Bare med fullskjermknappen» åpner et sveip oppover fullskjerm i stående retning. Trykk på fullskjermknappen der for å rotere til liggende.'
   Download Settings:
     Download Folder: Videoer lagres i denne mappen. La feltet stå tomt for å bruke systemets nedlastingsmappe.
     Download Folder iOS: Videoer lagres i denne mappen. La feltet stå tomt for å bruke appens mappe i Filer, som slettes sammen med appen.
+    Download Only on Unmetered Networks: Når nettverket får datamåling, for eksempel med mobildata, stopper pågående nedlastinger og fortsetter senere. På Android avsluttes og lagres direkteopptak.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.
     Concurrent Downloads: Det høyeste antallet yt-dlp-jobber som kan kjøre samtidig.
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
@@ -3234,6 +3262,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg kreves for å slå sammen separate video- og lydstrømmer og for lydkonvertering. OpenTubeX antar som standard at FFmpeg finnes via miljøvariabelen PATH. Du kan angi en egendefinert bane her ved behov.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjuler sette videoer fra søkeresultater, Neste på avspillingssiden og YouTube-anbefalinger på Hjem. Automatisk avspilling hopper også over dem."
+    Hide Search Shorts: "Søk som er filtrert på Shorts, viser dem fortsatt. Invidious- og Yattee-tjenere merker ikke Shorts, så deres forblir synlige."
     Hide Playlist Stats: Skjuler antall videoer, antall visninger, datoen for siste oppdatering og total varighet på spillelistesider.
     Count Watch Time From: "«Alle enheter» teller alle enheter som synkroniserer seerstatistikk. «Denne enheten» teller bare det du ser her."
     When a Limit Is Reached: "«Sett avspillingen på pause» lar deg legge til 15 minutter eller ignorere grensen for i dag. «Spill bare av videoer som passer» starter ikke videoer som ville gått over grensen, og lar en pågående video bli ferdig, mens direktesendinger og videoer i løkke fortsatt settes på pause. Med et innstillingspassord kan du bare øke en grense i innstillingene."
@@ -3398,6 +3427,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Lagre reprisen av chatten for Twitch-VOD-er'
   Chat Not Saved: 'Reprisen av chatten ble ikke lagret.'
+  Import From App:
+    Title: 'Importer fra Seal eller YTDLnis'
+    Description: 'Velg sikkerhetskopien du eksporterte fra den andre appen. Velg også mappen nedlastingene ligger i for å spille dem av her. Filene blir værende der de er.'
+    Backup File: 'Sikkerhetskopifil'
+    Downloads Folder: 'Nedlastingsmappe'
+    Saved In: 'Lagret i: {folder}'
+    Invalid Backup: 'Fant ingen nedlastinger fra Seal eller YTDLnis i denne filen.'
+    Files Found: 'Filer funnet: {count}'
+    Files Not Found: 'Ingen fil funnet, vist under «Avbrutt» for ny nedlasting: {count}'
+    Already Listed: 'Allerede i listen: {count}'
+    Unsupported: 'Støttes ikke: {count}'
+    Imported: 'Importerte nedlastinger: {count}'
   Saved Twitch VOD:
     Add: 'Legg til en lagret Twitch-VOD'
     Description: 'Velg en Twitch-VOD på denne enheten og chatten dens, lagret som JSON med TwitchDownloader, for å spille dem av sammen. Filene blir der de er.'
@@ -3409,6 +3450,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Dette yt-dlp-valget er ikke tillatt: {option}'
   Customize Download: 'Tilpass…'
   Download Started: 'Begynte å laste ned «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» venter på et nettverk uten datamåling'
   Already Downloading: '«{title}» lastes allerede ned'
   Stop Recording: "Stopp opptak"
   Recording: "Tar opp"
@@ -3649,7 +3691,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Krev skjermlås"
-  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kommer tilbake til OpenTubeX. På Android 13 og nyere skjules også forhåndsvisningen i nylige apper."
+  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kommer tilbake til OpenTubeX. Forhåndsvisningen skjules også i nylige apper."
   Lock After: "Lås etter"
   Immediately: "Umiddelbart"
   1 Minute: "1 minutt"
@@ -3849,6 +3891,8 @@ Download for Arm64: 'Last ned for Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammel for OpenTubeX, så deler av appen kan se ødelagte ut eller ikke fungere. Oppdater Android System WebView til versjon {minimum} eller nyere, eller velg en nyere WebView-implementering i Utvikleralternativer.'
 Update WebView: Oppdater
 Donation Notice: 'Liker du OpenTubeX? Appen er gratis og uten reklame. En donasjon bidrar til å finansiere utviklingen. Dette er en engangsmelding, og den kommer ikke tilbake etter at du har lukket den.'
+Native Alpha Notice: 'Prøv OpenTubeX Alpha, den nye native Android-appen. Den installeres separat, så du kan beholde denne appen. Tilbakemeldingene dine hjelper oss med å gjøre den ferdig.'
+Try Native Alpha: 'Prøv alfaen'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} igjen av den daglige seertidsgrensen din"
   Shorts limit almost reached: "{duration} igjen av den daglige Shorts-grensen din"
@@ -4197,3 +4241,17 @@ Restart Confirmation:
   Message: 'En nedlasting pågår fortsatt. Starte OpenTubeX på nytt likevel? | Nedlastinger som fortsatt pågår: {count}. Starte OpenTubeX på nytt likevel?'
 Video Hidden From Lists: Video skjult fra søk, anbefalinger og abonnementer
 Video Shown In Lists Again: Video vises igjen i søk, anbefalinger og abonnementer
+Local Files:
+  Open File: 'Åpne fil'
+  Description: 'Filer blir værende på denne enheten og vises aldri i historikken din.'
+  Choose Files: 'Velg filer'
+  Choose File: 'Velg fil'
+  Open Folder: 'Åpne mappe'
+  Recent Files: 'Nylige filer'
+  Clear Recent Files: 'Fjern nylige filer'
+  No Media Files: 'Fant ingen video- eller lydfiler'
+  File Gone: 'Denne filen er ikke lenger tilgjengelig. Velg den på nytt for å fortsette avspillingen.'
+  Cannot Play: 'Denne filen kan ikke spilles av. Formatet støttes kanskje ikke.'
+  Media Files: 'Video- og lydfiler'
+  All Files: 'Alle filer'
+  Drop Files: 'Slipp filer for å spille dem av'

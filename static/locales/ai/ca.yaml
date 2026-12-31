@@ -273,6 +273,8 @@ Home Page:
   Section moved: 'S''ha mogut {section} a la posició {position} de {total}.'
   Nothing here yet: Encara no hi ha res
   Empty description: Aquí apareixeran els vídeos que comenceu, les llistes de reproducció que utilitzeu, les baixades i els recordatoris.
+  All sections hidden: Totes les seccions estan ocultes
+  All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
   Hide subscribed channels: Oculta els canals subscrits
   Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
@@ -594,6 +596,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Vols suprimir aquesta llista de reproducció aquí i a YouTube? Aquesta acció no es pot desfer."
   YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
+  Video Moved: S'ha mogut {title} a la posició {position} de {total}.
 History:
   Empty Description: "Els vídeos que mireu apareixeran aquí."
   History Off: "L'historial de visualitzacions està desactivat"
@@ -730,6 +733,7 @@ Settings:
     Play and Pause: "Reprodueix i posa en pausa"
     Video Title: "Títol del vídeo"
     Title and Channel: "Títol i canal"
+    Lock Seek Bar: "Bloca la barra de progrés"
     Desktop Hint: "Els botons apareixen en aquest ordre a la part inferior del minireproductor."
     Mobile Hint: "Llisca el minireproductor cap amunt per tornar al vídeo, o cap als costats per reproduir el vídeo següent o l’anterior."
     Desktop Mini Player: "Minireproductor d’escriptori"
@@ -802,8 +806,8 @@ Settings:
     Label: Rendiment
   Indicators: Indicadors
   New Settings:
-    Show New Settings: Marca la configuració afegida a la darrera versió
-    Description: Afegit a la darrera versió
+    Show New Settings: Marca la configuració nova amb un punt fins que la facis servir
+    Description: Configuració nova
   Restart Required: 'Cal reiniciar'
   General Settings:
     Vim Navigation:
@@ -1190,7 +1194,6 @@ Settings:
       Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Rosa pastel
-      Hot Pink: Rosa intens
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1430,6 +1433,7 @@ Settings:
       Unavailable: No s’han pogut ajustar els controls de reproducció.
     yt-dlp Streaming: "Reproducció en continu amb yt-dlp"
     Continue Playback When Screen Is Locked: 'Continua la reproducció amb la pantalla bloquejada'
+    Unrestricted Battery Use: "Ús de la bateria sense restriccions"
     Switch to Audio in Background: 'Canvia als formats d’àudio en segon pla'
     Ignore Headphone Controls: 'Ignora els controls dels auriculars'
     Seek With Headphone Controls: "Retrocedeix i avança amb els botons dels auriculars"
@@ -1515,6 +1519,8 @@ Settings:
     Loop Shorts: Reprodueix els vídeos curts en bucle
     Autoplay Next Short: Reprodueix automàticament el següent vídeo curt
     Autoplay Interruption Timer: Temporitzador d'interrupció de la reproducció automàtica
+    Remember Playback Speed: "Recorda la velocitat de reproducció"
+    Remember Playback Speed Description: "Inicia els vídeos a l'última velocitat que has triat al reproductor"
     Remember Volume: Recorda el volum
     Skip Silence: Omet els silencis
     Enable Skip Silence by Default: Omet els silencis de manera predeterminada
@@ -1625,6 +1631,7 @@ Settings:
       Cast To: Transmet a
       Hide Video Description: Posa el vídeo en negre mentre continua reproduint-se
       Rotate Screen Description: Canvia la pantalla completa entre vertical i horitzontal, fins i tot amb la rotació bloquejada
+    Prefer Stable Volume: "Prefereix Stable Volume"
     Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
     Data Saver:
       Data Saver: "Estalvi de dades"
@@ -1688,6 +1695,8 @@ Settings:
     Update Managed Tools: Actualitza
     Managed Tools Download Error Template: 'No s''han pogut baixar les eines gestionades: {errors}'
     Download Folder: Carpeta de baixades
+    Download Only on Unmetered Networks: Baixa només en xarxes sense límit de dades
+    Download Only on Unmetered Networks Description: Les baixades esperen una xarxa Wi-Fi o una altra sense límit de dades.
     Global Additional yt-dlp Arguments: Arguments addicionals de yt-dlp
     Concurrent Downloads: Baixades simultànies
     Bandwidth Limit: Límit d'amplada de banda (KiB/s)
@@ -2007,6 +2016,7 @@ Settings:
     Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
+    Hide Search Shorts: "Oculta els vídeos curts als resultats de cerca"
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
     Blocked Items:
       Blocked Items: Elements bloquejats
@@ -2129,6 +2139,7 @@ Settings:
       Sharing Actions: Accions per compartir
       Watched in Subscriptions: Vídeos vistos a les subscripcions
       Watched in Search and Recommendations: Vídeos vistos a la cerca i les recomanacions
+      Search Shorts: "Vídeos curts als resultats de cerca"
       Startup Splash: Pantalla d’inici
       Header Sync Indicator: "Estat de la sincronització"
       Featured Channels: Canals destacats
@@ -2198,6 +2209,7 @@ Settings:
     Profiles and subscriptions: "Perfils i subscripcions"
     Backup exported: "La còpia de seguretat s'ha exportat correctament"
     Backup imported: "La còpia de seguretat s'ha importat"
+    Backup import incomplete: "La còpia de seguretat no s'ha importat completament. Torneu-la a importar."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importa el ZIP de YouTube Takeout"
     Select Takeout data: "Selecciona les dades que vols importar"
@@ -2562,6 +2574,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Amaga els canals que publiquen vídeos d'IA de poca qualitat"
     Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia.
+    Label AI Slop Channels: "Etiqueta els canals de vídeos d'IA de poca qualitat en lloc d'amagar-los"
     Downloading: S'estan baixant les llistes…
     Failed to Download: No s'han pogut baixar les llistes
     Loaded Status: "Canals bloquejats: {blocked} · Canals marcats: {warned} · Actualitzat: {date}"
@@ -2664,6 +2677,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, servidor intermediari, proxy, censura"
     Download Settings:
       Enable Downloads: "fora de línia, offline, baixar, desar vídeos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dades mòbils
     Password Settings:
       Set Password: "bloqueig, PIN, contrasenya, protegir la configuració"
     Distraction Free Settings:
@@ -2728,7 +2742,6 @@ About:
   Documentation: Documentació
   Downloads: Descàrregues
   Changelog: Registre de canvis
-  Commit: Commit
   AGPLv3: AGPLv3
   Discussions: Debats
   Matrix: Matrix
@@ -3036,6 +3049,15 @@ Video:
     Run: "Executa"
     LaunchCanceledTemplate: "No s'ha obert {externalPlayer}"
   Player:
+    Controls:
+      Play: "Reprodueix"
+      Pause: "Posa en pausa"
+      Replay: "Torna a reproduir"
+      Mute: "Silencia"
+      Unmute: "Deixa de silenciar"
+      Auto: "Automàtic"
+      Recenter: "Torna a centrar"
+      Toggle stereoscopic: "Commuta l'opció estereoscòpica"
     Playing in Picture-in-Picture: S'està reproduint en mode d'imatge sobre imatge
     Stream Recovery:
       DASH Fallback: "El flux d'àudio ha fallat, s'està canviant als formats DASH: {error}"
@@ -3720,7 +3742,7 @@ Tooltips:
     Remember Tab Navigation History: L'historial de navegació enrere i endavant de cada pestanya es desa i es restaura en reiniciar l'OpenTubeX.
     Yattee Server: La instància de yattee-server des de la qual l'OpenTubeX carrega vídeos, canals, llistes de reproducció i resultats de cerca. El nom d'usuari i la contrasenya només es desen en aquest dispositiu.
     Proxy Videos Through Yattee Server: Retransmet els fluxos de vídeo i àudio a través del servidor. Deixeu-ho activat tret que el servidor comparteixi la vostra connexió a Internet, perquè YouTube només serveix els fluxos a l'adreça que els ha sol·licitat. Les miniatures sempre es carreguen directament de YouTube.
-    Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Amb Només a l’aplicació, apareixen només dins d’OpenTubeX, i la campana conserva les que us heu perdut. Desactivades també amaga les opcions de notificació.
+    Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Amb Només a l’aplicació, apareixen només dins d’OpenTubeX, i la campana conserva les que us heu perdut. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
     Share Menu Playlist: L’entrada de llista de reproducció del menú de compartir del sistema desa els vídeos en aquesta llista.
     Content Language: "L'idioma que YouTube fa servir per als títols i les descripcions traduïts, les dates i els recomptes. Només l'API local."
@@ -3732,6 +3754,8 @@ Tooltips:
     Expanded Ambient Mode: "Estén la brillantor per tota la finestra i la deixa veure a través de la navegació i les targetes al voltant del reproductor."
     Navigation Keys Follow Focus: Les fletxes i altres tecles de navegació controlen el reproductor, o desplacen la pàgina després de fer clic fora.
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
+    Remember Playback Speed: "En triar una velocitat també canvia la velocitat de reproducció predeterminada. Els canals amb una velocitat desada mantenen la seva, i les velocitats triades per a música o directes no es recorden."
+    Scroll Playback Rate While Remembering Speed: "Mentre «{setting}» està activat, el clic torna a 1x."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
     Normalize Loudness: 'Abaixa el volum dels vídeos que sonen més fort que la majoria perquè el volum no faci salts entre vídeos. Els vídeos fluixos mantenen el seu volum. Només funciona amb els vídeos carregats amb l''API local.'
@@ -3739,6 +3763,7 @@ Tooltips:
     Pause When Muted: "Posa en pausa el vídeo quan el silencieu o abaixeu el volum a 0, i el reprèn quan torneu a apujar el volum. A Android i iOS, també s'aplica al volum multimèdia del dispositiu."
     Continue Playback When Screen Is Locked: 'Manté l’àudio reproduint-se en segon pla i proporciona controls multimèdia d’Android. Desactiveu-ho per posar en pausa quan l’aplicació deixi de ser visible.'
     Picture in Picture Buttons: "Els botons al costat de Reprodueix i Pausa. Si no estan disponibles per a un vídeo, es mostren els altres."
+    Unrestricted Battery Use: "Pot ajudar si el telèfon atura la reproducció en segon pla."
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'
     Seek With Headphone Controls: "Els botons següent i anterior dels dispositius Bluetooth, els auriculars amb cable i els teclats avancen i retrocedeixen dins del vídeo en lloc de canviar de vídeo. Si no es pot avançar ni retrocedir en un vídeo, com en algunes emissions en directe, continuen canviant de vídeo. Els controls de la notificació multimèdia no canvien."
@@ -3774,6 +3799,7 @@ Tooltips:
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
+    Prefer Stable Volume: "Reprodueix la pista d'àudio Stable Volume de YouTube, que equilibra les parts fortes i fluixes, quan un vídeo en té. Els vídeos doblats hi canvien poc després de començar, i llavors la qualitat automàtica passa a ser una qualitat fixa de 1080p com a màxim. Encara podeu triar una altra pista d'àudio al reproductor."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
     Rotate Wide Videos to Landscape in Fullscreen: 'Amb «Només amb el botó de pantalla completa», lliscar cap amunt obre la pantalla completa en vertical. Toqueu-hi el botó de pantalla completa per girar a horitzontal.'
   External Player Settings:
@@ -3786,6 +3812,7 @@ Tooltips:
   Download Settings:
     Download Folder: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta Baixades del sistema.
     Download Folder iOS: Els vídeos es desen en aquesta carpeta. Deixeu-ho en blanc per utilitzar la carpeta de l’aplicació a Fitxers, que se suprimeix juntament amb l’aplicació.
+    Download Only on Unmetered Networks: Quan la xarxa passa a tenir límit de dades, com ara amb les dades mòbils, les baixades en curs s’aturen i continuen més tard. A l’Android, els enregistraments en directe s’acaben i es desen.
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
@@ -3805,6 +3832,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg és necessari per combinar fluxos de vídeo i àudio separats i per convertir àudio. De manera predeterminada, l'OpenTubeX suposa que es pot trobar FFmpeg mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos dels resultats de la cerca, d’A continuació a la pàgina de reproducció i de les recomanacions de YouTube a l’Inici. La reproducció automàtica també se’ls salta."
+    Hide Search Shorts: "Les cerques filtrades per vídeos curts encara els mostren. Els servidors d'Invidious i Yattee no marquen els vídeos curts, de manera que els seus continuen visibles."
     Hide Playlist Stats: Amaga el nombre de vídeos, el nombre de visualitzacions, la data de l’última actualització i la durada total a les pàgines de llistes de reproducció.
     Count Watch Time From: "\"Tots els dispositius\" compta tots els dispositius que sincronitzen les estadístiques de visualització. \"Aquest dispositiu\" només compta el que mireu aquí."
     When a Limit Is Reached: "\"Posa en pausa la reproducció\" us permet afegir 15 minuts o ignorar el límit per avui. \"Reprodueix només els vídeos que hi càpiguen\" no inicia vídeos que superarien el límit i deixa que un vídeo en reproducció acabi, mentre que les emissions en directe i els vídeos en bucle continuen posant-se en pausa. Amb una contrasenya de la configuració, només podeu augmentar un límit a la Configuració."
@@ -4073,6 +4101,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Desa la repetició del xat dels VOD de Twitch'
   Chat Not Saved: 'La repetició del xat no s''ha desat.'
+  Import From App:
+    Title: 'Importa des de Seal o YTDLnis'
+    Description: 'Trieu la còpia de seguretat que heu exportat de l’altra aplicació. Per reproduir-ne les baixades aquí, trieu també la carpeta on es troben. Els fitxers es queden on són.'
+    Backup File: 'Fitxer de còpia de seguretat'
+    Downloads Folder: 'Carpeta de baixades'
+    Saved In: 'Desat a: {folder}'
+    Invalid Backup: 'No s’ha trobat cap baixada de Seal o YTDLnis en aquest fitxer.'
+    Files Found: 'Fitxers trobats: {count}'
+    Files Not Found: 'Sense fitxer, a «Cancel·lat» per tornar-les a baixar: {count}'
+    Already Listed: 'Ja són a la llista: {count}'
+    Unsupported: 'No compatibles: {count}'
+    Imported: 'Baixades importades: {count}'
   Saved Twitch VOD:
     Add: 'Afegeix un VOD de Twitch desat'
     Description: 'Trieu un VOD de Twitch d''aquest dispositiu i el seu xat, desat com a JSON amb TwitchDownloader, per reproduir-los junts. Els fitxers es queden on són.'
@@ -4084,6 +4124,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Aquesta opció de yt-dlp no està permesa: {option}'
   Customize Download: 'Personalitza…'
   Download Started: 'S’ha començat a baixar «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» es baixarà en una xarxa sense límit de dades'
   Already Downloading: '«{title}» ja s’està baixant'
   Stop Recording: "Atura l’enregistrament"
   Recording: "S’està enregistrant"
@@ -4287,7 +4328,7 @@ App Icon:
 App Lock:
   Title: "Bloqueig de l'aplicació"
   Enable: "Exigeix el bloqueig de pantalla"
-  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. A Android 13 i posteriors, també n'amaga la previsualització a les aplicacions recents."
+  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. També n'amaga la previsualització a les aplicacions recents."
   Lock After: "Bloqueja després de"
   Immediately: "Immediatament"
   1 Minute: "1 minut"
@@ -4473,6 +4514,8 @@ Download for Arm64: 'Baixa per a Arm64'
 Outdated WebView: 'L''Android System WebView {version} és massa antic per a OpenTubeX, de manera que algunes parts de l''aplicació poden semblar trencades o no funcionar. Actualitzeu l''Android System WebView a la versió {minimum} o posterior, o trieu una implementació de WebView més nova a les Opcions per a desenvolupadors.'
 Update WebView: Actualitza
 Donation Notice: 'Us agrada l''OpenTubeX? És gratuït i no té anuncis. Una donació ajuda a finançar-ne el desenvolupament. Aquest missatge només surt una vegada i no tornarà a aparèixer quan el tanqueu.'
+Native Alpha Notice: 'Proveu OpenTubeX Alpha, la nova aplicació nativa per a Android. S''instal·la per separat, així que podeu conservar aquesta aplicació. Els vostres comentaris ajuden a acabar-la.'
+Try Native Alpha: 'Prova l''alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Queden {duration} per arribar al vostre límit diari de temps de visualització"
   Shorts limit almost reached: "Queden {duration} per arribar al vostre límit diari de vídeos curts"
@@ -4815,3 +4858,17 @@ Restart Confirmation:
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
 Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
 Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions
+Local Files:
+  Open File: 'Obre un fitxer'
+  Description: 'Els fitxers es queden en aquest dispositiu i no apareixen mai a l’historial.'
+  Choose Files: 'Tria fitxers'
+  Choose File: 'Tria un fitxer'
+  Open Folder: 'Obre una carpeta'
+  Recent Files: 'Fitxers recents'
+  Clear Recent Files: 'Esborra els fitxers recents'
+  No Media Files: 'No s’han trobat fitxers de vídeo ni d’àudio'
+  File Gone: 'Aquest fitxer ja no està disponible. Torneu-lo a triar per continuar la reproducció.'
+  Cannot Play: 'Aquest fitxer no es pot reproduir. Potser el seu format no és compatible.'
+  Media Files: 'Fitxers de vídeo i àudio'
+  All Files: 'Tots els fitxers'
+  Drop Files: 'Deixeu anar fitxers per reproduir-los'

@@ -1,0 +1,121 @@
+/* The colors that components derive from a theme's tokens in their own styles,
+   as tokens of their own. The native interface has no CSS engine, so theme.js
+   evaluates these together with the tokens of themes.css. Each comment names the
+   component whose rules a group repeats. */
+/* stylelint-disable opentubex/relative-color-fallback -- all of these are custom
+   properties of the body, where relativeColorPolyfill.js resolves them */
+body,
+.fullscreenDockTheme {
+  /* FtButton */
+  --button-tonal-primary: color-mix(in srgb, var(--primary-tint) 16%, var(--card-bg-color));
+  --button-tonal-secondary: color-mix(in srgb, var(--accent-tint) 16%, var(--card-bg-color));
+  --button-tonal-destructive: color-mix(in srgb, var(--destructive-tint) 16%, var(--card-bg-color));
+  --button-selected-primary: color-mix(in srgb, var(--primary-tint) 24%, var(--card-bg-color));
+  --button-selected-secondary: color-mix(in srgb, var(--accent-tint) 24%, var(--card-bg-color));
+  --button-selected-destructive: color-mix(in srgb, var(--destructive-tint) 24%, var(--card-bg-color));
+  --button-tonal-label: var(--primary-text-color);
+  --button-outlined-label: var(--primary-text-color);
+  --button-elevated: var(--card-bg-color);
+  --button-elevated-label: var(--primary-text-color);
+  --button-destructive-label: var(--destructive-label-color);
+  --button-destructive-icon: var(--destructive-tinted-icon-color);
+
+  /* FtIconButton */
+  --icon-button-base: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
+  --icon-button-primary: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  --icon-button-secondary: color-mix(in srgb, var(--accent-color) 16%, var(--card-bg-color));
+  --icon-button-destructive: color-mix(in srgb, var(--destructive-color) 16%, var(--card-bg-color));
+
+  /* FtTabs */
+  --tab-tint:
+    light-dark(
+      rgb(from oklch(from var(--primary-color) max(l, 0.7 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+    );
+  --tab-selected-label:
+    light-dark(
+      rgb(from oklch(from var(--primary-color) min(l, 0.4 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) max(l, 0.9 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+    );
+
+  /* FtContextMenu, FtMobileContextMenu and the menus of FtIconButton */
+  --menu-accent:
+    light-dark(
+      rgb(from oklch(from var(--primary-color) min(l, 0.5 * var(--oklch-l)) c h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)),
+      rgb(from oklch(from var(--primary-color) max(l, 0.8 * var(--oklch-l)) min(c, 0.14) h) clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255))
+    );
+  --menu-container: var(--md-sys-color-surface-container, color-mix(in srgb, var(--card-bg-color) 94%, var(--primary-text-color)));
+  --menu-dropdown: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
+  --menu-dropdown-selected: color-mix(in srgb, var(--primary-color) 20%, var(--card-bg-color));
+  --menu-quick-action: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  --menu-quick-action-label: var(--primary-text-color);
+
+  /* FtInput and FtSelect. The placeholder of most themes has the color of the browser. */
+  --input-placeholder: #757575;
+  --input-filled: color-mix(in srgb, var(--primary-text-color) 4%, var(--search-bar-color));
+  --select-menu: color-mix(in srgb, var(--primary-color) 4%, var(--card-bg-color));
+  --select-menu-selected: color-mix(in srgb, var(--primary-color) 20%, var(--select-menu));
+
+  /* FtToggleSwitch, FtSlider and FtFilterChips */
+  --switch-track-off: var(--toggle-track-color, color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color)));
+  --switch-track-on: var(--toggle-checked-track-color, var(--accent-color));
+  --switch-border-off: var(--md-sys-color-outline, var(--secondary-text-color));
+  --switch-thumb-off: var(--toggle-thumb-color, var(--secondary-text-color));
+  --switch-thumb-on: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
+  --switch-icon-off: var(--toggle-thumb-icon-color, var(--card-bg-color));
+  --slider-track: var(--slider-track-color, color-mix(in srgb, var(--primary-text-color) 16%, var(--card-bg-color)));
+  --chip-outline: color-mix(in srgb, var(--secondary-text-color) 65%, transparent);
+
+  /* The notices of the settings */
+  --settings-notice: color-mix(in srgb, oklch(78% 0.16 75deg) 14%, transparent);
+
+  /* FtLoader and FtStatusMessage */
+  --loader-container: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
+  --status-error-container: color-mix(in srgb, var(--destructive-color) 18%, var(--card-bg-color));
+  --status-neutral-container: color-mix(in srgb, var(--primary-text-color) 10%, var(--card-bg-color));
+
+  /* CommentThread */
+  --comment-thread-line: color-mix(in srgb, var(--border-color) 55%, var(--card-bg-color));
+}
+
+/* The Tally themes set theirs in themes.css. */
+.openTubeXLight,
+.openTubeXDark,
+:is(.openTubeXLight, .openTubeXDark) .fullscreenDockTheme {
+  --comment-thread-line: var(--tertiary-text-color);
+}
+
+/* The Material themes give these their own roles, see .dynamicColors in themes.css. */
+.dynamicColors,
+.dynamicColors .fullscreenDockTheme {
+  --button-tonal-primary: var(--md-sys-color-secondary-container);
+  --button-tonal-secondary: var(--md-sys-color-secondary-container);
+  --button-tonal-label: var(--md-sys-color-on-secondary-container);
+  --button-outlined-label: var(--md-sys-color-primary);
+  --button-elevated: var(--md-sys-color-surface-container-low);
+  --button-elevated-label: var(--md-sys-color-primary);
+}
+
+.dynamicColors {
+  --menu-quick-action: var(--md-sys-color-secondary-container);
+  --menu-quick-action-label: var(--md-sys-color-on-secondary-container);
+  --input-placeholder: var(--tertiary-text-color);
+}
+
+/* These themes style their placeholders in themes.css. */
+:is(
+  .tokyoNightNight, .tokyoNightStorm, .tokyoNightMoon, .tokyoNightDay,
+  .rosePine, .rosePineMoon, .rosePineDawn,
+  .kanagawaWave, .kanagawaDragon, .kanagawaLotus,
+  .ayuDark, .ayuMirage, .ayuLight,
+  .oneDark, .carbonfox, .catppuccinMacchiato
+) {
+  --input-placeholder: var(--tertiary-text-color);
+}
+
+/* Custom themes set their own label colors, so their red labels stay the text color. */
+.custom,
+.custom .fullscreenDockTheme {
+  --button-destructive-label: var(--primary-text-color);
+  --button-destructive-icon: var(--primary-text-color);
+}

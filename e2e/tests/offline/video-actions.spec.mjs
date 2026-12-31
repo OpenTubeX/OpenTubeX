@@ -18,6 +18,7 @@ import { READ_YT_DLP_LINE_PREFIXES, installFakeYtDlp } from '../../helpers/fake-
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { saveExternalHistoryEntry } from '../../helpers/external-media-history.mjs'
 import { DBActions, PlaylistVideoAddResult } from '../../../src/constants.js'
 
 /** How the downloads page shows the demo video's size, which is above 10 KiB. */
@@ -650,6 +651,7 @@ test.describe('video downloads', () => {
       'fi'
     ], { ytDlpDownloadFolderPath: downloadFolder })
 
+    await page.bringToFront()
     const result = await page.evaluate((thumbnail) => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded demo',
@@ -686,6 +688,7 @@ test.describe('video downloads', () => {
       const download = (await window.ftElectron.ytDlpListDownloads()).find(record => record.id === id)
       return download.sizeBytes
     }, result.id)).toBe(DEMO_MEDIA_LENGTH)
+    await page.bringToFront()
     const audioResult = await page.evaluate((thumbnail) => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded audio alternative',
@@ -790,6 +793,7 @@ test.describe('video downloads', () => {
       'exit 1'
     ], { ytDlpDownloadFolderPath: unavailableDownloadFolder })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Unavailable download folder',
@@ -817,6 +821,7 @@ test.describe('video downloads', () => {
       `printf '%s"eeeeeeeeeee"\\t${duration}\\tNA\\tNA\\t"${downloadedFile}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded audio',
@@ -849,6 +854,7 @@ test.describe('video downloads', () => {
       `printf '%s"eeeeeeeeeee"\\t1\\tNA\\tNA\\t"${downloadedDirectory}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Directory download',
@@ -873,6 +879,7 @@ test.describe('video downloads', () => {
       `printf '%s"fffffffffff"\\tNA\\tNA\\tNA\\t"${missingFile}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       playlistId: 'PL1234567890',
       playlistKey: 'PL1234567890',
@@ -1020,35 +1027,39 @@ test.describe('video downloads', () => {
     expect(passedArguments).toContain('--embed-metadata')
   })
 
-  test('downloads only the selected chapters, each as a file of its own in the folder of the template', async ({ app, page }) => {
+  test('downloads only the selected chapters of a Twitch VOD on a card, each as a file of its own in the picked folder', async ({ app, page }) => {
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
     const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
-    const templateFolder = path.join(app.userDataDir, 'chapters')
-    await mkdir(templateFolder)
+    const ownFolder = path.join(app.userDataDir, 'chapters')
+    await mkdir(ownFolder)
     await writeFile(playbackInfo, `${JSON.stringify({
       title: 'Playback title',
       duration: 1800,
       chapters: ['Intro', 'First topic', 'Break', 'Second topic', 'Break', 'Outro']
         .map((title, index) => ({ title, start_time: index * 300, end_time: (index + 1) * 300 })),
-      formats: [{ format_id: '18', vcodec: 'h264', acodec: 'aac', width: 640, height: 360, filesize: 10000000 }]
+      formats: [{ format_id: '360p', protocol: 'https', url: 'https://media.example/360p.mp4', ext: 'mp4', vcodec: 'avc1.4D401E', acodec: 'mp4a.40.2', width: 640, height: 360, filesize: 10000000 }]
     })}\n`)
     await installFakeYtDlp(app, page, [
-      `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
+      `case " $* " in *" bestvideo*+bestaudio/best,mhtml "*) cat "${playbackInfo}"; exit;; esac`,
       `printf '%s\\n' "$@" >> ${argumentsFile}`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     await goTo(page, 'history')
-    const video = page.locator('.ft-list-video').first()
-    await video.hover()
-    await video.locator('.title').click({ button: 'right' })
+    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/1', { title: 'Broadcast', lengthSeconds: 1800 })
+    await page.getByRole('link', { name: 'Broadcast' }).last().click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
 
     await app.electronApp.evaluate(({ dialog }, folder) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
-    }, templateFolder)
+    }, ownFolder)
     const prompt = page.locator('.downloadPromptCard')
-    await prompt.getByRole('textbox', { name: 'Download Folder' }).click()
-    await expect(prompt.locator('.downloadFolderRow')).toContainText(templateFolder)
+    await prompt.locator('.downloadFolderRow').getByRole('button', { name: 'Change' }).click()
+    await expect(prompt.locator('.downloadFolderRow')).toContainText(ownFolder)
+    // The folder is only for this download
+    expect(await page.evaluate(() => window.$store.getters.getYtDlpDownloadFolderPath)).toBe(app.userDataDir)
+    await expect(prompt.getByRole('combobox', { name: 'Maximum Resolution' })).toContainText('360p≈')
+    await expect(prompt.getByRole('combobox', { name: 'Container' })).toContainText('MP4')
+    await expect(prompt.getByRole('combobox', { name: 'Video Codec' })).toContainText('H.264')
 
     await prompt.getByText('Split into separate files by chapter').click()
     const chapters = prompt.locator('.chapterSelection')
@@ -1066,7 +1077,7 @@ test.describe('video downloads', () => {
     const passedArguments = (await readFile(argumentsFile, 'utf8')).split('\n')
     expect(passedArguments).not.toContain('--split-chapters')
     expect(passedArguments.filter(argument => / - 00[25] (?:First topic|Break)\./.test(argument))).toHaveLength(2)
-    expect(passedArguments.filter(argument => argument === templateFolder)).toHaveLength(2)
+    expect(passedArguments.filter(argument => argument === ownFolder)).toHaveLength(2)
   })
 
   test('downloads subtitles on their own in the languages picked from the video and lists the files they wrote', async ({ app, page }) => {
@@ -1199,6 +1210,7 @@ test.describe('video downloads', () => {
       'exit 1'
     ])
 
+    await page.bringToFront()
     const original = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'ffffffffffg',
       title: 'Concurrent retry',
@@ -1209,6 +1221,8 @@ test.describe('video downloads', () => {
     }, original.id)).toBe('failed')
     await writeFile(attemptsFile, '')
 
+    // The app only starts downloads for a focused window
+    await page.bringToFront()
     const results = await page.evaluate(async (id) => {
       const record = (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)
       return Promise.all([
@@ -1217,8 +1231,7 @@ test.describe('video downloads', () => {
       ])
     }, original.id)
 
-    expect(results.filter(result => result && 'id' in result)).toHaveLength(1)
-    expect(results.filter(result => result?.error === 'download-already-retrying')).toHaveLength(1)
+    expect(results).toEqual([{ id: expect.any(Number) }, { error: 'download-already-retrying' }])
     await expect.poll(() => readFile(attemptsFile, 'utf8')).toBe('retry\n')
   })
 })

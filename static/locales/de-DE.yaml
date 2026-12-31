@@ -185,6 +185,8 @@ Home Page:
   Section moved: '{section} wurde an Position {position} von {total} verschoben.'
   Nothing here yet: Hier ist noch nichts
   Empty description: Begonnene Videos, verwendete Playlists, Downloads und Erinnerungen erscheinen hier.
+  All sections hidden: Alle Bereiche sind ausgeblendet
+  All sections hidden description: Passe die Startseite an, um wieder einen Bereich anzuzeigen.
 
 Subscriptions:
   Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.
@@ -484,6 +486,7 @@ User Playlists:
   YouTube Invalid Characters: "YouTube erlaubt {characters} nicht in Playlist-Namen und -Beschreibungen."
   Restore Default Thumbnail: "Standard-Vorschaubild wiederherstellen"
   This playlist is private or does not exist.: Diese Wiedergabeliste ist privat oder existiert nicht.
+  Video Moved: '{title} in Position {position} von {total} verschoben.'
 Timestamp Notes:
   Notes: Notizen
   Timestamp Notes: Zeitstempel-Notizen
@@ -604,7 +607,7 @@ History:
   1 Year: 1 Jahr
   All Time: Gesamter Zeitraum
   Custom: Benutzerdefiniert
-  History Older Than Days Removed: Der Wiedergabeverlauf, der älter als {days} Tage ist, wurde gelöscht
+  History Older Than Days Removed: Der Wiedergabeverlauf, der älter als 1 Tag ist, wurde gelöscht | Der Wiedergabeverlauf, der älter als {days} Tage ist, wurde gelöscht
 Most Popular Feed Empty: Der Feed „Am beliebtesten“ dieser Invidious-Instanz ist leer.
 Most Popular Load Error: Der Feed „Am beliebtesten“ konnte nicht geladen werden.
 Settings:
@@ -729,6 +732,7 @@ Settings:
     Play and Pause: "Wiedergabe und Pause"
     Video Title: "Videotitel"
     Title and Channel: "Titel und Kanal"
+    Lock Seek Bar: "Zeitleiste sperren"
     Desktop Hint: "Die Schaltflächen erscheinen in dieser Reihenfolge unten im Mini-Player."
     Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
     Desktop Mini Player: "Mini-Player auf dem Desktop"
@@ -1617,6 +1621,7 @@ Settings:
       Never: Nie
     Swipe Up or Down to Enter or Exit Fullscreen: Zum Öffnen oder Schließen des Vollbilds nach oben oder unten wischen
     Continue Playback When Screen Is Locked: Wiedergabe bei gesperrtem Bildschirm fortsetzen
+    Unrestricted Battery Use: "Uneingeschränkte Akkunutzung"
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
     Seek With Headphone Controls: "Mit Kopfhörertasten zurück- und vorspulen"
@@ -1657,9 +1662,12 @@ Settings:
     Keep Playing After Leaving Video: Nach dem Verlassen eines Videos weiter abspielen
     Keep Player Visible When Scrolling: Player beim Scrollen sichtbar halten
     Keep Player Visible When Scrolling Tooltip: Der Player wird nur angeheftet, solange er höchstens die Hälfte der Fensterhöhe einnimmt. Sonst, etwa auf Smartphones im Querformat oder in breiten Fenstern, wird stattdessen der Mini-Player angezeigt.
+    Remember Playback Speed: "Wiedergabegeschwindigkeit beibehalten"
+    Remember Playback Speed Description: "Startet Videos mit der Geschwindigkeit, die du zuletzt im Player gewählt hast"
     Remember Volume: Lautstärke beibehalten
     Mono Audio: Mono-Audio
     Normalize Loudness: Lautstärke normalisieren
+    Prefer Stable Volume: "Stable Volume bevorzugen"
     Auto Select Dubs: Videos in Sprachen, die du nicht verstehst, synchronisiert abspielen
     Customize Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste anpassen
     Quick Playback Speed Bar Manager: Schnelle Wiedergabegeschwindigkeitsleiste
@@ -1967,6 +1975,7 @@ Settings:
     Profiles and subscriptions: Profile und Abonnements
     Backup exported: Sicherung erfolgreich exportiert
     Backup imported: Sicherung erfolgreich importiert
+    Backup import incomplete: Die Sicherung wurde nicht vollständig importiert. Importiere sie erneut.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: YouTube-Takeout-ZIP importieren
     Takeout description: Abos, Playlists, Wiedergabeverlauf und Suchverlauf aus einer ZIP-Datei von Google Takeout importieren.
@@ -2103,6 +2112,7 @@ Settings:
     Hide Sharing Actions: Aktionen zum Teilen ausblenden
     Hide Videos on Watch: Bereits angesehene Videos ausblenden
     Hide Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen ausblenden
+    Hide Search Shorts: "Shorts in Suchergebnissen ausblenden"
     Hide Subscribed in Up Next: Videos abonnierter Kanäle unter „Nächster Titel“ ausblenden
     Hide Chapters: Kapitel ausblenden
     Hide Popularity Graph: Beliebtheitsdiagramm ausblenden
@@ -2149,6 +2159,7 @@ Settings:
       Sharing Actions: Aktionen zum Teilen
       Watched in Subscriptions: Angesehene Videos in Abos
       Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen
+      Search Shorts: "Shorts in Suchergebnissen"
       Subscribed Channels: Videos abonnierter Kanäle
       Startup Splash: Startbildschirm
       Header Sync Indicator: "Synchronisierungsstatus"
@@ -2305,6 +2316,8 @@ Settings:
     Update Managed Tools: Aktualisieren
     Managed Tools Download Error Template: 'Die verwalteten Tools konnten nicht heruntergeladen werden: {errors}'
     Download Folder: Download-Ordner
+    Download Only on Unmetered Networks: Nur in ungetakteten Netzwerken herunterladen
+    Download Only on Unmetered Networks Description: Downloads warten auf WLAN oder ein anderes ungetaktetes Netzwerk.
     Global Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
@@ -2494,6 +2507,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kanäle mit lieblosen KI-Videos ausblenden"
     Hide AI Slop Channels Tooltip: Blendet Kanäle von der durch die Community gepflegten AiSList-Sperrliste (aisloplist.com) in Suchergebnissen, Trends und Empfehlungen aus und kennzeichnet Videos von Kanälen auf ihrer Warnliste. Abonnements sind nicht betroffen. Die Listen werden einmal täglich von GitHub heruntergeladen.
+    Label AI Slop Channels: "Kanäle mit lieblosen KI-Videos kennzeichnen statt ausblenden"
     Downloading: Listen werden heruntergeladen …
     Failed to Download: Die Listen konnten nicht heruntergeladen werden
     Loaded Status: 'Gesperrte Kanäle: {blocked} · Markierte Kanäle: {warned} · Aktualisiert: {date}'
@@ -2527,8 +2541,8 @@ Settings:
       Disk: Festplatte
   Indicators: Hinweise
   New Settings:
-    Show New Settings: In der neuesten Version hinzugekommene Einstellungen markieren
-    Description: In der neuesten Version hinzugekommen
+    Show New Settings: Neue Einstellungen mit einem Punkt markieren, bis du sie verwendest
+    Description: Neue Einstellung
   Context Menu Search Settings:
     Context Menu Search Settings: "Markierten Text suchen"
     Description: >-
@@ -2860,6 +2874,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zensur"
     Download Settings:
       Enable Downloads: "offline, videos speichern, herunterladen"
+      Download Only on Unmetered Networks: WLAN, WiFi, Wi-Fi, mobile Daten, Mobilfunk
     Password Settings:
       Set Password: "sperre, PIN, einstellungen schützen"
     Distraction Free Settings:
@@ -2909,7 +2924,6 @@ About:
   AGPLv3: AGPLv3
   Licensed under the {licenseLink}: Lizenziert unter der {licenseLink}
   Please read the {roomRulesLink}: Bitte lies die {roomRulesLink}
-  Commit: Commit
   Project: Projekt
   Community: Community
   Contribute: Mitwirken
@@ -3171,6 +3185,15 @@ Video:
   More Options: Weitere Optionen
   Up Next Filters Hide All: Deine Filter blenden alle empfohlenen Videos aus.
   Player:
+    Controls:
+      Play: "Abspielen"
+      Pause: "Pause"
+      Replay: "Erneut abspielen"
+      Mute: "Stummschalten"
+      Unmute: "Stummschaltung aufheben"
+      Auto: "Automatisch"
+      Recenter: "Zentrieren"
+      Toggle stereoscopic: "Stereoskopische Ansicht umschalten"
     Stream Recovery:
       DASH Fallback: "Der Audiostream ist fehlgeschlagen, es wird zu DASH-Formaten gewechselt: {error}"
       Error Copied: "Fehler in die Zwischenablage kopiert"
@@ -3866,6 +3889,8 @@ Download for Arm64: Für Arm64 herunterladen
 Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Update WebView: Aktualisieren
 Donation Notice: Gefällt dir OpenTubeX? Es ist kostenlos und werbefrei. Mit einer Spende hilfst du, die Entwicklung zu finanzieren. Diese Nachricht erscheint nur einmal und kommt nach dem Ausblenden nicht wieder.
+Native Alpha Notice: Teste OpenTubeX Alpha, die neue native Android-App. Sie wird separat installiert, du kannst diese App also behalten. Dein Feedback hilft bei der Fertigstellung.
+Try Native Alpha: Alpha testen
 Version {versionNumber} is now available.: Version {versionNumber} ist jetzt verfügbar.
 See changes and update: Änderungen ansehen und aktualisieren
 Dismiss: Ausblenden
@@ -3936,7 +3961,7 @@ Tooltips:
     Built-in Streams: |
       „Automatisch“ spielt die meisten Videos über den visionOS-Client von YouTube ab, der schneller startet und die automatische Qualität unterstützt. Livestreams und Videos, die er nicht abspielen kann, nutzen SABR.
       „Nur SABR“ nutzt immer den Web-Client von YouTube, der langsamer startet und keine automatische Qualität bietet.
-    Notifications: Lege fest, wie OpenTubeX dich über Livestreams, neue Uploads und automatische Downloads benachrichtigt. Mit „System und in der App“ erscheinen Benachrichtigungen in OpenTubeX, während du es verwendest, sonst als Systembenachrichtigungen, und die Glocke bewahrt sie auf. Mit „Nur in der App“ erscheinen sie nur in OpenTubeX, und die Glocke bewahrt die verpassten auf. „Aus“ blendet auch die Benachrichtigungsoptionen aus.
+    Notifications: Lege fest, wie OpenTubeX dich über Livestreams, neue Uploads und Downloads benachrichtigt. Mit „System und in der App“ erscheinen Benachrichtigungen in OpenTubeX, während du es verwendest, sonst als Systembenachrichtigungen, und die Glocke bewahrt sie auf. Mit „Nur in der App“ erscheinen sie nur in OpenTubeX, und die Glocke bewahrt die verpassten auf. „Aus“ blendet auch die Benachrichtigungsoptionen aus.
   Proxy Settings:
     IP Block Recovery Script Path: Pfad zur Skriptdatei, die bei erkannter IP-Sperre ausgeführt wird. OpenTubeX wartet bis zum Abschluss und lädt danach das Video neu. Wenn der Fallback aktiviert ist, wird das Skript nur ausgeführt, wenn auch der Fallback fehlschlägt.
   Subscription Settings:
@@ -3979,6 +4004,7 @@ Tooltips:
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Expanded Ambient Mode: Verteilt das Leuchten über das ganze Fenster und lässt es durch die Navigation und die Karten um den Player scheinen.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
+    Prefer Stable Volume: "Spielt YouTubes Tonspur „Stable Volume“ ab, die laute und leise Stellen angleicht, wenn ein Video eine hat. Synchronisierte Videos wechseln kurz nach dem Start zu ihr, und aus der automatischen wird dann eine feste Qualität von höchstens 1080p. Du kannst im Player weiterhin eine andere Tonspur auswählen."
     Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
     Use YouTube-style Shorts: Zeigt Shorts auf Abo- und Kanalseiten in einem Hochformatraster an und verwendet den Shorts-Player im YouTube-Stil.
     Loop Shorts: >-
@@ -3998,12 +4024,15 @@ Tooltips:
       Pausiert das Video, wenn du es stummschaltest oder die Lautstärke auf 0 stellst, und setzt es fort, sobald du die
       Lautstärke wieder erhöhst. Unter Android und iOS gilt das auch für die Medienlautstärke des Geräts.
     Video Volume Interval: "Wie stark sich die Lautstärke bei jedem Druck auf die Pfeiltaste nach oben oder unten oder bei jedem Scrollen zum Ändern der Lautstärke ändert."
+    Remember Playback Speed: "Wenn du eine Geschwindigkeit wählst, ändert sich auch die Standard-Wiedergabegeschwindigkeit. Kanäle mit gespeicherter Geschwindigkeit behalten ihre, und für Musik oder Livestreams gewählte Geschwindigkeiten werden nicht übernommen."
+    Scroll Playback Rate While Remembering Speed: "Solange „{setting}“ aktiviert ist, setzt der Klick die Geschwindigkeit stattdessen auf 1x zurück."
     Rewind on Resume: Springt beim Fortsetzen eines pausierten Videos um so viele Sekunden zurück, damit du die letzten Momente noch einmal siehst. Bei 0 ist die Funktion deaktiviert.
     Minimum Pause Before Rewinding: Spult nur zurück, wenn das Video mindestens so lange pausiert war. Bei 0 wird nach jeder Pause zurückgespult.
     Continue Playback When Screen Is Locked: >-
       Spielt Audio im Hintergrund weiter und stellt Android-Mediensteuerungen bereit. Deaktiviere diese Option, um die
       Wiedergabe anzuhalten, sobald die App nicht mehr sichtbar ist.
     Picture in Picture Buttons: "Die Schaltflächen neben Wiedergabe und Pause. Bietet ein Video sie nicht an, erscheinen stattdessen die anderen."
+    Unrestricted Battery Use: "Kann helfen, wenn dein Handy die Wiedergabe im Hintergrund anhält."
     Switch to Audio in Background: Spielt Audioformate ab, solange die App im Hintergrund läuft oder der Bildschirm aus ist, und spart so Daten und Akku. Im Bild-in-Bild-Modus bleibt das Video erhalten. Das Video kehrt zurück, sobald du die App wieder öffnest. Erfordert, dass die Wiedergabe bei gesperrtem Bildschirm fortgesetzt wird.
     Ignore Headphone Controls: Ignoriert Befehle zum Abspielen, Pausieren und Überspringen von Bluetooth-Geräten, kabelgebundenen Kopfhörern und Medientasten von Tastaturen, sodass versehentliches Tippen auf Earbuds die Wiedergabe nicht unterbricht. Die Steuerung in der App und in der Medienbenachrichtigung funktioniert weiterhin.
     Seek With Headphone Controls: "Weiter und Zurück auf Bluetooth-Geräten, kabelgebundenen Kopfhörern und Tastaturen springen im Video vor und zurück, statt das Video zu wechseln. Lässt sich in einem Video nicht spulen, etwa in manchen Livestreams, wechseln sie weiterhin das Video. Die Steuerung in der Medienbenachrichtigung bleibt gleich."
@@ -4037,6 +4066,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videos werden in diesem Ordner gespeichert. Leer lassen, um den Downloads-Ordner deines Systems zu verwenden.
     Download Folder iOS: Videos werden in diesem Ordner gespeichert. Leer lassen, um den App-Ordner in „Dateien“ zu verwenden, der zusammen mit der App gelöscht wird.
+    Download Only on Unmetered Networks: Wird das Netzwerk getaktet, zum Beispiel bei mobilen Daten, werden laufende Downloads angehalten und später fortgesetzt. Unter Android werden Live-Aufnahmen beendet und gespeichert.
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
@@ -4074,6 +4104,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Search Shorts: "Suchen mit dem Filter „Shorts“ zeigen sie weiterhin an. Invidious- und Yattee-Server kennzeichnen Shorts nicht, daher bleiben sie dort sichtbar."
     Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
     Hidden Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos, Empfehlungen und Abos. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
@@ -4697,6 +4728,20 @@ CommandPalette:
     Active Tab: Dies ist der aktive Tab
     Active Profile: Dies ist das aktive Profil
     Video: Öffne zuerst ein Video
+Local Files:
+  Open File: 'Datei öffnen'
+  Description: 'Dateien bleiben auf diesem Gerät und erscheinen nie in deinem Verlauf.'
+  Choose Files: 'Dateien auswählen'
+  Choose File: 'Datei auswählen'
+  Open Folder: 'Ordner öffnen'
+  Recent Files: 'Zuletzt geöffnete Dateien'
+  Clear Recent Files: 'Zuletzt geöffnete Dateien löschen'
+  No Media Files: 'Keine Video- oder Audiodateien gefunden'
+  File Gone: 'Diese Datei ist nicht mehr verfügbar. Wähle sie erneut aus, um sie weiter abzuspielen.'
+  Cannot Play: 'Diese Datei kann nicht abgespielt werden. Möglicherweise wird ihr Format nicht unterstützt.'
+  Media Files: 'Video- und Audiodateien'
+  All Files: 'Alle Dateien'
+  Drop Files: 'Dateien zum Abspielen hier ablegen'
 Downloads:
   Unsupported yt-dlp Option: 'Diese yt-dlp-Option ist nicht erlaubt: {option}'
   File Name Template Invalid: 'Verwende einen relativen Pfad im Download-Ordner ohne „..“, „~“, „$“, „%“ oder ein Präfix wie „thumbnail:“.'
@@ -4788,6 +4833,7 @@ Downloads:
   Download Playlist: Wiedergabeliste herunterladen
   Customize Download: Anpassen…
   Download Started: Download von „{title}“ gestartet
+  Download Waiting for Unmetered Network: '„{title}“ wartet auf ein ungetaktetes Netzwerk'
   Already Downloading: „{title}“ wird bereits heruntergeladen
   Downloading: Wird heruntergeladen
   Queue: Warteschlange
@@ -4865,6 +4911,18 @@ Downloads:
     Descriptive: '{language} (Audiodeskription)'
   Save Chat Replay: 'Chat-Wiederholung von Twitch-VODs speichern'
   Chat Not Saved: 'Die Chat-Wiederholung wurde nicht gespeichert.'
+  Import From App:
+    Title: 'Aus Seal oder YTDLnis importieren'
+    Description: 'Wähle die Sicherung, die du aus der anderen App exportiert hast. Um deren Downloads hier abzuspielen, wähle auch den Ordner, in dem sie liegen. Die Dateien bleiben, wo sie sind.'
+    Backup File: 'Sicherungsdatei'
+    Downloads Folder: 'Download-Ordner'
+    Saved In: 'Gespeichert in: {folder}'
+    Invalid Backup: 'In dieser Datei wurden keine Downloads von Seal oder YTDLnis gefunden.'
+    Files Found: 'Dateien gefunden: {count}'
+    Files Not Found: 'Keine Datei gefunden, unter „Abgebrochen“ zum erneuten Herunterladen aufgeführt: {count}'
+    Already Listed: 'Bereits in der Liste: {count}'
+    Unsupported: 'Nicht unterstützt: {count}'
+    Imported: 'Importierte Downloads: {count}'
   Saved Twitch VOD:
     Add: 'Gespeichertes Twitch-VOD hinzufügen'
     Description: 'Wähle ein Twitch-VOD auf diesem Gerät und den dazugehörigen Chat, der mit TwitchDownloader als JSON gespeichert wurde, um beides zusammen abzuspielen. Die Dateien bleiben, wo sie sind.'
@@ -4997,7 +5055,7 @@ App Icon:
 App Lock:
   Title: "App-Sperre"
   Enable: "Displaysperre verlangen"
-  Enable Tooltip: "Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst. Ab Android 13 wird auch die Vorschau in den letzten Apps ausgeblendet."
+  Enable Tooltip: "Fragt nach Fingerabdruck, Gesicht, PIN, Muster oder Passwort, wenn du zu OpenTubeX zurückkehrst. Blendet auch die Vorschau in den letzten Apps aus."
   Lock After: "Sperren nach"
   Immediately: "Sofort"
   1 Minute: "1 Minute"

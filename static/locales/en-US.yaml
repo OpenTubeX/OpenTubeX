@@ -148,6 +148,8 @@ Download for Arm64: Download for Arm64
 Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Update WebView: Update
 Donation Notice: Enjoying OpenTubeX? It's free and has no ads. A donation helps fund its development. This is a one-time message and won't come back after you dismiss it.
+Native Alpha Notice: Try OpenTubeX Alpha, the new native Android app. It installs separately, so you can keep this app. Your feedback helps finish it.
+Try Native Alpha: Try the alpha
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
@@ -403,6 +405,8 @@ Home Page:
   Section moved: '{section} moved to position {position} of {total}.'
   Nothing here yet: Nothing here yet
   Empty description: Videos you start, playlists you use, downloads, and reminders will appear here.
+  All sections hidden: All sections are hidden
+  All sections hidden description: Customize Home to show a section again.
 
 Subscriptions:
   '{channel} is live': '{channel} is live'
@@ -659,6 +663,7 @@ User Playlists:
   Move Down: Move Down
   Move Video to the Top: Move Video to the Top
   Move Video to the Bottom: Move Video to the Bottom
+  Video Moved: 'Moved {title} to position {position} of {total}.'
   Remove from Playlist: Remove from Playlist
   Remove: Remove
 
@@ -1021,6 +1026,7 @@ Settings:
     Play and Pause: "Play and pause"
     Video Title: "Video title"
     Title and Channel: "Title and channel"
+    Lock Seek Bar: "Lock seek bar"
     Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
     Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
     Desktop Mini Player: "Desktop mini player"
@@ -1149,6 +1155,7 @@ Settings:
       Enable Tor / Proxy: VPN, Tor, censorship
     Download Settings:
       Enable Downloads: offline, save videos
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobile data, cellular
     Password Settings:
       Set Password: lock, PIN, protect settings
     Distraction Free Settings:
@@ -1185,8 +1192,8 @@ Settings:
       Disk: disk
   Indicators: Indicators
   New Settings:
-    Show New Settings: Mark settings added in the latest version
-    Description: Added in the latest version
+    Show New Settings: Mark new settings with a dot until you use them
+    Description: New setting
   Restart Required: "Restart required"
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
@@ -1623,7 +1630,6 @@ Settings:
       Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Pastel Pink
-      Hot Pink: Hot Pink
       Nordic: Nordic
       Gruvbox Dark: Gruvbox Dark
       Gruvbox Light: Gruvbox Light
@@ -1991,9 +1997,12 @@ Settings:
     Pause Preloading on Metered Networks: "Pause preloading on metered networks"
     Fast-Forward / Rewind Interval: "Fast-forward / rewind interval"
     Default Volume: "Default volume"
+    Remember Playback Speed: "Remember playback speed"
+    Remember Playback Speed Description: "Starts videos at the speed you last picked in the player"
     Remember Volume: "Remember volume"
     Mono Audio: "Mono audio"
     Normalize Loudness: "Normalize loudness"
+    Prefer Stable Volume: "Prefer Stable Volume"
     Auto Select Dubs: "Dub videos in languages you don't read"
     Skip Silence: "Skip silence"
     Enable DLNA Casting: "Enable DLNA casting"
@@ -2005,6 +2014,7 @@ Settings:
     Rewind on Resume: "Rewind on resume"
     Minimum Pause Before Rewinding: "Minimum pause before rewinding"
     Continue Playback When Screen Is Locked: Continue playback when the screen is locked
+    Unrestricted Battery Use: "Unrestricted battery use"
     Switch to Audio in Background: Switch to audio formats in the background
     Ignore Headphone Controls: Ignore headphone controls
     Seek With Headphone Controls: "Rewind and fast forward with headphone buttons"
@@ -2177,6 +2187,8 @@ Settings:
     Update Managed Tools: Update
     Managed Tools Download Error Template: 'Could not download the managed tools: {errors}'
     Download Folder: "Download folder"
+    Download Only on Unmetered Networks: Download only on unmetered networks
+    Download Only on Unmetered Networks Description: Downloads wait for Wi-Fi or another unmetered network.
     Global Additional yt-dlp Arguments: Additional yt-dlp arguments
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
@@ -2589,6 +2601,7 @@ Settings:
       Sharing Actions: "Sharing actions"
       Watched in Subscriptions: "Watched videos in subscriptions"
       Watched in Search and Recommendations: "Watched videos in search and recommendations"
+      Search Shorts: "Shorts in search results"
       Subscribed Channels: "Videos from subscribed channels"
       Startup Splash: "Startup splash"
       Header Sync Indicator: "Sync status"
@@ -2629,6 +2642,7 @@ Settings:
     Hide Sharing Actions: "Hide sharing actions"
     Hide Videos on Watch: "Hide videos on watch"
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
+    Hide Search Shorts: "Hide Shorts in search results"
     Hide Subscribed in Up Next: "Hide videos from subscribed channels in Up Next"
     Hide Chapters: "Hide chapters"
     Hide Popularity Graph: "Hide popularity graph"
@@ -2709,6 +2723,7 @@ Settings:
     Profiles and subscriptions: Profiles and subscriptions
     Backup exported: Backup exported successfully
     Backup imported: Backup imported successfully
+    Backup import incomplete: The backup was not imported completely. Import it again.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Import YouTube Takeout ZIP
     Takeout description: Import subscriptions, playlists, watch history, and search history from a Google Takeout ZIP file.
@@ -3091,6 +3106,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Hide channels that post low-effort AI videos"
     Hide AI Slop Channels Tooltip: Hides channels on the community-maintained AiSList blocklist (aisloplist.com) from search results, trending and recommendations, and labels videos from channels on its warnlist. Subscriptions aren't affected. The lists are downloaded from GitHub once a day.
+    Label AI Slop Channels: "Label low-effort AI channels instead of hiding them"
     Downloading: Downloading the lists…
     Failed to Download: Couldn't download the lists
     Loaded Status: 'Blocked channels: {blocked} · Flagged channels: {warned} · Updated: {date}'
@@ -3173,8 +3189,6 @@ Tutorial:
 About:
   #On About page
   About: About
-  Beta: Beta
-  Commit: Commit
   Project: Project
   Community: Community
   Contribute: Contribute
@@ -3655,6 +3669,15 @@ Video:
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
   Player:
+    Controls:
+      Play: "Play"
+      Pause: "Pause"
+      Replay: "Replay"
+      Mute: "Mute"
+      Unmute: "Unmute"
+      Auto: "Auto"
+      Recenter: "Recenter"
+      Toggle stereoscopic: "Toggle stereoscopic"
     Stream Recovery:
       DASH Fallback: "The audio stream failed, switching to DASH formats: {error}"
       Error Copied: "Error copied to clipboard"
@@ -4350,7 +4373,7 @@ Tooltips:
     Switch to New Tabs: Middle-clicking a link still opens it in the background.
     Remember Tab Navigation History: Each tab's back and forward navigation history
       is saved and restored when OpenTubeX restarts.
-    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. With In-app only, they appear only inside OpenTubeX, and the bell keeps the ones you missed. Off also hides the notification options.
+    Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. With In-app only, they appear only inside OpenTubeX, and the bell keeps the ones you missed. Off also hides the notification options.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
@@ -4380,10 +4403,13 @@ Tooltips:
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
     Pause When Muted: Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume.
     Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
+    Remember Playback Speed: "Picking a speed also changes the default playback speed. Channels with a saved speed keep theirs, and speeds picked for music or live streams aren't remembered."
+    Scroll Playback Rate While Remembering Speed: "While “{setting}” is on, the click returns to 1x instead."
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
     Picture in Picture Buttons: "The buttons beside Play and Pause. If a video doesn't offer them, the others appear instead."
+    Unrestricted Battery Use: "Can help if your phone stops playback while the app is in the background."
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
     Seek With Headphone Controls: "Next and previous on Bluetooth devices, wired headphones, and keyboards skip forward and back in the video instead of changing videos. If a video can't seek, such as some live streams, they still change videos. Controls in the media notification stay the same."
@@ -4393,6 +4419,7 @@ Tooltips:
     Ambient Mode: Blends the video's colors into the area around the player.
     Expanded Ambient Mode: Spreads the glow across the whole window and lets it show through the navigation and the cards around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
+    Prefer Stable Volume: "Plays YouTube's Stable Volume audio track, which evens out loud and quiet parts, when a video has one. Dubbed videos switch to it shortly after they start, and automatic quality then becomes a fixed quality of at most 1080p. You can still pick another audio track in the player."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
     Parallel Segment Loading: |
       How many video and audio segments to load at once ahead of playback.
@@ -4423,6 +4450,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
     Download Folder iOS: Videos are saved to this folder. Leave blank to use the app folder in Files, which is deleted together with the app.
+    Download Only on Unmetered Networks: When the network becomes metered, such as on mobile data, running downloads stop and continue later. On Android, live recordings end and are saved.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
@@ -4466,6 +4494,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
+    Hide Search Shorts: "Searches filtered to Shorts still show them. Invidious and Yattee servers don't mark Shorts, so theirs stay visible."
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
     Hidden Videos: Videos you hide from their menu don't appear in search results, trending, most popular, recommendations, and subscriptions. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
@@ -4762,6 +4791,20 @@ CommandPalette:
     Active Tab: This is the active tab
     Active Profile: This is the active profile
     Video: Open a video first
+Local Files:
+  Open File: 'Open file'
+  Description: 'Files stay on this device and never appear in your history.'
+  Choose Files: 'Choose files'
+  Choose File: 'Choose file'
+  Open Folder: 'Open folder'
+  Recent Files: 'Recent files'
+  Clear Recent Files: 'Clear recent files'
+  No Media Files: 'No video or audio files found'
+  File Gone: 'This file isn’t available anymore. Choose it again to keep playing.'
+  Cannot Play: 'This file can’t be played. Its format may not be supported.'
+  Media Files: 'Video and audio files'
+  All Files: 'All files'
+  Drop Files: 'Drop files to play them'
 Downloads:
   Unsupported yt-dlp Option: 'This yt-dlp option is not allowed: {option}'
   File Name Template Invalid: 'Use a relative path inside the download folder without "..", "~", "$", "%", or a prefix such as "thumbnail:".'
@@ -4781,6 +4824,7 @@ Downloads:
   Download Playlist: Download Playlist
   Customize Download: Customize…
   Download Started: 'Started downloading "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" will download on an unmetered network'
   Already Downloading: '"{title}" is already downloading'
   Downloading: Downloading
   Queue: Queue
@@ -4856,6 +4900,18 @@ Downloads:
     Descriptive: '{language} (audio description)'
   Save Chat Replay: 'Save the chat replay of Twitch VODs'
   Chat Not Saved: 'The chat replay was not saved.'
+  Import From App:
+    Title: 'Import from Seal or YTDLnis'
+    Description: 'Choose the backup you exported from the other app. To play its downloads here, also choose the folder they are in. The files stay where they are.'
+    Backup File: 'Backup file'
+    Downloads Folder: 'Downloads folder'
+    Saved In: 'Saved in: {folder}'
+    Invalid Backup: 'No downloads from Seal or YTDLnis were found in this file.'
+    Files Found: 'Files found: {count}'
+    Files Not Found: 'No file found, listed under “Canceled” to download again: {count}'
+    Already Listed: 'Already in the list: {count}'
+    Unsupported: 'Not supported: {count}'
+    Imported: 'Imported downloads: {count}'
   Saved Twitch VOD:
     Add: 'Add a saved Twitch VOD'
     Description: 'Choose a Twitch VOD on this device and its chat, saved as JSON with TwitchDownloader, to play them together. The files stay where they are.'
@@ -4979,7 +5035,7 @@ App Icon:
 App Lock:
   Title: "App lock"
   Enable: "Require screen lock"
-  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. On Android 13 and later, also hides its preview in recent apps."
+  Enable Tooltip: "Asks for your fingerprint, face, PIN, pattern, or password when you return to OpenTubeX. Also hides its preview in recent apps."
   Lock After: "Lock after"
   Immediately: "Immediately"
   1 Minute: "1 minute"

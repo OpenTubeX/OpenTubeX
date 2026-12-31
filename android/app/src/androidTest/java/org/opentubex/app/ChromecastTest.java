@@ -720,7 +720,7 @@ public class ChromecastTest {
         try (var scenario = androidx.test.core.app.ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
                 try {
-                    var plugin = activity.getBridge().getPlugin("Chromecast").getInstance();
+                    var plugin = AppBridge.of(activity).getPlugin("Chromecast").getInstance();
                     pluginRef.set((ChromecastPlugin) plugin);
                     var field = ChromecastPlugin.class.getDeclaredField("devices");
                     field.setAccessible(true);

@@ -196,19 +196,10 @@ test.describe('settings', () => {
     await expect(settingsWindow).toBeVisible()
     await expect(page.locator('.shortcutColumns')).toHaveCount(0)
 
-    // The leave animation can finish before a polling assertion sees its class.
-    await recordAnimations(page)
-    await pressSettingsShortcut(app)
-    await expectAnimation(page, 'settings-window-leave')
-    await expect(settingsWindow).toBeHidden()
-
-    await page.keyboard.press('Shift+?')
-    await expect(settingsWindow).toBeVisible()
-    await expect(page.locator('.shortcutColumns')).toBeVisible()
-
     // Read the closing view when the leave starts. Polling for it afterwards can
-    // miss the short leave animation on a loaded machine.
-    await settingsWindow.evaluate(element => {
+    // miss the short leave animation on a loaded machine, and the window can be
+    // gone before the animation's first frame, so no event reports it either.
+    const observeLeave = () => settingsWindow.evaluate(element => {
       window.shortcutsShownWhileLeaving = new Promise(resolve => {
         const observer = new MutationObserver(() => {
           if (!element.classList.contains('settings-window-leave-active')) return
@@ -218,6 +209,16 @@ test.describe('settings', () => {
         observer.observe(element, { attributes: true, attributeFilter: ['class'] })
       })
     })
+    await observeLeave()
+    await pressSettingsShortcut(app)
+    expect(await page.evaluate(() => window.shortcutsShownWhileLeaving)).toBe(false)
+    await expect(settingsWindow).toBeHidden()
+
+    await page.keyboard.press('Shift+?')
+    await expect(settingsWindow).toBeVisible()
+    await expect(page.locator('.shortcutColumns')).toBeVisible()
+
+    await observeLeave()
     await page.keyboard.press('Shift+?')
     expect(await page.evaluate(() => window.shortcutsShownWhileLeaving)).toBe(true)
     await expect(settingsWindow).toBeHidden()

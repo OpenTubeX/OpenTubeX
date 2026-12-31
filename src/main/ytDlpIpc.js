@@ -4,8 +4,10 @@ import asyncFs from 'fs/promises'
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
 
-import { DOWNLOADED_MEDIA_MIME_TYPES, IpcChannels } from '../constants'
+import { IpcChannels } from '../constants'
+import { getLocalMediaMimeType } from '../localFiles.js'
 import { createSerialQueue } from '../serialQueue.js'
+import { getLocalFiles } from './localFiles'
 import { choosePath, choosePathSetting } from './pathSettingPicker'
 import { readSetting } from './settings'
 import { EXECUTABLE_PATH_SETTINGS, TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
@@ -34,6 +36,7 @@ import {
   handleYtDlpRegisterStreamRequests,
   handleYtDlpSearch,
 } from './ytDlpPlayback'
+import { handleChooseImportedDownloadsFolder, handleImportDownloads } from './importedDownloads'
 import { getPickedFilePath, handleAddLocalTwitchVod, handleChooseLocalTwitchVodFile } from './localTwitchVods'
 import {
   handleYtDlpPlaybackCacheClear,
@@ -45,7 +48,8 @@ import {
 
 /**
  * The file a downloadmedia:// address names: media or the saved chat of a
- * completed download, or a file that the user picked to add to the downloads.
+ * completed download, a file that the user picked to add to the downloads, or
+ * one that they opened.
  * @param {URL} url
  * @returns {Promise<{ path: string, mode?: string } | null | undefined>} undefined for an invalid address
  */
@@ -55,6 +59,10 @@ async function getRequestedFile(url) {
     const path = getPickedFilePath(name)
     return path === null ? null : { path }
   }
+  if (url.host === 'local') {
+    const path = await getLocalFiles().getPath(name)
+    return path === null ? null : { path }
+  }
   if (!['file', 'chat'].includes(url.host) || !/^\d+$/.test(name ?? '')) return undefined
   if (url.host === 'file') return await getYtDlpDownloadFile(Number(name), videoId ?? '', url.searchParams.get('path'))
   const path = await getYtDlpDownloadChatFile(Number(name))
@@ -62,7 +70,7 @@ async function getRequestedFile(url) {
 }
 
 /**
- * Serves completed downloads to the player through downloadmedia://, with
+ * Serves completed downloads and opened files to the player through downloadmedia://, with
  * byte ranges so that it can seek.
  * @param {Request} request
  * @returns {Promise<Response>}
@@ -91,7 +99,7 @@ export async function handleDownloadMediaRequest(request) {
     ? 'audio/webm'
     : file.mode === 'audio' && extension === '.mp4'
       ? 'audio/mp4'
-      : (Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension.slice(1)) ? DOWNLOADED_MEDIA_MIME_TYPES[extension.slice(1)] : 'application/octet-stream')
+      : getLocalMediaMimeType(file.path) ?? 'application/octet-stream'
   const headers = {
     'Accept-Ranges': 'bytes',
     'Content-Type': mimeType
@@ -164,6 +172,8 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     [IpcChannels.YT_DLP_LIST_DOWNLOADS, handleYtDlpListDownloads, []],
     [IpcChannels.CHOOSE_LOCAL_TWITCH_VOD_FILE, handleChooseLocalTwitchVodFile, null, true],
     [IpcChannels.ADD_LOCAL_TWITCH_VOD, handleAddLocalTwitchVod, null, true],
+    [IpcChannels.CHOOSE_IMPORTED_DOWNLOADS_FOLDER, handleChooseImportedDownloadsFolder, null, true],
+    [IpcChannels.IMPORT_DOWNLOADS, handleImportDownloads, null, true],
     [IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads, false, true],
     [IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog, null],
     [IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload, false, true],

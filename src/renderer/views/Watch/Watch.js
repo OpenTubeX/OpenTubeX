@@ -10,6 +10,7 @@ import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { useWatchPageLayout } from '../../composables/useWatchPageLayout'
 import { vPanelSlots } from '../../directives/vPanelSlots'
+import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
@@ -20,7 +21,7 @@ import {
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
-import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { releaseAndroidRotationFullscreenHandoff, setAndroidRotationFullscreenPosterShown } from '../../helpers/player/androidFullscreen'
 import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 import { defineComponent, getCurrentInstance, inject, markRaw, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -74,6 +75,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -96,13 +98,13 @@ import {
   generateAudioTrackField,
   getLocalVideoDescription,
   getLocalVideoInfo,
+  getLocalWatchNextPage,
   getPlayabilitySubreason,
   mapLocalLegacyFormat,
   parseLocalSubscriberCount,
   parseLocalEndscreen,
   parseLocalVideoCollaborators,
   parseLocalTextRuns,
-  parseLocalWatchNextVideo,
   prefetchLocalVideoStreams,
 } from '../../helpers/api/local'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
@@ -122,7 +124,7 @@ import {
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
 import { createCleanupSignal } from '../../helpers/abortable'
-import { loadDeArrowBranding } from '../../helpers/sponsorblock'
+import { getDeArrowThumbnail, getDeArrowTitle, loadDeArrowBranding, loadDeArrowDetails, usesDeArrowThumbnails } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
   sortCaptions,
@@ -482,6 +484,8 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
+      /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the queued video was added from */
+      queuedFromPlaylist: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -505,6 +509,8 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
+      /** @type {Set<string>} the IDs of the videos that change to the WEB streams for the Stable Volume setting, not for a picked track */
+      automaticAudioTracks: markRaw(new Set()),
       /**
        * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those
        * @type {Map<string, Set<string>>}
@@ -565,6 +571,12 @@ export default defineComponent({
       videoMetadataIncomplete: false,
       /** @type {Set<string>} videos whose watched mark is still being written */
       watchedMarkPendingVideoIds: new Set(),
+      /**
+       * The data scopes whose history this playback marked the video watched in.
+       * Each playback marks it once, so unmarking it stays.
+       * @type {Set<string | null>}
+       */
+      watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
     }
@@ -746,13 +758,16 @@ export default defineComponent({
         !this.waitingForConnection && !this.customShortsPlayerActive && this.isTabPresented !== false &&
         (this.isFamilyFriendly !== false || !this.showFamilyFriendlyOnly)
     },
+    posterShownInFullWindow: function () {
+      return this.loadingInFullWindow && this.streamPlaceholderShown
+    },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
       if (this.tvLayout) return 'fullwindow_always_on'
       const mode = this.$store.getters.getDefaultViewingMode
       // Android offers its rotation fullscreen, which needs no user gesture.
-      const capacitorModes = process.env.IS_IOS ? ['theatre'] : ['theatre', 'fullscreen', 'fullscreen_always_on']
-      return process.env.IS_CAPACITOR && !capacitorModes.includes(mode)
+      const mobileModes = process.env.IS_ANDROID ? ['theatre', 'fullscreen', 'fullscreen_always_on'] : ['theatre']
+      return usesMobilePlayer && !mobileModes.includes(mode)
         ? 'default'
         : mode
     },
@@ -905,10 +920,36 @@ export default defineComponent({
     deArrowLookupVideoId: function () {
       return this.useDeArrowTitles && !this.isOffline ? this.videoId : null
     },
+    /**
+     * The other videos the page and player show outside of cards, and whether
+     * they need thumbnails. As text, so that equal lists aren't looked up again.
+     */
+    deArrowLookupOtherVideos: function () {
+      const thumbnails = usesDeArrowThumbnails()
+      if ((!this.useDeArrowTitles && !thumbnails) || this.isOffline) return ''
+      return [
+        thumbnails ? 'thumbnails' : 'titles',
+        this.nextQueuedVideo?.videoId,
+        this.upNextPromptVideo?.videoId,
+        this.autoplayCountdown?.video.videoId,
+        ...this.endScreenRecommendations.map(video => video.videoId),
+        ...(this.hideEndScreenAnnotations ? [] : this.videoAnnotations).map(annotation => annotation.videoId),
+      ].join(' ')
+    },
+    shownVideoAnnotations: function () {
+      return this.videoAnnotations.map(annotation => {
+        const title = getDeArrowTitle(annotation.videoId) ?? annotation.title
+        const thumbnail = getDeArrowThumbnail(annotation.videoId) ?? annotation.thumbnail
+        return { ...annotation, title, thumbnail }
+      })
+    },
+    nextQueuedVideoTitle: function () {
+      return getDeArrowTitle(this.nextQueuedVideo?.videoId) ?? this.nextQueuedVideo?.title
+    },
     /** DeArrow's title, when it differs from the creator's */
     deArrowTitle: function () {
-      if (!this.useDeArrowTitles || !this.videoTitle) return null
-      const title = this.$store.getters.getDeArrowCache[this.videoId]?.title
+      if (!this.videoTitle) return null
+      const title = getDeArrowTitle(this.videoId)
       return title && this.videoTitle.localeCompare(title, undefined, { sensitivity: 'accent' }) !== 0 ? title : null
     },
     /**
@@ -967,6 +1008,9 @@ export default defineComponent({
         if (videoId !== null && !this.isIncognitoTab) markVideoNotificationsRead(videoId)
       }
     },
+    // The tracks that the streams lack can arrive before or after the player reports its own.
+    webStableVolumeTrack: 'playPreferredStableVolume',
+    '$store.getters.getPreferStableVolume': 'forgetPreferredStableVolume',
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {
@@ -1023,6 +1067,13 @@ export default defineComponent({
     deArrowLookupVideoId: {
       handler(videoId, _previous, onCleanup) {
         if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId, createCleanupSignal(onCleanup))
+      },
+      immediate: true
+    },
+    deArrowLookupOtherVideos: {
+      handler(videos, _previous, onCleanup) {
+        const signal = createCleanupSignal(onCleanup)
+        for (const videoId of videos.split(' ')) loadDeArrowDetails(videoId, signal)
       },
       immediate: true
     },
@@ -1140,6 +1191,13 @@ export default defineComponent({
         else this.fullWindowCover.hide()
       }
     },
+    posterShownInFullWindow: {
+      // The previous player hands its fullscreen over in the same render.
+      flush: 'post',
+      handler(shown) {
+        setAndroidRotationFullscreenPosterShown(this.$el, shown)
+      }
+    },
     isTabPresented: {
       immediate: true,
       handler() {
@@ -1158,6 +1216,8 @@ export default defineComponent({
         this.videoLoadGeneration++
         return
       }
+      // Playing on its own afterwards keeps this playlist
+      if (this.tabRoute.query.playlistId) this.queuedFromPlaylist = null
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===
@@ -1245,6 +1305,12 @@ export default defineComponent({
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
+    },
+    // Playing the open video from the queue loads no page that takes the item.
+    '$store.state.watchQueue.playedVideo'(video) {
+      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      this.$store.commit('setPlayedQueueVideo', null)
+      this.handleQueuedReplay(video)
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1525,9 +1591,11 @@ export default defineComponent({
         const previousVideoId = this.videoId
         this.videoId = this.tabRoute.params.id
         const videoIdChanged = this.videoId !== previousVideoId
+        // The queue can also play the open video from another link
+        if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
-          this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
+          this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
           this.playbackRecovery.resetForVideo()
@@ -1874,7 +1942,11 @@ export default defineComponent({
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // Keep the metadata request queued for reconnect instead of abandoning
         // the watch page with its loading skeleton still visible.
       }
@@ -1911,6 +1983,8 @@ export default defineComponent({
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
                 (!process.env.IS_CAPACITOR || !this.isYtDlpPlaybackRequested())
             })
+        // The page can know its video before its downloads, such as of a tab restored at startup
+        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2039,15 +2113,8 @@ export default defineComponent({
         // during a /player-only pass while late /next metadata is pending.
         if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
-        // The settings can change the content language while the video loads
-        this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
-          ?.filter((item) => {
-            return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
-              (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION' || item.content_type === 'MOVIE'))
-          })
-          .map(parseLocalWatchNextVideo).filter(_ => _)
-          // place watched recommended videos last
-          .sort(this.sortWatchedVideosLast) ?? [])
+        const watchNextPage = getLocalWatchNextPage(result)
+        this.setRecommendedVideos(watchNextPage.videos, watchNextPage.loadNext)
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
         if (this.$store.getters.getAvoidTranslation !== 'disabled') {
@@ -2293,7 +2360,14 @@ export default defineComponent({
             markersMap?.find(marker => marker.marker_key === 'AUTO_CHAPTERS')
           const rawChapters = chaptersMarker?.value.chapters
 
-          if (rawChapters && !avoidTranslation) {
+          // YouTube only translates chapters from the description, which has their original titles
+          if (avoidTranslation && chaptersMarker?.marker_key === 'DESCRIPTION_CHAPTERS') {
+            chapters = this.extractChaptersFromDescription(result.basic_info.short_description ?? '')
+          }
+
+          if (chapters.length > 0) {
+            // Already read from the original description
+          } else if (rawChapters) {
             if (chaptersMarker.marker_key === 'AUTO_CHAPTERS') chaptersKind = 'autoChapters'
             for (const chapter of rawChapters) {
               const start = chapter.time_range_start_millis / 1000
@@ -2306,11 +2380,10 @@ export default defineComponent({
               })
             }
           } else {
-            /** @type {import('youtubei.js').YTNodes.MacroMarkersList | null | undefined} */
             const macroMarkersList = result.page[1]?.engagement_panels
               ?.find(pannel => pannel.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
 
-            if (macroMarkersList && !avoidTranslation) {
+            if (macroMarkersList instanceof YTNodes.MacroMarkersList) {
               for (const item of macroMarkersList.contents) {
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
@@ -2749,7 +2822,11 @@ export default defineComponent({
       await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // The shared network queue resumes this request when connectivity returns.
       }
       if (!metadataOnly) this.scheduleDownloadedPlaybackFallback(loadGeneration, videoId)
@@ -2766,6 +2843,8 @@ export default defineComponent({
         // As the preferred API, it fails at once when the server is unreachable, for the fallback
         : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
+          // The page can know its video before its downloads, such as of a tab restored at startup
+          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2838,7 +2917,7 @@ export default defineComponent({
           this.videoDescriptionHtml = result.descriptionHtml
 
           // place watched recommended videos last
-          this.recommendedVideos = result.recommendedVideos.sort(this.sortWatchedVideosLast)
+          this.setRecommendedVideos(result.recommendedVideos)
 
           this.isLive = result.liveNow
           this.isUpcoming = result.isUpcoming === true
@@ -3082,7 +3161,13 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      // Any of these can use formatting around the time, the title or the whole line, such as **MM:SS** Text
+      const unformatted = description.replaceAll(
+        // URLs match on their own, so that they keep their underscores
+        /https?:\/\/\S+|(?<![\p{L}\p{N}*_])([*_])([*_]?)([*_]?)(?=[^\s*_])(.*?\S)\3\2\1(?![\p{L}\p{N}*_])/gu,
+        (match, _first, _second, _third, text) => text ?? match
+      )
+      const chapterMatches = unformatted.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.minutes) + Number(groups.seconds)
@@ -3183,8 +3268,7 @@ export default defineComponent({
         ? this.videoLengthSeconds
         : (this.chromecastStatus?.currentTime ?? player.getCurrentTime())
       if (!this.historyEntryExists) {
-        // Like the watched mark still on its way, which this record must not undo
-        this.addToHistory(currentTime, this.watchedMarkPendingVideoIds.has(this.videoId))
+        this.addToHistory(currentTime)
         return
       }
       const payload = {
@@ -3212,7 +3296,9 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.updateLastViewedPlaylist(playlist)
+      if (!playlist) return
+      this.pendingLastViewedPlaylist = playlist
+      this.saveLastViewedPlaylist(playlist)
     },
 
     /**

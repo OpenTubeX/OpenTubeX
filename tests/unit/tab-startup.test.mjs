@@ -654,7 +654,7 @@ test('incognito tabs stay out of saved, synced and closed tabs, and links from t
 
   const regularIds = ['tab-0', 'tab-1']
   assert.deepEqual(manager.getSessionData().tabs.map(tab => tab.id), regularIds)
-  assert.equal(manager.getSessionData().activeTabId, 'tab-0')
+  assert.equal(manager.getSessionData().activeTabId, 'tab-1')
   assert.deepEqual(manager.getSyncSession().tabs.map(tab => tab.id), regularIds)
 
   // Another device's session neither closes incognito tabs nor leaves the selected one
@@ -830,6 +830,63 @@ test('applied sessions open the pages of the mobile apps, keep other windows, an
   // Without the saved windows, the others would count as closed
   t.mock.method(tabSession, 'loadAll', () => Promise.reject(new Error('Unreadable')))
   await assert.rejects(handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender, true), /Unreadable/)
+})
+
+test('a tab that plays a local file neither syncs nor shares its ID with the page it had before', async t => {
+  const local = getRouteFromUrl('app://bundle/index.html#/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e')
+  const first = createManager(t, 'first', 1)
+  const second = createManager(t, 'second', 2)
+  first.createTab({ id: 'stays', route: '/history' })
+  const { id } = first.createTab({ id: 'moved', route: '/subscriptions' })
+  second.createTab({ id: 'other', route: '/stats' })
+  t.after(() => { tabSession.all = [] })
+  const handlers = await setupIpc(t, [first, second])
+  const sender = { senderFrame: APP_FRAME, sender: first.browserWindow.webContents }
+  const sessions = await handlers.get(IpcChannels.TABS_GET_SYNC_SESSIONS)(sender)
+  first.updateTabRoute(id, local, `app://bundle/index.html#${local.fullPath}`)
+
+  // Another device moves the page to the other window
+  const page = sessions[0].tabs.pop()
+  sessions[1].tabs.push(page, { ...page, id: 'opened', url: 'app://bundle/index.html#/history', placementOpenerTabId: page.id })
+  sessions[1].activeTabId = page.id
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, sessions), true)
+  assert.equal(first.tabs.get(id).route.fullPath, local.fullPath)
+  assert.equal(second.tabs.has(id), false)
+  const [, moved, opened] = second.tabs.values()
+  assert.equal(moved.route.fullPath, '/subscriptions')
+  assert.equal(second.activeTabId, moved.id)
+  assert.equal(opened.placementOpenerTabId, moved.id)
+
+  // To a window that isn't open here, and then without its former window
+  const unopened = { ...sessions[1], sessionId: 'unopened', tabs: [page], activeTabId: page.id }
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [sessions[0], { ...sessions[1], tabs: [{ ...page, id: 'other' }] }, unopened]), true)
+  const saved = tabSession.all.find(session => session.sessionId === 'unopened')
+  assert.notEqual(saved.tabs[0].id, id)
+  assert.equal(saved.activeTabId, saved.tabs[0].id)
+  first.closeTab('stays')
+  assert.equal(await handlers.get(IpcChannels.TABS_APPLY_SYNC_SESSIONS)(sender, [unopened]), true)
+  assert.deepEqual(first.getSyncSession().tabs.map(tab => tab.url), ['app://bundle/index.html#/subscriptions'])
+  assert.equal(first.tabs.get(id).route.fullPath, local.fullPath)
+
+  const { updatedAt } = first.getSyncSession()
+  t.mock.method(Date, 'now', () => updatedAt + 1000)
+  first.createTab({ route: local.fullPath })
+  assert.equal(first.getSyncSession().updatedAt, updatedAt)
+})
+
+test('opening a local file selects no other tab on other devices, also after a restart', async t => {
+  const manager = createManager(t)
+  await manager.restoreFromData({ ...session(2), activeTabId: 'tab-1', updatedAt: 5 })
+  const local = manager.createTab({ route: '/external-media?url=local:0f8fad5b-d9cb-469f-a165-70867728950e' })
+  assert.deepEqual([manager.activeTabId, manager.getSyncSession().activeTabId, manager.getSyncSession().updatedAt], [local.id, 'tab-1', 5])
+
+  const restarted = createManager(t, 'restarted', 2)
+  await restarted.restoreFromData(manager.getSessionData())
+  assert.deepEqual([restarted.activeTabId, restarted.getSyncSession().activeTabId, restarted.getSyncSession().updatedAt], [local.id, 'tab-1', 5])
+
+  // The selection of another device goes on to the others while the file stays open here
+  await restarted.replaceFromSyncData({ ...restarted.getSyncSession(), activeTabId: 'tab-0', updatedAt: 6 })
+  assert.deepEqual([restarted.activeTabId, restarted.getSyncSession().activeTabId, restarted.getSyncSession().updatedAt], [local.id, 'tab-0', 6])
 })
 
 // Windows with these tabs, of which the first syncs

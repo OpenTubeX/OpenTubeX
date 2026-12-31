@@ -3,6 +3,7 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 process.env.IS_CAPACITOR = 'true'
+process.env.IS_NATIVE = 'true'
 
 const queues = []
 const dismissedQueues = []
@@ -13,7 +14,9 @@ const toasts = []
 const dispatched = []
 const opened = []
 const committed = []
-const getters = { getNotificationMode: 'both' }
+const removed = []
+let listed = []
+const getters = { getNotificationMode: 'both', getHistoryCacheById: {} }
 let gate = null
 const { collectNotificationHistory, openNotificationEntry } = await loadModule('src/renderer/helpers/notificationHistory.js', {
   isAndroidBackgroundRenderer: false,
@@ -25,6 +28,8 @@ const { collectNotificationHistory, openNotificationEntry } = await loadModule('
   },
   capacitorNotificationHistory: {
     markRead: () => {},
+    list: async () => listed,
+    remove: id => { removed.push(id) },
     markTargetsRead: targets => { markedRead.push(...targets) },
     add: additions => {
       added.push(...additions)
@@ -94,6 +99,29 @@ test('uploads opened or dismissed in Android are marked read after the shown one
     { kind: 'video', path: '/watch/fourth' },
     { kind: 'short', path: '/watch/fifth', query: { short: 'true' } }
   ])
+})
+
+test('videos that Android marked as watched without the app leave the list', async () => {
+  const [watched, opened] = ['watchedfrom', 'openedvideo']
+  getters.getHistoryCacheById = { [watched]: { videoId: watched, isWatched: true }, [opened]: { videoId: opened, isWatched: false } }
+  listed = [watched, opened].map(id => ({ id, kind: 'video', path: `/watch/${id}`, read: true }))
+  dismissedQueues.push([watched, opened].map(id => ({ feedType: 'videos', id, live: false })))
+  await collectNotificationHistory()
+  assert.deepEqual(removed, [watched])
+})
+
+test('the hidden Android renderer removes entries that the app collected before it closed', async () => {
+  const { removeWatchedVideoNotifications, markVideoNotificationsRead } = await loadModule('src/renderer/helpers/notificationHistory.js', {
+    isAndroidBackgroundRenderer: true,
+    capacitorNotificationHistory: { list: async () => listed, remove: id => { removed.push(id) }, markRead: id => { markedRead.push(id) } },
+  })
+  removed.length = 0
+  markedRead.length = 0
+  listed = ['watchedfrom', 'openedvideo'].map(id => ({ id, kind: 'video', path: `/watch/${id}`, read: false }))
+  await removeWatchedVideoNotifications(['watchedfrom'])
+  await markVideoNotificationsRead('openedvideo')
+  assert.deepEqual(removed, ['watchedfrom'])
+  assert.deepEqual(markedRead, [])
 })
 
 test('uploads another device already dismissed show no toast', async () => {

@@ -6,7 +6,7 @@ import { isMobilePlayer } from '../../../helpers/mobilePlayer'
  * @param {import('./playerContext').PlayerContext & {
  *   valueChangePopup: import('./useValueChangePopup').ValueChangePopup,
  *   getFullscreenTitleOverlay: () => HTMLElement | null,
- *   getDefaultPlaybackRateForVideo: (fallbackPlaybackRate?: number) => number,
+ *   getResetPlaybackRate: () => number,
  *   getMobileTapDirection: (clientX: any, bounds?: any) => -1 | 0 | 1,
  *   setPlaybackRate: (rate: number) => void,
  * }} options
@@ -15,7 +15,7 @@ export function useControlsContainerClicks({
   video,
   valueChangePopup,
   getFullscreenTitleOverlay,
-  getDefaultPlaybackRateForVideo,
+  getResetPlaybackRate,
   getMobileTapDirection,
   setPlaybackRate,
 }) {
@@ -27,9 +27,10 @@ export function useControlsContainerClicks({
       // stop shaka-player's click handler firing
       event.stopPropagation()
 
-      setPlaybackRate(getDefaultPlaybackRateForVideo())
+      const rate = getResetPlaybackRate()
+      setPlaybackRate(rate)
 
-      valueChangePopup.showValueChange(`${getDefaultPlaybackRateForVideo()}x`, 'gauge')
+      valueChangePopup.showValueChange(`${rate}x`, 'gauge')
     }
   }
 

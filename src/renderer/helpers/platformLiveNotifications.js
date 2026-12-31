@@ -84,7 +84,7 @@ async function announceStream(platform, configuration, stream) {
   const target = channel ? getLiveNotificationTarget(platform, channel.login, stream.id) : null
   if (!target) return
   const notification = {
-    title: configuration.title.replaceAll('{channel}', channel.name),
+    title: configuration.title.replaceAll('{channel}', () => channel.name),
     body: stream.title,
     ...(stream.thumbnail && notificationThumbnailsAllowed() ? { thumbnail: stream.thumbnail } : {})
   }

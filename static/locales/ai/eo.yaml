@@ -100,6 +100,8 @@ Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
+Native Alpha Notice: 'Provu OpenTubeX Alpha, la novan denaskan Android-aplikaĵon. Ĝi instaliĝas aparte, do vi povas konservi ĉi tiun aplikaĵon. Viaj komentoj helpas fini ĝin.'
+Try Native Alpha: 'Provi la alfan version'
 Global:
   Counts:
     Playlist Count: '1 ludlisto | {count} ludlistoj'
@@ -275,6 +277,8 @@ Home Page:
   Section moved: '{section} movita al pozicio {position} el {total}.'
   Nothing here yet: Ankoraŭ nenio ĉi tie
   Empty description: Videaĵoj, kiujn vi komencas, ludlistoj, kiujn vi uzas, elŝutoj kaj memorigoj aperos ĉi tie.
+  All sections hidden: Ĉiuj sekcioj estas kaŝitaj
+  All sections hidden description: Personecigu la hejmon por remontri sekcion.
   Hide subscribed channels: Kaŝi abonitajn kanalojn
   Hide subscribed channels description: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, por ke novaj kanaloj ricevu pli da spaco.
 Subscriptions:
@@ -528,6 +532,7 @@ User Playlists:
     Create on YouTube: "Krei ankaŭ ĉe YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
+  Video Moved: Movis {title} al pozicio {position} el {total}.
 History:
   Empty Description: "Videoj, kiujn vi spektas, aperos ĉi tie."
   History Off: "Spekta historio estas malŝaltita"
@@ -662,6 +667,7 @@ Settings:
     Play and Pause: Ludi kaj paŭzi
     Video Title: Titolo de la video
     Title and Channel: Titolo kaj kanalo
+    Lock Seek Bar: "Ŝlosi progresbreton"
     Desktop Hint: La butonoj aperas en ĉi tiu ordo ĉe la malsupro de la ludileto.
     Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
     Desktop Mini Player: Labortabla ludileto
@@ -734,8 +740,8 @@ Settings:
     Label: Rendimento
   Indicators: Indikiloj
   New Settings:
-    Show New Settings: Marki agordojn aldonitajn en la plej nova versio
-    Description: Aldonita en la plej nova versio
+    Show New Settings: Marki novajn agordojn per punkto, ĝis vi uzos ilin
+    Description: Nova agordo
   General Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
@@ -1329,6 +1335,8 @@ Settings:
     Upcoming RSS Episodes to Preload: "Venontaj RSS-epizodoj antaŭŝargotaj"
     Concurrent Preloads: Samtempaj antaŭŝargoj
     Concurrent Preloads Description: La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn kaj RSS-epizodojn.
+    Remember Playback Speed: "Memori ludrapidon"
+    Remember Playback Speed Description: "Komencas videojn je la rapido, kiun vi laste elektis en la ludilo"
     Remember Volume: Memori laŭtecon
     Mono Audio: Monofonia sono
     Normalize Loudness: 'Normigi laŭtecon'
@@ -1340,6 +1348,7 @@ Settings:
     Pause on Stream Recovery: "Paŭzigi post ludaj eraroj"
     Pause When Muted: "Paŭzigi dum silentigo"
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
+    Unrestricted Battery Use: "Senlima uzo de baterio"
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
     Ignore Headphone Controls: 'Ignori kontrolojn de aŭdiloj'
     Seek With Headphone Controls: "Revolvi kaj rapidpluigi per aŭdilaj butonoj"
@@ -1442,6 +1451,7 @@ Settings:
       Cast To: Elsendi al
       Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
       Rotate Screen Description: Ŝanĝas plenekranon inter vertikala kaj horizontala, eĉ kiam turnado estas ŝlosita
+    Prefer Stable Volume: "Preferi Stable Volume"
     Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
     Data Saver:
       Data Saver: "Datumŝparo"
@@ -1500,6 +1510,8 @@ Settings:
     Update Managed Tools: Ĝisdatigi
     Managed Tools Download Error Template: 'Ne eblis elŝuti la administratajn ilojn: {errors}'
     Download Folder: Elŝuta dosierujo
+    Download Only on Unmetered Networks: Elŝuti nur ĉe nemezurataj retoj
+    Download Only on Unmetered Networks Description: Elŝutoj atendas vifion aŭ alian nemezuratan reton.
     Global Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp
     Concurrent Downloads: Samtempaj elŝutoj
     Bandwidth Limit: Kapacita limo (KiB/s)
@@ -1805,6 +1817,7 @@ Settings:
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
+    Hide Search Shorts: "Kaŝi videaĵetojn en serĉrezultoj"
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
     Blocked Items:
       Blocked Items: Blokitaj eroj
@@ -1892,6 +1905,7 @@ Settings:
       Sharing Actions: Kunhavigaj agoj
       Watched in Subscriptions: Spektitaj videaĵoj en abonoj
       Watched in Search and Recommendations: Spektitaj videaĵoj en serĉo kaj rekomendoj
+      Search Shorts: "Videaĵetoj en serĉrezultoj"
       Startup Splash: Starta ekrano
       Header Sync Indicator: "Stato de sinkronigo"
       Featured Channels: Rekomenditaj kanaloj
@@ -1961,6 +1975,7 @@ Settings:
     Profiles and subscriptions: Profiloj kaj abonoj
     Backup exported: Savkopio sukcese elportita
     Backup imported: Savkopio sukcese enportita
+    Backup import incomplete: "La sekurkopio ne estis plene importita. Importu ĝin denove."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Enporti ZIP-dosieron de YouTube Takeout
     Select Takeout data: Elektu la datumojn enportotajn
@@ -2250,6 +2265,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kaŝi kanalojn, kiuj afiŝas fuŝfaritajn AI-videaĵojn"
     Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage.
+    Label AI Slop Channels: "Marki kanalojn kun fuŝfaritaj AI-videaĵoj anstataŭ kaŝi ilin"
     Downloading: Elŝutado de la listoj…
     Failed to Download: Ne eblis elŝuti la listojn
     Loaded Status: 'Blokitaj kanaloj: {blocked} · Markitaj kanaloj: {warned} · Ĝisdatigita: {date}'
@@ -2373,6 +2389,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzuro, prokurilo"
     Download Settings:
       Enable Downloads: "senkonekte, konservi videaĵojn, elŝuti"
+      Download Only on Unmetered Networks: vifio, wifi, Wi-Fi, poŝtelefonaj datumoj
     Password Settings:
       Set Password: "ŝlosi, PIN, pasvorto, protekti agordojn"
     Distraction Free Settings:
@@ -2437,7 +2454,6 @@ About:
   Documentation: Dokumentaro
   Downloads: Elŝutoj
   Changelog: Ŝanĝoprotokolo
-  Commit: Enmeto
   Matrix: Matrix
   Show tutorial: Montri gvidilon
 Profile:
@@ -2686,6 +2702,15 @@ Video:
     music offtopic: Ne-muziko
     filler: Flankaj temoj
   Player:
+    Controls:
+      Play: "Ludi"
+      Pause: "Paŭzigi"
+      Replay: "Reludi"
+      Mute: "Silentigi"
+      Unmute: "Malsilentigi"
+      Auto: "Aŭtomata"
+      Recenter: "Recentrigi"
+      Toggle stereoscopic: "Ŝalti stereoskopan vidon"
     Stream Recovery:
       DASH Fallback: 'La sonfluo malsukcesis, ŝanĝante al DASH-aj formoj: {error}'
       Error Copied: Eraro kopiita al la tondujo
@@ -3265,7 +3290,7 @@ Tooltips:
     Switch to New Tabs: Meza klako sur ligilo ankoraŭ malfermas ĝin fone.
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
-    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
+    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: "La lingvo, kiun YouTube uzas por tradukitaj titoloj kaj priskriboj, datoj kaj nombroj. Nur loka API."
@@ -3277,6 +3302,8 @@ Tooltips:
     Expanded Ambient Mode: "Disvastigas la brilon tra la tuta fenestro kaj lasas ĝin videbli tra la navigado kaj la kartoj ĉirkaŭ la ludilo."
     Navigation Keys Follow Focus: Sagoklavoj kaj aliaj navigaj klavoj regas la ludilon, aŭ rulumas la paĝon post kiam vi klakas ekster ĝi.
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
+    Remember Playback Speed: "Elekto de rapido ankaŭ ŝanĝas la defaŭltan ludrapidon. Kanaloj kun konservita rapido retenas sian, kaj rapidoj elektitaj por muziko aŭ rektaj elsendoj ne estas memorataj."
+    Scroll Playback Rate While Remembering Speed: "Dum “{setting}” estas ŝaltita, la klako anstataŭe revenas al 1x."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
     Auto-select Translated Captions: Kiam ŝaltita, ŝalto de apudskriboj preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.
@@ -3292,6 +3319,7 @@ Tooltips:
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Picture in Picture Buttons: "La butonoj apud Ludi kaj Paŭzigi. Se ili ne disponeblas por video, la aliaj aperas anstataŭe."
+    Unrestricted Battery Use: "Povas helpi, se via telefono ĉesigas la ludadon en la fono."
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
     Seek With Headphone Controls: "La butonoj sekva kaj antaŭa de Bluetooth-aparatoj, dratitaj aŭdiloj kaj klavaroj saltas antaŭen kaj malantaŭen en la video anstataŭ ŝanĝi la videon. Se oni ne povas salti en video, ekzemple en iuj rektaj elsendoj, ili plu ŝanĝas la videon. La regiloj en la aŭdvida sciigo restas samaj."
@@ -3315,11 +3343,13 @@ Tooltips:
     Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
+    Prefer Stable Volume: "Ludas la sontrakon Stable Volume de YouTube, kiu egaligas laŭtajn kaj mallaŭtajn partojn, kiam videaĵo havas ĝin. Dublitaj videaĵoj ŝanĝas al ĝi baldaŭ post la komenco, kaj la aŭtomata kvalito tiam fariĝas fiksa kvalito de maksimume 1080p. Vi ankoraŭ povas elekti alian sontrakon en la ludilo."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
     Rotate Wide Videos to Landscape in Fullscreen: 'Kun «Nur per la tutekrana butono», ŝovumo supren malfermas tutekranon vertikale. Tuŝetu la tutekranan butonon tie por turni al horizontala.'
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Download Folder iOS: Videoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la dosierujon de la aplikaĵo en Dosieroj, kiu estas forigata kune kun la aplikaĵo.
+    Download Only on Unmetered Networks: Kiam la reto fariĝas mezurata, ekzemple ĉe poŝtelefonaj datumoj, kurantaj elŝutoj haltas kaj daŭras poste. En Android, rektaj registraĵoj finiĝas kaj konserviĝas.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
@@ -3339,6 +3369,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg necesas por kunfandi apartajn video- kaj sonfluojn kaj por sonkonvertado. Defaŭlte, OpenTubeX supozas, ke FFmpeg troveblas per la ĉirkaŭaĵa variablo PATH. Se necese, eblas difini laŭmendan vojon ĉi tie.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝas spektitajn videaĵojn el serĉrezultoj, el Sekve en la spekta paĝo kaj el YouTube-rekomendoj en la Hejmo. Aŭtomata ludado ankaŭ preterlasas ilin."
+    Hide Search Shorts: "Serĉoj filtritaj laŭ videaĵetoj plu montras ilin. Serviloj de Invidious kaj Yattee ne markas videaĵetojn, do iliaj restas videblaj."
     Hide Playlist Stats: Kaŝas la nombron de videoj, la nombron de spektoj, la daton de la lasta ĝisdatigo kaj la tutan daŭron en ludlistaj paĝoj.
     Count Watch Time From: Ĉiuj aparatoj kalkulas ĉiun aparaton, kiu sinkronigas spektajn statistikojn. Ĉi tiu aparato kalkulas nur tion, kion vi spektas ĉi tie.
     When a Limit Is Reached: Paŭzigi ludadon ebligas al vi aldoni 15 minutojn aŭ ignori la limon por hodiaŭ. «Nur ludi videaĵojn, kiuj taŭgas» ne komencas videaĵojn, kiuj superus la limon, kaj lasas ludatan videaĵon finiĝi, dum rektaj elsendoj kaj ripetataj videaĵoj ankoraŭ paŭziĝas. Kun agorda pasvorto, vi povas altigi limon nur en la agordoj.
@@ -3516,6 +3547,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Konservi la reludon de babilejo de Twitch-VOD-oj'
   Chat Not Saved: 'La babileja reludo ne konserviĝis.'
+  Import From App:
+    Title: 'Importi el Seal aŭ YTDLnis'
+    Description: 'Elektu la sekurkopion, kiun vi eksportis el la alia aplikaĵo. Por ludi ĝiajn elŝutojn ĉi tie, elektu ankaŭ la dosierujon, en kiu ili estas. La dosieroj restas en sia loko.'
+    Backup File: 'Sekurkopia dosiero'
+    Downloads Folder: 'Elŝuta dosierujo'
+    Saved In: 'Konservita en: {folder}'
+    Invalid Backup: 'Neniuj elŝutoj el Seal aŭ YTDLnis troviĝis en ĉi tiu dosiero.'
+    Files Found: 'Trovitaj dosieroj: {count}'
+    Files Not Found: 'Neniu dosiero trovita, listigitaj sub “Nuligitaj” por reelŝuti: {count}'
+    Already Listed: 'Jam en la listo: {count}'
+    Unsupported: 'Ne subtenataj: {count}'
+    Imported: 'Importitaj elŝutoj: {count}'
   Saved Twitch VOD:
     Add: 'Aldoni konservitan Twitch-VOD-on'
     Description: 'Elektu Twitch-VOD-on en ĉi tiu aparato kaj ĝian babilejon, konservitan kiel JSON per TwitchDownloader, por ludi ilin kune. La dosieroj restas en sia loko.'
@@ -3527,6 +3570,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ĉi tiu yt-dlp-opcio ne estas permesata: {option}'
   Customize Download: 'Agordi…'
   Download Started: 'Komencis elŝuti «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» elŝutiĝos ĉe nemezurata reto'
   Already Downloading: '«{title}» jam elŝutiĝas'
   Stop Recording: "Ĉesigi registradon"
   Recording: "Registrado"
@@ -3727,7 +3771,7 @@ App Icon:
 App Lock:
   Title: "Aplika ŝloso"
   Enable: "Postuli ekranŝloson"
-  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. En Android 13 kaj pli novaj, ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
+  Enable Tooltip: "Petas vian fingrospuron, vizaĝon, PIN-kodon, ŝablonon aŭ pasvorton kiam vi revenas al OpenTubeX. Ankaŭ kaŝas ĝian antaŭrigardon en lastaj aplikaĵoj."
   Lock After: "Ŝlosi post"
   Immediately: "Tuj"
   1 Minute: "1 minuto"
@@ -4191,3 +4235,17 @@ Restart Confirmation:
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'
 Video Hidden From Lists: Videaĵo kaŝita el serĉo, rekomendoj kaj abonoj
 Video Shown In Lists Again: Videaĵo denove montrata en serĉo, rekomendoj kaj abonoj
+Local Files:
+  Open File: 'Malfermi dosieron'
+  Description: 'Dosieroj restas en ĉi tiu aparato kaj neniam aperas en via historio.'
+  Choose Files: 'Elekti dosierojn'
+  Choose File: 'Elekti dosieron'
+  Open Folder: 'Malfermi dosierujon'
+  Recent Files: 'Lastaj dosieroj'
+  Clear Recent Files: 'Forviŝi lastajn dosierojn'
+  No Media Files: 'Neniuj videaj aŭ sonaj dosieroj trovitaj'
+  File Gone: 'Ĉi tiu dosiero ne plu disponeblas. Elektu ĝin denove por daŭrigi la ludadon.'
+  Cannot Play: 'Ĉi tiu dosiero ne povas esti ludata. Eble ĝia formato ne estas subtenata.'
+  Media Files: 'Videaj kaj sonaj dosieroj'
+  All Files: 'Ĉiuj dosieroj'
+  Drop Files: 'Demetu dosierojn por ludi ilin'

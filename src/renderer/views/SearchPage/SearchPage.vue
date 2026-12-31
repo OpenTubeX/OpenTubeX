@@ -276,9 +276,8 @@ import {
   getLocalSearchResults
 } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
-import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { isRendered } from '../../helpers/rendered'
-import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
+import { canHideMostSearchResults, getVisibleSearchResults } from '../../helpers/visibleSearchResults'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { ALL_PLATFORMS, defaultSearchSettings, fitSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
@@ -374,7 +373,7 @@ async function removeFilter({ name, value }, index) {
   target?.focus({ preventScroll: true })
 }
 
-const { tabId } = useTabContext()
+const { tabId, isTabPresented } = useTabContext()
 const setTabTitle = useTabTitle()
 
 const isLoading = ref(false)
@@ -423,19 +422,12 @@ const authenticatedRetries = computed(() => [
 
 // A search finishing after the page closed must not fill caches or start
 // missing metadata requests for results nobody sees.
-onBeforeUnmount(() => {
-  searchRequestId++
-  abortSearchRequest()
-})
+onBeforeUnmount(dropPendingRequests)
 
 const query = ref('')
 const processedQuery = computed(() => query.value.trim())
-/** @type {import('vue').ComputedRef<number>} */
-const minimumViews = computed(() => store.getters.getSearchMinimumViews)
-const visibleResults = computed(() => withoutLowViewSearchResults(
-  withoutWatchedDiscoveryVideos(shownResults.value, store.getters),
-  minimumViews.value
-))
+const canHideMostResults = computed(() => canHideMostSearchResults(store.getters, searchSettings.value.type))
+const visibleResults = computed(() => getVisibleSearchResults(shownResults.value, store.getters, searchSettings.value.type))
 /** Whether the search found nothing, which the empty state explains with its hint and retry */
 const showsEmptySearch = computed(() => searchSucceeded.value && visibleResults.value.length === 0 &&
   !searchNotice.value && !failedRetry.value && !isRetryingAuthenticated.value)
@@ -480,7 +472,7 @@ function getSearchRoute(searchQuery, useSpellCorrection) {
   }
 }
 
-watch(minimumViews, () => loadMoreIfFewVisible())
+watch([() => store.getters.getSearchMinimumViews, () => store.getters.getHideSearchShorts], () => loadMoreIfFewVisible())
 
 // Null while the page is left. Naming the platform in the address, and other
 // changes to it that leave the search the same, don't search again.
@@ -508,10 +500,36 @@ useTabLifecycle({
   afterNavigate: restoreActiveSearchFilters
 })
 
+/**
+ * Replaces results that a setting made outdated and ignores responses still
+ * loading for them. The setting cleared the search cache before this runs.
+ */
+function restartSearch() {
+  // A failed search would keep them
+  shownResults.value = []
+  nextPageRef.value = null
+  search()
+}
+
 watch(showFamilyFriendlyOnly, (enabled) => {
-  // Replace unrestricted results and ignore responses still loading for them,
-  // the setting cleared the search cache before this runs
-  if (enabled) search()
+  if (enabled) restartSearch()
+})
+
+// The preferred backend when the search started, or null once it changed
+let searchBackend = null
+let checksWhenShown = false
+
+const isShown = computed(() => (isTabPresented?.value ?? true) && isOwnRoute())
+
+// A hidden page drops what it still loads, and searches again once it shows
+watch([backendPreference, isShown], ([backend, shown], [previousBackend]) => {
+  if (backend !== previousBackend) {
+    dropPendingRequests()
+    searchBackend = null
+  }
+  if (!shown) return
+  if (searchBackend === null) restartSearch()
+  else if (checksWhenShown) loadMoreIfFewVisible()
 })
 
 onMounted(() => {
@@ -549,8 +567,8 @@ function updateSearchHistoryEntry(searchSettings) {
 }
 
 function checkSearchCache(payload) {
-  searchRequestId++
-  abortSearchRequest()
+  dropPendingRequests()
+  searchBackend = backendPreference.value
   // Other platforms search on their own
   if (searchPlatform.value !== YOUTUBE) {
     isLoading.value = false
@@ -591,7 +609,7 @@ function checkSearchCache(payload) {
   if (sameSearch.length > 0) {
     // No loading effect needed here, only rendered result update
     replaceShownResults(sameSearch[0])
-    // The minimum views can have changed since the results were cached.
+    // The settings that hide results can have changed since the results were cached.
     loadMoreIfFewVisible()
   } else {
     // Show loading effect coz there will be network request(s)
@@ -620,13 +638,15 @@ function checkSearchCache(payload) {
  * @param {object} payload
  */
 function cacheSearch(payload) {
-  if (!isIncognitoTab.value) store.commit('addToSessionSearchHistory', payload)
+  // Results of the previous backend can arrive just before the page drops its requests
+  if (!isIncognitoTab.value && backendPreference.value === searchBackend) store.commit('addToSessionSearchHistory', payload)
 }
 
 // Cancels the local search that a newer one or leaving the page replaced.
 let searchAbortController = null
 
-function abortSearchRequest() {
+function dropPendingRequests() {
+  searchRequestId++
   searchAbortController?.abort()
   searchAbortController = null
 }
@@ -702,9 +722,10 @@ async function fillMissingMetadata(query, results) {
   // Authenticated results replace local ones without a new request ID.
   if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
+  const visibleBefore = visibleResults.value.length
   shownResults.value = applyVideoMetadata(shownResults.value, metadata)
   // Counts that arrive late can hide results the page counted as shown.
-  loadMoreIfFewVisible()
+  if (visibleResults.value.length < visibleBefore) loadMoreIfFewVisible()
   // Account-derived results stay out of the shared cache.
   if (resultsApi !== 'local') return
   cacheSearch({
@@ -761,6 +782,7 @@ async function performAuthenticatedSearch(method, continuation = null) {
       throw new Error(response?.error ?? `The ${usesAccount ? 'YouTube account' : 'cookie'} search returned no results`)
     }
     searchNotice.value = null
+    searchCorrection.value = null
     // A failed page of the replaced results no longer pauses loading more
     if (firstPage) nextPageFailed.value = false
     shownResults.value = firstPage ? response.results : shownResults.value.concat(response.results)
@@ -901,7 +923,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
   }
 }
 
-// The minimum views setting can hide most of a page, so a load continues with
+// The minimum views and hidden Shorts can take most of a page, so a load continues with
 // further pages until it shows enough new results, up to a limit.
 const MINIMUM_NEW_VISIBLE_RESULTS = 10
 const MAX_PAGES_PER_LOAD = 5
@@ -910,11 +932,15 @@ const MAX_PAGES_PER_LOAD = 5
  * @param {number} visibleBefore the number of results shown before the load
  */
 function needsMoreVisibleResults(visibleBefore) {
-  return minimumViews.value > 0 && searchPlatform.value === YOUTUBE && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
+  return canHideMostResults.value && searchPlatform.value === YOUTUBE && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
     visibleResults.value.length - visibleBefore < MINIMUM_NEW_VISIBLE_RESULTS
 }
 
 function loadMoreIfFewVisible() {
+  // A hidden page waits with the new backend's search until it shows
+  if (searchBackend === null) return
+  checksWhenShown = !isShown.value
+  if (checksWhenShown) return
   if (!isLoadingMore.value && needsMoreVisibleResults(0)) loadMoreResults(0)
 }
 

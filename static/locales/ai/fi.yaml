@@ -220,6 +220,8 @@ Home Page:
   Section moved: '{section} siirrettiin sijalle {position}/{total}.'
   Nothing here yet: Täällä ei ole vielä mitään
   Empty description: Aloittamasi videot, käyttämäsi soittolistat, lataukset ja muistutukset näkyvät täällä.
+  All sections hidden: Kaikki osiot on piilotettu
+  All sections hidden description: Mukauta etusivua, jotta voit näyttää osion uudelleen.
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
@@ -427,6 +429,7 @@ User Playlists:
     Create on YouTube: "Luo myös YouTubeen"
   YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
+  Video Moved: Video {title} siirrettiin kohtaan {position}/{total}.
 History:
   Empty Description: "Katsomasi videot näkyvät tässä."
   History Off: "Katseluhistoria on pois päältä"
@@ -565,6 +568,7 @@ Settings:
     Play and Pause: "Toista ja keskeytä"
     Video Title: "Videon nimi"
     Title and Channel: "Nimi ja kanava"
+    Lock Seek Bar: "Lukitse edistymispalkki"
     Desktop Hint: "Painikkeet näkyvät tässä järjestyksessä pienoissoittimen alareunassa."
     Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
     Desktop Mini Player: "Tietokoneen pienoissoitin"
@@ -637,8 +641,8 @@ Settings:
     Label: Suorituskyky
   Indicators: Merkinnät
   New Settings:
-    Show New Settings: Merkitse uusimmassa versiossa lisätyt asetukset
-    Description: Lisätty uusimmassa versiossa
+    Show New Settings: Merkitse uudet asetukset pisteellä, kunnes käytät niitä
+    Description: Uusi asetus
   General Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'
@@ -1178,6 +1182,7 @@ Settings:
       Unavailable: Toiston säätimiä ei voitu säätää.
     yt-dlp Streaming: "yt-dlp-suoratoisto"
     Continue Playback When Screen Is Locked: 'Jatka toistoa näytön ollessa lukittuna'
+    Unrestricted Battery Use: "Rajoittamaton akunkäyttö"
     Switch to Audio in Background: 'Vaihda äänimuotoihin taustalla'
     Ignore Headphone Controls: 'Ohita kuulokkeiden ohjaimet'
     Seek With Headphone Controls: "Kelaa kuulokkeiden painikkeilla"
@@ -1251,6 +1256,8 @@ Settings:
     Use YouTube-style Shorts: Käytä YouTube-tyylisiä Shortseja
     Loop Shorts: Toista Shorts-videot jatkuvasti
     Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
+    Remember Playback Speed: "Muista toistonopeus"
+    Remember Playback Speed Description: "Aloittaa videot nopeudella, jonka valitsit soittimessa viimeksi"
     Remember Volume: Muista äänenvoimakkuus
     Skip Silence: Ohita hiljaisuus
     Enable Skip Silence by Default: Ota hiljaisuuden ohitus oletuksena käyttöön
@@ -1346,6 +1353,7 @@ Settings:
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
       Rotate Screen Description: Vaihtaa koko näytön pysty- ja vaakasuunnan välillä, vaikka kierto olisi lukittu
+    Prefer Stable Volume: "Suosi Stable Volume -ääniraitaa"
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
     Data Saver:
       Data Saver: "Datansäästö"
@@ -1404,6 +1412,8 @@ Settings:
     Update Managed Tools: Päivitä
     Managed Tools Download Error Template: 'Hallittuja työkaluja ei voitu ladata: {errors}'
     Download Folder: Latauskansio
+    Download Only on Unmetered Networks: Lataa vain rajoittamattomissa verkoissa
+    Download Only on Unmetered Networks Description: Lataukset odottavat Wi-Fiä tai muuta rajoittamatonta verkkoa.
     Global Additional yt-dlp Arguments: Ylimääräiset yt-dlp-argumentit
     Concurrent Downloads: Samanaikaiset lataukset
     Bandwidth Limit: Kaistanleveysrajoitus (KiB/s)
@@ -1709,6 +1719,7 @@ Settings:
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
+    Hide Search Shorts: "Piilota Shorts-videot hakutuloksista"
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
     Blocked Items:
       Blocked Items: Estetyt kohteet
@@ -1797,6 +1808,7 @@ Settings:
       Sharing Actions: Jakamistoiminnot
       Watched in Subscriptions: Katsotut videot tilauksissa
       Watched in Search and Recommendations: Katsotut videot haussa ja suosituksissa
+      Search Shorts: "Shorts-videot hakutuloksissa"
       Startup Splash: Käynnistysruutu
       Header Sync Indicator: "Synkronoinnin tila"
       Featured Channels: Esillä olevat kanavat
@@ -1866,6 +1878,7 @@ Settings:
     Profiles and subscriptions: "Profiilit ja tilaukset"
     Backup exported: "Varmuuskopion vienti onnistui"
     Backup imported: "Varmuuskopion tuonti onnistui"
+    Backup import incomplete: "Varmuuskopiota ei tuotu kokonaan. Tuo se uudelleen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Tuo YouTube Takeout ZIP"
     Select Takeout data: "Valitse tuotavat tiedot"
@@ -2174,6 +2187,7 @@ Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Piilota kanavat, jotka julkaisevat hätäisesti tehtyjä tekoälyvideoita"
     Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä.
+    Label AI Slop Channels: "Merkitse hätäisesti tehtyjä tekoälyvideoita julkaisevat kanavat piilottamisen sijaan"
     Downloading: Ladataan listoja…
     Failed to Download: Listojen lataaminen epäonnistui
     Loaded Status: "Estetyt kanavat: {blocked} · Merkityt kanavat: {warned} · Päivitetty: {date}"
@@ -2276,6 +2290,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensuuri, välityspalvelin"
     Download Settings:
       Enable Downloads: "offline, ilman yhteyttä, tallenna videot, lataa"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, WLAN, mobiilidata, langaton verkko
     Password Settings:
       Set Password: "lukitus, PIN, salasana, suojaa asetukset"
     Distraction Free Settings:
@@ -2340,7 +2355,6 @@ About:
   Documentation: Dokumentaatio
   Downloads: Lataukset
   Changelog: Muutosloki
-  Commit: Kommitti
   Matrix: Matrix
   Show tutorial: Näytä opastus
 Profile:
@@ -2557,6 +2571,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Livechatin tallenne on käytössä.  Chat-viestit näkyvät tässä videon toiston aikana.
   Premiere started: Ensi-ilta on käynnissä. Alkoi {timeAgo}
   Player:
+    Controls:
+      Play: "Toista"
+      Pause: "Keskeytä"
+      Replay: "Toista uudelleen"
+      Mute: "Mykistä"
+      Unmute: "Poista mykistys"
+      Auto: "Automaattinen"
+      Recenter: "Keskitä uudelleen"
+      Toggle stereoscopic: "Stereoskooppi päälle/pois"
     Playing in Picture-in-Picture: Toistetaan kuva kuvassa -tilassa
     Stream Recovery:
       DASH Fallback: "Äänistriimi epäonnistui, vaihdetaan DASH-formaatteihin: {error}"
@@ -3164,7 +3187,7 @@ Tooltips:
     Remember Tab Navigation History: Kunkin välilehden taakse- ja eteenpäin siirtymisen historia tallennetaan ja palautetaan, kun OpenTubeX käynnistyy uudelleen.
     Yattee Server: yattee-server-instanssi, josta OpenTubeX lataa videot, kanavat, soittolistat ja hakutulokset. Käyttäjänimi ja salasana tallennetaan vain tälle laitteelle.
     Proxy Videos Through Yattee Server: Välittää video- ja äänivirrat palvelimen kautta. Pidä tämä päällä, ellei palvelin käytä samaa internetyhteyttä kuin sinä, sillä YouTube toimittaa mediavirrat vain osoitteeseen, joka pyysi niitä. Pikkukuvat ladataan aina suoraan YouTubesta.
-    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Asetuksella Vain sovelluksessa ilmoitukset näkyvät vain OpenTubeXissa, ja kello säilyttää ne, jotka jäivät sinulta huomaamatta. Pois piilottaa myös ilmoitusasetukset.
+    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista videoista ja latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Asetuksella Vain sovelluksessa ilmoitukset näkyvät vain OpenTubeXissa, ja kello säilyttää ne, jotka jäivät sinulta huomaamatta. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: "Kieli, jota YouTube käyttää käännetyissä nimissä ja kuvauksissa, päivämäärissä ja määrissä. Vain paikallinen API."
@@ -3176,6 +3199,8 @@ Tooltips:
     Expanded Ambient Mode: "Levittää hehkun koko ikkunaan ja antaa sen näkyä navigoinnin ja soitinta ympäröivien korttien läpi."
     Navigation Keys Follow Focus: Nuolet ja muut siirtymisnäppäimet ohjaavat soitinta tai vierittävät sivua, kun olet napsauttanut soittimen ulkopuolelle.
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
+    Remember Playback Speed: "Nopeuden valitseminen muuttaa myös toiston oletusnopeutta. Kanavat, joille on tallennettu nopeus, säilyttävät omansa, eikä musiikille tai suorille lähetyksille valittuja nopeuksia muisteta."
+    Scroll Playback Rate While Remembering Speed: "Kun ”{setting}” on käytössä, napsautus palauttaa sen sijaan nopeuden 1x."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
     Normalize Loudness: 'Hiljentää videoita, jotka ovat useimpia kovempia, jotta äänenvoimakkuus ei hyppää videoiden välillä. Hiljaiset videot säilyttävät äänenvoimakkuutensa. Toimii vain paikallisella API:lla ladatuissa videoissa.'
@@ -3183,6 +3208,7 @@ Tooltips:
     Pause When Muted: "Keskeyttää videon, kun mykistät sen tai lasket äänenvoimakkuuden nollaan, ja jatkaa sitä, kun nostat äänenvoimakkuutta taas. Androidissa ja iOS:ssä tämä koskee myös laitteen median äänenvoimakkuutta."
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
     Picture in Picture Buttons: "Painikkeet toiston ja tauon vieressä. Jos ne eivät ole videossa käytettävissä, toiset näkyvät niiden tilalla."
+    Unrestricted Battery Use: "Voi auttaa, jos puhelimesi pysäyttää toiston taustalla."
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
     Seek With Headphone Controls: "Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen seuraava- ja edellinen-painikkeet siirtyvät videossa eteen- ja taaksepäin videon vaihtamisen sijaan. Jos videota ei voi kelata, kuten joitakin suoria lähetyksiä, ne vaihtavat yhä videota. Mediailmoituksen säätimet pysyvät ennallaan."
@@ -3214,11 +3240,13 @@ Tooltips:
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
+    Prefer Stable Volume: "Toistaa YouTuben Stable Volume -ääniraidan, joka tasoittaa kovia ja hiljaisia kohtia, kun videolla on sellainen. Jälkiäänitetyt videot vaihtavat siihen pian alkamisen jälkeen, ja automaattinen laatu vaihtuu silloin kiinteään, enintään 1080p:n laatuun. Voit edelleen valita soittimessa toisen ääniraidan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
     Rotate Wide Videos to Landscape in Fullscreen: 'Kun valintana on ”Vain koko näytön painikkeella”, ylöspäin pyyhkäisy avaa koko näytön pystysuunnassa. Käännä vaakasuuntaan napauttamalla siellä koko näytön painiketta.'
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Download Folder iOS: Videot tallennetaan tähän kansioon. Jätä tyhjäksi, jos haluat käyttää sovelluksen kansiota Tiedostot-apissa. Se poistetaan sovelluksen mukana.
+    Download Only on Unmetered Networks: Kun verkko muuttuu rajoitetuksi, esimerkiksi mobiilidataa käytettäessä, käynnissä olevat lataukset pysähtyvät ja jatkuvat myöhemmin. Androidissa livetallennukset päättyvät ja tallennetaan.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
@@ -3238,6 +3266,7 @@ Tooltips:
     FFmpeg Executable Path: FFmpeg tarvitaan erillisten video- ja äänivirtojen yhdistämiseen sekä äänen muuntamiseen. OpenTubeX olettaa oletusarvoisesti, että FFmpeg löytyy PATH-ympäristömuuttujan avulla. Tarvittaessa voit määrittää oman polun tässä.
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilottaa katsotut videot hakutuloksista, toistosivun Seuraavaksi-osiosta ja etusivun YouTube-suosituksista. Automaattinen toisto ohittaa ne myös."
+    Hide Search Shorts: "Shorts-videoihin rajatut haut näyttävät ne edelleen. Invidious- ja Yattee-palvelimet eivät merkitse Shorts-videoita, joten niiden tulokset pysyvät näkyvissä."
     Hide Playlist Stats: Piilottaa videoiden määrän, katselukerrat, viimeisimmän päivityksen päivämäärän ja kokonaiskeston soittolistasivuilla.
     Count Watch Time From: "”Kaikki laitteet” laskee jokaisen laitteen, joka synkronoi katselutilastot. ”Tämä laite” laskee vain sen, mitä katsot täällä."
     When a Limit Is Reached: "”Keskeytä toisto” antaa lisätä 15 minuuttia tai ohittaa rajan tältä päivältä. ”Toista vain mahtuvat videot” ei aloita videoita, jotka ylittäisivät rajan, ja antaa käynnissä olevan videon toistua loppuun, mutta suorat lähetykset ja silmukalla toistuvat videot keskeytetään silti. Kun asetuksilla on salasana, voit nostaa rajaa vain asetuksissa."
@@ -3402,6 +3431,18 @@ CommandPalette:
 Downloads:
   Save Chat Replay: 'Tallenna Twitch-VODien chat-tallenne'
   Chat Not Saved: 'Chat-tallennetta ei tallennettu.'
+  Import From App:
+    Title: 'Tuo Sealista tai YTDLnisistä'
+    Description: 'Valitse toisesta sovelluksesta viemäsi varmuuskopio. Jos haluat toistaa sen lataukset täällä, valitse myös kansio, jossa ne ovat. Tiedostot pysyvät paikoillaan.'
+    Backup File: 'Varmuuskopiotiedosto'
+    Downloads Folder: 'Latauskansio'
+    Saved In: 'Tallennettu kansioon: {folder}'
+    Invalid Backup: 'Tästä tiedostosta ei löytynyt Sealin tai YTDLnisin latauksia.'
+    Files Found: 'Löydetyt tiedostot: {count}'
+    Files Not Found: 'Tiedostoa ei löytynyt, ladattavissa uudelleen kohdassa ”Peruutettu”: {count}'
+    Already Listed: 'Jo luettelossa: {count}'
+    Unsupported: 'Ei tuettu: {count}'
+    Imported: 'Tuodut lataukset: {count}'
   Saved Twitch VOD:
     Add: 'Lisää tallennettu Twitch-VOD'
     Description: 'Valitse tältä laitteelta Twitch-VOD ja sen TwitchDownloaderilla JSON-muodossa tallennettu chat toistaaksesi ne yhdessä. Tiedostot pysyvät paikoillaan.'
@@ -3413,6 +3454,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
+  Download Waiting for Unmetered Network: '”{title}” odottaa rajoittamatonta verkkoa'
   Already Downloading: 'Kohdetta ”{title}” ladataan jo'
   Stop Recording: "Lopeta tallennus"
   Recording: "Tallennetaan"
@@ -3654,7 +3696,7 @@ App Icon:
 App Lock:
   Title: "Sovelluslukitus"
   Enable: "Vaadi näytön lukitus"
-  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Android 13:ssa ja uudemmissa piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
+  Enable Tooltip: "Kysyy sormenjälkeä, kasvoja, PIN-koodia, kuviota tai salasanaa, kun palaat OpenTubeXiin. Piilottaa myös sovelluksen esikatselun viimeisimmistä sovelluksista."
   Lock After: "Lukitse viiveellä"
   Immediately: "Heti"
   1 Minute: "1 minuutti"
@@ -3854,6 +3896,8 @@ Download for Arm64: 'Lataa Arm64:lle'
 Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Update WebView: Päivitä
 Donation Notice: 'Pidätkö OpenTubeX:stä? Se on ilmainen ja mainokseton. Lahjoitus auttaa rahoittamaan sen kehitystä. Tämä viesti on kertaluonteinen, eikä se palaa sulkemisen jälkeen.'
+Native Alpha Notice: 'Kokeile OpenTubeX Alphaa, uutta natiivia Android-sovellusta. Se asennetaan erikseen, joten voit pitää tämän sovelluksen. Palautteesi auttaa viimeistelemään sen.'
+Try Native Alpha: 'Kokeile alfaa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} jäljellä päivittäisestä katseluaikarajastasi"
   Shorts limit almost reached: "{duration} jäljellä päivittäisestä Shorts-rajastasi"
@@ -4202,3 +4246,17 @@ Restart Confirmation:
   Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'
 Video Hidden From Lists: Video piilotettu hausta, suosituksista ja tilauksista
 Video Shown In Lists Again: Video näkyy taas haussa, suosituksissa ja tilauksissa
+Local Files:
+  Open File: 'Avaa tiedosto'
+  Description: 'Tiedostot pysyvät tällä laitteella eivätkä koskaan näy historiassasi.'
+  Choose Files: 'Valitse tiedostot'
+  Choose File: 'Valitse tiedosto'
+  Open Folder: 'Avaa kansio'
+  Recent Files: 'Viimeisimmät tiedostot'
+  Clear Recent Files: 'Tyhjennä viimeisimmät tiedostot'
+  No Media Files: 'Video- tai äänitiedostoja ei löytynyt'
+  File Gone: 'Tämä tiedosto ei ole enää käytettävissä. Valitse se uudelleen jatkaaksesi toistoa.'
+  Cannot Play: 'Tätä tiedostoa ei voi toistaa. Sen muotoa ei ehkä tueta.'
+  Media Files: 'Video- ja äänitiedostot'
+  All Files: 'Kaikki tiedostot'
+  Drop Files: 'Pudota tiedostot tähän toistaaksesi ne'

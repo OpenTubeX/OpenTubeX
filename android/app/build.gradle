@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// -PnativeUi builds the Jetpack Compose interface in src/nativeUi, which runs the
+// shared code of src/nativeCore out of view, instead of the WebView interface.
+def nativeUi = project.hasProperty('nativeUi')
+if (nativeUi) {
+    apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+    apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
+}
+
 def nativeNdkDirectory = androidComponents.sdkComponents.ndkDirectory
 def optimizedTestBuild = ['nightly', 'release'].contains(project.findProperty('testBuildType'))
 // Releases also publish lite APKs without the bundled yt-dlp runtime and FFmpeg.
@@ -7,6 +15,12 @@ def optimizedTestBuild = ['nightly', 'release'].contains(project.findProperty('t
 def liteBuild = project.hasProperty('lite')
 def liteIdSuffix = liteBuild ? '.lite' : ''
 def liteName = liteBuild ? ' Lite' : ''
+// Nightlies of the Compose interface are published as OpenTubeX Alpha, a separate
+// app beside the stable and nightly ones, and only for ARM.
+def nightlyName = nativeUi ? 'Alpha' : 'Nightly'
+def splitApks = project.hasProperty('splitApks') && !project.hasProperty('testAbi')
+def armOnly = nativeUi && splitApks
+def abis = project.findProperty('testAbi') ?: (armOnly ? 'arm64-v8a,armeabi-v7a' : 'arm64-v8a,armeabi-v7a,x86_64,x86')
 
 def releaseKeystorePath = System.getenv("ANDROID_RELEASE_KEYSTORE")
 def releaseStorePassword = System.getenv("ANDROID_RELEASE_STORE_PASSWORD")
@@ -41,6 +55,8 @@ androidComponents {
             }?.identifier
             if (abi) output.versionCode.set(baseVersionCode * 10 + abiVersionCodes[abi])
         }
+        // What only the Compose interface declares, merged into the shared manifest.
+        if (nativeUi) variant.sources.manifests.addStaticManifestFile('src/nativeUi/AndroidManifest.xml')
     }
 }
 
@@ -76,7 +92,7 @@ def generateCastSender = tasks.register('generateCastSender', Exec) {
     workingDir rootProject.file('..')
     inputs.dir(rootProject.file('../_scripts/go/cast-sender'))
     inputs.files(rootProject.file('../_scripts/android/castSender.mjs'), rootProject.file('../_scripts/go/castSender.mjs'), rootProject.file('../_scripts/go/build.mjs'))
-    inputs.property('abis', project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86')
+    inputs.property('abis', abis)
     // Changing the root, or building without it again, builds the sender again.
     inputs.property('castTestRoot', castTestRoot ? file(castTestRoot).text : '')
     outputs.dir(castSenderOutput)
@@ -92,7 +108,7 @@ def generateRumbleHttp = tasks.register('generateRumbleHttp', Exec) {
     workingDir rootProject.file('..')
     inputs.dir(rootProject.file('../_scripts/go/yt-dlp-http'))
     inputs.files(rootProject.file('../_scripts/android/ytDlpHttp.mjs'), rootProject.file('../_scripts/go/build.mjs'), rootProject.file('../_scripts/go/cast-sender/Go.LICENSE'))
-    inputs.property('abis', project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86')
+    inputs.property('abis', abis)
     outputs.dir(rumbleHttpOutput)
     doFirst {
         commandLine 'node', '_scripts/android/ytDlpHttp.mjs', rumbleHttpOutput.get().asFile.absolutePath,
@@ -110,7 +126,7 @@ def libwebpOutput = layout.buildDirectory.dir('generated/libwebp')
 def generateLibwebp = tasks.register('generateLibwebp', Exec) {
     workingDir rootProject.file('..')
     inputs.file(rootProject.file('../_scripts/android/libwebp.mjs'))
-    inputs.property('abis', project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86')
+    inputs.property('abis', abis)
     inputs.property('version', libwebpVersion)
     inputs.property('sha256', libwebpSha256)
     inputs.property('minSdk', rootProject.ext.minSdkVersion)
@@ -150,8 +166,14 @@ android {
     buildFeatures {
         buildConfig = true
         resValues = true
+        compose = nativeUi
     }
-    compileSdk = rootProject.ext.compileSdkVersion
+    if (nativeUi) {
+        // Compose 1.13 needs the APIs of 37.1.
+        compileSdk { version = release(rootProject.ext.compileSdkVersion) { minorApiLevel = 1 } }
+    } else {
+        compileSdk = rootProject.ext.compileSdkVersion
+    }
     ndkVersion '30.0.16248370'
     defaultConfig {
         applicationId "org.opentubex.app"
@@ -165,36 +187,44 @@ android {
         // The Chromium version the renderer is built for, see OutdatedWebView.
         def minChromeVersion = (rootProject.file('../_scripts/rspack/minimizers.js').text =~ /MIN_CHROME_VERSION = (\d+)/)[0][1]
         buildConfigField "int", "MIN_WEBVIEW_VERSION", minChromeVersion
+        // The assets that the app's page loads from.
+        buildConfigField "String", "WEB_ASSETS", nativeUi ? '"native-core"' : '"public"'
         manifestPlaceholders += [bundlesYtDlp: (!liteBuild).toString()]
         resValue "bool", "bundles_yt_dlp", (!liteBuild).toString()
-        ndk { abiFilters.addAll((project.findProperty('testAbi') ?: 'arm64-v8a,armeabi-v7a,x86_64,x86').split(',')) }
+        // Android's build tools refuse both filters and splits without a universal APK.
+        if (!armOnly) ndk { abiFilters.addAll(abis.split(',')) }
         testInstrumentationRunner(optimizedTestBuild
             ? "org.opentubex.app.OptimizedApkInstrumentation"
             : "androidx.test.runner.AndroidJUnitRunner")
         if (!optimizedTestBuild) {
             // Instrumentation tests expect a fresh app profile.
             testInstrumentationRunnerArguments clearPackageData: 'true'
+            // Where NativeApp keeps what a failed test leaves, as that would otherwise go with the data of the next one.
+            if (nativeUi) testInstrumentationRunnerArguments additionalTestOutputDir: '/data/local/tmp/opentubex-test-output'
         }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!__pycache__:!*.pyc'
+             // `cap sync` leaves the WebView interface in public, which the Compose interface does not load.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!__pycache__:!*.pyc' + (nativeUi ? ':!<dir>public' : '')
         }
     }
     // CI publishes a standalone APK for each CPU plus a universal fallback.
     // Keep local debug/instrumentation builds as one APK.
     splits {
         abi {
-            enable project.hasProperty('splitApks') && !project.hasProperty('testAbi')
+            enable splitApks
             reset()
-            include 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
-            universalApk true
+            include abis.split(',')
+            universalApk !armOnly
         }
     }
     testBuildType project.findProperty('testBuildType') ?: 'debug'
     if (!optimizedTestBuild) {
         testOptions.execution 'ANDROIDX_TEST_ORCHESTRATOR'
     }
+    // The state behind the Compose interface runs in unit tests, where Android's clock and log do nothing.
+    if (nativeUi) testOptions.unitTests.returnDefaultValues = true
     // F-Droid rejects this block because only Google can read it.
     dependenciesInfo {
         includeInApk = false
@@ -229,6 +259,21 @@ android {
             main.assets.srcDirs += [new File(libwebpOutput.get().asFile, 'licenses')]
             main.res.srcDirs += [new File(ytDlpOutput.get().asFile, 'res')]
         }
+        // Both interfaces have a MainActivity, so links, widgets and notifications open either.
+        main.java.srcDirs += [nativeUi ? 'src/nativeUi/java' : 'src/webviewUi/java']
+        androidTest.java.srcDirs += [nativeUi ? 'src/nativeUiAndroidTest/java' : 'src/webviewUiAndroidTest/java']
+        if (nativeUi) {
+            main.kotlin.srcDirs += ['src/nativeUi/java']
+            main.res.srcDirs += ['src/nativeUi/res']
+            main.assets.srcDirs += [rootProject.file('../dist/native-core-assets')]
+            debug.java.srcDirs += ['src/nativeUiDebug/java']
+            debug.kotlin.srcDirs += ['src/nativeUiDebug/java']
+            debug.manifest.srcFile 'src/nativeUiDebug/AndroidManifest.xml'
+            androidTest.kotlin.srcDirs += ['src/nativeUiAndroidTest/java']
+            test.java.srcDirs += ['src/nativeUiTest/java']
+            test.kotlin.srcDirs += ['src/nativeUiTest/java']
+            test.resources.srcDirs += ['src/nativeUiTest/resources']
+        }
         // yt-dlp helpers shared with the desktop and iOS apps
         main.assets.srcDirs += ['../../src/ytDlpPlugins']
         main.manifest.srcFile new File(appIconOutput, 'AndroidManifest.xml')
@@ -261,10 +306,12 @@ android {
         }
         release {
             // Shrink unused bytecode, but preserve runtime-discovered code and
-            // resources. Avoid R8 optimizations and renaming in the keep rules.
+            // resources. The keep rules avoid renaming, and for the WebView
+            // interface also R8 optimizations.
             minifyEnabled true
             shrinkResources false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro',
+                nativeUi ? 'proguard-native-ui.pro' : 'proguard-webview.pro'
             if (liteBuild) {
                 proguardFiles 'proguard-lite.pro'
                 applicationIdSuffix liteIdSuffix
@@ -276,8 +323,8 @@ android {
         }
         nightly {
             initWith release
-            applicationIdSuffix ".nightly${liteIdSuffix}"
-            resValue "string", "app_name", "OpenTubeX Nightly${liteName}"
+            applicationIdSuffix ".${nightlyName.toLowerCase()}${liteIdSuffix}"
+            resValue "string", "app_name", "OpenTubeX ${nightlyName}${liteName}"
             signingConfig signingConfigs.nightly
             matchingFallbacks = ['release']
         }
@@ -301,10 +348,34 @@ dependencies {
     implementation "androidx.biometric:biometric:1.4.0"
     implementation "androidx.coordinatorlayout:coordinatorlayout:${rootProject.ext.androidxCoordinatorLayoutVersion}"
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
+    implementation "androidx.core:core:${rootProject.ext.androidxCoreVersion}"
     implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
     implementation "androidx.webkit:webkit:${rootProject.ext.androidxWebkitVersion}"
     implementation "androidx.work:work-runtime:${rootProject.ext.androidxWorkVersion}"
     implementation project(':capacitor-android')
+    if (nativeUi) {
+        implementation platform("androidx.compose:compose-bom:2026.12.00")
+        implementation "androidx.compose.foundation:foundation"
+        implementation "androidx.compose.material3:material3"
+        implementation "androidx.compose.ui:ui"
+        implementation "androidx.activity:activity-compose:1.13.1"
+        implementation "androidx.lifecycle:lifecycle-runtime-compose:2.11.1"
+        implementation "androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1"
+        implementation "androidx.media3:media3-exoplayer:1.11.2"
+        implementation "androidx.media3:media3-exoplayer-dash:1.11.2"
+        implementation "androidx.media3:media3-exoplayer-hls:1.11.2"
+        implementation "androidx.media3:media3-datasource-okhttp:1.11.2"
+        implementation "androidx.media3:media3-session:1.11.2"
+        implementation "androidx.media3:media3-ui:1.11.2"
+        implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+        implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
+        implementation "io.coil-kt.coil3:coil-compose:3.7.0"
+        implementation "io.coil-kt.coil3:coil-gif:3.7.0"
+        implementation "io.coil-kt.coil3:coil-network-okhttp:3.7.0"
+        implementation "io.coil-kt.coil3:coil-svg:3.7.0"
+        implementation "sh.calvin.reorderable:reorderable:3.1.0"
+        testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0"
+    }
     testImplementation "junit:junit:${rootProject.ext.junitVersion}"
     if (!optimizedTestBuild) {
         androidTestImplementation "androidx.test.ext:junit:${rootProject.ext.androidxJunitVersion}"
@@ -312,6 +383,7 @@ dependencies {
         // PairingCameraTest serves a sync server over HTTPS and shows the scanner a QR code.
         androidTestImplementation "com.squareup.okhttp3:okhttp-tls:5.5.1"
         androidTestImplementation "com.google.zxing:core:3.6.0"
+        if (nativeUi) androidTestImplementation "androidx.test.uiautomator:uiautomator:2.4.1"
         androidTestUtil "androidx.test:orchestrator:1.6.1"
         androidTestUtil "androidx.test.services:test-services:1.6.0"
     }
