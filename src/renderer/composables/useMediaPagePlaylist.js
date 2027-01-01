@@ -200,6 +200,11 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   const watchedElsewherePlaylists = new Set()
   watch(getHistoryId, () => watchedElsewherePlaylists.clear(), { flush: 'sync' })
 
+  /** Lets a replay remove the media from other playlists again. */
+  function handleRestart() {
+    watchedElsewherePlaylists.clear()
+  }
+
   /**
    * Like the watch page, removes the playing entry, and the media from the
    * playlists that also remove what is watched elsewhere, once it reaches the
@@ -239,5 +244,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     return { playlist: current, video: { videoId: entry.videoId, playlistItemId: entry.playlistItemId } }
   }
 
-  return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
+  return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched, handleRestart }
 }

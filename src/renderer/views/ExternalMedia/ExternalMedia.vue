@@ -2577,8 +2577,13 @@ function skipToPrevious() {
 function restartMedia(autoplay) {
   // Restarting playing media fires no play event to check the limit.
   if (autoplay && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return
-  seekTo(0)
+  seekToStart()
   if (autoplay) player.value?.play()
+}
+
+function seekToStart() {
+  seekTo(0)
+  mediaPlaylist.handleRestart()
 }
 
 /**
@@ -2617,7 +2622,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
       saveReplayedPlaylist(resolved.query)
     }
     if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
-    seekTo(0)
+    seekToStart()
     if (plays) player.value?.play()
   } else {
     if (queued) store.commit('setPlayedQueueVideo', item)

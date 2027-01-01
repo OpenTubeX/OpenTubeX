@@ -376,6 +376,7 @@ test('playlist and recommendation autoplay start the next video even when genera
     videoId: 'current',
     queuedPlaybackVideoId: null,
     abortAutoplayCountdown() { this.autoplayCountdown = null },
+    watchedElsewherePlaylists: new Set(),
     $store: { getters: {} },
     tabRouter: { push() {} },
     t: key => key,
@@ -421,6 +422,7 @@ for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
       $store: { commit: (name, id) => actions.push([name, id]) },
       t: key => key,
       $refs: { player: { setCurrentTime: time => actions.push(['seek', time]), play: () => actions.push(['play']) } },
+      watchedElsewherePlaylists: new Set(),
     }
     assert.equal(watch.playNextQueuedVideo(), true)
     assert.deepEqual(actions, [['removeVideoFromWatchQueue', 1], ['seek', 0], ['play']])

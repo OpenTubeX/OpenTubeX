@@ -596,6 +596,8 @@ export const upNextMethods = {
    */
   restartCurrentVideo: function (autoplay = true) {
     this.$refs.player?.setCurrentTime(0)
+    // After the seek, as a time update from before it could remove the video right away
+    this.watchedElsewherePlaylists.clear()
     if (autoplay) this.$refs.player?.play()
   },
 

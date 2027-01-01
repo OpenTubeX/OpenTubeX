@@ -37,6 +37,8 @@ async function createView(playlists, view = {}) {
       removeFromPlaylistIfWatched: methods.removeFromPlaylistIfWatched,
       takeWatchedPlaylistEntry: methods.takeWatchedPlaylistEntry,
       isRemovedPlaylistEntry: methods.isRemovedPlaylistEntry,
+      restartCurrentVideo: methods.restartCurrentVideo,
+      $refs: {},
       hasWatchedEnough: (seconds, isFinished, threshold = 90) => isFinished || seconds >= threshold,
       historyEngaged: true,
       historyPlaybackSeconds: 5,
@@ -85,7 +87,7 @@ test('a watched video leaves the playlists that also remove videos watched elsew
   assert.deepEqual(toasts, ['early', 'playing and global'])
 })
 
-test('a video saved after it was watched stays in the playlist', async () => {
+test('a video saved after it was watched stays in the playlist until it plays again', async () => {
   const watchLater = playlist('watch later', { videos: [] })
   const { view, removed } = await createView([watchLater])
   view.removeFromPlaylistIfWatched(95, false)
@@ -94,6 +96,14 @@ test('a video saved after it was watched stays in the playlist', async () => {
   view.removeFromPlaylistIfWatched(100, true)
   await settle()
   assert.deepEqual(removed, [])
+
+  view.restartCurrentVideo()
+  view.removeFromPlaylistIfWatched(10, false)
+  await settle()
+  assert.deepEqual(removed, [])
+  view.removeFromPlaylistIfWatched(95, false)
+  await settle()
+  assert.deepEqual(removed, [['watch later', 'all']])
 })
 
 test('other playlists keep a video that has not really played, and everything in incognito tabs', async () => {
