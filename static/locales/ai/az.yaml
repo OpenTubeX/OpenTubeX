@@ -4269,6 +4269,7 @@ Local Files:
   Recent Files: 'Son fayllar'
   Clear Recent Files: 'Son faylları təmizlə'
   No Media Files: 'Video və ya səs faylı tapılmadı'
+  Blocked by Flatpak: 'Flatpak təcrid mühiti bu fayllara girişi bloklayır. İcazə vermək üçün onları burada seçin.'
   File Gone: 'Bu fayl artıq əlçatan deyil. Oxutmağa davam etmək üçün onu yenidən seçin.'
   Cannot Play: 'Bu fayl oxudula bilmir. Formatı dəstəklənməyə bilər.'
   Media Files: 'Video və səs faylları'

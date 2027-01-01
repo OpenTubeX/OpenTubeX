@@ -4747,6 +4747,7 @@ Local Files:
   Recent Files: 'Zuletzt geöffnete Dateien'
   Clear Recent Files: 'Zuletzt geöffnete Dateien löschen'
   No Media Files: 'Keine Video- oder Audiodateien gefunden'
+  Blocked by Flatpak: 'Die Flatpak-Sandbox blockiert den Zugriff auf diese Dateien. Wähle sie hier aus, um ihn zu erlauben.'
   File Gone: 'Diese Datei ist nicht mehr verfügbar. Wähle sie erneut aus, um sie weiter abzuspielen.'
   Cannot Play: 'Diese Datei kann nicht abgespielt werden. Möglicherweise wird ihr Format nicht unterstützt.'
   Media Files: 'Video- und Audiodateien'

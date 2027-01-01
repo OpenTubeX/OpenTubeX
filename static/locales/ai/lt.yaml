@@ -4744,6 +4744,7 @@ Local Files:
   Recent Files: 'Naujausi failai'
   Clear Recent Files: 'Išvalyti naujausius failus'
   No Media Files: 'Vaizdo ar garso failų nerasta'
+  Blocked by Flatpak: '„Flatpak“ izoliuota aplinka blokuoja prieigą prie šių failų. Pasirinkite juos čia, kad ją leistumėte.'
   File Gone: 'Šis failas nebepasiekiamas. Pasirinkite jį dar kartą, kad tęstumėte atkūrimą.'
   Cannot Play: 'Šio failo negalima atkurti. Jo formatas gali būti nepalaikomas.'
   Media Files: 'Vaizdo ir garso failai'

@@ -21,6 +21,7 @@ const MAX_SUBTITLES = 50
  * @property {string} name
  * @property {number} size
  * @property {string} folder where in the opened folder it is, such as `/Season 1/`, to sort by
+ * @property {boolean} [blocked] whether the sandbox hides it, so that it can't open
  */
 
 /**
@@ -28,8 +29,9 @@ const MAX_SUBTITLES = 50
  * with. Only those opened outside incognito tabs, with the history on, are
  * saved, so that restored tabs, the queue and the recent files find them.
  * @param {string} file where to save them
+ * @param {boolean} [sandboxed] whether files that the app has no access to look like missing ones
  */
-export function createLocalFileRegistry(file) {
+export function createLocalFileRegistry(file, sandboxed = false) {
   /** @type {Map<string, string>} the paths by ID */
   const paths = new Map()
   /** @type {Map<string, string>} the IDs by path */
@@ -67,7 +69,7 @@ export function createLocalFileRegistry(file) {
   return {
     /**
      * @param {string[]} openedPaths files, and folders to open the media files of
-     * @returns {Promise<LocalFile[]>} in no order, only media and the subtitles that were opened with it
+     * @returns {Promise<LocalFile[]>} in no order, only media and the subtitles that were opened with it, and what the sandbox blocks
      */
     async add(openedPaths) {
       await loaded
@@ -75,7 +77,9 @@ export function createLocalFileRegistry(file) {
       for (const openedPath of openedPaths) {
         const path = resolve(openedPath)
         const stats = await stat(path).catch(() => null)
-        if (stats?.isDirectory()) {
+        if (stats === null && sandboxed) {
+          files.push({ id: '', name: basename(path), size: 0, folder: '', blocked: true })
+        } else if (stats?.isDirectory()) {
           let count = 0
           try {
             for await (const entry of walkFolder(path, isHiddenFileName)) {

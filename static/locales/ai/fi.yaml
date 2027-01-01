@@ -4271,6 +4271,7 @@ Local Files:
   Recent Files: 'Viimeisimmät tiedostot'
   Clear Recent Files: 'Tyhjennä viimeisimmät tiedostot'
   No Media Files: 'Video- tai äänitiedostoja ei löytynyt'
+  Blocked by Flatpak: 'Flatpakin hiekkalaatikko estää pääsyn näihin tiedostoihin. Salli pääsy valitsemalla ne tässä.'
   File Gone: 'Tämä tiedosto ei ole enää käytettävissä. Valitse se uudelleen jatkaaksesi toistoa.'
   Cannot Play: 'Tätä tiedostoa ei voi toistaa. Sen muotoa ei ehkä tueta.'
   Media Files: 'Video- ja äänitiedostot'

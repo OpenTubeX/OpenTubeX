@@ -4684,6 +4684,7 @@ Local Files:
   Recent Files: 'Archivos recientes'
   Clear Recent Files: 'Borrar archivos recientes'
   No Media Files: 'No se encontraron archivos de video o audio'
+  Blocked by Flatpak: 'El entorno aislado de Flatpak bloquea el acceso a estos archivos. Elígelos aquí para permitirlo.'
   File Gone: 'Este archivo ya no está disponible. Vuelve a elegirlo para seguir reproduciéndolo.'
   Cannot Play: 'Este archivo no se puede reproducir. Es posible que su formato no sea compatible.'
   Media Files: 'Archivos de video y audio'

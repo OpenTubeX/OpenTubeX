@@ -4810,6 +4810,7 @@ Local Files:
   Recent Files: 'Recent files'
   Clear Recent Files: 'Clear recent files'
   No Media Files: 'No video or audio files found'
+  Blocked by Flatpak: 'The Flatpak sandbox blocks access to these files. Choose them here to allow it.'
   File Gone: 'This file isn’t available anymore. Choose it again to keep playing.'
   Cannot Play: 'This file can’t be played. Its format may not be supported.'
   Media Files: 'Video and audio files'

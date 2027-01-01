@@ -4278,6 +4278,7 @@ Local Files:
   Recent Files: 'Nýlegar skrár'
   Clear Recent Files: 'Hreinsa nýlegar skrár'
   No Media Files: 'Engar mynd- eða hljóðskrár fundust'
+  Blocked by Flatpak: 'Sandkassi Flatpak lokar á aðgang að þessum skrám. Veldu þær hér til að leyfa hann.'
   File Gone: 'Þessi skrá er ekki lengur tiltæk. Veldu hana aftur til að halda áfram að spila.'
   Cannot Play: 'Ekki er hægt að spila þessa skrá. Snið hennar er hugsanlega ekki stutt.'
   Media Files: 'Mynd- og hljóðskrár'

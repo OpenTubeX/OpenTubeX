@@ -4261,6 +4261,7 @@ Local Files:
   Recent Files: 'Legutóbbi fájlok'
   Clear Recent Files: 'Legutóbbi fájlok törlése'
   No Media Files: 'Nem található video- vagy hangfájl'
+  Blocked by Flatpak: 'A Flatpak homokozója blokkolja a hozzáférést ezekhez a fájlokhoz. Az engedélyezéshez válaszd ki őket itt.'
   File Gone: 'Ez a fájl már nem érhető el. A lejátszás folytatásához válaszd ki újra.'
   Cannot Play: 'Ez a fájl nem játszható le. Lehet, hogy a formátuma nem támogatott.'
   Media Files: 'Video- és hangfájlok'

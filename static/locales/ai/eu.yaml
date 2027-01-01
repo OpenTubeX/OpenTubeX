@@ -4271,6 +4271,7 @@ Local Files:
   Recent Files: 'Azken fitxategiak'
   Clear Recent Files: 'Garbitu azken fitxategiak'
   No Media Files: 'Ez da bideo- edo audio-fitxategirik aurkitu'
+  Blocked by Flatpak: 'Flatpak-en sandbox-ak fitxategi hauetarako sarbidea blokeatzen du. Aukeratu hemen baimentzeko.'
   File Gone: 'Fitxategi hau ez dago jada erabilgarri. Aukeratu berriro erreproduzitzen jarraitzeko.'
   Cannot Play: 'Ezin da fitxategi hau erreproduzitu. Baliteke formatua bateragarria ez izatea.'
   Media Files: 'Bideo- eta audio-fitxategiak'

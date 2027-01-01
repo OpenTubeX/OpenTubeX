@@ -4261,6 +4261,7 @@ Local Files:
   Recent Files: '最近のファイル'
   Clear Recent Files: '最近のファイルを消去'
   No Media Files: '動画または音声のファイルが見つかりませんでした'
+  Blocked by Flatpak: 'Flatpakのサンドボックスがこれらのファイルへのアクセスをブロックしています。許可するには、ここで選択してください。'
   File Gone: 'このファイルは利用できなくなりました。再生を続けるには、もう一度選択してください。'
   Cannot Play: 'このファイルは再生できません。対応していない形式の可能性があります。'
   Media Files: '動画と音声のファイル'

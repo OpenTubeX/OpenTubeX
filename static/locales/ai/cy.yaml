@@ -4300,6 +4300,7 @@ Local Files:
   Recent Files: 'Ffeiliau diweddar'
   Clear Recent Files: 'Clirio ffeiliau diweddar'
   No Media Files: 'Ni chanfuwyd ffeiliau fideo na sain'
+  Blocked by Flatpak: 'Mae blwch tywod Flatpak yn rhwystro mynediad at y ffeiliau hyn. Dewiswch nhw yma i’w ganiatáu.'
   File Gone: 'Nid yw’r ffeil hon ar gael mwyach. Dewiswch hi eto i barhau i chwarae.'
   Cannot Play: 'Nid oes modd chwarae’r ffeil hon. Efallai nad yw ei fformat yn cael ei gefnogi.'
   Media Files: 'Ffeiliau fideo a sain'

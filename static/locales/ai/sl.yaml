@@ -4819,6 +4819,7 @@ Local Files:
   Recent Files: 'Nedavne datoteke'
   Clear Recent Files: 'Počisti nedavne datoteke'
   No Media Files: 'Ni najdenih videoposnetkov ali zvočnih datotek'
+  Blocked by Flatpak: 'Peskovnik Flatpak blokira dostop do teh datotek. Izberite jih tukaj, da ga dovolite.'
   File Gone: 'Ta datoteka ni več na voljo. Za nadaljevanje predvajanja jo izberite znova.'
   Cannot Play: 'Te datoteke ni mogoče predvajati. Njena oblika morda ni podprta.'
   Media Files: 'Video in zvočne datoteke'

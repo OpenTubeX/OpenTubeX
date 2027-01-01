@@ -4266,6 +4266,7 @@ Local Files:
   Recent Files: 'Fișiere recente'
   Clear Recent Files: 'Șterge fișierele recente'
   No Media Files: 'Nu s-au găsit fișiere video sau audio'
+  Blocked by Flatpak: 'Mediul izolat Flatpak blochează accesul la aceste fișiere. Alege-le aici pentru a-l permite.'
   File Gone: 'Acest fișier nu mai este disponibil. Alege-l din nou pentru a continua redarea.'
   Cannot Play: 'Acest fișier nu poate fi redat. Este posibil ca formatul să nu fie acceptat.'
   Media Files: 'Fișiere video și audio'
