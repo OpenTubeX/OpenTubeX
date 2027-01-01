@@ -3905,6 +3905,11 @@ App Update:
   Download Failed: Tidak dapat mengunduh pembaruan.
   Verification Failed: Pembaruan yang diunduh tidak lolos verifikasi, jadi tidak dipasang.
   Install Failed: 'Android tidak dapat memasang pembaruan: {error}'
+  Preparing: Menyiapkan pembaruan…
+  Ready: Pembaruan siap dipasang. OpenTubeX dimulai ulang untuk menyelesaikannya.
+  Restart and Update: Mulai ulang dan perbarui
+  Prepare Failed: 'Tidak dapat menyiapkan pembaruan: {error}'
+  Not Installed: Pembaruan terakhir tidak terpasang. Coba lagi, atau unduh dari situs web.
 Intel Build on Apple Silicon: 'Anda menggunakan versi Intel di Mac dengan Apple silicon, sehingga aplikasi berjalan lebih lambat. Pasang versi Apple silicon sebagai gantinya.'
 Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'

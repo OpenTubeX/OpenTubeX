@@ -93,6 +93,11 @@ App Update:
   Download Failed: Ne eblis elŝuti la ĝisdatigon.
   Verification Failed: La elŝutita ĝisdatigo ne trapasis la kontrolon, do ĝi ne estis instalita.
   Install Failed: 'Android ne povis instali la ĝisdatigon: {error}'
+  Preparing: Preparante la ĝisdatigon…
+  Ready: La ĝisdatigo estas preta por instalado. OpenTubeX relanĉiĝas por fini ĝin.
+  Restart and Update: Relanĉi kaj ĝisdatigi
+  Prepare Failed: 'Ne eblis prepari la ĝisdatigon: {error}'
+  Not Installed: La lasta ĝisdatigo ne estis instalita. Provu denove aŭ elŝutu ĝin el la retejo.
 Intel Build on Apple Silicon: 'Vi uzas la Intel-version en Mac kun Apple silicon, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Apple silicon-version.'
 Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'

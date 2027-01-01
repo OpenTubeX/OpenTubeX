@@ -3986,6 +3986,11 @@ App Update:
   Download Failed: Не ўдалося спампаваць абнаўленне.
   Verification Failed: Спампаванае абнаўленне не прайшло праверку, таму яно не было ўсталявана.
   Install Failed: 'Android не ўдалося ўсталяваць абнаўленне: {error}'
+  Preparing: Падрыхтоўка абнаўлення…
+  Ready: Абнаўленне гатова да ўсталявання. Каб завяршыць яго, OpenTubeX перазапусціцца.
+  Restart and Update: Перазапусціць і абнавіць
+  Prepare Failed: 'Не ўдалося падрыхтаваць абнаўленне: {error}'
+  Not Installed: Апошняе абнаўленне не было ўсталявана. Паспрабуйце яшчэ раз або спампуйце яго з сайта.
 Intel Build on Apple Silicon: 'Вы карыстаецеся версіяй для Intel на Mac з Apple silicon, таму праграма працуе павольней. Усталюйце замест яе версію для Apple silicon.'
 Download for Apple Silicon: 'Спампаваць для Apple silicon'
 x64 Build on Windows on Arm: 'Вы карыстаецеся версіяй x64 на камп’ютары з Windows і працэсарам Arm, таму праграма працуе павольней. Усталюйце замест яе версію Arm64.'

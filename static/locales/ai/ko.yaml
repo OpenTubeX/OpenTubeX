@@ -4327,6 +4327,11 @@ App Update:
   Download Failed: 업데이트를 다운로드하지 못했습니다.
   Verification Failed: 다운로드한 업데이트가 검증을 통과하지 못해 설치되지 않았습니다.
   Install Failed: 'Android에서 업데이트를 설치하지 못했습니다: {error}'
+  Preparing: 업데이트를 준비하는 중…
+  Ready: 업데이트를 설치할 준비가 되었습니다. 완료하기 위해 OpenTubeX가 다시 시작됩니다.
+  Restart and Update: 다시 시작하고 업데이트
+  Prepare Failed: '업데이트를 준비하지 못했습니다: {error}'
+  Not Installed: 마지막 업데이트가 설치되지 않았습니다. 다시 시도하거나 웹사이트에서 다운로드하세요.
 Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Apple 실리콘 버전을 설치하세요.'
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'

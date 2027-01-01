@@ -365,6 +365,25 @@ export default {
     return ipcRenderer.invoke(IpcChannels.GET_PACKAGE_MANAGER_UPDATE)
   },
 
+  /** Updates copies of the app that can update themselves, see src/main/appUpdate.js. */
+  appUpdate: {
+    /**
+     * The release asset that updates this copy, or null when it cannot update
+     * itself, and whether the last update failed, which only one window is told.
+     * @returns {Promise<{ assetSuffix: string, status: import('../main/appUpdate').AppUpdateStatus | null, failed: boolean } | null>}
+     */
+    get: () => ipcRenderer.invoke(IpcChannels.GET_APP_UPDATE),
+    /**
+     * @param {import('../main/appUpdate').AppUpdateRequest} update
+     * @returns {Promise<import('../main/appUpdate').AppUpdateResult>} null once the update is ready to install
+     */
+    download: update => ipcRenderer.invoke(IpcChannels.DOWNLOAD_APP_UPDATE, update),
+    cancel: () => ipcRenderer.send(IpcChannels.CANCEL_APP_UPDATE),
+    /** Quits the app and installs the update. */
+    install: () => ipcRenderer.invoke(IpcChannels.INSTALL_APP_UPDATE),
+    onStatus: handler => subscribe(IpcChannels.APP_UPDATE_STATUS, handler)
+  },
+
   /**
    * @param {{ time: number, level: string, message: string }} entry
    */

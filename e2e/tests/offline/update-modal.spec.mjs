@@ -299,6 +299,57 @@ test('package manager installs show the update command instead of the download l
   await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(command)
 })
 
+test('copies that can update themselves download the update and restart when the user chooses to', async ({ app, page }) => {
+  const tagName = `v${newestUpdateVersion}-beta`
+  const name = `opentubex-${tagName.slice(1)}-setup-x64.exe`
+  const digest = `sha256:${'a'.repeat(64)}`
+  // Stands in for src/main/appUpdate.js, which only runs in packaged Windows apps.
+  await app.electronApp.evaluate(({ BrowserWindow, ipcMain }, tagName) => {
+    const update = globalThis.testUpdate = { requests: [], installs: 0 }
+    update.setStatus = (state, percent) => {
+      const status = state && { tagName, state, percent }
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('app-update-status', status)
+    }
+    ipcMain.removeHandler('get-app-update')
+    ipcMain.handle('get-app-update', () => ({ assetSuffix: 'setup-x64.exe', status: null, failed: false }))
+    ipcMain.handle('download-app-update', (_event, request) => {
+      update.requests.push(request)
+      return new Promise(resolve => { update.finish = resolve })
+    })
+    ipcMain.on('cancel-app-update', () => {
+      update.setStatus(null)
+      update.finish({ error: 'canceled', message: '' })
+    })
+    ipcMain.handle('install-app-update', () => { update.installs++ })
+  }, tagName)
+  await showUpdatePrompt(page, [{
+    ...release(`OpenTubeX ${newestUpdateVersion}`, tagName, NEWEST_NOTES),
+    assets: [{ name, digest, size: 1000, browser_download_url: `https://github.com/OpenTubeX/OpenTubeX/releases/download/${tagName}/${name}` }]
+  }])
+
+  const progress = page.locator('.updateProgress')
+  await page.getByRole('button', { name: 'Update', exact: true }).click()
+  await app.electronApp.evaluate(() => globalThis.testUpdate.setStatus('downloading', 40))
+  await expect(progress).toContainText('40%')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(progress).toHaveCount(0)
+
+  // An update that becomes ready after the prompt was closed is offered in a toast.
+  await page.getByRole('button', { name: 'Update', exact: true }).click()
+  await expect(progress).toBeVisible()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await app.electronApp.evaluate(() => {
+    globalThis.testUpdate.setStatus('ready', 100)
+    globalThis.testUpdate.finish(null)
+  })
+  const readyToast = page.locator('.toast', { hasText: 'The update is ready to install' })
+  await expect(page.locator('.toast', { hasText: 'is now available' })).toHaveCount(0)
+  await readyToast.getByRole('button', { name: 'Restart and update' }).click()
+  await expect.poll(() => app.electronApp.evaluate(() => globalThis.testUpdate.installs)).toBe(1)
+  expect(await app.electronApp.evaluate(() => globalThis.testUpdate.requests))
+    .toEqual([{ tagName, digest, size: 1000 }, { tagName, digest, size: 1000 }])
+})
+
 test.describe('with external links enabled', () => {
   test.use({ seed: { settings: { externalLinkHandling: '' } } })
 

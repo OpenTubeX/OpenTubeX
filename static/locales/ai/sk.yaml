@@ -3888,6 +3888,11 @@ App Update:
   Download Failed: Aktualizáciu sa nepodarilo stiahnuť.
   Verification Failed: Stiahnutá aktualizácia neprešla overením, preto nebola nainštalovaná.
   Install Failed: 'Android nemohol nainštalovať aktualizáciu: {error}'
+  Preparing: Pripravuje sa aktualizácia…
+  Ready: Aktualizácia je pripravená na inštaláciu. OpenTubeX sa na jej dokončenie reštartuje.
+  Restart and Update: Reštartovať a aktualizovať
+  Prepare Failed: 'Aktualizáciu sa nepodarilo pripraviť: {error}'
+  Not Installed: Posledná aktualizácia nebola nainštalovaná. Skúste to znova alebo ju stiahnite zo stránky.
 Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple silicon, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu pre Apple silicon.'
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'

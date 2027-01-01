@@ -3888,6 +3888,11 @@ App Update:
   Download Failed: Impossibile scaricare l'aggiornamento.
   Verification Failed: L'aggiornamento scaricato non ha superato la verifica, quindi non è stato installato.
   Install Failed: 'Android non è riuscito a installare l''aggiornamento: {error}'
+  Preparing: Preparazione dell'aggiornamento…
+  Ready: L'aggiornamento è pronto per l'installazione. OpenTubeX si riavvia per completarlo.
+  Restart and Update: Riavvia e aggiorna
+  Prepare Failed: 'Impossibile preparare l''aggiornamento: {error}'
+  Not Installed: L'ultimo aggiornamento non è stato installato. Riprova o scaricalo dal sito.
 Intel Build on Apple Silicon: 'Stai usando la versione Intel su un Mac con Apple silicon, quindi l’app è più lenta. Installa invece la versione per Apple silicon.'
 Download for Apple Silicon: 'Scarica per Apple silicon'
 x64 Build on Windows on Arm: 'Stai usando la versione x64 su un PC Windows con processore Arm, quindi l’app è più lenta. Installa invece la versione Arm64.'

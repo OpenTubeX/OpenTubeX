@@ -1,9 +1,9 @@
 import { appFetch } from './appFetch.js'
 import { registerPluginOnce } from './capacitorPlugins.js'
+import { findUpdateFile } from './releaseUpdates.js'
 
 const AppUpdate = process.env.IS_ANDROID ? registerPluginOnce('AppUpdate') : null
 
-const RELEASE_DOWNLOADS = 'https://github.com/OpenTubeX/OpenTubeX/releases/download/'
 // The F-Droid repository rebuilds stable releases with the Nightly package IDs,
 // so Nightly installations get them without switching apps.
 const PROMOTED_REPOSITORY = 'https://fdroid.opentubex.org/repo'
@@ -18,7 +18,7 @@ const TAG_PATTERN = /^v(\d+\.\d+\.\d+(?:-beta|-nightly-\d+))$/
 const NIGHTLY_PACKAGE_PATTERN = /^org\.opentubex\.app\.nightly(?:\.lite)?$/
 
 /**
- * @typedef {{ url: string, digest: string, size: number }} UpdateApk
+ * @typedef {import('./releaseUpdates.js').UpdateFile} UpdateApk
  * @typedef {{ promotedVersion: string }} PromotedUpdate a stable release the F-Droid repository rebuilt for Nightly
  * @typedef {{ packageName: string, label: string }} Updater
  * @typedef {{ packageName: string, abis: string[], updater?: Updater }} Installation
@@ -26,9 +26,8 @@ const NIGHTLY_PACKAGE_PATTERN = /^org\.opentubex\.app\.nightly(?:\.lite)?$/
 
 /**
  * Picks the APK of a release that updates the installed app: the same app for
- * the device's preferred ABI, or the universal APK. GitHub's SHA-256 digest of
- * the asset lets the app verify the download.
- * @param {{ tag_name?: string, assets?: Array<{ name?: string, browser_download_url?: string, digest?: string | null, size?: number }> }} release
+ * the device's preferred ABI, or the universal APK.
+ * @param {import('./releaseUpdates.js').Release} release
  * @param {{ packageName: string, abis: string[] }} installation
  * @returns {UpdateApk | null}
  */
@@ -48,15 +47,8 @@ export function findUpdateApk(release, { packageName, abis }) {
       : `org.opentubex.app-${version}${lite ? '-lite' : ''}${abi === 'universal' ? '' : `-${abi}`}.apk`
 
   for (const abi of [...abis.filter(abi => PUBLISHED_ABIS.has(abi)), 'universal']) {
-    const name = assetName(abi)
-    const asset = release.assets?.find(asset => asset.name === name)
-    if (
-      asset?.browser_download_url === `${RELEASE_DOWNLOADS}${release.tag_name}/${name}` &&
-      /^sha256:[0-9a-f]{64}$/.test(asset.digest ?? '') &&
-      Number.isSafeInteger(asset.size) && asset.size > 0
-    ) {
-      return { url: asset.browser_download_url, digest: asset.digest, size: asset.size }
-    }
+    const apk = findUpdateFile(release, assetName(abi))
+    if (apk !== null) return apk
   }
   return null
 }
@@ -130,7 +122,7 @@ export async function filterAndroidReleases(releases) {
  * updater that installed it, or with an APK the app installs itself. The
  * website doesn't list the alpha, so its update has its own download page.
  * @param {{ tag_name?: string }} release
- * @returns {Promise<{ updater: Updater | null, apk: UpdateApk | PromotedUpdate | null, downloadPage?: string } | null>}
+ * @returns {Promise<{ updater: Updater | null, file: UpdateApk | PromotedUpdate | null, downloadPage?: string } | null>}
  */
 export async function findAndroidUpdate(release) {
   if (!AppUpdate) return null
@@ -138,13 +130,13 @@ export async function findAndroidUpdate(release) {
   const downloadPage = device.packageName === ALPHA_PACKAGE
     ? `https://github.com/OpenTubeX/OpenTubeX/releases/tag/${release.tag_name}`
     : undefined
-  if (updater) return { updater, apk: null, downloadPage }
+  if (updater) return { updater, file: null, downloadPage }
   const stableVersion = /^v(\d+\.\d+\.\d+)-beta$/.exec(release.tag_name ?? '')?.[1]
   // The repository is only asked once the user chooses to update.
   const apk = NIGHTLY_PACKAGE_PATTERN.test(device.packageName) && stableVersion
     ? { promotedVersion: stableVersion }
     : findUpdateApk(release, device)
-  return apk && { updater: null, apk, downloadPage }
+  return apk && { updater: null, file: apk, downloadPage }
 }
 
 /**

@@ -3898,6 +3898,11 @@ App Update:
   Download Failed: Päivitystä ei voitu ladata.
   Verification Failed: Ladattu päivitys ei läpäissyt tarkistusta, joten sitä ei asennettu.
   Install Failed: 'Android ei voinut asentaa päivitystä: {error}'
+  Preparing: Valmistellaan päivitystä…
+  Ready: Päivitys on valmis asennettavaksi. OpenTubeX käynnistyy uudelleen sen viimeistelemiseksi.
+  Restart and Update: Käynnistä uudelleen ja päivitä
+  Prepare Failed: 'Päivitystä ei voitu valmistella: {error}'
+  Not Installed: Viimeisintä päivitystä ei asennettu. Yritä uudelleen tai lataa se sivustolta.
 Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple silicon, joten sovellus toimii hitaammin. Asenna sen sijaan Apple silicon -versio.'
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'

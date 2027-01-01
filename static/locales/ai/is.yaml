@@ -3905,6 +3905,11 @@ App Update:
   Download Failed: Ekki tókst að sækja uppfærsluna.
   Verification Failed: Sótta uppfærslan stóðst ekki sannprófun og var því ekki sett upp.
   Install Failed: 'Android gat ekki sett upp uppfærsluna: {error}'
+  Preparing: Undirbý uppfærsluna…
+  Ready: Uppfærslan er tilbúin til uppsetningar. OpenTubeX endurræsir sig til að ljúka henni.
+  Restart and Update: Endurræsa og uppfæra
+  Prepare Failed: 'Ekki tókst að undirbúa uppfærsluna: {error}'
+  Not Installed: Síðasta uppfærsla var ekki sett upp. Reyndu aftur eða sæktu hana af vefsvæðinu.
 Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple silicon, svo forritið keyrir hægar. Settu frekar upp Apple silicon-útgáfuna.'
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'

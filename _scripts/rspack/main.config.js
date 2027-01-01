@@ -20,6 +20,7 @@ const config = {
     subscriptionBackgroundWorker: path.join(__dirname, '../../src/main/subscriptionBackgroundWorker.js'),
     sqliteNodeWorker: path.join(__dirname, '../../src/datastores/sqliteNodeWorker.js'),
     backupArchiveWorker: path.join(__dirname, '../../src/main/backupArchiveWorker.js'),
+    portableUpdateHelper: path.join(__dirname, '../../src/main/portableUpdateHelper.js'),
   },
   module: {
     rules: [

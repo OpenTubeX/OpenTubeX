@@ -4454,6 +4454,11 @@ App Update:
   Download Failed: Posodobitve ni bilo mogoče prenesti.
   Verification Failed: Prenesena posodobitev ni prestala preverjanja, zato ni bila nameščena.
   Install Failed: 'Android ni mogel namestiti posodobitve: {error}'
+  Preparing: Pripravljanje posodobitve…
+  Ready: Posodobitev je pripravljena za namestitev. OpenTubeX se znova zažene, da jo dokonča.
+  Restart and Update: Znova zaženi in posodobi
+  Prepare Failed: 'Posodobitve ni bilo mogoče pripraviti: {error}'
+  Not Installed: Zadnja posodobitev ni bila nameščena. Poskusite znova ali jo prenesite s spletne strani.
 Intel Build on Apple Silicon: 'Uporabljate različico za Intel na Macu z Apple silicon, zato aplikacija deluje počasneje. Namesto nje namestite različico za Apple silicon.'
 Download for Apple Silicon: 'Prenesi za Apple silicon'
 x64 Build on Windows on Arm: 'Uporabljate različico x64 na računalniku z Windows in procesorjem Arm, zato aplikacija deluje počasneje. Namesto nje namestite različico Arm64.'

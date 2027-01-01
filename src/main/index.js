@@ -8,6 +8,7 @@ import {
   shell, ShareMenu
 } from 'electron'
 import './applicationDataBootstrap'
+import { setupAppUpdateIpc } from './appUpdate'
 import { isPortableBuild } from './applicationDataPaths'
 import path from 'path'
 import { createDesktopShareHandler, loadWindowsShare } from './desktopShare'
@@ -2065,7 +2066,11 @@ function runApp() {
 
   let isRelaunching = false
 
-  async function relaunch() {
+  /**
+   * @param {() => void} [scheduleStart] arranges for something else than the
+   *   app to start once it has exited, such as the installer of an update
+   */
+  async function relaunch(scheduleStart) {
     // A second request would start a second instance
     if (isRelaunching) return
     isRelaunching = true
@@ -2084,7 +2089,10 @@ function runApp() {
     const { env: { APPIMAGE, PORTABLE_EXECUTABLE_FILE } } = process
 
     try {
-      if (!APPIMAGE) {
+      if (scheduleStart) {
+        scheduleStart()
+        relaunchRequested = true
+      } else if (!APPIMAGE) {
         // If it's a Windows portable, PORTABLE_EXECUTABLE_FILE will
         // hold a value.
         // Otherwise, `process.execPath` should be used instead.
@@ -2111,6 +2119,8 @@ function runApp() {
     isQuitConfirmed = true
     app.quit()
   }
+
+  setupAppUpdateIpc({ restart: relaunch })
 
   /** @type {Promise<boolean> | null} */
   let factoryReset = null
