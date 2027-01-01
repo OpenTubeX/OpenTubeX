@@ -54,7 +54,7 @@ test('Paste and Search replaces the text and searches, but offers the actions fo
   // In narrow windows, a press outside the search closes it, but its menu is not outside
   await input.press('Escape')
   await setWindowSize(app, page, { width: 500, height: 700 })
-  await page.locator('.topNav').getByRole('button', { name: /^Search/ }).first().click()
+  await page.locator('.topNav').getByRole('button', { name: /^Search \/ Go to URL/ }).click()
   await expect(input).toBeFocused()
   await pasteAndSearch('narrow query')
   await expect(page).toHaveURL(/#\/search\/narrow%20query/)
