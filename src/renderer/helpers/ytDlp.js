@@ -226,7 +226,7 @@ const capacitor = {
       hold?.release()
     }
   },
-  ytDlpRemoveDownload: id => native.remove({ id }).then(result => result.ok),
+  ytDlpRemoveDownloads: ids => native.remove({ ids }).then(result => result.ids),
   // null when the user picked none
   async chooseLocalTwitchVodFile(kind) {
     const { token, name, url } = await native.chooseLocalTwitchVodFile({ kind })

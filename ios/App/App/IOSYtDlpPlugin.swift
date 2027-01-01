@@ -1365,26 +1365,34 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
 
     @objc func remove(_ call: CAPPluginCall) {
         if onMain({ self.remove(call) }) { return }
-        let id = call.getInt("id") ?? -1
+        let removed = (call.getArray("ids") as? [Int] ?? []).filter { id in
+            guard deleteFiles(of: id) else { return false }
+            records.removeValue(forKey: id)
+            try? FileManager.default.removeItem(at: folder(for: id))
+            removeLog(for: id)
+            return true
+        }
+        if !removed.isEmpty {
+            persist()
+            notifyListeners("downloadsRemoved", data: ["ids": removed])
+        }
+        call.resolve(["ids": removed])
+    }
+
+    /// Returns false when the download can't be removed or one of its files remains
+    private func deleteFiles(of id: Int) -> Bool {
         // The files the user added are theirs, so the list only forgets them
-        guard let record = records[id], !running.contains(id), record["imported"] as? Bool != true else { call.resolve(["ok": false]); return }
+        guard let record = records[id], !running.contains(id), record["imported"] as? Bool != true else { return false }
         do {
             let target = try directory(record["folder"] as? String ?? "")
             let accessed = target.startAccessingSecurityScopedResource()
             defer { if accessed { target.stopAccessingSecurityScopedResource() } }
-            guard accessed || FileManager.default.isWritableFile(atPath: target.path) else {
-                throw URLError(.noPermissionsToReadFile)
-            }
+            guard accessed || FileManager.default.isWritableFile(atPath: target.path) else { return false }
             for path in record["destinations"] as? [String] ?? [] where FileManager.default.fileExists(atPath: path) {
                 try FileManager.default.removeItem(atPath: path)
             }
-            records.removeValue(forKey: id)
-            try? FileManager.default.removeItem(at: folder(for: id))
-            removeLog(for: id)
-            persist()
-            notifyListeners("downloadsRemoved", data: ["ids": [id]])
-            call.resolve(["ok": true])
-        } catch { call.resolve(["ok": false]) }
+            return true
+        } catch { return false }
     }
 
     @objc func share(_ call: CAPPluginCall) {

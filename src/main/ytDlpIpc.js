@@ -25,7 +25,7 @@ import {
   handleYtDlpListDownloads,
   handleYtDlpOpenDownload,
   handleYtDlpQueueAction,
-  handleYtDlpRemoveDownload,
+  handleYtDlpRemoveDownloads,
 } from './ytDlpDownloads'
 import {
   handleYtDlpCancelHistoryRepair,
@@ -177,7 +177,7 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     [IpcChannels.YT_DLP_CLEAR_DOWNLOADS, handleYtDlpClearDownloads, false, true],
     [IpcChannels.YT_DLP_GET_DOWNLOAD_LOG, handleYtDlpGetDownloadLog, null],
     [IpcChannels.YT_DLP_OPEN_DOWNLOAD, handleYtDlpOpenDownload, false, true],
-    [IpcChannels.YT_DLP_REMOVE_DOWNLOAD, handleYtDlpRemoveDownload, false, true],
+    [IpcChannels.YT_DLP_REMOVE_DOWNLOADS, handleYtDlpRemoveDownloads, [], true],
 
     [IpcChannels.YT_DLP_GET_INFO, handleYtDlpGetInfo, null],
 

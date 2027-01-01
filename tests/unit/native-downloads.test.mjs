@@ -6,8 +6,8 @@ const { Capacitor } = globalThis
 const { nativePromise } = Capacitor
 /** What the plugin removes from its list. @type {(ids: number[]) => void} */
 let clear = () => {}
-/** Whether the plugin deletes the files of a download. @type {(id: number) => boolean} */
-let remove = () => true
+/** Which downloads the plugin deletes with their files. @type {(ids: number[]) => number[]} */
+let remove = ids => ids
 /** Answers a request to download. @type {(payload: any) => object} */
 let download = () => ({})
 /** What yt-dlp prints for a video. @type {object} */
@@ -22,7 +22,7 @@ Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin === 'LocalNotifications') return { display: 'granted' }
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
-  if (method === 'remove') return { ok: remove(options.id) }
+  if (method === 'remove') return { ids: remove(options.ids) }
   if (method === 'download') return download(options.payload)
   if (method === 'extract' && extractionError !== null) throw new Error(extractionError)
   if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: warnings }
@@ -340,12 +340,12 @@ test('removes only the files of selected downloads that the filters show and the
   const question = await core.call('downloads.runSelected', { ...input, action: 'remove' })
   assert.deepEqual(question.input.ids.toSorted(), [1, 2])
   const requests = []
-  remove = id => {
-    requests.push(id)
-    return id === 2
+  remove = ids => {
+    requests.push(ids.toSorted())
+    return [2]
   }
   await core.call(question.method, question.input)
-  assert.deepEqual(requests.toSorted(), [1, 2])
+  assert.deepEqual(requests, [[1, 2]])
   // The one that could not be removed stays, and doesn't keep the other
   assert.deepEqual(Object.keys(store.getters.getYtDlpDownloads), ['1', '3', '4', '5', '6'])
   assert.notEqual(page.read().selection, null)

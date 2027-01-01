@@ -252,11 +252,11 @@ test.describe('download of a video removed after watching', () => {
     await app.electronApp.evaluate(({ ipcMain }, channel) => {
       globalThis.removedDownloads = []
       ipcMain.removeHandler(channel)
-      ipcMain.handle(channel, (_event, id, permanent) => {
-        globalThis.removedDownloads.push([id, permanent])
-        return true
+      ipcMain.handle(channel, (_event, ids, permanent) => {
+        globalThis.removedDownloads.push([...ids, permanent])
+        return ids
       })
-    }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+    }, IpcChannels.YT_DLP_REMOVE_DOWNLOADS)
     const removed = () => app.electronApp.evaluate(() => globalThis.removedDownloads)
     await mockPlayableWatchPage(app, page)
     await goTo(page, 'downloads')
@@ -667,11 +667,11 @@ test.describe('downloaded podcast episode', () => {
     await app.electronApp.evaluate(({ ipcMain }, channel) => {
       globalThis.removedDownloads = []
       ipcMain.removeHandler(channel)
-      ipcMain.handle(channel, (_event, id, permanent) => {
-        globalThis.removedDownloads.push([id, permanent])
-        return true
+      ipcMain.handle(channel, (_event, ids, permanent) => {
+        globalThis.removedDownloads.push([...ids, permanent])
+        return ids
       })
-    }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+    }, IpcChannels.YT_DLP_REMOVE_DOWNLOADS)
     return () => app.electronApp.evaluate(() => globalThis.removedDownloads)
   }
 
@@ -795,13 +795,13 @@ test.describe('downloaded podcast episode', () => {
         globalThis.focusedWindow = false
         ipcMain.removeHandler(channel)
         // The app only removes downloads for a focused window
-        ipcMain.handle(channel, (_event, id, permanent) => {
+        ipcMain.handle(channel, (_event, ids, permanent) => {
           globalThis.removeAttempts++
-          if (!globalThis.focusedWindow) return false
-          globalThis.removedDownloads.push([id, permanent])
-          return true
+          if (!globalThis.focusedWindow) return []
+          globalThis.removedDownloads.push([...ids, permanent])
+          return ids
         })
-      }, IpcChannels.YT_DLP_REMOVE_DOWNLOAD)
+      }, IpcChannels.YT_DLP_REMOVE_DOWNLOADS)
       const removed = () => app.electronApp.evaluate(() => globalThis.removedDownloads)
       await loadFeedOffline(page)
       const media = await playFromDownloads(page)

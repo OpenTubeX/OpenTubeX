@@ -111,7 +111,7 @@ extension AppTests {
         let completed = try await waitForDownload(held)["status"] as? String
         XCTAssertEqual(completed, "completed")
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["Held"])
-        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": held])
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": held])
     }
 
     private func verifyExportInterruption(_ action: String) async throws {
@@ -168,7 +168,7 @@ extension AppTests {
                 XCTFail("The resumed download did not complete within 60 seconds: \(report)")
             }
             XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: XCTUnwrap(destination))), media)
-            _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+            _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
             try FileManager.default.removeItem(at: folder.appendingPathComponent("Playlist"))
         }
         var removed = false
@@ -201,7 +201,7 @@ extension AppTests {
             arguments: ["url": url]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int)
         addTeardownBlock { @MainActor [weak self] in
-            _ = try? await self?.webView.callPageScript("await Capacitor.Plugins.YtDlp.remove({id}); testStore.commit('removeYtDlpDownload', id)",
+            _ = try? await self?.webView.callPageScript("await Capacitor.Plugins.YtDlp.remove({ids:[id]}); testStore.commit('removeYtDlpDownload', id)",
                 arguments: ["id": id])
         }
         let record = try await waitForDownload(id)
@@ -297,8 +297,8 @@ extension AppTests {
         XCTAssertEqual(record["imported"] as? Bool, true)
         XCTAssertNotNil(record["chatFile"])
         // The files are the user's own
-        let removed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.remove({id})).ok", arguments: ["id": id]) as? Bool
-        XCTAssertEqual(removed, false)
+        let removed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.remove({ids:[id]})).ids", arguments: ["id": id]) as? [Int]
+        XCTAssertEqual(removed, [])
 
         _ = try await webView.callPageScript("""
             await testStore.dispatch('updateEnableDownloads', true);
@@ -365,7 +365,7 @@ extension AppTests {
         let probe = try await Task.detached { try IOSFFmpeg.execute(["ffprobe", "-v", "quiet", "-show_streams", "-of", "json", path]) }.value
         XCTAssertEqual(probe["returncode"] as? Int, 0)
         XCTAssertTrue((probe["stdout"] as? String ?? "").contains("mp3"))
-        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
     }
 
     func testDefaultAudioDownloadConvertsOpusForOfflinePlayback() async throws {
@@ -394,7 +394,7 @@ extension AppTests {
                 """, arguments: ["url": url, "format": format]) as? [String: Any]
             let id = try XCTUnwrap(response?["id"] as? Int, String(describing: response))
             addTeardownBlock { @MainActor [weak self] in
-                _ = try? await self?.webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+                _ = try? await self?.webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
             }
             let record = try await waitForDownload(id)
             XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
@@ -405,7 +405,7 @@ extension AppTests {
                 let playable = try await asset.load(.isPlayable)
                 XCTAssertTrue(playable, "Default audio exports must be playable by AVFoundation")
             }
-            _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+            _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
         }
     }
 
@@ -907,9 +907,9 @@ extension AppTests {
             arguments: ["id": id]) as? Bool
         XCTAssertEqual(missingPlayback, false)
         let removed = try await webView.callPageScript(
-            "return (await Capacitor.Plugins.YtDlp.remove({id})).ok",
-            arguments: ["id": id]) as? Bool
-        XCTAssertEqual(removed, true)
+            "return (await Capacitor.Plugins.YtDlp.remove({ids:[id]})).ids",
+            arguments: ["id": id]) as? [Int]
+        XCTAssertEqual(removed, [id])
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination))
         let removedLog = try await webView.callPageScript(
             "return (await Capacitor.Plugins.YtDlp.log({id})).lines",
@@ -971,7 +971,7 @@ extension AppTests {
         XCTAssertTrue(lock.withLock { resumed }, "It did not continue from the partial file")
         let destination = try XCTUnwrap(record["destination"] as? String)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
-        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
     }
 
     func testYtDlpCancellationAndRetry() async throws {
@@ -1046,7 +1046,7 @@ extension AppTests {
         XCTAssertEqual(URL(fileURLWithPath: destination).deletingLastPathComponent().resolvingSymlinksInPath().path,
                        templateFolder.resolvingSymlinksInPath().path)
         _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+            "return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": id])
 
         let offlinePayload: [String: Any] = ["mode": "video", "externalUrl": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/offline.mp4", "title": "Recovering fixture"]
         let failedStart = try await webView.callPageScript(
@@ -1064,7 +1064,7 @@ extension AppTests {
         record = try await waitForDownload(failedId)
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": failedId])
+            "return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": failedId])
 
         listener.cancel()
         let lostPayload: [String: Any] = ["mode": "video", "externalUrl": url.replacingOccurrences(of: "/slow.mp4", with: "/lost.mp4"),
@@ -1077,7 +1077,7 @@ extension AppTests {
         XCTAssertEqual(record["status"] as? String, "failed", String(describing: record))
         XCTAssertFalse((record["errorMessage"] as? String ?? "").isEmpty)
         _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": lostId])
+            "return await Capacitor.Plugins.YtDlp.remove({ids:[id]})", arguments: ["id": lostId])
     }
 
     func testYtDlpLiveExternalPlayback() async throws {
@@ -1262,9 +1262,9 @@ extension AppTests {
         XCTAssertEqual(mergedVideoTracks.count, 1)
         XCTAssertEqual(mergedAudioTracks.count, 1)
         let removed = try await webView.callPageScript(
-            "return (await Capacitor.Plugins.YtDlp.remove({id})).ok",
-            arguments: ["id": id]) as? Bool
-        XCTAssertEqual(removed, true)
+            "return (await Capacitor.Plugins.YtDlp.remove({ids:[id]})).ids",
+            arguments: ["id": id]) as? [Int]
+        XCTAssertEqual(removed, [id])
 
         let audioStart = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist','--extract-audio','https://www.youtube.com/watch?v='+videoId], payload: {mode: 'audio', videoId, title: 'Me at the zoo audio'}})",
@@ -1294,7 +1294,7 @@ extension AppTests {
         XCTAssertGreaterThan(audioPlayer.player?.currentTime().seconds ?? 0, 0.1)
         try await dismiss(audioPlayer)
         _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.remove({id})",
+            "return await Capacitor.Plugins.YtDlp.remove({ids:[id]})",
             arguments: ["id": audioId])
     }
 

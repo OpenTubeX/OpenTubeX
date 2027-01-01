@@ -3,6 +3,9 @@ import { refreshDownloadRecords } from './downloadPlayback'
 import { canRemoveDownloadFiles } from './downloadStatuses'
 import { ytDlp } from './ytDlp'
 
+// Each batch saves the download history once, and the list shows its removals when it is done.
+const REMOVAL_BATCH_SIZE = 50
+
 /**
  * What to ask before removing the files of downloads. Those without files that can be removed stay.
  * @param {any[]} downloads
@@ -34,15 +37,18 @@ export function downloadRemovalQuestion(downloads, hasTrash, t) {
  */
 export async function removeDownloads(ids, permanent, t) {
   const failed = []
-  for (const id of ids) {
-    let removed = false
+  for (let start = 0; start < ids.length; start += REMOVAL_BATCH_SIZE) {
+    const batch = ids.slice(start, start + REMOVAL_BATCH_SIZE)
+    const removed = new Set()
     try {
-      removed = await ytDlp.ytDlpRemoveDownload(id, permanent)
+      for (const id of await ytDlp.ytDlpRemoveDownloads(batch, permanent)) removed.add(id)
     } catch (error) {
-      console.error('Could not remove a download', error)
+      console.error('Could not remove downloads', error)
     }
-    if (removed) store.commit('removeYtDlpDownload', id)
-    else failed.push(id)
+    for (const id of batch) {
+      if (removed.has(id)) store.commit('removeYtDlpDownload', id)
+      else failed.push(id)
+    }
   }
   if (failed.length === 0) return null
   try {
