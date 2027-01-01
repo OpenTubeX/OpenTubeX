@@ -45,11 +45,18 @@ test('Paste and Search replaces the text and searches, but offers the actions fo
   await expect(input).toHaveValue('first query')
   await expect(suggestions(page)).toHaveCount(0)
 
+  // Text that matches the suggestion selected with the arrow keys
+  await input.fill('andr')
+  await input.press('ArrowDown')
+  await expect(input).toHaveValue('android tutorial')
+  await pasteAndSearch('android tutorial')
+  await expect(page).toHaveURL(/#\/search\/android%20tutorial/)
+
   const links = 'https://youtu.be/jNQXAC9IVRw https://youtu.be/aaaaaaaaaaa'
   await pasteAndSearch(links)
   await expect(page.locator('.linkBatch')).toBeVisible()
   await expect(input).toHaveValue(links)
-  await expect(page).toHaveURL(/#\/search\/first%20query/)
+  await expect(page).toHaveURL(/#\/search\/android%20tutorial/)
 
   // In narrow windows, a press outside the search closes it, but its menu is not outside
   await input.press('Escape')

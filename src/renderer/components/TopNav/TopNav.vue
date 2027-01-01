@@ -1327,11 +1327,12 @@ async function pasteAndSearch() {
   searchInput.value?.focus()
   searchInput.value?.select()
   searchInput.value?.insertText(text)
+  const sourceTabId = navigation.getPresentedTabId()
 
   // Several links show actions for all of them below the field instead
   if (mayContainLinkBatch(text) && (await findPastedLinks(text)).length >= 2) return
   // The viewer can edit the text or switch tabs while the links resolve
-  if (currentSearchText.value !== text) return
+  if (currentSearchText.value !== text || navigation.getPresentedTabId() !== sourceTabId) return
   await goToSearch(text, {})
 }
 
