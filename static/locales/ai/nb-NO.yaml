@@ -4266,6 +4266,7 @@ Local Files:
   Recent Files: 'Nylige filer'
   Clear Recent Files: 'Fjern nylige filer'
   No Media Files: 'Fant ingen video- eller lydfiler'
+  Blocked by Flatpak: 'Flatpak-sandkassen blokkerer tilgangen til disse filene. Velg dem her for å tillate den.'
   File Gone: 'Denne filen er ikke lenger tilgjengelig. Velg den på nytt for å fortsette avspillingen.'
   Cannot Play: 'Denne filen kan ikke spilles av. Formatet støttes kanskje ikke.'
   Media Files: 'Video- og lydfiler'

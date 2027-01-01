@@ -4260,6 +4260,7 @@ Local Files:
   Recent Files: 'Lastaj dosieroj'
   Clear Recent Files: 'Forviŝi lastajn dosierojn'
   No Media Files: 'Neniuj videaj aŭ sonaj dosieroj trovitaj'
+  Blocked by Flatpak: 'La izolejo de Flatpak blokas la aliron al ĉi tiuj dosieroj. Elektu ilin ĉi tie por permesi ĝin.'
   File Gone: 'Ĉi tiu dosiero ne plu disponeblas. Elektu ĝin denove por daŭrigi la ludadon.'
   Cannot Play: 'Ĉi tiu dosiero ne povas esti ludata. Eble ĝia formato ne estas subtenata.'
   Media Files: 'Videaj kaj sonaj dosieroj'

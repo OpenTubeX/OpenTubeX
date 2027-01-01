@@ -14,7 +14,7 @@ let registry = null
 
 /** The media files of this device that the user opened, see `localFileRegistry.js`. */
 export function getLocalFiles() {
-  registry ??= createLocalFileRegistry(join(app.getPath('userData'), 'local-files.json'))
+  registry ??= createLocalFileRegistry(join(app.getPath('userData'), 'local-files.json'), process.env.FLATPAK_ID !== undefined)
   return registry
 }
 

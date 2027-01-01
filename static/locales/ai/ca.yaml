@@ -4883,6 +4883,7 @@ Local Files:
   Recent Files: 'Fitxers recents'
   Clear Recent Files: 'Esborra els fitxers recents'
   No Media Files: 'No s’han trobat fitxers de vídeo ni d’àudio'
+  Blocked by Flatpak: 'L’entorn aïllat de Flatpak bloqueja l’accés a aquests fitxers. Trieu-los aquí per permetre’l.'
   File Gone: 'Aquest fitxer ja no està disponible. Torneu-lo a triar per continuar la reproducció.'
   Cannot Play: 'Aquest fitxer no es pot reproduir. Potser el seu format no és compatible.'
   Media Files: 'Fitxers de vídeo i àudio'

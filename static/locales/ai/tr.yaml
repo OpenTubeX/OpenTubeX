@@ -4261,6 +4261,7 @@ Local Files:
   Recent Files: 'Son dosyalar'
   Clear Recent Files: 'Son dosyaları temizle'
   No Media Files: 'Video veya ses dosyası bulunamadı'
+  Blocked by Flatpak: 'Flatpak korumalı alanı bu dosyalara erişimi engelliyor. İzin vermek için onları burada seçin.'
   File Gone: 'Bu dosya artık kullanılamıyor. Oynatmaya devam etmek için yeniden seçin.'
   Cannot Play: 'Bu dosya oynatılamıyor. Biçimi desteklenmiyor olabilir.'
   Media Files: 'Video ve ses dosyaları'

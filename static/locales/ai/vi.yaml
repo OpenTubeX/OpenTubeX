@@ -4280,6 +4280,7 @@ Local Files:
   Recent Files: 'Tệp gần đây'
   Clear Recent Files: 'Xóa các tệp gần đây'
   No Media Files: 'Không tìm thấy tệp video hoặc âm thanh nào'
+  Blocked by Flatpak: 'Hộp cát Flatpak chặn quyền truy cập vào các tệp này. Hãy chọn chúng tại đây để cho phép.'
   File Gone: 'Tệp này không còn khả dụng. Hãy chọn lại để tiếp tục phát.'
   Cannot Play: 'Không thể phát tệp này. Định dạng của tệp có thể không được hỗ trợ.'
   Media Files: 'Tệp video và âm thanh'

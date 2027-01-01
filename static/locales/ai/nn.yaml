@@ -4640,6 +4640,7 @@ Local Files:
   Recent Files: 'Nylege filer'
   Clear Recent Files: 'Fjern nylege filer'
   No Media Files: 'Fann ingen video- eller lydfiler'
+  Blocked by Flatpak: 'Flatpak-sandkassa blokkerer tilgangen til desse filene. Vel dei her for å tillate han.'
   File Gone: 'Denne fila er ikkje lenger tilgjengeleg. Vel ho på nytt for å halde fram avspelinga.'
   Cannot Play: 'Denne fila kan ikkje spelast av. Formatet er kanskje ikkje støtta.'
   Media Files: 'Video- og lydfiler'

@@ -131,8 +131,28 @@ function addToQueue(media, { saves, playNext }) {
   })
 }
 
-function showNoMediaFiles() {
-  showToast({ message: /** @type {any} */ (i18n.global.t)('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
+/**
+ * Leaves out the files that the Flatpak sandbox blocks, and says why files don't open.
+ * @param {LocalFile[]} files
+ */
+function takeReadableFiles(files) {
+  const t = /** @type {any} */ (i18n.global.t)
+  const readable = files.filter(({ blocked }) => !blocked)
+  if (readable.length < files.length) {
+    // The system's picker gives the sandbox access to what the user picks
+    showToast({
+      message: t('Local Files.Blocked by Flatpak'),
+      icon: ['fas', 'circle-exclamation'],
+      time: 10000,
+      buttons: [
+        { label: t('Local Files.Choose Files'), icon: ['fas', 'file-video'], primary: true, action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose()) },
+        { label: t('Local Files.Open Folder'), icon: ['fas', 'folder-open'], action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose({ folder: true })) },
+      ],
+    })
+  } else if (readable.every(({ name }) => isLocalSubtitleFileName(name))) {
+    showToast({ message: t('Local Files.No Media Files'), icon: ['fas', 'circle-exclamation'] })
+  }
+  return readable
 }
 
 /**
@@ -161,11 +181,8 @@ function queueLocalFiles(files, tabId) {
 export async function openLocalFiles(files, tabId = null, replacesPage = null) {
   const { getters } = store
   const openingTabId = tabId ?? getters.getPresentedTabId ?? getters.getActiveTabId
-  const route = queueLocalFiles(files, openingTabId)
-  if (route === null) {
-    showNoMediaFiles()
-    return
-  }
+  const route = queueLocalFiles(takeReadableFiles(files), openingTabId)
+  if (route === null) return
   store.commit('setShowOpenFilePrompt', false)
   await store.dispatch('hideSettingsWindow')
   if (replacesPage !== null) await /** @type {any} */ (getTabNavigationService()).replace(openingTabId, { ...route, state: { replacesPage } })
@@ -200,10 +217,8 @@ export async function requestLocalFiles(request, { replacesPage = false } = {}) 
  * @param {LocalFile[]} files
  */
 export function addLocalFilesToQueue(files) {
-  if (files.length === 0) {
-    showNoMediaFiles()
-    return
-  }
+  files = takeReadableFiles(files)
+  if (files.length === 0) return
   const { getters } = store
   const saves = savesLocalFiles(getters.getTabIncognito(getters.getPresentedTabId ?? getters.getActiveTabId))
   if (saves) remember(files.map(({ id }) => id))

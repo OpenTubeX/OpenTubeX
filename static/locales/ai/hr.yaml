@@ -4296,6 +4296,7 @@ Local Files:
   Recent Files: 'Nedavne datoteke'
   Clear Recent Files: 'Izbriši nedavne datoteke'
   No Media Files: 'Nije pronađena nijedna video ili audio datoteka'
+  Blocked by Flatpak: 'Flatpakovo izolirano okruženje blokira pristup ovim datotekama. Odaberi ih ovdje za dopuštanje pristupa.'
   File Gone: 'Ova datoteka više nije dostupna. Odaberi je ponovno za nastavak reprodukcije.'
   Cannot Play: 'Ova se datoteka ne može reproducirati. Njezin format možda nije podržan.'
   Media Files: 'Video i audio datoteke'

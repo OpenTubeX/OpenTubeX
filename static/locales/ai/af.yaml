@@ -4462,6 +4462,7 @@ Local Files:
   Recent Files: 'Onlangse lêers'
   Clear Recent Files: 'Vee onlangse lêers uit'
   No Media Files: 'Geen video- of oudiolêers gevind nie'
+  Blocked by Flatpak: 'Die Flatpak-sandbox blokkeer toegang tot hierdie lêers. Kies hulle hier om dit toe te laat.'
   File Gone: 'Hierdie lêer is nie meer beskikbaar nie. Kies dit weer om verder te speel.'
   Cannot Play: 'Hierdie lêer kan nie gespeel word nie. Die formaat word dalk nie ondersteun nie.'
   Media Files: 'Video- en oudiolêers'

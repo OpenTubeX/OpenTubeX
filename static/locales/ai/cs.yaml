@@ -4261,6 +4261,7 @@ Local Files:
   Recent Files: 'Nedávné soubory'
   Clear Recent Files: 'Vymazat nedávné soubory'
   No Media Files: 'Nebyly nalezeny žádné video ani zvukové soubory'
+  Blocked by Flatpak: 'Sandbox Flatpaku blokuje přístup k těmto souborům. Vyberte je zde, abyste ho povolili.'
   File Gone: 'Tento soubor už není dostupný. Vyberte ho znovu, abyste mohli pokračovat v přehrávání.'
   Cannot Play: 'Tento soubor nelze přehrát. Jeho formát možná není podporován.'
   Media Files: 'Video a zvukové soubory'

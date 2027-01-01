@@ -4265,6 +4265,7 @@ Local Files:
   Recent Files: '最近的檔案'
   Clear Recent Files: '清除最近的檔案'
   No Media Files: '找不到影片或音訊檔案'
+  Blocked by Flatpak: 'Flatpak 沙箱封鎖了對這些檔案的存取。請在此處選擇它們以允許存取。'
   File Gone: '此檔案已無法使用。請重新選擇以繼續播放。'
   Cannot Play: '無法播放此檔案。其格式可能不受支援。'
   Media Files: '影片和音訊檔案'

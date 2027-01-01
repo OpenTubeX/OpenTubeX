@@ -4230,6 +4230,7 @@ Local Files:
   Recent Files: 'Fichiers récents'
   Clear Recent Files: 'Effacer les fichiers récents'
   No Media Files: 'Aucun fichier vidéo ou audio trouvé'
+  Blocked by Flatpak: 'Le bac à sable Flatpak bloque l’accès à ces fichiers. Choisissez-les ici pour l’autoriser.'
   File Gone: 'Ce fichier n’est plus disponible. Choisissez-le à nouveau pour poursuivre la lecture.'
   Cannot Play: 'Impossible de lire ce fichier. Son format n’est peut-être pas pris en charge.'
   Media Files: 'Fichiers vidéo et audio'

@@ -3523,6 +3523,7 @@ Local Files:
   Recent Files: 'Ostatnie pliki'
   Clear Recent Files: 'Wyczyść ostatnie pliki'
   No Media Files: 'Nie znaleziono plików wideo ani audio'
+  Blocked by Flatpak: 'Piaskownica Flatpak blokuje dostęp do tych plików. Wybierz je tutaj, aby na niego zezwolić.'
   File Gone: 'Ten plik nie jest już dostępny. Wybierz go ponownie, aby kontynuować odtwarzanie.'
   Cannot Play: 'Nie można odtworzyć tego pliku. Jego format może nie być obsługiwany.'
   Media Files: 'Pliki wideo i audio'

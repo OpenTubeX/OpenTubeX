@@ -4108,6 +4108,7 @@ Local Files:
   Recent Files: 'Hiljutised failid'
   Clear Recent Files: 'Tühjenda hiljutised failid'
   No Media Files: 'Video- ega helifaile ei leitud'
+  Blocked by Flatpak: 'Flatpaki liivakast blokeerib juurdepääsu neile failidele. Vali need siin, et seda lubada.'
   File Gone: 'See fail pole enam saadaval. Vali see uuesti, et esitust jätkata.'
   Cannot Play: 'Seda faili ei saa esitada. Selle vorming ei pruugi olla toetatud.'
   Media Files: 'Video- ja helifailid'

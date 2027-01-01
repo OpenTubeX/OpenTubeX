@@ -12,6 +12,7 @@ import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
  * @property {number} size
  * @property {string} [folder] where in the opened folder it is
  * @property {string | null} [type] the MIME type, for files whose name doesn't tell it
+ * @property {boolean} [blocked] whether the Flatpak sandbox hides it, so that it can't open
  *
  * @typedef {object} FileAccess
  * @property {string} url

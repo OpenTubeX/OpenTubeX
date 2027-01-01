@@ -4278,6 +4278,7 @@ Local Files:
   Recent Files: 'Berkas terbaru'
   Clear Recent Files: 'Hapus daftar berkas terbaru'
   No Media Files: 'Tidak ada berkas video atau audio yang ditemukan'
+  Blocked by Flatpak: 'Sandbox Flatpak memblokir akses ke berkas ini. Pilih berkasnya di sini untuk mengizinkannya.'
   File Gone: 'Berkas ini tidak lagi tersedia. Pilih lagi untuk melanjutkan pemutaran.'
   Cannot Play: 'Berkas ini tidak dapat diputar. Formatnya mungkin tidak didukung.'
   Media Files: 'Berkas video dan audio'
