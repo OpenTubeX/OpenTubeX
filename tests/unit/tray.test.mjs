@@ -39,7 +39,7 @@ const { setupTray } = await loadModule('src/main/tray.js', {
   monitorKdeWaylandWindowState: options => { current.kdeCallback = options.onMinimizedState },
 })
 
-function fixture() {
+function fixture({ isX11 = true } = {}) {
   const windows = []
   const trays = []
   const minimizedStates = []
@@ -88,7 +88,7 @@ function fixture() {
     isQuitting: () => state.isQuitting,
     isRefreshingInBackground: () => state.refreshingInBackground,
     isMinimizeSupported: () => true,
-    isX11: true,
+    isX11,
     getIconPack: () => 'material',
     createMediaMenuItems: () => [],
     getNewWindowLabel: () => 'New Window',
@@ -201,6 +201,17 @@ test('a window only KWin knows is minimized hides right away', () => {
   attach(window)
   configure({ minimize: true })
   kdeMinimized(true)
+  assert.equal(window.visible, false)
+  assert.equal(hiddenCount(), 1)
+})
+
+test('a minimized Wayland window hides right away, as no restore event follows', () => {
+  const { configure, attach, hiddenCount, Window } = fixture({ isX11: false })
+  const window = new Window()
+  attach(window)
+  configure({ minimize: true })
+  window.minimized = true
+  window.emit('minimize')
   assert.equal(window.visible, false)
   assert.equal(hiddenCount(), 1)
 })
