@@ -74,6 +74,8 @@ test.describe('search input', () => {
     await page.keyboard.press('ArrowDown')
     await expect(suggestions).toHaveCount(1)
 
+    // A list under the pointer stays open when the focus leaves, but not when the tab does
+    await suggestions.first().hover()
     // The app menu creates its tabs in the main process
     await app.electronApp.evaluate(({ BrowserWindow, Menu }) => {
       const findItem = items => items.flatMap(item => [item, ...(item.submenu ? findItem(item.submenu.items) : [])])

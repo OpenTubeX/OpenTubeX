@@ -1321,6 +1321,8 @@ defineExpose({
     inputRef.value.focus()
   },
   blur: () => {
+    // Under the pointer, the list would stay open
+    closeOptions()
     inputRef.value?.blur()
   },
   select: () => {
