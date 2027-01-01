@@ -2079,11 +2079,9 @@ const customActions = {
       // copied. For sync, the copy keeps the edit time of that setting instead
       // of counting as a new edit, so a newer choice from another device wins.
       const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
-      const saveSplitOut = (name, from, save) => {
-        const editedAt = Math.max(...from.map(id => savedEditTimes?.[id]).filter(time => typeof time === 'number'))
-        // A failed save of the value or its edit time saves neither.
-        return Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save()
-      }
+      const lastEditOf = names => Math.max(...names.map(name => savedEditTimes?.[name]).filter(time => typeof time === 'number'))
+      // A failed save of the value or its edit time saves neither.
+      const saveSplitOut = (name, editedAt, save) => Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save()
       const savedValues = new Map(userSettings.map(({ _id, value }) => [_id, value]))
       for (const { setting, value, from } of splitOutSettingValues(savedValues)) {
         commit(defaultMutationId(setting), value)
@@ -2095,12 +2093,18 @@ const customActions = {
             own[setting] = split[setting]
             const id = profileSettingsId(profileId)
             await withProfileSettingsLock(profileId, async () => {
-              // Another window may have saved a choice since, which keeps its edit time.
+              const name = profileSettingEditTimeId(id, setting)
+              const editedAt = lastEditOf(from.map(key => profileSettingEditTimeId(id, key)))
               const saved = await DBSettingHandlers.findValue(id)
-              if (!isPlainObject(saved) || Object.hasOwn(saved, setting)) return
-              await saveSplitOut(profileSettingEditTimeId(id, setting), from.map(key => profileSettingEditTimeId(id, key)), () => (
-                DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
-              ))
+              // Another window may have saved a choice since, also to use the
+              // shared value, which only leaves its edit time.
+              if (!isPlainObject(saved)) {
+                delete profileSettings[profileId]
+              } else if (Object.hasOwn(saved, setting) || (await readSavedSettingEditTimes())[name] > editedAt) {
+                profileSettings[profileId] = saved
+              } else {
+                await saveSplitOut(name, editedAt, () => DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] }))
+              }
             })
           }
           const excluded = state.syncServerSettingsExcluded
@@ -2110,7 +2114,7 @@ const customActions = {
             }
           }
           // Saved last, so the next start retries all of it after a failure.
-          await saveSplitOut(setting, from, () => DBSettingHandlers.upsert(setting, value))
+          await saveSplitOut(setting, lastEditOf(from), () => DBSettingHandlers.upsert(setting, value))
         } catch (error) {
           console.error(`Failed to save ${setting}`, error)
         }

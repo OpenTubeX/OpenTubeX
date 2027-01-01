@@ -546,20 +546,24 @@ test('startup keeps how far profiles rewind, and what syncs, when rewinding gets
       [profileSettingEditTimeId(own, 'defaultRewindInterval')]: 20,
     },
   }
-  // Another window can pick an interval for the profile after this one read the settings.
-  const edited = structuredClone(stored)
+  // After this window read the settings, another one can pick an interval for
+  // the profile, reset it to the shared one, or turn its own settings off.
   const rewind = profileSettingEditTimeId(own, 'defaultRewindInterval')
-  await startUp(edited, {
-    findValue(key) {
-      if (key === own || key === 'syncServerSettingUpdatedAt') {
-        edited[own] = { defaultSkipInterval: 30, defaultRewindInterval: 60 }
-        edited.syncServerSettingUpdatedAt = { [rewind]: 100, ...edited.syncServerSettingUpdatedAt }
-      }
-      return edited[key]
-    },
-  })
-  assert.equal(edited[own].defaultRewindInterval, 60)
-  assert.equal(edited.syncServerSettingUpdatedAt[rewind], 100)
+  for (const choice of [{ defaultSkipInterval: 30, defaultRewindInterval: 60 }, { defaultSkipInterval: 30 }, null]) {
+    const edited = structuredClone(stored)
+    const { shown } = await startUp(edited, {
+      findValue(key) {
+        if (key === own || key === 'syncServerSettingUpdatedAt') {
+          edited[own] = structuredClone(choice)
+          edited.syncServerSettingUpdatedAt = { [rewind]: 100, ...edited.syncServerSettingUpdatedAt }
+        }
+        return structuredClone(edited[key])
+      },
+    })
+    assert.deepEqual(edited[own], choice)
+    assert.equal(edited.syncServerSettingUpdatedAt[rewind], 100)
+    assert.deepEqual(shown.profileSettingsList.car ?? null, choice)
+  }
 
   // While the exclusion or the profile can't be saved, the shared interval isn't either, so the next start retries.
   await startUp(stored, { fails: key => key === 'syncServerSettingsExcluded' })
