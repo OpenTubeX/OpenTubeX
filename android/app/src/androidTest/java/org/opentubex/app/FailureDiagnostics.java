@@ -150,6 +150,15 @@ public final class FailureDiagnostics extends RunListener {
             for (String line : shell("dumpsys activity activities").split("\n")) {
                 if (line.contains("ResumedActivity")) report.append('\n').append(line.trim());
             }
+            // Keys go to the window that the input dispatcher has in focus, which can lag behind the one above.
+            boolean inputFocus = false;
+            for (String line : shell("dumpsys input").split("\n")) {
+                // The same sections follow once more as they were at the last ANR.
+                if (line.contains("at time of last ANR")) break;
+                if (line.matches("  Focus\\w+:.*")) inputFocus = line.contains("FocusedWindows") || line.contains("FocusRequests");
+                else if (!line.startsWith("    ")) inputFocus = false;
+                if (inputFocus) report.append('\n').append(line.trim());
+            }
         } catch (Exception error) {
             report.append("\nUnable to read window state: ").append(error);
         }

@@ -8,12 +8,10 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.view.accessibility.AccessibilityNodeInfo;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.ActivityResultRegistry;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleCallback;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
@@ -41,6 +39,7 @@ public class CapacitorShareResultTest {
     private void assertRestoredShare(boolean selfShare) throws Exception {
         int[] code = new int[1];
         Bundle[] saved = new Bundle[1];
+        RecordingCall covered = new RecordingCall("share-result-recreate");
         ActivityLifecycleCallback stopRenderer = (activity, stage) -> {
             if (activity instanceof MainActivity main && stage == Stage.CREATED) {
                 main.getBridge().getWebView().loadUrl("about:blank");
@@ -52,7 +51,7 @@ public class CapacitorShareResultTest {
             scenario.onActivity(activity -> {
                 activity.getBridge().getWebView().loadUrl("about:blank");
                 SharePlugin plugin = (SharePlugin) activity.getBridge().getPlugin("Share").getInstance();
-                plugin.share(new RecordingCall("share-result-recreate"));
+                plugin.share(covered);
                 try {
                     ActivityResultRegistry registry = (ActivityResultRegistry) field(SharePlugin.class, "shareResults").get(plugin);
                     code[0] = requestCode(registry, launcher(plugin));
@@ -67,7 +66,13 @@ public class CapacitorShareResultTest {
             // ActivityScenario cannot foreground an Activity behind a system
             // chooser. Restore its pending snapshot in a new Activity, as after
             // process death, then exercise real recreation while still pending.
-            dismissChoosers(1);
+            // The chooser closes without a key press, which Android drops while
+            // a busy emulator has no focused window.
+            scenario.onActivity(activity -> activity.finishActivity(code[0]));
+            // Its result must not reach a recreated activity, whose restored share it would cancel.
+            long deadline = SystemClock.uptimeMillis() + 30000;
+            while (covered.completions == 0 && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50);
+            assertEquals("Closing the chooser cancels the share of the covered activity", 1, covered.completions);
             recreation.recreate();
             recreation.onActivity(activity -> activity.getBridge().restoreInstanceState(saved[0]));
             for (int i = 0; i < 2; i++) {
@@ -108,12 +113,11 @@ public class CapacitorShareResultTest {
             });
         } finally {
             ActivityLifecycleMonitorRegistry.getInstance().removeLifecycleCallback(stopRenderer);
-            dismissChoosers(2);
         }
     }
 
     private static class RecordingCall extends PluginCall {
-        int completions;
+        volatile int completions;
 
         RecordingCall(String id) {
             super(null, "Share", id, "share", new JSObject().put("url", "https://youtu.be/abcdefghijk"));
@@ -160,8 +164,6 @@ public class CapacitorShareResultTest {
                     activity.getBridge().releaseCall(second);
                 }
             });
-        } finally {
-            dismissChoosers(2);
         }
     }
 
@@ -206,8 +208,6 @@ public class CapacitorShareResultTest {
                     throw new AssertionError(error);
                 }
             });
-        } finally {
-            dismissChoosers(2);
         }
         assertNoShareRegistryEntries(registry[0]);
     }
@@ -215,7 +215,9 @@ public class CapacitorShareResultTest {
     /**
      * Each share opens a real system chooser in the app's task. One left behind
      * is destroyed late when Orchestrator clears the app's data, and Android
-     * then kills the next test's process along with that task.
+     * then kills the next test's process along with that task. The chooser
+     * belongs to Android, so ordinary instrumentation key injection cannot
+     * dismiss it on older releases.
      */
     @After
     public void closeLeftoverChoosers() throws Exception {
@@ -225,24 +227,6 @@ public class CapacitorShareResultTest {
             FailureDiagnostics.shell("input keyevent BACK");
             SystemClock.sleep(250);
         }
-    }
-
-    private static void dismissChoosers(int backPresses) throws Exception {
-        if (backPresses == 1) {
-            long deadline = SystemClock.uptimeMillis() + 10000;
-            boolean chooserVisible = false;
-            while (!chooserVisible && SystemClock.uptimeMillis() < deadline) {
-                AccessibilityNodeInfo root = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
-                String owner = root == null ? "" : String.valueOf(root.getPackageName());
-                chooserVisible = owner.equals("android") || owner.equals("com.android.intentresolver");
-                if (!chooserVisible) SystemClock.sleep(50);
-            }
-            assertTrue("The system chooser is ready before cancelling it", chooserVisible);
-            InstrumentationRegistry.getInstrumentation().getUiAutomation().waitForIdle(100, 5000);
-        }
-        // The chooser belongs to Android, so ordinary instrumentation key
-        // injection cannot dismiss it on older releases.
-        FailureDiagnostics.shell(backPresses == 1 ? "input keyevent BACK" : "input keyevent BACK; input keyevent BACK");
     }
 
     private static void assertNoShareRegistryEntries(ActivityResultRegistry registry) throws ReflectiveOperationException {
