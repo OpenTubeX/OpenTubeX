@@ -1751,8 +1751,6 @@ let searchFocusTabId = null
 // Like the address bar of browsers' new tabs. Vim-style keys act on the page
 // instead, and phone layouts would open their search over it.
 function focusSearchOfNewTab() {
-  // Another tab can be selected before the new one shows
-  if (searchFocusTabId !== store.getters.getActiveTabId) searchFocusTabId = null
   if (searchFocusTabId === null || searchFocusTabId !== store.getters.getPresentedTabId) return
   searchFocusTabId = null
   if (phoneLayout.value || store.getters.getVimNavigation ||
@@ -1763,7 +1761,9 @@ function focusSearchOfNewTab() {
 watch(() => store.getters.getPresentedTabId, focusSearchOfNewTab, { flush: 'post' })
 
 // All tabs share the search field, whose focus would keep the next tab's keys.
-watch(() => store.getters.getActiveTabId, (_tabId, previousTabId) => {
+watch(() => store.getters.getActiveTabId, (tabId, previousTabId) => {
+  // Another tab can be selected before the new one shows
+  if (searchFocusTabId !== tabId) searchFocusTabId = null
   if (previousTabId != null) searchInput.value?.blur()
 })
 
