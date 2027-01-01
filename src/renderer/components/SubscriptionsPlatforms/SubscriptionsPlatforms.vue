@@ -83,6 +83,7 @@ import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatu
 import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
+  followedChannelsIdentity,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
   platformFeed,
@@ -175,7 +176,7 @@ function refresh() {
 }
 
 // Also for channels followed on another device
-watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
+watch(followedChannelsIdentity, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
 useFeedRefreshShortcut(() => shownFollowedChannels.value.length > 0 && !isLoading.value, refresh)

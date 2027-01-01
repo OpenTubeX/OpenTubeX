@@ -1637,6 +1637,7 @@ test.describe('Channels on other platforms', () => {
       expect(new Set(requests)).toEqual(new Set(['bakers']))
       expect(await lastRefresh()).toBe(refreshedAt)
 
+      requests.length = 0
       const hiddenSetting = () => page.evaluate(() => window.$store.getters.getFollowedChannels.find(channel => channel.name === 'Makers').showRefreshErrors)
       await box.getByRole('button', { name: 'Hide errors Makers', exact: true }).click()
       await expect(rows.locator('.channelName')).toHaveText(['Renamed'])
@@ -1644,6 +1645,8 @@ test.describe('Channels on other platforms', () => {
       await page.locator('.toast', { hasText: 'Errors from Makers are hidden' }).click()
       await expect(rows.locator('.channelName')).toHaveText(['Renamed', 'Makers'])
       expect(await hiddenSetting()).toBeUndefined()
+      // Changing what the box lists doesn't refresh the feed
+      expect(requests).toEqual([])
 
       await rows.nth(0).getByRole('button', { name: 'Unfollow' }).click()
       await expect(rows.locator('.channelName')).toHaveText(['Makers'])

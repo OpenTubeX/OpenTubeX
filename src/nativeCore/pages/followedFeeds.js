@@ -9,6 +9,7 @@ import { feedRefreshesTogether, refreshFeedTogether } from '../../renderer/helpe
 import { getPlatformErrorRows, getRssErrorRows } from '../../renderer/helpers/followedFeedErrorRows'
 import {
   activePlatformFeedFilter,
+  followedChannelsIdentity,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
   platformFeed,
@@ -95,7 +96,7 @@ export function createPlatformsFeed(_input, page) {
   const errors = computed(() => followedFeedErrors('platforms'))
   useEarlyHistoryEntries(() => sections.value.flatMap(section => section.items.map((/** @type {any} */ item) => getExternalMediaHistoryId(item.url))))
   // Also for channels followed on another device.
-  watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
+  watch(followedChannelsIdentity, refreshPlatformFeedIfNeeded, { immediate: true })
   const lists = sections.value.map(({ id }, index) => createList(`${page.id}/${id}`, {
     items: () => sections.value[index].items.flatMap(itemResults),
     filter: false,

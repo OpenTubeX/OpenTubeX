@@ -181,6 +181,7 @@ import { getExternalMediaHistoryId, isExternalMediaWatched } from '../helpers/ex
 import { getRssFeedItemKey, refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import {
+  followedChannelsIdentity,
   getFollowedChannels,
   platformFeed,
   platformFeedLoading,
@@ -400,7 +401,7 @@ useEarlyHistoryEntries(() => [
   ...includesPlatforms.value ? [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => item.isNew === true && !item.isLive) : []
 ].map(item => getExternalMediaHistoryId(item.url)))
 // The New feed lists the new items of followed channels without opening their tab first
-watch(platformChannels, refreshPlatformFeedIfNeeded, { immediate: true })
+watch(followedChannelsIdentity, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
 const { layout: feedItemLayout, getFirstScreenItemCount } = useFeedItemLayout()

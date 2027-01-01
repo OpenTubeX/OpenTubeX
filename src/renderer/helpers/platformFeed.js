@@ -658,6 +658,12 @@ export const platformFeedLoading = computed(() => platformFeedRefreshing.value |
 ))
 
 /**
+ * Changes only when channels are followed or unfollowed, not with their
+ * settings, so that hiding the errors of a channel doesn't refresh the feed.
+ */
+export const followedChannelsIdentity = computed(() => getFollowedChannels().map(getPlatformChannelKey).join('\n'))
+
+/**
  * Loads the feed when its cached items don't cover the followed channels.
  */
 export async function refreshPlatformFeedIfNeeded() {

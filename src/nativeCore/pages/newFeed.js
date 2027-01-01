@@ -14,7 +14,7 @@ import {
   isNewSubscriptionFeedContentType,
   SUBSCRIPTION_FEED_CATEGORIES,
 } from '../../renderer/helpers/newSubscriptionFeed'
-import { getFollowedChannels, platformFeed, platformFeedLoading, refreshPlatformFeedIfNeeded, shownFollowedChannels } from '../../renderer/helpers/platformFeed'
+import { followedChannelsIdentity, getFollowedChannels, platformFeed, platformFeedLoading, refreshPlatformFeedIfNeeded, shownFollowedChannels } from '../../renderer/helpers/platformFeed'
 import { getRssFeedItemKey, rssFeedsRefreshing } from '../../renderer/helpers/rssFeeds'
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../../renderer/helpers/sharedNewSubscriptionFeed'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../../renderer/helpers/subscription-channels'
@@ -99,7 +99,7 @@ export function createNewFeed(_input, page) {
     return isOldestFirst() ? items.toReversed() : items
   })
   useEarlyHistoryEntries(() => [...newRssItems.value, ...newPlatformItems.value.filter(item => !item.isLive)].map(item => getExternalMediaHistoryId(item.url)))
-  watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
+  watch(followedChannelsIdentity, refreshPlatformFeedIfNeeded, { immediate: true })
   onScopeDispose(registerShownSubscriptionErrorBox((/** @type {string} */ feed, /** @type {string} */ channelId) =>
     getNewSubscriptionFeedSources(store.getters).some(source => source.category === feed) &&
     store.getters.getActiveFeedSubscriptions.some((/** @type {{ id: string }} */ channel) => channel.id === channelId)))
