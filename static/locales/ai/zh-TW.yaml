@@ -3892,6 +3892,11 @@ App Update:
   Download Failed: 無法下載更新。
   Verification Failed: 下載的更新未通過驗證，因此未安裝。
   Install Failed: Android 無法安裝更新：{error}
+  Preparing: 正在準備更新…
+  Ready: 更新已準備好安裝。OpenTubeX 將重新啟動以完成更新。
+  Restart and Update: 重新啟動並更新
+  Prepare Failed: 無法準備更新：{error}
+  Not Installed: 上次更新未安裝。請再試一次，或從網站下載。
 Intel Build on Apple Silicon: '你正在搭載 Apple 晶片的 Mac 上使用 Intel 版本，因此 App 執行速度較慢。請改為安裝 Apple 晶片版本。'
 Download for Apple Silicon: '下載 Apple 晶片版本'
 x64 Build on Windows on Arm: '你正在搭載 Arm 處理器的 Windows 電腦上使用 x64 版本，因此 App 執行速度較慢。請改為安裝 Arm64 版本。'

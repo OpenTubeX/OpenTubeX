@@ -141,6 +141,11 @@ App Update:
   Download Failed: Couldn't download the update.
   Verification Failed: The downloaded update didn't pass verification, so it wasn't installed.
   Install Failed: 'Android couldn''t install the update: {error}'
+  Preparing: Preparing the update…
+  Ready: The update is ready to install. OpenTubeX restarts to finish it.
+  Restart and Update: Restart and update
+  Prepare Failed: 'Couldn''t prepare the update: {error}'
+  Not Installed: The last update wasn't installed. Try again, or download it from the website.
 Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple silicon, so the app runs slower. Install the Apple silicon version instead.
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.

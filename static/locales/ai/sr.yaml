@@ -3974,6 +3974,11 @@ App Update:
   Download Failed: Није могуће преузети ажурирање.
   Verification Failed: Преузето ажурирање није прошло проверу, па није инсталирано.
   Install Failed: 'Android није могао да инсталира ажурирање: {error}'
+  Preparing: Припрема ажурирања…
+  Ready: Ажурирање је спремно за инсталацију. OpenTubeX се поново покреће да би га довршио.
+  Restart and Update: Поново покрени и ажурирај
+  Prepare Failed: 'Није могуће припремити ажурирање: {error}'
+  Not Installed: Последње ажурирање није инсталирано. Покушајте поново или га преузмите са сајта.
 Intel Build on Apple Silicon: 'Користите верзију за Intel на Mac-у са Apple silicon процесором, па апликација ради спорије. Уместо ње инсталирајте верзију за Apple silicon.'
 Download for Apple Silicon: 'Преузми за Apple silicon'
 x64 Build on Windows on Arm: 'Користите x64 верзију на Windows рачунару са Arm процесором, па апликација ради спорије. Уместо ње инсталирајте Arm64 верзију.'

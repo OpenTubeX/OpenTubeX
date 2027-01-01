@@ -4373,6 +4373,11 @@ App Update:
   Download Failed: Nepavyko atsisiųsti naujinio.
   Verification Failed: Atsisiųstas naujinys nepraėjo patikros, todėl nebuvo įdiegtas.
   Install Failed: 'Android nepavyko įdiegti naujinio: {error}'
+  Preparing: Ruošiamas naujinys…
+  Ready: Naujinys paruoštas diegti. Kad jį užbaigtų, OpenTubeX pasileidžia iš naujo.
+  Restart and Update: Paleisti iš naujo ir atnaujinti
+  Prepare Failed: 'Nepavyko paruošti naujinio: {error}'
+  Not Installed: Paskutinis naujinys nebuvo įdiegtas. Bandykite dar kartą arba atsisiųskite jį iš svetainės.
 Intel Build on Apple Silicon: 'Naudojate „Intel“ versiją „Mac“ kompiuteryje su „Apple silicon“, todėl programa veikia lėčiau. Vietoj jos įdiekite „Apple silicon“ versiją.'
 Download for Apple Silicon: 'Atsisiųsti „Apple silicon“ versiją'
 x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje su „Arm“ procesoriumi, todėl programa veikia lėčiau. Vietoj jos įdiekite Arm64 versiją.'

@@ -4184,3 +4184,9 @@ Local Files:
   Media Files: 'ملفات الفيديو والصوت'
   All Files: 'كل الملفات'
   Drop Files: 'أفلت الملفات لتشغيلها'
+App Update:
+  Preparing: جارٍ تحضير التحديث…
+  Ready: التحديث جاهز للتثبيت. سيُعاد تشغيل OpenTubeX لإكماله.
+  Restart and Update: إعادة التشغيل والتحديث
+  Prepare Failed: 'تعذّر تحضير التحديث: {error}'
+  Not Installed: لم يُثبَّت التحديث الأخير. حاول مرة أخرى أو نزّله من الموقع.

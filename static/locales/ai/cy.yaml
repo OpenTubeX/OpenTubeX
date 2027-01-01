@@ -3927,6 +3927,11 @@ App Update:
   Download Failed: Methu llwytho'r diweddariad i lawr.
   Verification Failed: Methodd y diweddariad a lwythwyd i lawr y gwiriad, felly ni chafodd ei osod.
   Install Failed: 'Methodd Android osod y diweddariad: {error}'
+  Preparing: Yn paratoi'r diweddariad…
+  Ready: Mae'r diweddariad yn barod i'w osod. Mae OpenTubeX yn ailgychwyn i'w gwblhau.
+  Restart and Update: Ailgychwyn a diweddaru
+  Prepare Failed: 'Methu paratoi''r diweddariad: {error}'
+  Not Installed: Ni chafodd y diweddariad diwethaf ei osod. Rhowch gynnig arall arni, neu ei lwytho i lawr o'r wefan.
 Intel Build on Apple Silicon: 'Rydych chi’n defnyddio’r fersiwn Intel ar Mac gydag Apple silicon, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Apple silicon yn lle hynny.'
 Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'

@@ -93,6 +93,11 @@ App Update:
   Download Failed: اپ ڈیٹ ڈاؤن لوڈ نہیں ہو سکی۔
   Verification Failed: ڈاؤن لوڈ کی گئی اپ ڈیٹ تصدیق میں ناکام رہی، اس لیے انسٹال نہیں کی گئی۔
   Install Failed: 'Android اپ ڈیٹ انسٹال نہیں کر سکا: {error}'
+  Preparing: اپ ڈیٹ تیار کی جا رہی ہے…
+  Ready: اپ ڈیٹ انسٹال ہونے کے لیے تیار ہے۔ اسے مکمل کرنے کے لیے OpenTubeX دوبارہ شروع ہوتا ہے۔
+  Restart and Update: دوبارہ شروع کریں اور اپ ڈیٹ کریں
+  Prepare Failed: 'اپ ڈیٹ تیار نہیں ہو سکی: {error}'
+  Not Installed: آخری اپ ڈیٹ انسٹال نہیں ہوئی۔ دوبارہ کوشش کریں یا اسے سائٹ سے ڈاؤن لوڈ کریں۔
 Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Apple silicon ورژن انسٹال کریں۔'
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'

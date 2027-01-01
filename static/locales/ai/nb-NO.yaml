@@ -3893,6 +3893,11 @@ App Update:
   Download Failed: Kunne ikke laste ned oppdateringen.
   Verification Failed: Den nedlastede oppdateringen besto ikke kontrollen, så den ble ikke installert.
   Install Failed: 'Android kunne ikke installere oppdateringen: {error}'
+  Preparing: Forbereder oppdateringen…
+  Ready: Oppdateringen er klar til å installeres. OpenTubeX starter på nytt for å fullføre den.
+  Restart and Update: Start på nytt og oppdater
+  Prepare Failed: 'Kunne ikke forberede oppdateringen: {error}'
+  Not Installed: Den siste oppdateringen ble ikke installert. Prøv igjen, eller last den ned fra nettstedet.
 Intel Build on Apple Silicon: 'Du bruker Intel-versjonen på en Mac med Apple silicon, så appen kjører tregere. Installer Apple silicon-versjonen i stedet.'
 Download for Apple Silicon: 'Last ned for Apple silicon'
 x64 Build on Windows on Arm: 'Du bruker x64-versjonen på en Windows-PC med Arm-prosessor, så appen kjører tregere. Installer Arm64-versjonen i stedet.'

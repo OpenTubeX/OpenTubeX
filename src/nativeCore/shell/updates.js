@@ -108,13 +108,13 @@ export const updateSlices = {
   /** The update prompt, or null while it is closed. */
   'shell.update': () => {
     if (!updates.value?.showReleaseNotes.value) return null
-    const { androidUpdate, androidUpdateProgress, changeLogTitle, updateChangelog } = updates.value
+    const { inAppUpdate, updateProgress, changeLogTitle, updateChangelog } = updates.value
     return {
       title: changeLogTitle.value,
       blocks: toBlocks(updateChangelog.value),
-      updater: androidUpdate.value?.updater?.label ?? null,
-      canInstall: androidUpdate.value?.apk != null,
-      progress: androidUpdateProgress.value,
+      updater: inAppUpdate.value?.updater?.label ?? null,
+      canInstall: inAppUpdate.value?.file != null,
+      progress: updateProgress.value,
     }
   },
 }

@@ -3735,6 +3735,11 @@ Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist m�
 App Update:
   Permission Denied: Uuenduse paigaldamiseks luba OpenTubeX-il tundmatuid rakendusi installida.
   Install Failed: 'Android ei saanud uuendust paigaldada: {error}'
+  Preparing: Uuenduse ettevalmistamine…
+  Ready: Uuendus on paigaldamiseks valmis. OpenTubeX taaskäivitub selle lõpuleviimiseks.
+  Restart and Update: Taaskäivita ja uuenda
+  Prepare Failed: 'Uuendust ei saanud ette valmistada: {error}'
+  Not Installed: Viimast uuendust ei paigaldatud. Proovi uuesti või laadi see alla veebisaidist.
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'

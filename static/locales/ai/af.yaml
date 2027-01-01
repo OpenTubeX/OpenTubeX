@@ -95,6 +95,11 @@ App Update:
   Download Failed: Kon nie die bywerking aflaai nie.
   Verification Failed: Die afgelaaide bywerking het nie die verifikasie geslaag nie en is nie geïnstalleer nie.
   Install Failed: 'Android kon nie die bywerking installeer nie: {error}'
+  Preparing: Berei die bywerking voor…
+  Ready: Die bywerking is gereed om te installeer. OpenTubeX herbegin om dit te voltooi.
+  Restart and Update: Herbegin en werk by
+  Prepare Failed: 'Kon nie die bywerking voorberei nie: {error}'
+  Not Installed: Die laaste bywerking is nie geïnstalleer nie. Probeer weer, of laai dit van die webwerf af.
 Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met Apple silicon, dus loop die toep stadiger. Installeer eerder die Apple silicon-weergawe.'
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'

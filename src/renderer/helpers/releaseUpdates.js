@@ -128,6 +128,29 @@ export function findUpdateReleases(releases, installedVersion) {
     .map(({ release }) => release)
 }
 
+const RELEASE_DOWNLOADS = 'https://github.com/OpenTubeX/OpenTubeX/releases/download/'
+
+/**
+ * @typedef {{ url: string, digest: string, size: number }} UpdateFile
+ * @typedef {{ tag_name?: string, assets?: Array<{ name?: string, browser_download_url?: string, digest?: string | null, size?: number }> }} Release
+ */
+
+/**
+ * A file of a release, if it can be verified: GitHub's SHA-256 digest of the
+ * asset lets the app check the download.
+ * @param {Release} release
+ * @param {string} name
+ * @returns {UpdateFile | null}
+ */
+export function findUpdateFile(release, name) {
+  const asset = release.assets?.find(asset => asset.name === name)
+  return asset?.browser_download_url === `${RELEASE_DOWNLOADS}${release.tag_name}/${name}` &&
+    /^sha256:[0-9a-f]{64}$/.test(asset.digest ?? '') &&
+    Number.isSafeInteger(asset.size) && asset.size > 0
+    ? { url: asset.browser_download_url, digest: asset.digest, size: asset.size }
+    : null
+}
+
 const UPDATE_CHECK_POLL_INTERVAL = 15 * 60 * 1000
 
 /**

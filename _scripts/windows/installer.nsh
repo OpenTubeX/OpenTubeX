@@ -53,8 +53,8 @@
     !include "${BUILD_RESOURCES_DIR}\installer-translations.nsh"
 
     # With a changeable installation directory, electron-builder keeps the
-    # existing shortcuts only for runs with --updated, which only
-    # electron-updater passes. winget and manually started installers then run
+    # existing shortcuts only for runs with --updated, which only updates from
+    # the app pass. winget and manually started installers then run
     # the old uninstaller without --keep-shortcuts, which unpins the app from
     # the taskbar and Start menu. customHeader comes after the directory page,
     # which still needs the define, and before the installer section, whose
@@ -98,6 +98,26 @@
       ${endif}
     FunctionEnd
 
+    # The app starts the installer with --updated and its own folder as /D. An
+    # all-users installation needs administrator rights; the template would ask
+    # for them too late to reopen the app when the user declines.
+    Function PrepareUpdate
+      # With a per-user installation too, the template picks that one.
+      ${if} $perMachineInstallationFolder == $INSTDIR
+        !insertmacro setInstallModePerAllUsers
+      ${endif}
+      ${if} $installMode == "all"
+      ${andIfNot} ${UAC_IsAdmin}
+        !insertmacro UAC_RunElevated
+        ${if} $0 != 0
+        ${orIf} $1 != 1
+        ${orIf} $2 == 0x666666
+          Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
+        ${endif}
+        Quit
+      ${endif}
+    FunctionEnd
+
     Function CreateDesktopShortcut
       ${ifNot} ${isNoDesktopShortcut}
       ${andIfNot} ${FileExists} "$newDesktopLink"
@@ -113,11 +133,25 @@
 !macroend
 
 !macro customInit
+  ${if} ${isUpdated}
+    Call PrepareUpdate
+  ${endif}
   # Silent updates do not visit the directory/installation pages.
   Call RememberDesktopShortcut
   # Interactive runs check after the directory page instead.
   ${if} ${Silent}
     Call ForgetShortcutsOfOtherLocations
+  ${endif}
+!macroend
+
+# An update keeps the installation's scope, so it skips that page.
+!macro customInstallMode
+  ${if} ${isUpdated}
+    ${if} $installMode == "all"
+      StrCpy $isForceMachineInstall "1"
+    ${else}
+      StrCpy $isForceCurrentInstall "1"
+    ${endif}
   ${endif}
 !macroend
 
@@ -223,6 +257,7 @@
   !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(opentubexCreateDesktopShortcut)"
   !define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateDesktopShortcut
   !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE OpenTubeXFinishPagePre
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW OpenTubeXFinishPageShow
   !define MUI_PAGE_CUSTOMFUNCTION_LEAVE OpenTubeXFinishPageLeave
 
@@ -240,6 +275,19 @@
     !define MUI_FINISHPAGE_RUN_FUNCTION StartApp
   !endif
   !insertmacro MUI_PAGE_FINISH
+
+  # An update that the app started reopens it without asking. Only an elevated
+  # installer needs the help of Explorer, which can take minutes on a busy PC.
+  Function OpenTubeXFinishPagePre
+    ${if} ${isUpdated}
+      ${if} ${UAC_IsAdmin}
+        Call StartApp
+      ${else}
+        Exec '"$appExe"'
+      ${endif}
+      Abort
+    ${endif}
+  FunctionEnd
 
   Function OpenTubeXFinishPageShow
     ${if} ${RebootFlag}

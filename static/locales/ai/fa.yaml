@@ -3982,6 +3982,11 @@ App Update:
   Download Failed: بارگیری به‌روزرسانی ممکن نبود.
   Verification Failed: به‌روزرسانی بارگیری‌شده از بررسی عبور نکرد، بنابراین نصب نشد.
   Install Failed: 'Android نتوانست به‌روزرسانی را نصب کند: {error}'
+  Preparing: در حال آماده‌سازی به‌روزرسانی…
+  Ready: به‌روزرسانی آمادهٔ نصب است. OpenTubeX برای تکمیل آن دوباره راه‌اندازی می‌شود.
+  Restart and Update: راه‌اندازی مجدد و به‌روزرسانی
+  Prepare Failed: 'آماده‌سازی به‌روزرسانی ممکن نبود: {error}'
+  Not Installed: آخرین به‌روزرسانی نصب نشد. دوباره تلاش کنید یا آن را از سایت بارگیری کنید.
 Intel Build on Apple Silicon: 'شما از نسخهٔ Intel روی مک با Apple silicon استفاده می‌کنید، بنابراین برنامه کندتر اجرا می‌شود. به‌جای آن نسخهٔ Apple silicon را نصب کنید.'
 Download for Apple Silicon: 'بارگیری برای Apple silicon'
 x64 Build on Windows on Arm: 'شما از نسخهٔ x64 روی رایانهٔ Windows با پردازندهٔ Arm استفاده می‌کنید، بنابراین برنامه کندتر اجرا می‌شود. به‌جای آن نسخهٔ Arm64 را نصب کنید.'

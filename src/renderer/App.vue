@@ -168,27 +168,15 @@
         <code dir="ltr">{{ packageManagerUpdate.command }}</code>
       </p>
       <p
-        v-else-if="androidUpdate?.updater"
+        v-else-if="inAppUpdate?.updater"
         class="changeLogUpdateCommand"
       >
-        {{ t('App Update.Updated By App', { app: androidUpdate.updater.label }) }}
+        {{ t('App Update.Updated By App', { app: inAppUpdate.updater.label }) }}
       </p>
-      <div
-        v-if="androidUpdateProgress"
-        class="changeLogUpdateProgress"
-      >
-        <FtLinearProgress
-          :value="androidUpdateProgress.percent"
-          :indeterminate="androidUpdateProgress.state === 'installing'"
-          aria-labelledby="changeLogUpdateProgressText"
-        />
-        <p
-          id="changeLogUpdateProgressText"
-          aria-live="polite"
-        >
-          {{ androidUpdateProgress.state === 'installing' ? t('App Update.Installing') : t('App Update.Downloading', { percent: androidUpdateProgress.percent }) }}
-        </p>
-      </div>
+      <AppUpdateProgress
+        v-if="updateState"
+        :progress="getUpdateProgress"
+      />
       <FtFlexBox>
         <FtButton
           v-if="packageManagerUpdate"
@@ -197,17 +185,17 @@
           @click="copyPackageManagerUpdateCommand"
         />
         <FtButton
-          v-else-if="androidUpdate?.updater"
-          :label="t('App Update.Open App', { app: androidUpdate.updater.label })"
+          v-else-if="inAppUpdate?.updater"
+          :label="t('App Update.Open App', { app: inAppUpdate.updater.label })"
           :icon="['fas', 'arrow-up-right-from-square']"
           @click="openUpdater"
         />
-        <!-- One button that turns into Cancel keeps its focus. -->
+        <!-- One button that turns into the others keeps its focus. -->
         <FtButton
-          v-else-if="androidUpdate?.apk"
-          :label="androidUpdateProgress ? t('Cancel') : t('App Update.Update')"
-          :icon="androidUpdateProgress ? ['fas', 'ban'] : ['fas', 'download']"
-          @click="androidUpdateProgress ? cancelUpdate() : installUpdate()"
+          v-else-if="inAppUpdate?.file"
+          :label="updateButton.label"
+          :icon="updateButton.icon"
+          @click="updateButton.action"
         />
         <FtButton
           v-else
@@ -414,7 +402,7 @@ import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
-import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
+import AppUpdateProgress from './components/AppUpdateProgress/AppUpdateProgress.vue'
 
 import store from './store/index'
 import { defaultGetterId, defaultUpdaterId } from './store/modules/settings'
@@ -1527,10 +1515,11 @@ const {
   updateChangelog,
   changeLogAlertIconStyle,
   packageManagerUpdate,
-  androidUpdate,
-  androidUpdateProgress,
+  inAppUpdate,
+  updateProgress,
   installUpdate,
   cancelUpdate,
+  restartToUpdate,
   openUpdater,
   runningUnderArm64Translation,
   getArm64DownloadLabel,
@@ -1542,6 +1531,18 @@ const {
   openDownloadsPage,
   openDonatePage,
 } = useAppUpdates({ store, t, handleExternalLink })
+const updateState = computed(() => updateProgress.value?.state ?? null)
+// A getter, as the percentage would render the whole app template again
+function getUpdateProgress() {
+  return updateProgress.value
+}
+const updateButton = computed(() => {
+  switch (updateState.value) {
+    case null: return { label: t('App Update.Update'), icon: ['fas', 'download'], action: installUpdate }
+    case 'ready': return { label: t('App Update.Restart and Update'), icon: ['fas', 'arrows-rotate'], action: restartToUpdate }
+    default: return { label: t('Cancel'), icon: ['fas', 'ban'], action: cancelUpdate }
+  }
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const outlinesHidden = computed(() => store.getters.getOutlinesHidden)

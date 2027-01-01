@@ -3907,6 +3907,11 @@ App Update:
   Download Failed: Không thể tải bản cập nhật.
   Verification Failed: Bản cập nhật đã tải không vượt qua kiểm tra nên chưa được cài đặt.
   Install Failed: 'Android không thể cài đặt bản cập nhật: {error}'
+  Preparing: Đang chuẩn bị bản cập nhật…
+  Ready: Bản cập nhật đã sẵn sàng để cài đặt. OpenTubeX sẽ khởi động lại để hoàn tất.
+  Restart and Update: Khởi động lại và cập nhật
+  Prepare Failed: 'Không thể chuẩn bị bản cập nhật: {error}'
+  Not Installed: Bản cập nhật gần nhất chưa được cài đặt. Hãy thử lại hoặc tải từ trang web.
 Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy Mac dùng Apple silicon nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Apple silicon thay thế.'
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'

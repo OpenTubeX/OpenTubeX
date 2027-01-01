@@ -3896,6 +3896,11 @@ App Update:
   Download Failed: Yeniləməni endirmək mümkün olmadı.
   Verification Failed: Endirilən yeniləmə yoxlamadan keçmədi, ona görə quraşdırılmadı.
   Install Failed: 'Android yeniləməni quraşdıra bilmədi: {error}'
+  Preparing: Yeniləmə hazırlanır…
+  Ready: Yeniləmə quraşdırılmağa hazırdır. Tamamlamaq üçün OpenTubeX yenidən başladılır.
+  Restart and Update: Yenidən başlat və yenilə
+  Prepare Failed: 'Yeniləməni hazırlamaq mümkün olmadı: {error}'
+  Not Installed: Son yeniləmə quraşdırılmadı. Yenidən cəhd edin və ya onu saytdan endirin.
 Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Apple silicon versiyasını quraşdırın.'
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
