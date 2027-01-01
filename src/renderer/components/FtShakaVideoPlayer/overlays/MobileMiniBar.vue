@@ -19,11 +19,7 @@
           ? scrollMiniPlayerActive
           : scrollMiniPlayerAnimating && !scrollMiniPlayerActive
       }"
-      :style="[mobileMiniBarOverlayStyle, {
-        '--mobile-mini-buttons': phoneMiniPlayerButtons.length,
-        '--mini-before': buttonsBeforePlay,
-        '--mini-after': phoneMiniPlayerButtons.length - buttonsBeforePlay - 1
-      }]"
+      :style="[mobileMiniBarOverlayStyle, { '--mobile-mini-buttons': phoneMiniPlayerButtons.length }]"
     >
       <div
         class="mobileMiniBarProgress"
@@ -94,6 +90,7 @@
       <div
         class="mobileMiniBarPlayback"
         :class="{ miniBarButtons: !mobileMiniBarSingleRow || !phoneMiniPlayerControls.includes('title') }"
+        :style="{ '--mini-before': buttonsBeforePlay, '--mini-after': phoneMiniPlayerButtons.length - buttonsBeforePlay - 1 }"
         @pointerdown.stop
         @keydown="stopKeyExceptRemoteNavigation"
       >

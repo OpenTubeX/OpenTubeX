@@ -304,7 +304,8 @@ private fun PreviewMiniBar(buttons: List<OrderedItem>, title: String?) {
     Box(Modifier.fillMaxWidth().height(if (inOneRow) 64.dp else 108.dp).background(colors.card)) {
         if (title == null) {
             Box(Modifier.align(Alignment.CenterStart).padding(start = 8.dp)) { video(64.dp) }
-            CenteredBarButtons(Modifier.align(Alignment.Center), start = 72.dp, end = 4.dp, content = controls)
+            // Ends where the real bar has its hide button.
+            CenteredBarButtons(Modifier.align(Alignment.Center), start = 72.dp, end = 52.dp, content = controls)
         } else if (inOneRow) Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             video(64.dp)
             text(Modifier.weight(1f))

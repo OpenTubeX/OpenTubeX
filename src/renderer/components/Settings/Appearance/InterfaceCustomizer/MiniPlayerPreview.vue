@@ -70,11 +70,7 @@
         v-else
         class="previewBar"
         :class="{ singleRow, untitled: !controls.includes('title') }"
-        :style="{
-          '--preview-buttons': buttons.length,
-          '--mini-before': buttonsBeforePlay,
-          '--mini-after': buttons.length - buttonsBeforePlay - 1
-        }"
+        :style="{ '--preview-buttons': buttons.length }"
       >
         <span class="previewBarProgress" />
         <PreviewVideo class="previewBarThumbnail" />
@@ -89,6 +85,7 @@
         <div
           class="previewBarButtons"
           :class="{ miniBarButtons: !singleRow || !controls.includes('title') }"
+          :style="{ '--mini-before': buttonsBeforePlay, '--mini-after': buttons.length - buttonsBeforePlay - 1 }"
         >
           <span
             v-for="button in buttons"

@@ -250,7 +250,9 @@
   right: 0;
 
   --mini-start: calc(72 * var(--u));
-  --mini-end: calc(4 * var(--u));
+
+  /* Where the real bar has its hide button */
+  --mini-end: calc(52 * var(--u));
 
   /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
   --mini-gap: 0px;
