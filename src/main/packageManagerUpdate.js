@@ -109,8 +109,11 @@ export async function getPackageManagerUpdate(appPath, {
       try {
         const install = JSON.parse(await readTextFile(path.win32.join(appPath, '..', '..', fileName)))
         // Apps installed from a manifest file or URL have no bucket to update from.
+        if (!install.bucket) return null
+        const root = path.win32.join(appPath, '..', '..', '..', '..', '..')
+        const isGlobal = path.win32.relative(env.SCOOP_GLOBAL || `${env.ProgramData}\\scoop`, root) === ''
         // Without its own name, Scoop only looks for new versions every three hours.
-        return install.bucket ? { packageManager: 'Scoop', command: `scoop update scoop ${name}` } : null
+        return { packageManager: 'Scoop', command: `scoop update ${isGlobal ? '-g ' : ''}scoop ${name}` }
       } catch {}
     }
     return null
