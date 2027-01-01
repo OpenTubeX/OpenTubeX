@@ -61,6 +61,7 @@ function createMacTrayImage(image) {
  * @param {() => boolean} options.isQuitting
  * @param {() => boolean} options.isRefreshingInBackground whether subscriptions keep refreshing without windows, which needs the tray
  * @param {() => boolean} options.isMinimizeSupported whether minimizing can hide a window, which needs window state Wayland only reports on KDE
+ * @param {boolean} options.isX11
  * @param {() => string} options.getIconPack
  * @param {(iconFor: (name: string) => unknown) => Electron.MenuItemConstructorOptions[]} options.createMediaMenuItems
  * @param {() => string} options.getNewWindowLabel
@@ -75,6 +76,7 @@ export function setupTray({
   isQuitting,
   isRefreshingInBackground,
   isMinimizeSupported,
+  isX11,
   getIconPack,
   createMediaMenuItems,
   getNewWindowLabel,
@@ -90,7 +92,8 @@ export function setupTray({
   let hiddenWindows = []
   const maximizedWindows = {}
   const closingWindowIds = new Set()
-  const minimizeTimers = new Map()
+  /** @type {Set<BrowserWindow>} Minimized windows that hide once the window manager has restored them */
+  const restoringWindows = new Set()
 
   const iconCachePath = path.join(userDataPath, 'tray-icon.png')
   // The suffix also makes macOS load the cached monochrome icon as a template image.
@@ -213,6 +216,7 @@ export function setupTray({
 
   function showWindow(window) {
     if (window.isDestroyed()) return
+    restoringWindows.delete(window)
     hiddenWindows = hiddenWindows.filter(item => item.id !== window.id)
     if (window.isMinimized()) window.restore()
     window.show()
@@ -326,49 +330,55 @@ export function setupTray({
   function minimizeToTray(window) {
     if (!isMinimizeSupported() || !hideOnMinimize || !isEnabled() ||
         isQuitting() || window.isDestroyed() || hiddenWindows.includes(window)) return
-    if (minimizeTimers.has(window.id)) return
-    // Restore before hiding on Linux to avoid Electron's stuck minimized state.
-    if (process.platform === 'linux') {
-      minimizeTimers.set(window.id, setTimeout(() => {
-        minimizeTimers.delete(window.id)
-        if (window.isDestroyed() || isQuitting() || !hideOnMinimize || !isEnabled()) return
-        window.restore()
-        hideWindow(window)
-      }, 100))
+    // Some X11 window managers minimize a window again when it shows after it
+    // was hidden minimized, so restore it first. Hiding it before the window
+    // manager has done that can leave it on screen while Electron considers it
+    // hidden, where it ignores every click.
+    if (isX11 && window.isMinimized()) {
+      hiddenWindows.push(window)
+      restoringWindows.add(window)
+      window.restore()
+      refreshMenu()
     } else {
       hideWindow(window)
     }
   }
 
   /** @param {BrowserWindow} window */
-  function cancelMinimizeToTray(window) {
-    clearTimeout(minimizeTimers.get(window.id))
-    minimizeTimers.delete(window.id)
+  function hideRestoredWindow(window) {
+    if (!restoringWindows.has(window) || window.isMinimized()) return
+    restoringWindows.delete(window)
+    hideWindow(window)
   }
 
   /**
    * Forwards a new window's minimized state to its renderer and follows it in
    * the tray, so the menu lists it and minimizing, also KWin's, can hide it.
    * @param {BrowserWindow} window
-   * @param {Omit<Parameters<typeof forwardWindowState>[1], 'onKdeMinimized'>} windowState
+   * @param {Omit<Parameters<typeof forwardWindowState>[1], 'onKdeMinimized' | 'isHidden'>} windowState
    */
   function followWindow(window, windowState) {
-    forwardWindowState(window, { ...windowState, onKdeMinimized: () => minimizeToTray(window) })
+    forwardWindowState(window, {
+      ...windowState,
+      isHidden: () => hiddenWindows.includes(window),
+      onKdeMinimized: () => minimizeToTray(window)
+    })
     window.on('minimize', () => minimizeToTray(window))
     window.on('maximize', () => { maximizedWindows[window.id] = true })
     window.on('unmaximize', () => {
       if (!hiddenWindows.includes(window)) delete maximizedWindows[window.id]
     })
-    window.on('restore', () => cancelMinimizeToTray(window))
-    window.on('focus', () => cancelMinimizeToTray(window))
+    // Electron considers a window that hides before its focus arrives focused
+    // until it shows again. Not every window manager focuses restored windows.
+    window.on('focus', () => hideRestoredWindow(window))
+    window.on('restore', () => setTimeout(hideRestoredWindow, 100, window))
     window.on('show', () => {
-      cancelMinimizeToTray(window)
       hiddenWindows = hiddenWindows.filter(item => item !== window)
       refreshMenu()
     })
     window.on('page-title-updated', refreshMenu)
     window.once('closed', () => {
-      cancelMinimizeToTray(window)
+      restoringWindows.delete(window)
       hiddenWindows = hiddenWindows.filter(item => item !== window)
       delete maximizedWindows[window.id]
       closingWindowIds.delete(window.id)

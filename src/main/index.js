@@ -615,6 +615,7 @@ function runApp() {
     isQuitting: () => isQuitting,
     isRefreshingInBackground: () => keepRefreshingInBackground,
     isMinimizeSupported: () => isTrayOnMinimizeSupported,
+    isX11: process.platform === 'linux' && !isWaylandPlatform,
     getIconPack: () => menuIconPack,
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
@@ -851,7 +852,7 @@ function runApp() {
   })
 
   function updateBackgroundSubscriptionVisibility() {
-    const hidden = TabManager.getWindows().every(window => !window.isVisible() || window.isMinimized())
+    const hidden = TabManager.getWindows().every(window => !window.isVisible() || window.isMinimized() || tray.isHidden(window))
     backgroundSubscriptions.setBackground(hidden && !isSubscriptionAutoRefreshInProgress()).catch(console.error)
   }
 
@@ -1910,7 +1911,7 @@ function runApp() {
       newWindow.on(event, () => {
         updateBackgroundSubscriptionVisibility()
         // backgroundThrottling is disabled, so Chromium may not emit visibilitychange.
-        if (event === 'show' || event === 'restore') {
+        if ((event === 'show' || event === 'restore') && !tray.isHidden(newWindow)) {
           newWindow.webContents.send(IpcChannels.SUBSCRIPTION_BACKGROUND)
         }
       })
