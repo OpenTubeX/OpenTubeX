@@ -853,8 +853,9 @@ export class TabManager {
   /**
    * @param {object} [options]
    * @param {boolean} [options.newTabOnly] open nothing instead of the shown tab while tabs are off
+   * @param {boolean} [options.focusSearch] focus the search field once the tab shows
    */
-  async createTabWithPreference({ newTabOnly = false, ...options } = {}) {
+  async createTabWithPreference({ newTabOnly = false, focusSearch = false, ...options } = {}) {
     const openWithoutTabs = () => newTabOnly ? null : this._openInShownTab(options)
     if (!areTabsEnabled() && this.tabs.size > 0) return openWithoutTabs()
     const openPosition = options.openPosition == null
@@ -869,6 +870,7 @@ export class TabManager {
     const canBatchRapidCreation = this.activeTabId != null && tabOptions.makeActive === false
     const deferUpdates = canBatchRapidCreation && this._rapidTabCreationBatch != null
     const tab = this.createTab({ ...tabOptions, openPosition, _deferUpdates: deferUpdates })
+    if (focusSearch) this.bridge.send(IpcChannels.TABS_FOCUS_SEARCH, tab.id)
     if (canBatchRapidCreation) {
       const flush = this._scheduleRapidTabCreationFlush(deferUpdates)
       if (deferUpdates) await flush

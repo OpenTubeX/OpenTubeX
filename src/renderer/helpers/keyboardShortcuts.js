@@ -239,3 +239,16 @@ export function isTypingTarget(target) {
     target.isContentEditable
   )
 }
+
+/**
+ * Whether a key press belongs to the text field it goes to. Shortcuts with
+ * Ctrl or Cmd and function keys also work there, as in browsers. With Alt,
+ * which AltGr combines with Ctrl, keys can type characters.
+ * @param {KeyboardEvent} event
+ * @returns {boolean}
+ */
+export function isTypingKey(event) {
+  return isTypingTarget(event.target) &&
+    (event.altKey || !(event.ctrlKey || event.metaKey)) &&
+    !/^F\d+$/.test(event.key)
+}

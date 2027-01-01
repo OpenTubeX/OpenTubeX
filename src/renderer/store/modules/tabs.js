@@ -447,7 +447,7 @@ const actions = {
   async createTab({ rootGetters }, options = {}) {
     return await platformTabs.create(options.route || options.url
       ? options
-      : { ...options, route: '/' + rootGetters.getLandingPage })
+      : { ...options, route: '/' + rootGetters.getLandingPage, focusSearch: true })
   },
 
   activateTab(_context, tabId) {

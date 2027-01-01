@@ -3117,7 +3117,7 @@ function runApp() {
             label: t('New Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_TAB),
             click: onTabManager(tabManager => {
-              tabManager.createTabWithPreference({ makeActive: true }).catch(error => {
+              tabManager.createTabWithPreference({ makeActive: true, focusSearch: true }).catch(error => {
                 console.error('Failed to create a new tab from the app menu:', error)
               })
             })
@@ -3126,7 +3126,7 @@ function runApp() {
             label: t('New Incognito Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_INCOGNITO_TAB),
             click: onTabManager(tabManager => {
-              tabManager.createTabWithPreference({ makeActive: true, isIncognito: true }).catch(error => {
+              tabManager.createTabWithPreference({ makeActive: true, isIncognito: true, focusSearch: true }).catch(error => {
                 console.error('Failed to create an incognito tab from the app menu:', error)
               })
             })

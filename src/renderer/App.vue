@@ -421,7 +421,7 @@ import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } f
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
-import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { isTypingKey, isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { focusFirstVideo } from './helpers/tileFocus'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
@@ -1726,10 +1726,12 @@ function handleGamepadBack() {
 }
 
 async function focusFirstVideoOfPage() {
+  const focused = document.activeElement
   const { getNavigationRoot } = await loadGamepadNavigation()
   // Focus can reach a text field while the module loads. Open menus, dialogs
   // and full window videos cover the page.
-  if (!isTypingTarget(document.activeElement) && getNavigationRoot() === document) focusFirstVideo()
+  if ((document.activeElement === focused || !isTypingTarget(document.activeElement)) &&
+    getNavigationRoot() === document) focusFirstVideo()
 }
 
 /**
@@ -1758,7 +1760,7 @@ function handleKeyboardShortcuts(event) {
 
   if (isElectron && !commandPaletteOpen.value &&
     matchesKeyboardShortcut(event, shortcuts.OPEN_TAB_ORGANIZER) &&
-    (tabOrganizerOpen.value || !isTypingTarget(event.target))) {
+    (tabOrganizerOpen.value || !isTypingKey(event))) {
     event.preventDefault()
     if (event.repeat) return
     if (tabOrganizerOpen.value) closeTabOrganizer()
@@ -1769,7 +1771,7 @@ function handleKeyboardShortcuts(event) {
   if (commandPaletteOpen.value || tabOrganizerOpen.value || newGroupTabIds.value !== null) return
 
   if (matchesKeyboardShortcut(event, shortcuts.REFRESH_SUBSCRIPTIONS) &&
-    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    !isAnyPromptOpen.value && !isTypingKey(event)) {
     event.preventDefault()
     if (!event.repeat) window.dispatchEvent(new CustomEvent(REFRESH_SUBSCRIPTIONS_EVENT))
     return
@@ -1777,7 +1779,7 @@ function handleKeyboardShortcuts(event) {
 
   // Tiles handle the arrow keys first, which can also be assigned here.
   if (!event.defaultPrevented && matchesKeyboardShortcut(event, shortcuts.FOCUS_FIRST_VIDEO) &&
-    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    !isAnyPromptOpen.value && !isTypingKey(event)) {
     event.preventDefault()
     if (!event.repeat) focusFirstVideoOfPage()
     return
@@ -1835,7 +1837,7 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (matchesKeyboardShortcut(event, shortcuts.SHOW_SHORTCUTS) && !isTypingTarget(event.target)) {
+  if (matchesKeyboardShortcut(event, shortcuts.SHOW_SHORTCUTS) && !isTypingKey(event)) {
     event.preventDefault()
     store.dispatch(isKeyboardShortcutPromptShown.value && settingsWindowOpen.value && !isPageCovered()
       ? 'hideSettingsWindow'
@@ -1853,7 +1855,7 @@ function handleKeyboardShortcuts(event) {
   if (process.env.IS_ELECTRON || (isCapacitor && tabsEnabled && !isAnyPromptOpen.value)) {
     // Ctrl+1..9: Switch to tab by number
     if (tabsEnabled && matchesKeyboardShortcut(event, shortcuts.SWITCH_TO_TAB)) {
-      if (!isTypingTarget(event.target)) {
+      if (!isTypingKey(event)) {
         const index = parseInt(event.key, 10) - 1
         const tabs = store.state.tabs.tabs
         if (index < tabs.length) {
@@ -1865,7 +1867,7 @@ function handleKeyboardShortcuts(event) {
     }
 
     // F1: Toggle between horizontal and vertical tabs
-    if (process.env.IS_ELECTRON && tabsEnabled && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingTarget(event.target)) {
+    if (process.env.IS_ELECTRON && tabsEnabled && matchesKeyboardShortcut(event, shortcuts.TOGGLE_TAB_ORIENTATION) && !isTypingKey(event)) {
       event.preventDefault()
       cycleTabLayout()
       return

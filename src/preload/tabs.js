@@ -54,6 +54,7 @@ export const tabs = {
    * @param {boolean} [options.inheritFromOpener=false] - Whether to inherit the opener tab's color and group
    * @param {string} [options.openerTabId] - Tab whose ordered placement group this tab belongs to
    * @param {boolean} [options.preloadInBackground=false] - Whether to attach an inactive tab while it loads
+   * @param {boolean} [options.focusSearch=false] - Whether the search field takes the focus once the tab shows
    * @returns {Promise<{id: string, url: string, title: string}|null>}
    */
   create: (options) => {
@@ -391,6 +392,13 @@ export const tabs = {
    * @returns {() => void}
    */
   onOpenCreateGroupPrompt: handler => subscribe(IpcChannels.TABS_OPEN_CREATE_GROUP_PROMPT, handler),
+
+  /**
+   * Listen for blank new tabs, which focus the search field like a browser's address bar.
+   * @param {(tabId: string) => void} handler
+   * @returns {() => void}
+   */
+  onFocusSearch: handler => subscribe(IpcChannels.TABS_FOCUS_SEARCH, handler),
 
   /**
    * Listen for exit fullscreen notification for a logical tab.
