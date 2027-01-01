@@ -28,7 +28,7 @@ final class ImportedFile {
     /** The files with these names in a folder and those below it, by their path in it */
     static Map<String, ImportedFile> find(ContentResolver resolver, Uri tree, Set<String> names) throws FileNotFoundException {
         Map<String, ImportedFile> files = new LinkedHashMap<>();
-        DocumentFolder.visit(resolver, tree, file -> {
+        DocumentFolder.visit(resolver, tree, name -> false, file -> {
             if (names.contains(Normalizer.normalize(file.name(), Normalizer.Form.NFC))) files.put(file.folder() + file.name(), new ImportedFile(file));
             return true;
         });

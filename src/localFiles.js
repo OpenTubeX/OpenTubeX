@@ -67,10 +67,10 @@ export function isHiddenFileName(name) {
 export function getSubtitleSuffix(mediaName, subtitleName) {
   if (!isLocalSubtitleFileName(subtitleName)) return null
   const media = mediaName.replace(/\.[^.]+$/, '')
-  const subtitle = subtitleName.replace(/\.[^.]+$/, '')
-  // Lowercase letters can be longer, such as those of İ
-  if (subtitle.slice(0, media.length).toLowerCase() !== media.toLowerCase()) return null
-  return subtitle.length === media.length ? '' : subtitle[media.length] === '.' ? subtitle.slice(media.length + 1) : null
+  const parts = subtitleName.split('.').slice(0, -1)
+  // The dots tell where the name ends, its length can differ in lowercase, such as that of İ
+  const end = media.split('.').length
+  return parts.slice(0, end).join('.').toLowerCase() === media.toLowerCase() ? parts.slice(end).join('.') : null
 }
 
 /** @param {string} id */
