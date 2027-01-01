@@ -558,6 +558,16 @@ class PlayerController private constructor(private val application: Application)
     /** The viewer picks a place, which is a jump of its own however soon it follows the last seek. */
     fun startJump() = seekHistories.startJump()
 
+    fun forgetSeekHistories(videoIds: Collection<String>) {
+        seekHistories.forget(videoIds)
+        publish()
+    }
+
+    fun clearSeekHistories() {
+        seekHistories.clear()
+        publish()
+    }
+
     /** Something that [onPosition] waits for. It also ends with the video. */
     fun interface Marker {
         fun remove()

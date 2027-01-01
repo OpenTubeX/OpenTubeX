@@ -84,7 +84,7 @@ internal class SeekHistories {
     /** When the last jump landed, null while the viewer is where the video opened. */
     private var arrivedAtMs: Long? = null
 
-    private class Jump(val from: Double, var lastAtMs: Long, var isRecorded: Boolean = false, var landed: Double = from)
+    private class Jump(val videoId: String, val from: Double, var lastAtMs: Long, var isRecorded: Boolean = false, var landed: Double = from)
 
     operator fun get(videoId: String): SeekHistory = histories[videoId] ?: SeekHistory()
 
@@ -108,7 +108,7 @@ internal class SeekHistories {
 
     /** Notes a seek of the viewer. [nowMs] is a clock that never goes back, [time] the one of the calendar. */
     fun note(videoId: String, from: Double, to: Double, isScrubbing: Boolean, nowMs: Long, time: Long) {
-        val going = jump?.takeIf { isScrubbing || nowMs - it.lastAtMs <= JUMP_WINDOW_MS } ?: Jump(from, nowMs).also { jump = it }
+        val going = jump?.takeIf { isScrubbing || nowMs - it.lastAtMs <= JUMP_WINDOW_MS } ?: Jump(videoId, from, nowMs).also { jump = it }
         going.lastAtMs = nowMs
         if (!going.isRecorded && abs(to - going.from) >= SeekHistory.MIN_JUMP_SECONDS) {
             going.isRecorded = true
@@ -132,6 +132,11 @@ internal class SeekHistories {
     }
 
     private fun hasStayed(nowMs: Long) = arrivedAtMs.let { it == null || nowMs - it >= MIN_STAY_MS }
+
+    fun forget(videoIds: Collection<String>) {
+        histories.keys.removeAll(videoIds.toSet())
+        if (jump?.videoId in videoIds) jump = null
+    }
 
     fun clear() {
         histories.clear()

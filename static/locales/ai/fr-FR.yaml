@@ -2613,6 +2613,7 @@ Video:
       Positions: '{count} position | {count} de positions | {count} positions'
       Nothing to undo: Rien à annuler
       Nothing to redo: Rien à rétablir
+      Forget: Oublier
     Zoom:
       Zoom: Zoom
       'Off': 'Désactivé'

@@ -2697,6 +2697,7 @@ Video:
       Positions: '{count} posición | {count} posicións'
       Nothing to undo: Non hai nada que desfacer
       Nothing to redo: Non hai nada que refacer
+      Forget: Esquecer
     Zoom:
       Zoom: Ampliación
       'Off': 'Desactivada'

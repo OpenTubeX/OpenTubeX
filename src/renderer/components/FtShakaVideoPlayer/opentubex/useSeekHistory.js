@@ -1,8 +1,10 @@
 import { computed, watch } from 'vue'
 import store from '../../../store/index'
+import { getExternalMediaHistoryId } from '../../../helpers/externalMediaHistory'
 import { formatDurationAsTimestamp } from '../../../helpers/utils'
 import {
   SEEK_HISTORY_MIN_JUMP_SECONDS,
+  forgetSeekHistories,
   getSeekHistory,
   recordSeekHistoryJump,
   setSeekHistory,
@@ -38,8 +40,10 @@ export function useSeekHistory({
 }) {
   const seekHistoryEnabled = computed(() => store.getters.getEnableSeekHistory)
   const seekHistoryAvailable = computed(() => seekHistoryEnabled.value && seekingIsPossible.value && !isLive.value && !props.shortsPlayer)
+  // The video's ID in the watch history, whose removals forget its seek history too.
+  const historyKey = computed(() => getExternalMediaHistoryId(mediaKey.value) ?? mediaKey.value)
   // Players showing the same video share its history.
-  const seekHistory = computed(() => getSeekHistory(mediaKey.value))
+  const seekHistory = computed(() => getSeekHistory(historyKey.value))
   const seekHistoryChapters = computed(() => props.chapters)
 
   /**
@@ -54,10 +58,14 @@ export function useSeekHistory({
   watch(seekHistoryEnabled, () => {
     seekHistoryJump = null
   })
+  // Forgotten from anywhere, even in the middle of a jump, which then counts as a new one.
+  watch(seekHistory, history => {
+    if (history.entries.length === 0) seekHistoryJump = null
+  })
 
   /** @param {import('../../../helpers/player/seekHistory').SeekHistory} history */
   function updateSeekHistory(history) {
-    if (mediaKey.value) setSeekHistory(mediaKey.value, history)
+    if (historyKey.value) setSeekHistory(historyKey.value, history)
   }
 
   /** @param {number} now */
@@ -125,6 +133,10 @@ export function useSeekHistory({
     seeking.setCurrentTime(position, true)
   }
 
+  function forgetSeekHistory() {
+    forgetSeekHistories([historyKey.value])
+  }
+
   return {
     seekHistoryAvailable,
     seekHistory,
@@ -133,6 +145,7 @@ export function useSeekHistory({
     noteSeekHistoryJump,
     stepSeekHistory,
     selectSeekHistoryEntry,
+    forgetSeekHistory,
   }
 }
 

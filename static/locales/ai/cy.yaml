@@ -2673,6 +2673,7 @@ Video:
       Positions: '{count} safle | {count} safle | {count} safle | {count} safle | {count} safle | {count} safle'
       Nothing to undo: Dim i'w ddadwneud
       Nothing to redo: Dim i'w ail-wneud
+      Forget: Anghofio
     Zoom:
       Zoom: Chwyddo
       'Off': 'I ffwrdd'

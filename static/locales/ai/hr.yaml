@@ -2669,6 +2669,7 @@ Video:
       Positions: '{count} položaj | {count} položaja | {count} položaja'
       Nothing to undo: Nema ništa za poništavanje
       Nothing to redo: Nema ništa za ponavljanje
+      Forget: Zaboravi
     Zoom:
       Zoom: Zumiranje
       'Off': 'Isključeno'

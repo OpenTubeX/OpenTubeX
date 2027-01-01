@@ -425,6 +425,7 @@ const OWN_ELEMENTS = [
       seekHistoryNavigation.seekHistory,
       seekHistoryNavigation.seekHistoryChapters,
       seekHistoryNavigation.selectSeekHistoryEntry,
+      seekHistoryNavigation.forgetSeekHistory,
       rootElement,
       controls
     ),

@@ -2694,6 +2694,7 @@ Video:
       Positions: '{count} מיקום | {count} מיקומים | {count} מיקומים'
       Nothing to undo: אין מה לבטל
       Nothing to redo: אין מה לבצע מחדש
+      Forget: הסרה
     Zoom:
       Zoom: תקריב
       'Off': 'כבוי'

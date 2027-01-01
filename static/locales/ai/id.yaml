@@ -2654,6 +2654,7 @@ Video:
       Positions: '{count} posisi'
       Nothing to undo: Tidak ada yang bisa diurungkan
       Nothing to redo: Tidak ada yang bisa diulangi
+      Forget: Lupakan
     Zoom:
       Zoom: Zoom
       'Off': 'Nonaktif'

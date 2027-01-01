@@ -2714,6 +2714,7 @@ Video:
       Positions: '{count} position | {count} positioner'
       Nothing to undo: Intet at fortryde
       Nothing to redo: Intet at gentage
+      Forget: Glem
     Zoom:
       Zoom: Zoom
       'Off': 'Fra'

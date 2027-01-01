@@ -2646,6 +2646,7 @@ Video:
       Positions: '{count} poziție | {count} poziții | {count} de poziții'
       Nothing to undo: Nu există nimic de anulat
       Nothing to redo: Nu există nimic de refăcut
+      Forget: Uită
     Zoom:
       Zoom: Zoom
       'Off': 'Dezactivat'

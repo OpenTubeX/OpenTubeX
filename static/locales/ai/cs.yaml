@@ -2641,6 +2641,7 @@ Video:
       Positions: '{count} pozice | {count} pozice | {count} pozic'
       Nothing to undo: Není co vrátit zpět
       Nothing to redo: Není co znovu provést
+      Forget: Zapomenout
     Zoom:
       Zoom: Přiblížení
       'Off': 'Vypnuto'

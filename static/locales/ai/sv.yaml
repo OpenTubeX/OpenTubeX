@@ -2642,6 +2642,7 @@ Video:
       Positions: '{count} position | {count} positioner'
       Nothing to undo: Inget att ångra
       Nothing to redo: Inget att göra om
+      Forget: Glöm
     Zoom:
       Zoom: Zoom
       'Off': 'Av'

@@ -14,6 +14,7 @@ import { trackDataScopeLoad } from '../../helpers/sync-data-scope.js'
 import { clearLocalFileRecords } from '../../helpers/localFileRecords'
 import { removeProfileCommentPins } from '../../helpers/commentPins'
 import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
+import { clearSeekHistories } from '../../helpers/player/seekHistory'
 
 /**
  * A profile's subscriptions without a reactive proxy per channel. Mutations
@@ -513,6 +514,7 @@ const actions = {
         // show here, or be marked as watched in this profile's history.
         commit('setHistoryCacheSorted', [])
         commit('setHistoryCacheById', {})
+        clearSeekHistories()
         commit('setAllPlaylists', [])
         commit('setPlaylistsReady', false)
         // Until their reads succeed, writes and syncs read them again instead

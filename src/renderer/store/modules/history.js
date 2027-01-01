@@ -10,6 +10,7 @@ import {
   migrateLegacyHistoryRecord,
 } from '../../helpers/history'
 import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
+import { clearSeekHistories, forgetSeekHistories } from '../../helpers/player/seekHistory'
 
 // Skips the datastore's cleanup query when nothing has expired. Records
 // without a watch time never match it.
@@ -423,6 +424,7 @@ const actions = {
       if (scope !== getDataScope()) return true
       commit('setHistoryCacheSorted', [])
       commit('setHistoryCacheById', {})
+      clearSeekHistories()
       return true
     } catch (errMessage) {
       console.error(errMessage)
@@ -602,6 +604,7 @@ const mutations = {
     }
 
     delete state.historyCacheById[videoId]
+    forgetSeekHistories([videoId])
   },
 
   removeMultipleFromHistoryCache(state, videoIds) {
@@ -612,6 +615,7 @@ const mutations = {
     for (const videoId of videoIds) {
       delete state.historyCacheById[videoId]
     }
+    forgetSeekHistories(videoIds)
   },
 
   applyHistorySyncChanges(state, { insertions, updates, deletions }) {
@@ -646,6 +650,7 @@ const mutations = {
     for (const videoId of deletions) {
       delete state.historyCacheById[videoId]
     }
+    forgetSeekHistories(deletions)
     for (const record of upserts) {
       state.historyCacheById[record.videoId] = record
     }

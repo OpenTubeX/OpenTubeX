@@ -2850,6 +2850,7 @@ Video:
       Positions: '{count} مقام | {count} مقامات'
       Nothing to undo: واپس لینے کے لیے کچھ نہیں
       Nothing to redo: دوبارہ کرنے کے لیے کچھ نہیں
+      Forget: بھول جائیں
     Zoom:
       Zoom: زوم
       'Off': 'بند'

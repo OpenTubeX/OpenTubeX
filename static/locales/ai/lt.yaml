@@ -2994,6 +2994,7 @@ Video:
       Positions: '{count} vieta | {count} vietos | {count} vietų'
       Nothing to undo: Nėra ką atšaukti
       Nothing to redo: Nėra ką pakartoti
+      Forget: Pamiršti
     Zoom:
       Zoom: Mastelis
       'Off': 'Išjungta'

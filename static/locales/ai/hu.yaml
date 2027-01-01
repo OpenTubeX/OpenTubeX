@@ -2640,6 +2640,7 @@ Video:
       Positions: '{count} pozíció | {count} pozíció'
       Nothing to undo: Nincs mit visszavonni
       Nothing to redo: Nincs mit újra végrehajtani
+      Forget: Elfelejtés
     Zoom:
       Zoom: Nagyítás
       'Off': 'Ki'

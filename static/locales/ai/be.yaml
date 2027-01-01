@@ -2732,6 +2732,7 @@ Video:
       Positions: '{count} пазіцыя | {count} пазіцыі | {count} пазіцый'
       Nothing to undo: Няма чаго адмяняць
       Nothing to redo: Няма чаго паўтараць
+      Forget: Забыць
     Zoom:
       Zoom: Маштаб
       'Off': 'Выкл.'

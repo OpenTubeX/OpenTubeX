@@ -2359,6 +2359,7 @@ const customActions = {
           case SyncEvents.GENERAL.DELETE_ALL:
             commit('setHistoryCacheSorted', [])
             commit('setHistoryCacheById', {})
+            clearSeekHistories()
             break
 
           default:

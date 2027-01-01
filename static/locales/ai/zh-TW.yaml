@@ -2645,6 +2645,7 @@ Video:
       Positions: '{count} 個位置'
       Nothing to undo: 沒有可復原的操作
       Nothing to redo: 沒有可重做的操作
+      Forget: 清除
     Zoom:
       Zoom: 縮放
       'Off': '關閉'

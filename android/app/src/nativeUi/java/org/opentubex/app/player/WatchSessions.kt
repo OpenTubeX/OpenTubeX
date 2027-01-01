@@ -111,6 +111,7 @@ object WatchSessions {
         }
         scope.launch { CoreTransport.events.collect { onEvent(it.name, it.data as? JsonObject ?: return@collect) } }
         scope.launch { CoreTransport.events.collect { prefetch(it.name, it.data) } }
+        scope.launch { CoreTransport.events.collect { forgetSeekHistory(it.name, it.data) } }
         scope.launch { controller.events.collect(::onPlayerEvent) }
         scope.launch { controller.state.map { it.copy(source = null) }.distinctUntilChanged().collect { state -> current?.let { reports.onState(it, state) } } }
         scope.launch { snapshotFlow { TabStore.session }.collect { it?.let(::onTabs) } }
@@ -521,6 +522,16 @@ object WatchSessions {
         "prefetch.clear" -> controller.forgetPrefetched()
         else -> {}
     }
+
+    /** Videos that leave the watch history take the places that the viewer left in them along. */
+    private fun forgetSeekHistory(name: String, data: JsonElement) = when (name) {
+        "seekHistory.forget" -> controller.forgetSeekHistories(Core.json.decodeFromJsonElement<VideoIds>(data).videoIds)
+        "seekHistory.clear" -> controller.clearSeekHistories()
+        else -> {}
+    }
+
+    @Serializable
+    private class VideoIds(val videoIds: List<String>)
 
     private fun navigate(handle: WatchHandle, data: JsonObject) {
         val route = data.text("route")

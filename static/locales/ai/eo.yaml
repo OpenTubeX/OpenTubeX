@@ -2791,6 +2791,7 @@ Video:
       Positions: '{count} pozicio | {count} pozicioj'
       Nothing to undo: Nenio malfarebla
       Nothing to redo: Nenio refarebla
+      Forget: Forgesi
     Zoom:
       Zoom: Zomo
       'Off': 'Malŝaltita'

@@ -2641,6 +2641,7 @@ Video:
       Positions: '{count} 件の位置'
       Nothing to undo: 元に戻す操作はありません
       Nothing to redo: やり直す操作はありません
+      Forget: 削除
     Zoom:
       Zoom: ズーム
       'Off': 'オフ'

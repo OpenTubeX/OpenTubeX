@@ -2641,6 +2641,7 @@ Video:
       Positions: '{count} konum | {count} konum'
       Nothing to undo: Geri alınacak bir şey yok
       Nothing to redo: Yinelenecek bir şey yok
+      Forget: Unut
     Zoom:
       Zoom: Yakınlaştırma
       'Off': Kapalı
