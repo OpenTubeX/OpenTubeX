@@ -558,6 +558,15 @@ async function open(event) {
     const copyIndex = result.items.findIndex(item => /^Context Menu\.Copy (?:YouTube )?Links?$/.test(item.labelKey))
     result.items.splice(copyIndex + 1, 0, deviceMenuItem)
   }
+  if (event.target instanceof Element && event.target.matches('.topNav .searchInput .ft-input')) {
+    const pasteIndex = result.items.findIndex(item => item.labelKey === 'Paste')
+    result.items.splice(pasteIndex + 1, 0, {
+      label: t('Context Menu.Paste and Search'),
+      icon: ['fas', 'magnifying-glass'],
+      enabled: true,
+      run: () => window.dispatchEvent(new Event('opentubex:paste-and-search')),
+    })
+  }
   if (request !== openRequest || (result.items.length === 0 && !channel)) return
 
   touchFriendly.value = false

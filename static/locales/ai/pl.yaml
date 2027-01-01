@@ -2194,6 +2194,7 @@ Change Format:
   yt-dlp Fallback Template: 'yt-dlp nie dostarczył strumieni. Zostanie użyty wbudowany mechanizm: {error}'
   Built-in Fallback Template: 'Wbudowany mechanizm nie odtworzył strumienia. Zostanie użyty yt-dlp: {error}'
 Context Menu:
+  Paste and Search: Wklej i szukaj
   Reload RSS Feeds: Załaduj ponownie kanały RSS
   Reload Platforms: Załaduj ponownie platformy
   Opened in a Background Tab: "Otwarto w karcie w tle"
