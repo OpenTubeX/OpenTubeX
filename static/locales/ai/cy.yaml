@@ -3661,6 +3661,14 @@ Downloads:
     Subtitles Format: Isdeitlau - {format}
   Waiting for Unmetered Network: "Yn aros am rwydwaith heb fesurydd"
   Waiting for Charging: "Yn aros am wefrydd"
+  Select Downloads: 'Dewis lawrlwythiadau'
+  Remove Files: 'Tynnu''r ffeiliau'
+  Remove Files Confirmation: 'Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad? | Tynnu ffeiliau {count} lawrlwythiad?'
+  Remove Files Choice: 'Symudwch nhw i fin sbwriel eich dyfais, lle gallwch eu hadfer, neu eu dileu yn barhaol.'
+  Remove Files Permanently Warning: 'Bydd hyn yn dileu''r ffeiliau a lawrlwythwyd yn barhaol.'
+  Downloads Without Removable Files Stay: 'Mae lawrlwythiadau a ddewiswyd heb ffeiliau y gall yr ap eu tynnu yn aros yn y rhestr.'
+  Remove Files Failed: 'Methwyd tynnu''r holl ffeiliau.'
+  Cleared Files Stay: 'Mae ffeiliau a lawrlwythwyd yn aros ar eich dyfais.'
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
   Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
   Removed Watched Video: Wedi tynnu llwythiad "{title}" ar ôl i chi ei wylio

@@ -3625,6 +3625,14 @@ Downloads:
     Subtitles Format: 字幕 - {format}
   Waiting for Unmetered Network: "正在等待非計量付費網路"
   Waiting for Charging: "正在等待充電器"
+  Select Downloads: '選取下載項目'
+  Remove Files: '移除檔案'
+  Remove Files Confirmation: '要移除 {count} 個下載項目的檔案嗎？'
+  Remove Files Choice: '將其移至裝置的垃圾桶（可從中還原），或將其永久刪除。'
+  Remove Files Permanently Warning: '已下載的檔案將被永久刪除。'
+  Downloads Without Removable Files Stay: '所選下載項目中沒有可由應用程式移除的檔案的，會保留在清單中。'
+  Remove Files Failed: '無法移除所有檔案。'
+  Cleared Files Stay: '已下載的檔案會保留在您的裝置上。'
   Remove File Failed: 無法移除已下載的檔案。
   Removed Listened Episode: 已在收聽後移除「{title}」的下載
   Removed Watched Video: 已在觀看後移除「{title}」的下載

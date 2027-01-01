@@ -3495,6 +3495,14 @@ Downloads:
     Subtitles Format: Subtiitrid - {format}
   Waiting for Unmetered Network: "Ootab mahupiiranguta võrku"
   Waiting for Charging: "Ootab laadijat"
+  Select Downloads: 'Vali allalaadimised'
+  Remove Files: 'Eemalda failid'
+  Remove Files Confirmation: 'Kas eemaldada {count} allalaadimise failid? | Kas eemaldada {count} allalaadimise failid?'
+  Remove Files Choice: 'Teisalda need seadme prügikasti, kust saad need taastada, või kustuta jäädavalt.'
+  Remove Files Permanently Warning: 'Allalaaditud failid kustutatakse jäädavalt.'
+  Downloads Without Removable Files Stay: 'Valitud allalaadimised, millel pole faile, mida rakendus saab eemaldada, jäävad loendisse.'
+  Remove Files Failed: 'Kõiki faile ei õnnestunud eemaldada.'
+  Cleared Files Stay: 'Allalaaditud failid jäävad sinu seadmesse.'
   Remove File Failed: Allalaaditud faili eemaldamine nurjus.
   Removed Listened Episode: „{title}“ allalaadimine eemaldati pärast kuulamist
   Removed Watched Video: „{title}“ allalaadimine eemaldati pärast vaatamist

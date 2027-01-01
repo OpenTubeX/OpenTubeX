@@ -197,6 +197,8 @@ export function useAndroidBack({
     }
     const dialog = target.closest?.('.settingsWindow, .prompt, dialog[open]')
     if (dialog && !target.closest?.('[aria-expanded="true"]')) {
+      // Back first ends the selection and keeps the window open, so the gesture doesn't preview closing it.
+      if (dialog.querySelector('[data-android-back-selection]')) return null
       const nested = dialog.hasAttribute('data-android-back-nested')
       const isAvailable = () =>
         dialog.isConnected && dialog.hasAttribute('data-android-back-nested') === nested &&

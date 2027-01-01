@@ -2758,6 +2758,14 @@ Downloads:
     Subtitles Format: Napisy - {format}
   Waiting for Unmetered Network: "Oczekiwanie na sieć bez pomiaru użycia danych"
   Waiting for Charging: "Oczekiwanie na ładowarkę"
+  Select Downloads: 'Zaznacz pobrane'
+  Remove Files: 'Usuń pliki'
+  Remove Files Confirmation: 'Usunąć pliki {count} pobranej pozycji? | Usunąć pliki {count} pobranych pozycji? | Usunąć pliki {count} pobranych pozycji?'
+  Remove Files Choice: 'Przenieś je do kosza na urządzeniu, skąd możesz je przywrócić, albo usuń je trwale.'
+  Remove Files Permanently Warning: 'Pobrane pliki zostaną trwale usunięte.'
+  Downloads Without Removable Files Stay: 'Zaznaczone pozycje bez plików, które aplikacja może usunąć, pozostaną na liście.'
+  Remove Files Failed: 'Nie udało się usunąć wszystkich plików.'
+  Cleared Files Stay: 'Pobrane pliki pozostaną na urządzeniu.'
   Remove File Failed: Nie można usunąć pobranego pliku.
   Removed Listened Episode: Usunięto pobrany odcinek „{title}” po wysłuchaniu
   Removed Watched Video: Usunięto pobrany plik „{title}” po obejrzeniu

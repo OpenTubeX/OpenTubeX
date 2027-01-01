@@ -3714,6 +3714,14 @@ Downloads:
     Subtitles Format: Undertekster - {format}
   Waiting for Unmetered Network: "Venter på et netværk uden datamåling"
   Waiting for Charging: "Venter på en oplader"
+  Select Downloads: 'Vælg downloads'
+  Remove Files: 'Fjern filer'
+  Remove Files Confirmation: 'Fjern filerne fra {count} download? | Fjern filerne fra {count} downloads?'
+  Remove Files Choice: 'Flyt dem til enhedens papirkurv, hvor du kan gendanne dem, eller slet dem permanent.'
+  Remove Files Permanently Warning: 'Dette sletter de downloadede filer permanent.'
+  Downloads Without Removable Files Stay: 'Valgte downloads uden filer, som appen kan fjerne, bliver på listen.'
+  Remove Files Failed: 'Ikke alle filerne kunne fjernes.'
+  Cleared Files Stay: 'Downloadede filer bliver på din enhed.'
   Remove File Failed: Den downloadede fil kunne ikke fjernes.
   Removed Listened Episode: Downloadet af "{title}" blev fjernet, efter du lyttede til den
   Removed Watched Video: Downloadet af "{title}" blev fjernet, efter du så den

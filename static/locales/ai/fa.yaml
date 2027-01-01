@@ -3728,6 +3728,14 @@ Downloads:
     Subtitles Format: زیرنویس - {format}
   Waiting for Unmetered Network: "در انتظار شبکهٔ بدون محدودیت"
   Waiting for Charging: "در انتظار شارژر"
+  Select Downloads: 'انتخاب بارگیری‌ها'
+  Remove Files: 'حذف فایل‌ها'
+  Remove Files Confirmation: 'فایل‌های {count} بارگیری حذف شود؟ | فایل‌های {count} بارگیری حذف شود؟'
+  Remove Files Choice: 'آن‌ها را به زباله‌دان دستگاه منتقل کنید تا بتوانید بازیابی‌شان کنید، یا برای همیشه حذفشان کنید.'
+  Remove Files Permanently Warning: 'فایل‌های بارگیری‌شده برای همیشه حذف می‌شوند.'
+  Downloads Without Removable Files Stay: 'بارگیری‌های انتخاب‌شده‌ای که برنامه نمی‌تواند فایلی از آن‌ها حذف کند در فهرست می‌مانند.'
+  Remove Files Failed: 'حذف همهٔ فایل‌ها ممکن نشد.'
+  Cleared Files Stay: 'فایل‌های بارگیری‌شده در دستگاه شما می‌مانند.'
   Remove File Failed: حذف فایل بارگیری‌شده ممکن نشد.
   Removed Listened Episode: دانلود «{title}» پس از گوش دادن به آن حذف شد
   Removed Watched Video: دانلود «{title}» پس از تماشای آن حذف شد

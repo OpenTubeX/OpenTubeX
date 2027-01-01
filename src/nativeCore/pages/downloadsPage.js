@@ -3,22 +3,23 @@
 import { computed, reactive, ref, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '../../renderer/helpers/downloadFilters'
-import { downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
+import { addDownloadsToPlaylist, canSaveDownloadInPlaylist, downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
+import { canRemoveDownloadFiles, hasDownloadFiles } from '../../renderer/helpers/downloadRemoval'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { canPlayDownload, downloadQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
+import { useRowSelection } from '../../renderer/composables/useRowSelection'
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history'
 import { removeWatchedVideoNotifications } from '../../renderer/helpers/notificationHistory'
 import { downloadSwipeAction, queueSwipeAction } from '../../renderer/helpers/videoSwipeActions'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { ERROR_TOAST_ICON } from '../../renderer/helpers/utils'
-import { openPage, openSheet } from '../actions/effects.js'
-import { removeDownloadQuestion } from '../actions/menus.js'
+import { ask, openPage, openSheet } from '../actions/effects.js'
+import { removeDownloadsQuestion } from '../actions/menus.js'
 import { showError, showToast } from '../actions/toasts.js'
 import {
   canRetryDownload,
   formatDownload,
-  hasDownloadFiles,
   isPaused,
   isUnfinished,
   isWaiting,
@@ -71,18 +72,8 @@ export async function retryDownload(download) {
 }
 
 /** Takes downloads off the list, which keeps their files. @param {number[]} ids */
-async function clearDownloads(ids) {
+export async function clearDownloads(ids) {
   if (!await ytDlp.ytDlpClearDownloads(ids)) showError(t('Settings.Storage Settings.Cleanup Failed'))
-}
-
-/** Deletes the files, once the user confirmed it. @param {number} id */
-export async function removeDownload(id) {
-  if (await ytDlp.ytDlpRemoveDownload(id, true)) {
-    store.commit('removeYtDlpDownload', id)
-    return
-  }
-  const refreshed = (await refreshDownloads([id])).find((/** @type {any} */ record) => record.id === id)
-  showError(['available', 'partial'].includes(refreshed?.availability) ? t('Downloads.Remove File Failed') : t('Downloads.File Not Found'))
 }
 
 /** @param {any} download @returns {Promise<Effect | null>} */
@@ -116,18 +107,27 @@ async function playDownloads(downloads) {
   return effect
 }
 
-/** @param {any} download @param {boolean} [playNext] */
-async function queueDownload(download, playNext = false) {
-  const refreshed = (await refreshDownloads([download.id])).find((/** @type {any} */ record) => record.id === download.id)
+/** @param {any[]} downloads @param {boolean} [playNext] */
+async function queueDownloads(downloads, playNext = false) {
+  const records = new Map((await refreshDownloads(downloads.map(({ id }) => id))).map((/** @type {any} */ record) => [record.id, record]))
   /** @type {any[]} */
-  const videos = refreshed ? downloadQueueVideos(refreshed) : []
+  const videos = downloads.flatMap(({ id }) => records.has(id) ? downloadQueueVideos(records.get(id)) : [])
   if (videos.length === 0) {
     fileNotFound()
     return
   }
-  for (const video of playNext ? videos.toReversed() : videos) store.commit('addVideoToWatchQueue', { video, playNext })
-  showToast({ message: playNext ? t('Video.Added to Play Next') : t('Video.Added to Queue'), icon: ['fas', 'queue'] })
+  store.commit('addVideosToWatchQueue', { videos, playNext })
+  const message = downloads.length > 1
+    ? t('Search Bar.Videos Added to Queue', { count: videos.length }, videos.length)
+    : playNext ? t('Video.Added to Play Next') : t('Video.Added to Queue')
+  showToast({ message, icon: ['fas', 'queue'] })
 }
+
+/** @param {any} download @param {string} action */
+const linkSwipe = (download, action) => downloadLinkSwipeAction(action, download, /** @type {any} */ (t), videos => videos.length === 1
+  // Like the cards of videos
+  ? openSheet('saveToPlaylist', { video: videos[0] })
+  : store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
 
 /** @param {any} download @param {'ytDlpShareDownload' | 'ytDlpOpenDownload'} method */
 async function handOver(download, method) {
@@ -160,16 +160,16 @@ function menuItems(download, { index, count }, playFromHere) {
   if (playable) {
     items.push(
       /** @type {any} */ ({ label: t('Downloads.Play From Here'), icon: ['fas', 'queue'], run: playFromHere }),
-      /** @type {any} */ ({ label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => queueDownload(download) })
+      /** @type {any} */ ({ label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => queueDownloads([download]) })
     )
   }
+  if (canSaveDownloadInPlaylist(download)) items.push(/** @type {any} */ ({ label: t('User Playlists.Add to Playlist'), icon: ['fac', 'playlist-add'], run: () => linkSwipe(download, 'addToPlaylist')?.run() }))
   if (hasDownloadFiles(download)) {
     items.push(
       /** @type {any} */ ({ label: t('Downloads.Share'), icon: ['fas', 'share-nodes'], run: () => handOver(download, 'ytDlpShareDownload') }),
       /** @type {any} */ ({ label: t('Downloads.Open With'), icon: ['fas', 'arrow-up-right-from-square'], run: () => handOver(download, 'ytDlpOpenDownload') })
     )
-    // Files that the app didn't download are the user's own, so the list only forgets them.
-    if (download.imported !== true) items.push(/** @type {any} */ ({ label: t('Downloads.Remove File'), icon: ['fas', 'trash'], run: () => removeDownloadQuestion(download) }))
+    if (canRemoveDownloadFiles(download)) items.push(/** @type {any} */ ({ label: t('Downloads.Remove File'), icon: ['fas', 'trash'], run: () => removeDownloadsQuestion([download]) }))
   }
   return [...items, ...log, { label: t('Downloads.Clear From List'), icon: ['fas', 'xmark'], run: () => clearDownloads([download.id]) }]
 }
@@ -234,19 +234,16 @@ function swipeItem(download, direction) {
     return downloadSwipeAction(download, {
       t: /** @type {any} */ (t),
       cancel: () => ytDlp.ytDlpCancelDownload(download.id),
-      remove: () => /** @type {any} */ (removeDownloadQuestion(download)),
+      remove: () => /** @type {any} */ (removeDownloadsQuestion([download])),
     })
   }
-  const linkAction = downloadLinkSwipeAction(action, download, /** @type {any} */ (t), videos => videos.length === 1
-    // Like the cards of videos
-    ? openSheet('saveToPlaylist', { video: videos[0] })
-    : store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
+  const linkAction = linkSwipe(download, action)
   if (linkAction || !canPlayDownload(download)) return linkAction
   if (action === 'addToQueue' || action === 'playNext') {
     return queueSwipeAction(action, downloadQueueVideos(download), getters.getWatchQueue, {
       t: /** @type {any} */ (t),
       commit: store.commit,
-      add: (/** @type {boolean} */ playNext) => queueDownload(download, playNext),
+      add: (/** @type {boolean} */ playNext) => queueDownloads([download], playNext),
     })
   }
   return action === 'history' || action === 'markAsFullySeen' ? watchedSwipe(download, action === 'markAsFullySeen') : null
@@ -281,6 +278,36 @@ export function createDownloadsPage(_input, page) {
     if (ids) refreshDownloads(ids.split(',').map(Number)).catch((/** @type {unknown} */ error) => console.warn('Could not refresh download sizes', error))
   })
 
+  const selecting = ref(false)
+  const { selectedIds, allShownSelected, clearSelection, toggleAllShown, toggleRow } = useRowSelection(() => shownFinished.value.map(download => download.id))
+  // Only what the filters show counts as selected, so that nothing out of sight is removed.
+  const selected = computed(() => selecting.value ? shownFinished.value.filter(download => selectedIds.value.has(download.id)) : [])
+  const countText = () => t('Profile.{number} selected', { number: selected.value.length })
+  /** @param {boolean} isSelecting */
+  function setSelecting(isSelecting) {
+    selecting.value = isSelecting
+    clearSelection()
+  }
+  // Once the selected downloads left the list, such as after removing them, the others get their actions back.
+  watch(() => {
+    const finished = [...completed.value, ...otherFinished.value]
+    return finished.length === 0 || (selectedIds.value.size > 0 && !finished.some(download => selectedIds.value.has(download.id)))
+  }, gone => { if (gone) setSelecting(false) })
+
+  function selection() {
+    const isAny = (/** @type {(download: any) => boolean} */ can) => selected.value.some(can)
+    return {
+      text: countText(),
+      all: allShownSelected.value === true ? 'on' : allShownSelected.value === 'mixed' ? 'mixed' : 'off',
+      actions: [
+        !store.getters.getHidePlaylists && { id: 'playlist', label: t('User Playlists.Add to Playlist'), icon: 'playlist-add', enabled: isAny(canSaveDownloadInPlaylist) },
+        { id: 'remove', label: t('Downloads.Remove Files'), icon: 'trash', enabled: isAny(canRemoveDownloadFiles) },
+        { id: 'queue', label: t('Video.Add to Queue'), icon: 'add-to-queue', enabled: isAny(canPlayDownload) },
+        { id: 'clear', label: t('Downloads.Clear From List'), icon: 'xmark', enabled: selected.value.length > 0 },
+      ].filter(Boolean),
+    }
+  }
+
   /** @param {string} id @param {() => any[]} items @param {boolean} [isQueue] */
   const section = (id, items, isQueue = false) => createList(`${page.id}/${id}`, {
     items,
@@ -291,6 +318,7 @@ export function createDownloadsPage(_input, page) {
       key,
       position: isQueue ? index + 1 : 0,
       retrying: retrying.has(download.id),
+      selected: selecting.value && id === 'finished' && selectedIds.value.has(download.id),
       canMoveUp: isQueue && index > 0,
       canMoveDown: isQueue && index < count - 1,
     }),
@@ -319,6 +347,7 @@ export function createDownloadsPage(_input, page) {
         refreshing: refreshing.value,
         isEmpty: downloads.value.length === 0,
         playAll: shownFinished.value.some(canPlayDownload) ? t('Downloads.Play All') : null,
+        selection: selecting.value ? selection() : null,
         totalSize: size > 0 ? formatBytes(size) : null,
         actions: bulk.filter(Boolean),
         sections: [
@@ -353,6 +382,27 @@ export function createDownloadsPage(_input, page) {
       await refreshDownloads()
     },
     playAll: () => playDownloads(shownFinished.value),
+    setSelecting,
+    toggleSelected: toggleRow,
+    toggleAllSelected: toggleAllShown,
+    /** @param {'playlist' | 'queue' | 'clear' | 'remove'} action @returns {Promise<Effect | null>} */
+    async runSelected(action) {
+      const downloads = selected.value
+      if (downloads.length === 0) return null
+      if (action === 'playlist') await addDownloadsToPlaylist(downloads)
+      if (action === 'queue') await queueDownloads(downloads)
+      if (action === 'remove' && downloads.some(canRemoveDownloadFiles)) return removeDownloadsQuestion(downloads)
+      if (action !== 'clear') return null
+      return ask({
+        title: t('Downloads.Clear From List'),
+        message: [countText(), t('Downloads.Cleared Files Stay')].join('\n\n'),
+        confirm: t('Downloads.Clear From List'),
+        icon: 'xmark',
+        destructive: true,
+        method: 'downloads.clear',
+        input: { ids: downloads.map(download => download.id) },
+      })
+    },
     /** @param {number} id */
     menu(id) {
       const download = findDownload(id)

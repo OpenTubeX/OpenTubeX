@@ -4002,6 +4002,14 @@ Downloads:
     Subtitles Format: Undertekstar - {format}
   Waiting for Unmetered Network: "Ventar på eit nettverk utan datamåling"
   Waiting for Charging: "Ventar på ein ladar"
+  Select Downloads: 'Vel nedlastingar'
+  Remove Files: 'Fjern filer'
+  Remove Files Confirmation: 'Vil du fjerne filene frå {count} nedlasting? | Vil du fjerne filene frå {count} nedlastingar?'
+  Remove Files Choice: 'Flytt dei til papirkorga på eininga di, der du kan gjenopprette dei, eller slett dei for godt.'
+  Remove Files Permanently Warning: 'Dette slettar dei nedlasta filene for godt.'
+  Downloads Without Removable Files Stay: 'Valde nedlastingar utan filer som appen kan fjerne, blir verande i lista.'
+  Remove Files Failed: 'Kunne ikkje fjerne alle filene.'
+  Cleared Files Stay: 'Nedlasta filer blir verande på eininga di.'
   Remove File Failed: Kunne ikkje fjerne den nedlasta fila.
   Removed Listened Episode: Nedlastinga av «{title}» vart fjerna etter at du lytta til han
   Removed Watched Video: Nedlastinga av «{title}» vart fjerna etter at du såg han

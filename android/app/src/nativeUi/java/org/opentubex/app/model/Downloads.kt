@@ -13,12 +13,29 @@ data class DownloadsPage(
     val totalSize: String? = null,
     /** The label of the button for `downloads.playAll`, null while no finished download can play. */
     val playAll: String? = null,
+    /** Null while the rows offer their own actions. */
+    val selection: DownloadSelection? = null,
     /** For `downloads.bulk`. */
     val actions: List<LinkAction> = emptyList(),
     /** `active`, `queue`, `finished` and `canceled`, as far as they have entries. */
     val sections: List<DownloadSection> = emptyList(),
     val filters: DownloadFilters? = null,
 )
+
+/** The finished downloads that are selected, as far as the filters show them. */
+@Immutable
+@Serializable
+data class DownloadSelection(
+    val text: String = "",
+    /** `on`, `mixed` or `off`. */
+    val all: String = "off",
+    val actions: List<SelectionAction> = emptyList(),
+)
+
+/** `playlist`, `remove`, `queue` or `clear`, for `downloads.runSelected`. */
+@Immutable
+@Serializable
+data class SelectionAction(val id: String, val label: String, val icon: String, val enabled: Boolean = true)
 
 @Immutable
 @Serializable
@@ -62,6 +79,7 @@ data class DownloadRow(
     val summary: String? = null,
     val action: LinkAction? = null,
     val retrying: Boolean = false,
+    val selected: Boolean = false,
 )
 
 @Immutable

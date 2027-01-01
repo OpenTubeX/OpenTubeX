@@ -42,11 +42,6 @@ export function canRetryDownload(download) {
   return ['failed', 'cancelled'].includes(download.status) && Boolean(download.retryPayload || download.videoId || download.playlistId)
 }
 
-/** Whether files of the download can be shared or opened. @param {any} download */
-export function hasDownloadFiles(download) {
-  return ['completed', 'failed'].includes(download.status) && Boolean(download.destination) && download.availability !== 'missing'
-}
-
 /**
  * What the download does now, empty once it is done.
  * @param {any} download @param {number} [position] in the queue, from 1
@@ -183,9 +178,9 @@ function mainAction(download) {
 
 /**
  * @param {any} download
- * @param {{ key: string, position?: number, retrying?: boolean, canMoveUp?: boolean, canMoveDown?: boolean }} place
+ * @param {{ key: string, position?: number, retrying?: boolean, selected?: boolean, canMoveUp?: boolean, canMoveDown?: boolean }} place
  */
-export function formatDownload(download, { key, position = 0, retrying = false, canMoveUp = false, canMoveDown = false }) {
+export function formatDownload(download, { key, position = 0, retrying = false, selected = false, canMoveUp = false, canMoveDown = false }) {
   return compact({
     key,
     type: 'download',
@@ -201,6 +196,7 @@ export function formatDownload(download, { key, position = 0, retrying = false, 
       summary: [downloadFormats(download).map((/** @type {string} */ format) => format.toUpperCase()).join(', ') || modeText(download), sizeText(download)].filter(Boolean).join(' | '),
       action: mainAction(download),
       retrying,
+      selected,
     }),
   })
 }

@@ -3638,6 +3638,14 @@ Downloads:
     Subtitles Format: Skjátextar – {format}
   Waiting for Unmetered Network: "Bíður eftir ómældu neti"
   Waiting for Charging: "Bíður eftir hleðslutæki"
+  Select Downloads: 'Velja niðurhal'
+  Remove Files: 'Fjarlægja skrár'
+  Remove Files Confirmation: 'Fjarlægja skrár {count} niðurhals? | Fjarlægja skrár {count} niðurhala?'
+  Remove Files Choice: 'Færðu þær í ruslakörfu tækisins, þaðan sem þú getur endurheimt þær, eða eyddu þeim varanlega.'
+  Remove Files Permanently Warning: 'Þetta eyðir sóttu skránum varanlega.'
+  Downloads Without Removable Files Stay: 'Valin niðurhöl án skráa sem forritið getur fjarlægt verða áfram á listanum.'
+  Remove Files Failed: 'Ekki tókst að fjarlægja allar skrárnar.'
+  Cleared Files Stay: 'Sóttar skrár verða áfram á tækinu þínu.'
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
   Removed Listened Episode: Niðurhal „{title}“ var fjarlægt eftir að þú hlustaðir á það
   Removed Watched Video: Niðurhal „{title}“ var fjarlægt eftir að þú horfðir á það

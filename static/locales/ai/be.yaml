@@ -3732,6 +3732,14 @@ Downloads:
     Subtitles Format: Субцітры — {format}
   Waiting for Unmetered Network: "Чаканне безлімітнай сеткі"
   Waiting for Charging: "Чаканне зараднай прылады"
+  Select Downloads: 'Выбраць спампоўкі'
+  Remove Files: 'Выдаліць файлы'
+  Remove Files Confirmation: 'Выдаліць файлы {count} спампоўкі? | Выдаліць файлы {count} спамповак? | Выдаліць файлы {count} спамповак?'
+  Remove Files Choice: 'Перамясціце іх у сметніцу прылады, адкуль іх можна аднавіць, або выдаліце назаўсёды.'
+  Remove Files Permanently Warning: 'Спампаваныя файлы будуць выдалены назаўсёды.'
+  Downloads Without Removable Files Stay: 'Выбраныя спампоўкі без файлаў, якія праграма можа выдаліць, застаюцца ў спісе.'
+  Remove Files Failed: 'Не ўдалося выдаліць усе файлы.'
+  Cleared Files Stay: 'Спампаваныя файлы застаюцца на прыладзе.'
   Remove File Failed: Не ўдалося выдаліць спампаваны файл.
   Removed Listened Episode: Спампоўка «{title}» выдалена пасля праслухоўвання
   Removed Watched Video: Спампоўка «{title}» выдалена пасля прагляду

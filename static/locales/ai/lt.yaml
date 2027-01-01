@@ -4119,6 +4119,14 @@ Downloads:
     Subtitles Format: Subtitrai - {format}
   Waiting for Unmetered Network: "Laukiama nematuojamo tinklo"
   Waiting for Charging: "Laukiama įkroviklio"
+  Select Downloads: 'Pasirinkti atsisiuntimus'
+  Remove Files: 'Pašalinti failus'
+  Remove Files Confirmation: 'Pašalinti {count} atsisiuntimo failus? | Pašalinti {count} atsisiuntimų failus? | Pašalinti {count} atsisiuntimų failus?'
+  Remove Files Choice: 'Perkelkite juos į įrenginio šiukšlinę, iš kurios galėsite atkurti, arba ištrinkite visam laikui.'
+  Remove Files Permanently Warning: 'Atsisiųsti failai bus ištrinti visam laikui.'
+  Downloads Without Removable Files Stay: 'Pasirinkti atsisiuntimai be failų, kuriuos programa gali pašalinti, lieka sąraše.'
+  Remove Files Failed: 'Nepavyko pašalinti visų failų.'
+  Cleared Files Stay: 'Atsisiųsti failai lieka jūsų įrenginyje.'
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
   Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
   Removed Watched Video: „{title}“ atsisiuntimas pašalintas jums jį peržiūrėjus

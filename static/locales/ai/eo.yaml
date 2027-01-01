@@ -3752,6 +3752,14 @@ Downloads:
     Audio Best: Sono - Plej bona kvalito
     Audio Format: Sono - {format}
     Subtitles Format: Subtekstoj - {format}
+  Select Downloads: 'Elekti elŝutojn'
+  Remove Files: 'Forigi dosierojn'
+  Remove Files Confirmation: 'Ĉu forigi la dosierojn de {count} elŝuto? | Ĉu forigi la dosierojn de {count} elŝutoj?'
+  Remove Files Choice: 'Movu ilin al la rubujo de via aparato, el kie vi povas restarigi ilin, aŭ forigu ilin definitive.'
+  Remove Files Permanently Warning: 'Tio definitive forigos la elŝutitajn dosierojn.'
+  Downloads Without Removable Files Stay: 'Elektitaj elŝutoj sen dosieroj, kiujn la aplikaĵo povas forigi, restas en la listo.'
+  Remove Files Failed: 'Ne eblis forigi ĉiujn dosierojn.'
+  Cleared Files Stay: 'Elŝutitaj dosieroj restas en via aparato.'
   Remove File Failed: Ne eblis forigi la elŝutitan dosieron.
   Removed Listened Episode: La elŝuto de "{title}" estis forigita post kiam vi aŭskultis ĝin
   Removed Watched Video: La elŝuto de "{title}" estis forigita post kiam vi spektis ĝin

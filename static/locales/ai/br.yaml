@@ -3630,6 +3630,14 @@ Downloads:
     Subtitles Format: "Istitloù: {format}"
   Waiting for Unmetered Network: "O c'hortoz ur rouedad hep muzuliañ"
   Waiting for Charging: "O c'hortoz ur garger"
+  Select Downloads: 'Dibab pellgargadennoù'
+  Remove Files: 'Dilemel ar restroù'
+  Remove Files Confirmation: 'Dilemel restroù {count} bellgargadenn? | Dilemel restroù {count} bellgargadenn? | Dilemel restroù {count} fellgargadenn? | Dilemel restroù {count} a bellgargadennoù? | Dilemel restroù {count} pellgargadenn?'
+  Remove Files Choice: 'Kasit anezho da lastez ho trevnad, e-lec’h ma c’hallit o adtapout, pe dilamit anezho da viken.'
+  Remove Files Permanently Warning: 'Dilamet e vo ar restroù pellgarget da viken.'
+  Downloads Without Removable Files Stay: 'Chom a ra er roll ar pellgargadennoù dibabet n’o deus restr ebet a c’hall an arload dilemel.'
+  Remove Files Failed: 'N’eus ket bet gallet dilemel an holl restroù.'
+  Cleared Files Stay: 'Chom a ra ar restroù pellgarget war ho trevnad.'
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
   Removed Listened Episode: Dilamet eo bet pellgargadur "{title}" goude ma ho peus selaouet outañ
   Removed Watched Video: Dilamet eo bet pellgargadur "{title}" goude ma ho peus sellet outañ

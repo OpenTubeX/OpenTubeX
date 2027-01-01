@@ -3638,6 +3638,14 @@ Downloads:
     Subtitles Format: Takarir - {format}
   Waiting for Unmetered Network: "Menunggu jaringan tidak terukur"
   Waiting for Charging: "Menunggu pengisi daya"
+  Select Downloads: 'Pilih unduhan'
+  Remove Files: 'Hapus Berkas'
+  Remove Files Confirmation: 'Hapus berkas dari {count} unduhan?'
+  Remove Files Choice: 'Pindahkan ke tempat sampah perangkat agar dapat dipulihkan, atau hapus secara permanen.'
+  Remove Files Permanently Warning: 'Berkas yang diunduh akan dihapus secara permanen.'
+  Downloads Without Removable Files Stay: 'Unduhan terpilih tanpa berkas yang dapat dihapus aplikasi tetap ada di daftar.'
+  Remove Files Failed: 'Tidak dapat menghapus semua berkas.'
+  Cleared Files Stay: 'Berkas yang diunduh tetap ada di perangkat Anda.'
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
   Removed Listened Episode: Unduhan "{title}" dihapus setelah Anda mendengarkannya
   Removed Watched Video: Unduhan "{title}" dihapus setelah Anda menontonnya

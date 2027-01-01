@@ -4881,6 +4881,14 @@ Downloads:
   Move to Trash: In den Papierkorb verschieben
   Delete Permanently: Endgültig löschen
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
+  Select Downloads: 'Downloads auswählen'
+  Remove Files: 'Dateien entfernen'
+  Remove Files Confirmation: 'Dateien von {count} Download entfernen? | Dateien von {count} Downloads entfernen?'
+  Remove Files Choice: 'Verschiebe sie in den Papierkorb deines Geräts, wo du sie wiederherstellen kannst, oder lösche sie endgültig.'
+  Remove Files Permanently Warning: 'Die heruntergeladenen Dateien werden dauerhaft gelöscht.'
+  Downloads Without Removable Files Stay: 'Ausgewählte Downloads ohne Dateien, die die App entfernen kann, bleiben in der Liste.'
+  Remove Files Failed: 'Es konnten nicht alle Dateien entfernt werden.'
+  Cleared Files Stay: 'Heruntergeladene Dateien bleiben auf deinem Gerät.'
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
   Removed Listened Episode: 'Download von „{title}“ entfernt, da du die Folge angehört hast'
   Removed Watched Video: 'Download von „{title}“ nach dem Ansehen entfernt'

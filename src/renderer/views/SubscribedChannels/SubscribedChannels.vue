@@ -144,10 +144,10 @@
             v-if="selectableEntries.length > 0 || selectedIds.size > 0"
             class="selectionCheckbox"
             hide-labels
-            :model-value="allShownSelectedState === true ? ['all'] : []"
+            :model-value="allShownSelected === true ? ['all'] : []"
             :labels="[t('Profile.Select All')]"
             :values="['all']"
-            :indeterminate-values="allShownSelectedState === 'mixed' ? ['all'] : []"
+            :indeterminate-values="allShownSelected === 'mixed' ? ['all'] : []"
             :disabled="selectableEntries.length === 0"
             @update:model-value="toggleAllShown"
           />
@@ -275,7 +275,7 @@
                 :labels="[entry.name]"
                 :values="[entry.id]"
                 @click.capture="rememberRangeClick"
-                @update:model-value="toggleSelection(entry.id, selectsRange)"
+                @update:model-value="toggleRow(entry.id)"
               />
               <component
                 :is="enableChannelLinks && entry.route ? 'a' : 'span'"
@@ -506,6 +506,7 @@ import { mapConcurrently } from '../../helpers/concurrent-map'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { useListPagination } from '../../composables/useListPagination'
 import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
+import { useRowSelection } from '../../composables/useRowSelection'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
@@ -1221,70 +1222,14 @@ const refreshErrors = computed(() => {
   return errors
 })
 
-/**
- * The selected channels by entry key. The selection stays while searching
- * and filtering, so channels can be gathered from several searches.
- * @type {import('vue').ShallowRef<Set<string>>}
- */
-const selectedIds = shallowRef(new Set())
-const selectedIdList = computed(() => [...selectedIds.value])
-/** The channel that a Shift+click selects the channels from */
-let selectionAnchor = null
-/** Whether the click that toggles a row's checkbox held Shift */
-let selectsRange = false
-
-/** @param {MouseEvent} event */
-function rememberRangeClick(event) {
-  selectsRange = event.shiftKey
-}
-
-const selectedCountText = computed(() => t('Profile.{number} selected', { number: selectedIds.value.size }))
-
 /** The shown rows that can be selected */
 const selectableEntries = computed(() => isListView.value ? channelList.value : [])
-
-/** @type {import('vue').ComputedRef<boolean | 'mixed'>} */
-const allShownSelectedState = computed(() => {
-  const count = selectableEntries.value.filter(entry => selectedIds.value.has(entry.id)).length
-  if (count === 0) return false
-  return count === selectableEntries.value.length || 'mixed'
-})
-
-function clearSelection() {
-  selectedIds.value = new Set()
-  selectionAnchor = null
-}
-
-function toggleAllShown() {
-  if (allShownSelectedState.value === true) {
-    const shown = new Set(selectableEntries.value.map(entry => entry.id))
-    selectedIds.value = new Set([...selectedIds.value].filter(id => !shown.has(id)))
-  } else {
-    selectedIds.value = new Set([...selectedIds.value, ...selectableEntries.value.map(entry => entry.id)])
-  }
-}
-
-/**
- * @param {string} channelId
- * @param {boolean} range whether to also change the channels since the last one clicked, as Shift+click does
- */
-function toggleSelection(channelId, range) {
-  const selected = !selectedIds.value.has(channelId)
-  const next = new Set(selectedIds.value)
-  const keys = selectableEntries.value.map(entry => entry.id)
-  const from = range && selectionAnchor !== null ? keys.indexOf(selectionAnchor) : -1
-  const to = keys.indexOf(channelId)
-  const changed = from === -1 || to === -1 ? [channelId] : keys.slice(Math.min(from, to), Math.max(from, to) + 1)
-  for (const key of changed) {
-    if (selected) {
-      next.add(key)
-    } else {
-      next.delete(key)
-    }
-  }
-  selectedIds.value = next
-  selectionAnchor = channelId
-}
+// By entry key. Channels can be gathered from several searches.
+const {
+  selectedIds, allShownSelected, clearSelection, toggleAllShown, rememberRangeClick, toggleRow,
+} = useRowSelection(() => selectableEntries.value.map(entry => entry.id))
+const selectedIdList = computed(() => [...selectedIds.value])
+const selectedCountText = computed(() => t('Profile.{number} selected', { number: selectedIds.value.size }))
 
 // Channels unfollowed elsewhere or on a platform that is no longer shown leave
 // the selection. Another profile has other channels.

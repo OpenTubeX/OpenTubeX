@@ -3684,6 +3684,14 @@ Downloads:
     Subtitles Format: כתוביות - {format}
   Waiting for Unmetered Network: "ממתין לרשת ללא הגבלת נתונים"
   Waiting for Charging: "ממתין למטען"
+  Select Downloads: 'בחירת הורדות'
+  Remove Files: 'הסרת קבצים'
+  Remove Files Confirmation: 'להסיר את הקבצים של הורדה אחת ({count})? | להסיר את הקבצים של {count} הורדות? | להסיר את הקבצים של {count} הורדות?'
+  Remove Files Choice: 'העבירו אותם לאשפה במכשיר, שממנה אפשר לשחזר אותם, או מחקו אותם לצמיתות.'
+  Remove Files Permanently Warning: 'הקבצים שהורדו יימחקו לצמיתות.'
+  Downloads Without Removable Files Stay: 'הורדות שנבחרו ואין להן קבצים שהאפליקציה יכולה להסיר נשארות ברשימה.'
+  Remove Files Failed: 'לא ניתן היה להסיר את כל הקבצים.'
+  Cleared Files Stay: 'הקבצים שהורדו נשארים במכשיר.'
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
   Removed Listened Episode: ההורדה של "{title}" הוסרה לאחר שהאזנת לו
   Removed Watched Video: ההורדה של "{title}" הוסרה לאחר שצפית בו

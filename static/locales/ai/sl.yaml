@@ -4216,6 +4216,14 @@ Downloads:
     Subtitles Format: Podnapisi - {format}
   Waiting for Unmetered Network: "Čakanje na omrežje brez omejitve prenosa"
   Waiting for Charging: "Čakanje na polnilnik"
+  Select Downloads: 'Izberi prenose'
+  Remove Files: 'Odstrani datoteke'
+  Remove Files Confirmation: 'Želite odstraniti datoteke {count} prenosa? | Želite odstraniti datoteke {count} prenosov? | Želite odstraniti datoteke {count} prenosov? | Želite odstraniti datoteke {count} prenosov?'
+  Remove Files Choice: 'Premaknite jih v smeti naprave, od koder jih lahko obnovite, ali pa jih trajno izbrišite.'
+  Remove Files Permanently Warning: 'Prenesene datoteke bodo trajno izbrisane.'
+  Downloads Without Removable Files Stay: 'Izbrani prenosi brez datotek, ki jih aplikacija lahko odstrani, ostanejo na seznamu.'
+  Remove Files Failed: 'Vseh datotek ni bilo mogoče odstraniti.'
+  Cleared Files Stay: 'Prenesene datoteke ostanejo v napravi.'
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
   Removed Listened Episode: Prenos »{title}« je bil odstranjen, ko ste ga poslušali
   Removed Watched Video: Prenos »{title}« je bil odstranjen, ko ste si ga ogledali

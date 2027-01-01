@@ -3677,6 +3677,14 @@ Downloads:
     Subtitles Format: Ondertiteling - {format}
   Waiting for Unmetered Network: "Wachten op een netwerk zonder datalimiet"
   Waiting for Charging: "Wachten op een oplader"
+  Select Downloads: 'Downloads selecteren'
+  Remove Files: 'Bestanden verwijderen'
+  Remove Files Confirmation: 'Bestanden van {count} download verwijderen? | Bestanden van {count} downloads verwijderen?'
+  Remove Files Choice: 'Verplaats ze naar de prullenbak van je apparaat, waar je ze kunt herstellen, of verwijder ze definitief.'
+  Remove Files Permanently Warning: 'De gedownloade bestanden worden definitief verwijderd.'
+  Downloads Without Removable Files Stay: 'Geselecteerde downloads zonder bestanden die de app kan verwijderen, blijven in de lijst.'
+  Remove Files Failed: 'Niet alle bestanden konden worden verwijderd.'
+  Cleared Files Stay: 'Gedownloade bestanden blijven op je apparaat.'
   Remove File Failed: Kan het gedownloade bestand niet verwijderen.
   Removed Listened Episode: Download van ‘{title}’ verwijderd nadat je ernaar hebt geluisterd
   Removed Watched Video: Download van ‘{title}’ verwijderd nadat je ernaar hebt gekeken

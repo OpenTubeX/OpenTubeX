@@ -3622,6 +3622,14 @@ Downloads:
     Subtitles Format: Undertexter - {format}
   Waiting for Unmetered Network: "Väntar på ett obegränsat nätverk"
   Waiting for Charging: "Väntar på en laddare"
+  Select Downloads: 'Välj nedladdningar'
+  Remove Files: 'Ta bort filer'
+  Remove Files Confirmation: 'Ta bort filerna för {count} nedladdning? | Ta bort filerna för {count} nedladdningar?'
+  Remove Files Choice: 'Flytta dem till enhetens papperskorg, där du kan återställa dem, eller ta bort dem permanent.'
+  Remove Files Permanently Warning: 'De nedladdade filerna tas bort permanent.'
+  Downloads Without Removable Files Stay: 'Valda nedladdningar utan filer som appen kan ta bort finns kvar i listan.'
+  Remove Files Failed: 'Det gick inte att ta bort alla filer.'
+  Cleared Files Stay: 'Nedladdade filer finns kvar på enheten.'
   Remove File Failed: Det gick inte att ta bort den nedladdade filen.
   Removed Listened Episode: Nedladdningen av ”{title}” togs bort efter att du lyssnat på det
   Removed Watched Video: Nedladdningen av ”{title}” togs bort efter att du tittat på den

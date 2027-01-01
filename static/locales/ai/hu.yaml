@@ -3621,6 +3621,14 @@ Downloads:
     Subtitles Format: Feliratok - {format}
   Waiting for Unmetered Network: "Várakozás nem forgalomkorlátos hálózatra"
   Waiting for Charging: "Várakozás töltőre"
+  Select Downloads: 'Letöltések kijelölése'
+  Remove Files: 'Fájlok eltávolítása'
+  Remove Files Confirmation: 'Eltávolítja {count} letöltés fájljait? | Eltávolítja {count} letöltés fájljait?'
+  Remove Files Choice: 'Helyezze át őket az eszköz kukájába, ahonnan visszaállíthatja, vagy törölje véglegesen.'
+  Remove Files Permanently Warning: 'A letöltött fájlok véglegesen törlődnek.'
+  Downloads Without Removable Files Stay: 'Azok a kijelölt letöltések, amelyeknek nincs az alkalmazás által eltávolítható fájlja, a listán maradnak.'
+  Remove Files Failed: 'Nem sikerült az összes fájlt eltávolítani.'
+  Cleared Files Stay: 'A letöltött fájlok az eszközön maradnak.'
   Remove File Failed: A letöltött fájl nem távolítható el.
   Removed Listened Episode: „{title}” letöltése meghallgatás után eltávolítva
   Removed Watched Video: „{title}” letöltése megtekintés után eltávolítva

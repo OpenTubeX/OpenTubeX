@@ -3641,6 +3641,14 @@ Downloads:
     Subtitles Format: Phụ đề - {format}
   Waiting for Unmetered Network: "Đang chờ mạng không đo lưu lượng"
   Waiting for Charging: "Đang chờ bộ sạc"
+  Select Downloads: 'Chọn mục tải xuống'
+  Remove Files: 'Xóa tệp'
+  Remove Files Confirmation: 'Xóa tệp của {count} mục tải xuống?'
+  Remove Files Choice: 'Chuyển chúng vào thùng rác của thiết bị để có thể khôi phục, hoặc xóa vĩnh viễn.'
+  Remove Files Permanently Warning: 'Các tệp đã tải xuống sẽ bị xóa vĩnh viễn.'
+  Downloads Without Removable Files Stay: 'Các mục đã chọn không có tệp mà ứng dụng có thể xóa vẫn ở lại trong danh sách.'
+  Remove Files Failed: 'Không thể xóa tất cả các tệp.'
+  Cleared Files Stay: 'Các tệp đã tải xuống vẫn ở lại trên thiết bị của bạn.'
   Remove File Failed: Không thể xóa tệp đã tải xuống.
   Removed Listened Episode: Đã xóa bản tải xuống của "{title}" sau khi bạn nghe
   Removed Watched Video: Đã xóa bản tải xuống của "{title}" sau khi bạn xem
