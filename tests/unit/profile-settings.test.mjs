@@ -412,6 +412,40 @@ test('sync keeps a shared setting that another window edited and this one hasn\'
   assert.deepEqual(applied, [])
 })
 
+test('a profile that only older versions synced rewinds as far as it skips, until a device picks another interval', async () => {
+  const car = profileSettingsId('car')
+  const json = value => JSON.parse(JSON.stringify(value))
+  const intervals = { defaultSkipInterval: 5, defaultRewindInterval: 5 }
+  const context = await loadSyncServer({ DEFAULT_SETTINGS: intervals, getSyncableSettingKeys: () => Object.keys(intervals) })
+  const entryOf = key => json(client.entries.find(entry => entry.key === key) ?? null)
+  const client = createClient([{ key: car, value: { defaultSkipInterval: 30 }, updatedAt: 9, settingsUpdatedAt: { defaultSkipInterval: 5 } }])
+
+  const device = createDevice({})
+  Object.assign(device.state.settings, intervals)
+  let snapshot = await context.syncSettings(client, device)
+  const { overrides } = device.state.settings.profileSettingsState
+  assert.deepEqual(json(overrides.car), { defaultSkipInterval: 30, defaultRewindInterval: 30 })
+  assert.deepEqual(entryOf(car).settingsUpdatedAt, { defaultSkipInterval: 5, defaultRewindInterval: 5 })
+
+  // Going back to the shared value lasts, here and on other devices.
+  delete overrides.car.defaultRewindInterval
+  device.state.settings.syncServerSettingUpdatedAt = { [car]: 20, [profileSettingEditTimeId(car, 'defaultRewindInterval')]: 20 }
+  snapshot = await context.syncSettings(client, device, snapshot)
+  assert.deepEqual(json(overrides.car), { defaultSkipInterval: 30 })
+  await context.syncSettings(client, device, snapshot)
+  assert.deepEqual(json(overrides.car), { defaultSkipInterval: 30 })
+
+  // So does changing only how far to skip, which shares the default rewind interval with it.
+  client.entries = []
+  device.state.settings.syncServerSettingUpdatedAt = { [car]: 20, [profileSettingEditTimeId(car, 'defaultSkipInterval')]: 20 }
+  await context.syncSettings(client, device)
+  assert.equal(entryOf('defaultRewindInterval').value, 5)
+  const other = createDevice({})
+  Object.assign(other.state.settings, intervals)
+  await context.syncSettings(client, other)
+  assert.deepEqual(json(other.state.settings.profileSettingsState.overrides.car), { defaultSkipInterval: 30 })
+})
+
 const loadSettings = stand => loadModule('src/renderer/store/modules/settings.js', stand)
 
 test('a saved edit of a profile setting keeps the optimistic edits still saving', async () => {

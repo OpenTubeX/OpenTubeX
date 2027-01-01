@@ -569,6 +569,8 @@ test('profiles in backups from before the rewind interval rewind as far as they 
   // Newer backups without an own rewind interval follow the shared one.
   assert.deepEqual(withSplitOutProfileSettings(own, { defaultSkipInterval: 20, defaultRewindInterval: 10 }), own)
   assert.deepEqual(withSplitOutProfileSettings({ hideComments: true }, { defaultSkipInterval: 20 }), { hideComments: true })
+  // An invalid backup must stay invalid instead of resetting the profile.
+  assert.equal(withSplitOutProfileSettings(null, { defaultSkipInterval: 20 }), null)
 })
 
 test('replaces the switches that turned settings on and off in stored settings', async () => {

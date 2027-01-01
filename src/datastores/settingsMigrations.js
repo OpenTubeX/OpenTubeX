@@ -86,6 +86,7 @@ const DEFAULT_VALUE = Symbol('default value')
  * @property {boolean} [renamesId] Lists of setting IDs, and sync edit times,
  * name `to` instead of the former settings.
  * @property {boolean} [profile] Profiles' own settings can hold the former setting too.
+ * With `keep`, they can hold it from before `to` existed, as long as no shared `to` is saved.
  * @property {false} [sync] Leaves synced entries alone.
  */
 
@@ -322,6 +323,7 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     from: ['defaultSkipInterval'],
     to: 'defaultRewindInterval',
     keep: ['defaultSkipInterval'],
+    profile: true,
     convert: ({ defaultSkipInterval }) => defaultSkipInterval ?? SETTING_DEFAULTS.defaultSkipInterval,
   },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of
@@ -368,8 +370,11 @@ function legacyValuesOf(rule, isSaved, valueOf) {
  * @type {Array<[string, string, (value: unknown) => unknown]>}
  */
 export const PROFILE_SETTING_REPLACEMENTS = LEGACY_SETTING_RULES
-  .filter(rule => rule.profile)
+  .filter(rule => rule.profile && !rule.keep)
   .map(rule => [rule.from[0], rule.to, value => rule.convert({ [rule.from[0]]: value }, undefined)])
+
+/** Settings split out of one that is still a setting, which profiles can have their own value of. */
+const PROFILE_SPLIT_RULES = LEGACY_SETTING_RULES.filter(rule => rule.profile && rule.keep)
 
 /** Former settings and the ones that replaced them. */
 const REPLACED_SETTING_IDS = new Map(LEGACY_SETTING_RULES
@@ -462,6 +467,20 @@ export function migrateLegacySyncedSettings(remote) {
       migrated[rule.to] = { key: rule.to, value, updatedAt }
     }
   }
+  for (const [key, entry] of Object.entries(remote)) {
+    if (!key.startsWith('profileSettings-') || !isPlainObject(entry.value)) continue
+    // Also those that a device reset to the shared value, which leaves an edit time.
+    const times = isPlainObject(entry.settingsUpdatedAt) ? entry.settingsUpdatedAt : {}
+    const value = withSplitOutProfileSettings(entry.value, { ...remote, ...times })
+    const settingsUpdatedAt = { ...times }
+    for (const rule of PROFILE_SPLIT_RULES) {
+      if (Object.hasOwn(entry.value, rule.to) || !Object.hasOwn(value, rule.to)) continue
+      const editedAt = Math.max(...rule.from.map(from => times[from]).filter(Number.isFinite))
+      if (Number.isFinite(editedAt)) settingsUpdatedAt[rule.to] = editedAt
+    }
+    if (Object.keys(value).length === Object.keys(entry.value).length) continue
+    migrated[key] = { ...entry, value, ...(Object.keys(settingsUpdatedAt).length > 0 ? { settingsUpdatedAt } : {}) }
+  }
   return migrated
 }
 
@@ -485,17 +504,19 @@ export function splitOutSettingValues(savedValues) {
 /**
  * A profile's own settings with those split out of a setting that it has its
  * own value of, as long as the shared settings don't have them either.
- * @param {Record<string, unknown>} own
+ * @template T
+ * @param {T} own
  * @param {Record<string, unknown>} shared the saved shared settings
- * @returns {Record<string, unknown>}
+ * @returns {T} `own` itself if it isn't an object of settings
  */
 export function withSplitOutProfileSettings(own, shared) {
-  return {
-    ...own,
-    ...Object.fromEntries(splitOutSettingValues(new Map(Object.entries({ ...shared, ...own })))
-      .filter(({ from }) => from.some(key => Object.hasOwn(own, key)))
-      .map(({ setting, value }) => [setting, value])),
+  if (!isPlainObject(own)) return own
+  const result = { ...own }
+  for (const rule of PROFILE_SPLIT_RULES) {
+    if (Object.hasOwn(own, rule.to) || Object.hasOwn(shared, rule.to) || !rule.from.some(key => Object.hasOwn(own, key))) continue
+    result[rule.to] = rule.convert(legacyValuesOf(rule, key => Object.hasOwn(own, key), key => own[key]), undefined)
   }
+  return result
 }
 
 // Every setting that the stored migrations read
