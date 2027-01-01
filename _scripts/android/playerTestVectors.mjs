@@ -571,11 +571,17 @@ const rules = {
   mediaButtons: [
     [['seekbackward', 'seekforward', 'mark'], ['seekbackward', 'seekforward', 'mark']],
     [['loop', 'mark', 'nextchapter', 'seekforward'], ['disableloop', 'seekforward', 'nextchapter']],
-    [['loop', 'mark', 'nextchapter', 'seekforward'], ['enableloop', 'seekforward', 'nextchapter', 'mark', 'previoustrack', 'nexttrack']],
-    [[], ['seekforward']],
+    [['previoustrack', 'nexttrack', 'seekforward'], ['seekforward', 'previoustrack', 'nexttrack']],
+    // Next stays on the right side, and previous on the left one.
+    [['previoustrack', 'nexttrack', 'seekbackward', 'seekforward'], ['seekbackward', 'seekforward', 'nexttrack']],
+    [['nexttrack'], ['nexttrack']],
+    [['seekbackward', 'previoustrack', 'nexttrack'], ['seekbackward', 'previoustrack', 'nexttrack']],
+    // Buttons of the user's list only
+    [['seekbackward', 'seekforward', 'previouschapter', 'nextchapter'], ['seekbackward', 'seekforward', 'previouschapter', 'nextchapter', 'nexttrack']],
+    [[], ['seekforward', 'nexttrack']],
   ].map(([buttons, available]) => {
     const actions = getMediaNotificationActions(buttons, new Set(available))
-    return { buttons, available, actions, ...layoutMediaNotificationButtons(actions, available.includes('nexttrack')) }
+    return { buttons, available, actions, ...layoutMediaNotificationButtons(actions) }
   }),
 }
 

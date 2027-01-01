@@ -53,6 +53,8 @@ import org.opentubex.app.design.BoxWithConstraints
 import org.opentubex.app.design.ControlFillScope
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.model.Tab as PageTab
+import org.opentubex.app.player.engine.session.MediaAction
+import org.opentubex.app.player.engine.session.MediaButtons
 
 // Drawings of the parts of the app that the customizers change, in the colors
 // of the theme. They say nothing to screen readers, which read the lists.
@@ -312,9 +314,8 @@ private fun VideoButton(icon: String?, size: Dp, iconSize: Dp) = Box(Modifier.si
 /** The media controls of Android 13 and later, which are the same in the notifications and on the lock screen. */
 @Composable
 internal fun NotificationPreview(buttons: List<OrderedItem>, isPlaylist: Boolean, modifier: Modifier) = BoxWithConstraints(modifier.clearAndSetSemantics { }, Alignment.Center) {
-    // Android keeps the places of previous and next around the progress bar, also when they are empty.
-    val beside = if (isPlaylist) listOf("backward-step", "forward-step") else listOf(buttons.getOrNull(0)?.icon, buttons.getOrNull(1)?.icon)
-    val others = buttons.drop(if (isPlaylist) 0 else 2).take(2).map { it.icon }
+    val offered = if (isPlaylist) buttons else buttons.filter { it.id != MediaAction.PREVIOUS.id && it.id != MediaAction.NEXT.id }
+    val layout = MediaButtons.layout(offered, OrderedItem::id)
     val isLow = maxHeight < 128.dp
     val place = if (isLow) 28.dp else 32.dp
     val icon = if (isLow) 21.6.dp else 24.dp
@@ -330,9 +331,10 @@ internal fun NotificationPreview(buttons: List<OrderedItem>, isPlaylist: Boolean
             Box(Modifier.size(if (isLow) 32.dp else 40.dp).background(Otx.colors.primary, Otx.shapes.large), Alignment.Center) { FtIcon("pause", null, Modifier.size(icon), Otx.colors.onPrimary) }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-            VideoButton(beside[0], place, icon)
+            // Android keeps the places on both sides of the progress bar, also when they are empty.
+            VideoButton(layout.left?.icon, place, icon)
             Box(Modifier.weight(1f).padding(horizontal = 4.dp).height(4.dp).clip(Otx.shapes.corner(2.dp)).background(VIDEO_TEXT.copy(alpha = 0.35f))) { Box(Modifier.fillMaxWidth(0.35f).height(4.dp).background(VIDEO_TEXT)) }
-            for (other in listOf(beside[1]) + others) VideoButton(other, place, icon)
+            for (other in listOf(layout.right) + layout.extras.take(2)) VideoButton(other?.icon, place, icon)
         }
     }
 }

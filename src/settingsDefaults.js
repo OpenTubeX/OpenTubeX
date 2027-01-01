@@ -440,8 +440,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     vimNavigationScrollStep: DEFAULT_VIM_SCROLL_STEP,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
-    // The Android media notification's buttons besides previous, play or pause, and next
-    mediaNotificationButtons: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
+    // The Android media notification's buttons besides play or pause
+    mediaNotificationControls: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
     // 0 keeps the dock column's automatic width.
     fullscreenDockWidth: 0,
     controlBarButtons: [...DEFAULT_CONTROL_BAR_BUTTONS],

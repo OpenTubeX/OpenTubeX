@@ -578,7 +578,7 @@ Settings:
     Customize: "Medya bildirimini özelleştir"
     Add Button: "Düğme ekle"
     Empty: "Ek düğme seçilmedi"
-    Hint: "Android, Önceki, Oynat ve Sonraki düğmelerinin yanına sığan ilk düğmeleri gösterir. Bir videonun önceki veya sonraki videosu olmadığında, ilk düğmeler onların yerini alır. Düğmeler yalnızca geçerli oldukları videolarda görünür."
+    Hint: "Android, bu listede Oynat düğmesinin yanına sığan ilk düğmeleri gösterir. Düğmeler yalnızca geçerli oldukları videolarda görünür; örneğin Önceki ve Sonraki bir oynatma listesinde veya kuyrukta görünür."
     Playlist: "Oynatma listesi"
     Single Video: "Tek video"
     Rewind: "Geri sar"

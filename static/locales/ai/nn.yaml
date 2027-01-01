@@ -589,7 +589,7 @@ Settings:
     Customize: "Tilpass medievarselet"
     Add Button: "Legg til knapp"
     Empty: "Ingen ekstra knappar valde"
-    Hint: "Android viser dei første knappane som får plass ved sida av Forrige, Spel av og Neste. Når ein video ikkje har nokon førre eller neste video, tek dei første knappane plassen deira. Knappar blir berre viste på videoar dei gjeld for."
+    Hint: "Android viser dei første knappane på denne lista som får plass ved sida av Spel av. Knappar blir berre viste på videoar dei gjeld for, til dømes Forrige og Neste i ei speleliste eller kø."
     Playlist: "Speleliste"
     Single Video: "Enkeltvideo"
     Rewind: "Spol tilbake"

@@ -65,15 +65,34 @@ final class AndroidHttpUtils {
     }
 
     /**
-     * WebView checks ranges against available() unless it is 0, and then only skips
-     * to their start, in steps like alreadyRangedStream.
+     * The start of a file up to {@code end}. WebView skips to the start of a range
+     * itself, in steps like alreadyRangedStream, but reads on until the stream ends.
+     * It checks ranges against available() unless that is 0, which can't hold the
+     * size of files over 2 GB.
      */
-    static InputStream largeFileStream(InputStream stream) {
+    static InputStream fileStreamUntil(InputStream stream, long end) {
         return new FilterInputStream(stream) {
-            @Override public int available() { return 0; }
+            private long left = end;
+
+            @Override public int available() { return left > Integer.MAX_VALUE ? 0 : (int) left; }
+
+            @Override public int read() throws IOException {
+                int value = left > 0 ? in.read() : -1;
+                if (value >= 0) left--;
+                return value;
+            }
+
+            @Override public int read(byte[] buffer, int offset, int length) throws IOException {
+                if (left <= 0 && length > 0) return -1;
+                int count = in.read(buffer, offset, (int) Math.min(length, left));
+                if (count > 0) left -= count;
+                return count;
+            }
 
             @Override public long skip(long count) throws IOException {
-                return in.skip(Math.min(count, Integer.MAX_VALUE));
+                long skipped = in.skip(Math.min(Math.min(count, left), Integer.MAX_VALUE));
+                left -= skipped;
+                return skipped;
             }
         };
     }

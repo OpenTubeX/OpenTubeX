@@ -578,7 +578,7 @@ Settings:
     Customize: "Muokkaa mediailmoitusta"
     Add Button: "Lisää painike"
     Empty: "Lisäpainikkeita ei ole valittu"
-    Hint: "Android näyttää ensimmäiset painikkeet, jotka mahtuvat Edellinen-, Toista- ja Seuraava-painikkeiden viereen. Kun videolla ei ole edellistä tai seuraavaa videota, ensimmäiset painikkeet tulevat niiden paikalle. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat."
+    Hint: "Android näyttää tämän luettelon ensimmäiset painikkeet, jotka mahtuvat Toista-painikkeen viereen. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat, kuten Edellinen ja Seuraava soittolistassa tai jonossa."
     Playlist: "Soittolista"
     Single Video: "Yksittäinen video"
     Rewind: "Kelaa taaksepäin"

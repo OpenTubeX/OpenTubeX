@@ -23,9 +23,9 @@
           v-for="button in placedButtons"
           :key="button.slot"
         >
-          <!-- Android keeps the places of previous and next around the progress bar, even when they are empty. -->
+          <!-- Android keeps the places on both sides of the progress bar, even when they are empty. -->
           <span
-            v-if="button.slot === 'next'"
+            v-if="button.slot === 'right'"
             class="previewProgress"
           />
           <span
@@ -68,20 +68,16 @@ const props = defineProps({
 
 const { t } = useI18n()
 
-const PLAYLIST_BUTTONS = {
-  previous: { icon: ['fas', 'backward-step'], labelKey: 'Video.Previous' },
-  next: { icon: ['fas', 'forward-step'], labelKey: 'Video.Next' },
-}
-
 function describe(id, slot) {
-  const definition = PLAYLIST_BUTTONS[id] ?? MEDIA_NOTIFICATION_BUTTON_DEFINITIONS.find(button => button.id === id)
+  const definition = MEDIA_NOTIFICATION_BUTTON_DEFINITIONS.find(button => button.id === id)
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   return { slot, id, icon: definition?.icon, label: definition ? t(definition.labelKey) : null }
 }
 
 const placedButtons = computed(() => {
-  const { previous, next, extras } = layoutMediaNotificationButtons(props.buttons, props.layout === 'playlist')
-  return [describe(previous, 'previous'), describe(next, 'next'), ...extras.map((id, index) => describe(id, `extra${index}`))]
+  const offered = props.layout === 'playlist' ? props.buttons : props.buttons.filter(id => id !== 'previoustrack' && id !== 'nexttrack')
+  const { left, right, extras } = layoutMediaNotificationButtons(offered)
+  return [describe(left, 'left'), describe(right, 'right'), ...extras.slice(0, 2).map((id, index) => describe(id, `extra${index}`))]
 })
 </script>
 

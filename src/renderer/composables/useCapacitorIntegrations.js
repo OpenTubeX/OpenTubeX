@@ -334,7 +334,7 @@ export function useCapacitorIntegrations({
       syncHomeWidgets(store, watch)
       watch(() => store.getters.getIgnoreHeadphoneControls, setAndroidMediaButtonsIgnored, { immediate: true })
       watch(() => store.getters.getSeekWithHeadphoneControls, setAndroidMediaButtonsSeek, { immediate: true })
-      watch(() => store.getters.getMediaNotificationButtons, setAndroidMediaNotificationButtons, { immediate: true })
+      watch(() => store.getters.getMediaNotificationControls, setAndroidMediaNotificationButtons, { immediate: true })
       watch(() => store.getters.getPictureInPictureButtons, setAndroidPictureInPictureButtons, { immediate: true })
     })
     window.addEventListener('opentubex:android-task-removed', () => tabMediaCoordinator.pauseAll())

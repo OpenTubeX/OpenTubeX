@@ -578,7 +578,7 @@ Settings:
     Customize: "Personalizează notificarea media"
     Add Button: "Adaugă buton"
     Empty: "Niciun buton suplimentar selectat"
-    Hint: "Android afișează primele butoane care încap lângă Înapoi, Redă și Înainte. Când un videoclip nu are videoclip anterior sau următor, primele butoane le iau locul. Butoanele apar doar la videoclipurile cărora li se aplică."
+    Hint: "Android afișează primele butoane din această listă care încap lângă Redă. Butoanele apar doar la videoclipurile cărora li se aplică, cum ar fi Înapoi și Înainte într-un playlist sau într-o coadă."
     Playlist: "Listă de redare"
     Single Video: "Videoclip individual"
     Rewind: "Derulează înapoi"

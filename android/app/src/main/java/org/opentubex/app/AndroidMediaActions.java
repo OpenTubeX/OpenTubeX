@@ -19,16 +19,15 @@ final class AndroidMediaActions {
     // Saves the current moment as a timestamp marker without pausing
     static final String MARK = "mark";
 
-    // The buttons that users can add to the notification, besides previous,
-    // play or pause, and next.
-    private static final Set<String> CUSTOM = Set.of(
-        SEEK_BACKWARD, SEEK_FORWARD, PREVIOUS_CHAPTER, NEXT_CHAPTER, ENABLE_LOOP, DISABLE_LOOP, MARK
+    // The buttons that users can add to the notification.
+    private static final Set<String> NOTIFICATION = Set.of(
+        PREVIOUS, NEXT, SEEK_BACKWARD, SEEK_FORWARD, PREVIOUS_CHAPTER, NEXT_CHAPTER, ENABLE_LOOP, DISABLE_LOOP, MARK
     );
 
     private AndroidMediaActions() {}
 
-    static boolean isCustom(String action) {
-        return CUSTOM.contains(action);
+    static boolean isNotificationButton(String action) {
+        return NOTIFICATION.contains(action);
     }
 
     static boolean startsPlayback(String action) {

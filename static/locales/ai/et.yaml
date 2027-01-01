@@ -450,7 +450,7 @@ Settings:
     Customize: "Kohanda meediateavitust"
     Add Button: "Lisa nupp"
     Empty: "Lisanuppe pole valitud"
-    Hint: "Android näitab esimesi nuppe, mis mahuvad nuppude Eelmine, Esita ja Järgmine kõrvale. Kui videol pole eelmist ega järgmist videot, võtavad nende koha esimesed nupud. Nupud kuvatakse ainult videotel, millele need kehtivad."
+    Hint: "Android näitab selle loendi esimesi nuppe, mis mahuvad nupu Esita kõrvale. Nupud kuvatakse ainult videotel, millele need kehtivad, näiteks Eelmine ja Järgmine esitusloendis või järjekorras."
     Playlist: "Esitusloend"
     Single Video: "Üksik video"
     Rewind: "Keri tagasi"

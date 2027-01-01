@@ -57,7 +57,7 @@ internal data class EngineSettings(
             seekSeconds = number("defaultSkipInterval", 5.0),
             keepsSeekHistory = Settings.get("enableSeekHistory", false),
             takesNotes = Settings.get("enableTimestampNotes", false),
-            mediaButtons = Settings.get("mediaNotificationButtons", MediaButtons.DEFAULT),
+            mediaButtons = Settings.get("mediaNotificationControls", MediaButtons.DEFAULT),
             alwaysUsesBackupServer = Settings.get("alwaysUseBackupMediaServer", false),
             entersPictureInPicture = Settings.get("mobileAutoPictureInPicture", true),
             seeksInPictureInPicture = Settings.get("pictureInPictureButtons", "previousNext") == "seek",

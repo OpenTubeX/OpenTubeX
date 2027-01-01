@@ -578,7 +578,7 @@ Settings:
     Customize: "Sérsníða margmiðlunartilkynningu"
     Add Button: "Bæta við hnappi"
     Empty: "Engir aukahnappar valdir"
-    Hint: "Android sýnir fyrstu hnappana sem komast fyrir við hliðina á Fyrra, Spila og Næsta. Þegar myndskeið hefur ekkert fyrra eða næsta myndskeið taka fyrstu hnapparnir sæti þeirra. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við."
+    Hint: "Android sýnir fyrstu hnappana á þessum lista sem komast fyrir við hliðina á Spila. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við, svo sem Fyrra og Næsta á spilunarlista eða í biðröð."
     Playlist: "Spilunarlisti"
     Single Video: "Stakt myndskeið"
     Rewind: "Spóla til baka"

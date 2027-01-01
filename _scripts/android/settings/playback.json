@@ -637,7 +637,7 @@
                   "syncIndicatorFor": {
                     "fullscreenActions": "fullscreenActions",
                     "miniPlayer": { "desktop": "floatingMiniPlayerControls", "mobile": "phoneMiniPlayerControls" },
-                    "mediaNotification": "mediaNotificationButtons"
+                    "mediaNotification": "mediaNotificationControls"
                   },
                   "sections": [
                     {
@@ -920,11 +920,21 @@
                       "hintKeys": ["Settings.Media Notification.Hint"],
                       "rows": [
                         {
-                          "id": "mediaNotificationButtons",
+                          "id": "mediaNotificationControls",
                           "control": "ordered-list",
-                          "settingId": "mediaNotificationButtons",
+                          "settingId": "mediaNotificationControls",
                           "labelKey": "Settings.Media Notification.Add Button",
                           "options": [
+                            {
+                              "value": "previoustrack",
+                              "labelKey": "Video.Previous",
+                              "icon": ["fas", "backward-step"]
+                            },
+                            {
+                              "value": "nexttrack",
+                              "labelKey": "Video.Next",
+                              "icon": ["fas", "forward-step"]
+                            },
                             {
                               "value": "seekbackward",
                               "labelKey": "Settings.Media Notification.Rewind",

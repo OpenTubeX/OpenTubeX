@@ -578,7 +578,7 @@ Settings:
     Customize: "Personalizar notificação multimédia"
     Add Button: "Adicionar botão"
     Empty: "Nenhum botão adicional selecionado"
-    Hint: "O Android mostra os primeiros botões que cabem ao lado de Anterior, Reproduzir e Próximo. Quando um vídeo não tem vídeo anterior ou próximo, os primeiros botões ocupam o lugar deles. Os botões só aparecem nos vídeos a que se aplicam."
+    Hint: "O Android mostra os primeiros botões desta lista que cabem ao lado de Reproduzir. Os botões só aparecem nos vídeos a que se aplicam, como Anterior e Próximo numa lista de reprodução ou fila."
     Playlist: "Playlist"
     Single Video: "Vídeo individual"
     Rewind: "Recuar"

@@ -11,6 +11,19 @@ import { NON_SYNCABLE_SETTINGS } from '../../src/settingTraits.js'
 import { loadModule } from '../helpers/load-module.mjs'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
+test('adds previous and next once to a saved list of media notification buttons', async () => {
+  const settings = memoryDatastore('settings')
+  await settings.insertAsync([{ _id: 'mediaNotificationButtons', value: ['seekbackward', 'nextchapter'] }])
+  await migrateStoredSettings(settings)
+  const stored = async () => Object.fromEntries((await settings.findAsync({})).map(({ _id, value }) => [_id, value]))
+  assert.deepEqual(await stored(), { mediaNotificationControls: ['previoustrack', 'nexttrack', 'seekbackward', 'nextchapter'] })
+
+  // Removing them later lasts.
+  await settings.updateAsync({ _id: 'mediaNotificationControls' }, { _id: 'mediaNotificationControls', value: ['seekbackward'] })
+  await migrateStoredSettings(settings)
+  assert.deepEqual(await stored(), { mediaNotificationControls: ['seekbackward'] })
+})
+
 test('drops the removed per-channel enable switches and the automatic saving they disabled', () => {
   assert.deepEqual(migrateLegacySettings({
     rememberPlaybackSpeedPerChannel: true,

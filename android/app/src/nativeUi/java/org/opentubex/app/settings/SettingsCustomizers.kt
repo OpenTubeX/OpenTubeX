@@ -136,7 +136,7 @@ private class PlayerPart(val id: String, val label: String, val shown: Boolean)
 /** The tabs that the lists of the player are on. */
 private val PLAYER_LISTS = mapOf(
     "controlBarButtons" to "controlBar", "playerMenuControls" to "controlBar", "hiddenPlayerMenuControls" to "controlBar", "fullscreenActions" to "fullscreenActions",
-    "phoneMiniPlayerControls" to "miniPlayer", "floatingMiniPlayerControls" to "miniPlayer", "mediaNotificationButtons" to "mediaNotification",
+    "phoneMiniPlayerControls" to "miniPlayer", "floatingMiniPlayerControls" to "miniPlayer", "mediaNotificationControls" to "mediaNotification",
 )
 
 private const val PLAYER_PAGE = "customize-player"
@@ -227,12 +227,12 @@ private fun PlayerPartEditor(part: String) {
         }
         "miniPlayer" -> MiniPlayerCustomizer()
         "mediaNotification" -> {
-            val buttons = rememberOrder("mediaNotificationButtons")
+            val buttons = rememberOrder("mediaNotificationControls")
             var isPlaylist by rememberSaveable { mutableStateOf(true) }
             val scenes = listOf(Tab(true, t("Settings.Media Notification.Playlist"), "list"), Tab(false, t("Settings.Media Notification.Single Video"), "play"))
             Customizer({ modifier -> WithScenes(scenes, isPlaylist, { isPlaylist = it }, modifier) { NotificationPreview(buttons.filterNot { it.turnedOff }, isPlaylist, it) } }) { modifier ->
                 OrderEditor(
-                    "mediaNotificationButtons", OrderTexts(t("Settings.Media Notification.Add Button"), t("Settings.Media Notification.Empty"), t("Settings.Fullscreen Actions.Disabled")),
+                    "mediaNotificationControls", OrderTexts(t("Settings.Media Notification.Add Button"), t("Settings.Media Notification.Empty"), t("Settings.Fullscreen Actions.Disabled")),
                     modifier, t("Settings.Media Notification.Hint"),
                 )
             }

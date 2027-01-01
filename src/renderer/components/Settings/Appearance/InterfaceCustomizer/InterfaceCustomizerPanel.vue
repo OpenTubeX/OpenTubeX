@@ -114,9 +114,9 @@
           </p>
           <ActionListCustomizer
             :definitions="MEDIA_NOTIFICATION_BUTTON_DEFINITIONS"
-            :get-items="() => store.getters.getMediaNotificationButtons"
+            :get-items="() => store.getters.getMediaNotificationControls"
             :default-items="DEFAULT_MEDIA_NOTIFICATION_BUTTONS"
-            :update-items="items => store.dispatch('updateMediaNotificationButtons', items)"
+            :update-items="items => store.dispatch('updateMediaNotificationControls', items)"
             item-id-attribute="data-media-notification-button"
             :add-label="t('Settings.Media Notification.Add Button')"
             :empty-label="t('Settings.Media Notification.Empty')"
@@ -201,7 +201,7 @@ const idPrefix = `interface-customizer-panel-${useId().replaceAll(':', '')}`
 const disabledFullscreenActions = computed(() => [...getDisabledFullscreenActions(store.getters, supportsYtDlp)])
 // The marker button only appears while timestamp notes are on.
 const disabledMediaNotificationButtons = computed(() => store.getters.getEnableTimestampNotes ? [] : ['mark'])
-const previewMediaNotificationButtons = computed(() => store.getters.getMediaNotificationButtons
+const previewMediaNotificationButtons = computed(() => store.getters.getMediaNotificationControls
   .filter(id => !disabledMediaNotificationButtons.value.includes(id)))
 
 // Builds without yt-dlp have neither RSS feeds nor channels on other platforms.

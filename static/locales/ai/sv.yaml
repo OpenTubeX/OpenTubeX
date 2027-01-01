@@ -578,7 +578,7 @@ Settings:
     Customize: "Anpassa medieaviseringen"
     Add Button: "Lägg till knapp"
     Empty: "Inga extra knappar valda"
-    Hint: "Android visar de första knapparna som får plats bredvid Föregående, Spela upp och Nästa. När en video inte har någon föregående eller nästa video tar de första knapparna deras plats. Knappar visas bara på videor som de gäller för."
+    Hint: "Android visar de första knapparna i den här listan som får plats bredvid Spela upp. Knappar visas bara på videor som de gäller för, till exempel Föregående och Nästa i en spellista eller kö."
     Playlist: "Spellista"
     Single Video: "Enskild video"
     Rewind: "Spola tillbaka"

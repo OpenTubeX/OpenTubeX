@@ -29,18 +29,27 @@ test('builds a bounded Android media state for the presented player', () => {
     position: 25,
     playbackRate: 1.5,
     actions: ['play', 'pause', 'seekbackward'],
-    customActions: ['seekbackward'],
+    notificationActions: ['seekbackward', ''],
     pictureInPictureSeek: false,
   })
 })
 
-test('lists the extra notification buttons in the user\'s order when the video offers them', () => {
+test('lists the notification buttons in the user\'s order when the video offers them', () => {
   const noop = () => {}
   const state = createAndroidMediaSessionState({
     playbackState: 'paused',
     actionHandlers: { pause: noop, mark: noop, seekbackward: noop, disableloop: noop, nextchapter: null }
   }, ['nextchapter', 'loop', 'mark', 'seekbackward'])
-  assert.deepEqual(state.customActions, ['disableloop', 'mark', 'seekbackward'])
+  assert.deepEqual(state.notificationActions, ['disableloop', 'mark', 'seekbackward'])
+
+  // A queued video adds next, which must not displace the chosen buttons.
+  const handlers = Object.fromEntries(['play', 'seekbackward', 'seekforward', 'previouschapter', 'nextchapter', 'nexttrack'].map(action => [action, noop]))
+  const getButtons = buttons => createAndroidMediaSessionState({ playbackState: 'playing', actionHandlers: handlers }, buttons).notificationActions
+  const chosen = ['seekbackward', 'seekforward', 'previouschapter', 'nextchapter']
+  assert.deepEqual(getButtons(chosen), chosen)
+  // Next stays on the right side without previous.
+  assert.deepEqual(getButtons(['previoustrack', 'nexttrack', 'seekbackward']), ['seekbackward', 'nexttrack'])
+  assert.deepEqual(getButtons(['previoustrack', 'nexttrack']), ['', 'nexttrack'])
 })
 
 test('media updates skip steady position ticks and retry rejected requests', async () => {

@@ -16,10 +16,12 @@ enum class MediaAction(val id: String) {
 
 /** The buttons next to play and pause, see src/renderer/helpers/mediaNotificationButtons.js. */
 internal object MediaButtons {
-    val DEFAULT = listOf("seekbackward", "seekforward", "mark")
+    val DEFAULT = listOf("previoustrack", "nexttrack", "seekbackward", "seekforward", "mark")
 
     /** The actions behind each button. The player offers the loop action that matches whether the video loops. */
     private val ACTIONS = mapOf(
+        "previoustrack" to listOf(MediaAction.PREVIOUS),
+        "nexttrack" to listOf(MediaAction.NEXT),
         "seekbackward" to listOf(MediaAction.REWIND),
         "seekforward" to listOf(MediaAction.FAST_FORWARD),
         "previouschapter" to listOf(MediaAction.PREVIOUS_CHAPTER),
@@ -32,17 +34,37 @@ internal object MediaButtons {
     fun actions(buttons: List<String>, available: Set<MediaAction>): List<MediaAction> =
         buttons.distinct().mapNotNull { button -> ACTIONS[button]?.firstOrNull(available::contains) }
 
-    class Layout(val previous: MediaAction?, val next: MediaAction?, val extras: List<MediaAction>)
+    class Layout<T>(val left: T?, val right: T?, val extras: List<T>)
 
     /**
-     * Where the buttons go: the places of previous and next, which the first of
-     * the user's buttons take when the video has neither, and the rest after them.
+     * Where the buttons that the video offers go: on either side of the progress bar, and after it. Next never takes
+     * the left side, and previous never the right one.
      */
-    fun layout(actions: List<MediaAction>, available: Set<MediaAction>): Layout {
-        val rest = ArrayDeque(actions)
-        val previous = if (MediaAction.PREVIOUS in available) MediaAction.PREVIOUS else rest.removeFirstOrNull()
-        val next = if (MediaAction.NEXT in available) MediaAction.NEXT else rest.removeFirstOrNull()
-        return Layout(previous, next, rest.toList())
+    fun <T> layout(buttons: List<T>, id: (T) -> String): Layout<T> {
+        val first = buttons.getOrNull(0)
+        val second = buttons.getOrNull(1)
+        val extras = buttons.drop(2)
+        val isSwapped = first?.let(id) == MediaAction.NEXT.id || second?.let(id) == MediaAction.PREVIOUS.id
+        return if (isSwapped) Layout(second, first, extras) else Layout(first, second, extras)
+    }
+
+    /**
+     * The previous and next that Android shows as its own buttons. In other places they are buttons like the others.
+     */
+    fun skips(buttons: List<String>, available: Set<MediaAction>): Set<MediaAction> {
+        val layout = layout(actions(buttons, available), MediaAction::id)
+        return setOfNotNull(layout.left.takeIf { it == MediaAction.PREVIOUS }, layout.right.takeIf { it == MediaAction.NEXT })
+    }
+
+    /**
+     * What the previous and next keys of headphones do, or null to leave a key to Android, which ignores those whose
+     * button is not its own.
+     */
+    fun headphoneKeys(available: Set<MediaAction>, buttons: List<String>, prefersSeek: Boolean): Pair<MediaAction?, MediaAction?> {
+        // A video that can't seek keeps previous and next.
+        if (prefersSeek && MediaAction.REWIND in available && MediaAction.FAST_FORWARD in available) return MediaAction.REWIND to MediaAction.FAST_FORWARD
+        val others = available - skips(buttons, available)
+        return MediaAction.PREVIOUS.takeIf(others::contains) to MediaAction.NEXT.takeIf(others::contains)
     }
 
     /**

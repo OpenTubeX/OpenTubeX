@@ -1,9 +1,10 @@
 // The buttons that the Android media notification and lock screen show next
-// to previous, play or pause, and next, in the saved order. They take the
-// places of previous and next when the video has neither, and Android shows
-// as many of the rest as fit.
+// to play or pause, in the saved order. Android shows as many of those that
+// the video offers as fit.
 
 export const MEDIA_NOTIFICATION_BUTTON_DEFINITIONS = Object.freeze([
+  { id: 'previoustrack', labelKey: 'Video.Previous', icon: ['fas', 'backward-step'] },
+  { id: 'nexttrack', labelKey: 'Video.Next', icon: ['fas', 'forward-step'] },
   { id: 'seekbackward', labelKey: 'Settings.Media Notification.Rewind', icon: ['fas', 'backward-fast'] },
   { id: 'seekforward', labelKey: 'Settings.Media Notification.Fast Forward', icon: ['fas', 'forward-fast'] },
   { id: 'previouschapter', labelKey: 'Settings.Media Notification.Previous Chapter', icon: ['fas', 'chapter-previous'] },
@@ -12,11 +13,13 @@ export const MEDIA_NOTIFICATION_BUTTON_DEFINITIONS = Object.freeze([
   { id: 'mark', labelKey: 'Settings.Media Notification.Add Marker', icon: ['fas', 'flag'] },
 ])
 
-export const DEFAULT_MEDIA_NOTIFICATION_BUTTONS = Object.freeze(['seekbackward', 'seekforward', 'mark'])
+export const DEFAULT_MEDIA_NOTIFICATION_BUTTONS = Object.freeze(['previoustrack', 'nexttrack', 'seekbackward', 'seekforward', 'mark'])
 
 // The media session actions behind each button. The player offers the loop
 // action that matches whether the video loops.
 const BUTTON_ACTIONS = Object.freeze({
+  previoustrack: ['previoustrack'],
+  nexttrack: ['nexttrack'],
   seekbackward: ['seekbackward'],
   seekforward: ['seekforward'],
   previouschapter: ['previouschapter'],
@@ -47,15 +50,15 @@ export function getMediaNotificationActions(buttons, actions) {
 }
 
 /**
- * Where Android 13 and later show the buttons: the places of previous and
- * next, which the first buttons take when the video has neither, and up to
- * two more after them.
- * @param {string[]} buttons the available buttons in their order
- * @param {boolean} previousAndNext whether the video has previous and next
- * @returns {{ previous: string | null, next: string | null, extras: string[] }}
+ * Where Android 13 and later show the buttons: on either side of the progress
+ * bar, and after it, where two more fit. Next never takes the left side, and
+ * previous never the right one.
+ * @param {string[]} buttons the buttons that the video offers, in their order
+ * @returns {{ left: string | null, right: string | null, extras: string[] }}
  */
-export function layoutMediaNotificationButtons(buttons, previousAndNext) {
-  if (previousAndNext) return { previous: 'previous', next: 'next', extras: buttons.slice(0, 2) }
-  const [previous = null, next = null, ...extras] = buttons
-  return { previous, next, extras: extras.slice(0, 2) }
+export function layoutMediaNotificationButtons(buttons) {
+  const [first = null, second = null, ...extras] = buttons
+  return first === 'nexttrack' || second === 'previoustrack'
+    ? { left: second, right: first, extras }
+    : { left: first, right: second, extras }
 }

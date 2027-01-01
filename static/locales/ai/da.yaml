@@ -589,7 +589,7 @@ Settings:
     Customize: "Tilpas medienotifikationen"
     Add Button: "Tilføj knap"
     Empty: "Ingen ekstra knapper valgt"
-    Hint: "Android viser de første knapper, der er plads til ved siden af Forrige, Afspil og Næste. Når en video ikke har en forrige eller næste video, tager de første knapper deres plads. Knapper vises kun på videoer, de gælder for."
+    Hint: "Android viser de første knapper på denne liste, der er plads til ved siden af Afspil. Knapper vises kun på videoer, de gælder for, f.eks. Forrige og Næste på en playliste eller i en kø."
     Playlist: "Playliste"
     Single Video: "Enkelt video"
     Rewind: "Spol tilbage"

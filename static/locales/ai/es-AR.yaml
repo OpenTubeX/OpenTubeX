@@ -606,7 +606,7 @@ Settings:
     Customize: "Personalizar notificación multimedia"
     Add Button: "Añadir botón"
     Empty: "No hay botones adicionales seleccionados"
-    Hint: "Android muestra los primeros botones que entran junto a Anterior, Reproducir y Siguiente. Cuando un video no tiene video anterior o siguiente, los primeros botones ocupan su lugar. Los botones solo aparecen en los videos a los que se aplican."
+    Hint: "Android muestra los primeros botones de esta lista que entran junto a Reproducir. Los botones solo aparecen en los videos a los que se aplican, como Anterior y Siguiente en una lista de reproducción o cola."
     Playlist: "Lista de reproducción"
     Single Video: "Video individual"
     Rewind: "Retroceder"

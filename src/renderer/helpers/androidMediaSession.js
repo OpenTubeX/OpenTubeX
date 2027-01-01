@@ -1,5 +1,5 @@
 import { registerPluginOnce } from './capacitorPlugins.js'
-import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, getMediaNotificationActions } from './mediaNotificationButtons.js'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, getMediaNotificationActions, layoutMediaNotificationButtons } from './mediaNotificationButtons.js'
 
 export const ANDROID_MEDIA_SESSION_ACTIONS = [
   'play',
@@ -52,6 +52,7 @@ export function createAndroidMediaSessionState({
   const actions = Object.entries(actionHandlers)
     .filter(([action, handler]) => SUPPORTED_ACTIONS.has(action) && typeof handler === 'function')
     .map(([action]) => action)
+  const { left, right, extras } = layoutMediaNotificationButtons(getMediaNotificationActions(buttons, new Set(actions)))
 
   return {
     playbackState: ['playing', 'paused'].includes(playbackState) ? playbackState : 'none',
@@ -62,8 +63,8 @@ export function createAndroidMediaSessionState({
     position,
     playbackRate,
     actions,
-    // The extra notification buttons in the user's order
-    customActions: getMediaNotificationActions(buttons, new Set(actions)),
+    // The notification's buttons: left and right of play and pause, empty without one, and after them
+    notificationActions: [left ?? '', right ?? '', ...extras],
     // Whether Picture-in-Picture prefers rewind and fast forward over previous and next
     pictureInPictureSeek: seekInPictureInPicture,
   }
@@ -93,7 +94,7 @@ function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
     previous.playbackRate !== next.playbackRate ||
     previous.pictureInPictureSeek !== next.pictureInPictureSeek ||
     !sameStringList(previous.actions, next.actions) ||
-    !sameStringList(previous.customActions, next.customActions)
+    !sameStringList(previous.notificationActions, next.notificationActions)
   ) return true
   // iOS restarts the position's clock when late artwork arrives. Its updates
   // stay in the app, so they keep correcting that every second.
@@ -129,7 +130,7 @@ export function updateAndroidMediaSession(state, onRefused) {
 }
 
 /**
- * Sets the extra buttons of the media notification and updates a shown one.
+ * Sets the buttons of the media notification and updates a shown one.
  * @param {string[]} buttons
  */
 export function setAndroidMediaNotificationButtons(buttons) {

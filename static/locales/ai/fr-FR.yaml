@@ -550,7 +550,7 @@ Settings:
     Customize: "Personnaliser la notification multimédia"
     Add Button: "Ajouter un bouton"
     Empty: "Aucun bouton supplémentaire sélectionné"
-    Hint: "Android affiche les premiers boutons qui tiennent à côté de Précédente, Lire et Suivante. Quand une vidéo n’a pas de vidéo précédente ou suivante, les premiers boutons prennent leur place. Les boutons n’apparaissent que sur les vidéos auxquelles ils s’appliquent."
+    Hint: "Android affiche les premiers boutons de cette liste qui tiennent à côté de Lire. Les boutons n’apparaissent que sur les vidéos auxquelles ils s’appliquent, comme Précédente et Suivante dans une playlist ou une file d’attente."
     Playlist: "Playlist"
     Single Video: "Vidéo seule"
     Rewind: "Reculer"

@@ -793,7 +793,7 @@ Settings:
     Customize: "Pas media-kennisgewing aan"
     Add Button: "Voeg knoppie by"
     Empty: "Geen ekstra knoppies gekies nie"
-    Hint: "Android wys die eerste knoppies wat langs Vorige, Speel en Volgende pas. As 'n video geen vorige of volgende video het nie, neem die eerste knoppies hul plek in. Knoppies verskyn net by video's waarop hulle van toepassing is."
+    Hint: "Android wys die eerste knoppies in hierdie lys wat langs Speel pas. Knoppies verskyn net by video's waarop hulle van toepassing is, soos Vorige en Volgende in 'n speellys of waglys."
     Playlist: "Afspeellys"
     Single Video: "Enkele video"
     Rewind: "Spoel terug"

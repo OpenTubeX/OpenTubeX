@@ -5,6 +5,7 @@ import { NON_SYNCABLE_SETTINGS } from '../settingTraits.js'
 import { isPlainObject } from '../sharedUtils.js'
 import { ytDlpCookieUsesFromSwitches } from '../ytDlpCookieUses.js'
 import { areJsonValuesEqual } from '../renderer/helpers/jsonValues.js'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS } from '../renderer/helpers/mediaNotificationButtons.js'
 import { COMPACT_PHONE_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from '../renderer/helpers/miniPlayerControls.js'
 
 // The settings that the migrations write have the same defaults everywhere.
@@ -237,6 +238,18 @@ export const LEGACY_SETTING_RULES = Object.freeze([
         ? controls
         : [...DEFAULT_PHONE_MINI_PLAYER_CONTROLS]
     },
+  },
+  // The media notification always showed previous and next, which are buttons
+  // in its list now that users can remove and move.
+  {
+    from: ['mediaNotificationButtons'],
+    to: 'mediaNotificationControls',
+    renamesId: true,
+    profile: true,
+    byEditTime: true,
+    convert: ({ mediaNotificationButtons: buttons }) => Array.isArray(buttons)
+      ? ['previoustrack', 'nexttrack', ...buttons]
+      : [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
   },
   // Tab Width and Upcoming Videos to Preload turn off at 0 instead of with
   // their own switch. Exports from before hold both the switch and its value,

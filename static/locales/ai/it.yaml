@@ -578,7 +578,7 @@ Settings:
     Customize: "Personalizza notifica multimediale"
     Add Button: "Aggiungi pulsante"
     Empty: "Nessun pulsante aggiuntivo selezionato"
-    Hint: "Android mostra i primi pulsanti che entrano accanto a Precedente, Riproduci e Successivo. Quando un video non ha un video precedente o successivo, i primi pulsanti ne prendono il posto. I pulsanti compaiono solo nei video a cui si applicano."
+    Hint: "Android mostra i primi pulsanti di questo elenco che entrano accanto a Riproduci. I pulsanti compaiono solo nei video a cui si applicano, come Precedente e Successivo in una playlist o in coda."
     Playlist: "Playlist"
     Single Video: "Video singolo"
     Rewind: "Riavvolgi"

@@ -600,7 +600,7 @@ Settings:
     Customize: "Media bildirişini fərdiləşdir"
     Add Button: "Düymə əlavə et"
     Empty: "Əlavə düymə seçilməyib"
-    Hint: "Android Əvvəlki, Oynat və Növbəti düymələrinin yanına sığan ilk düymələri göstərir. Videonun əvvəlki və ya növbəti videosu olmadıqda, onların yerini ilk düymələr tutur. Düymələr yalnız aid olduqları videolarda görünür."
+    Hint: "Android bu siyahıdan Oynat düyməsinin yanına sığan ilk düymələri göstərir. Düymələr yalnız aid olduqları videolarda görünür, məsələn, Əvvəlki və Növbəti pleylistdə və ya növbədə."
     Playlist: "Pleylist"
     Single Video: "Tək video"
     Rewind: "Geri çək"
