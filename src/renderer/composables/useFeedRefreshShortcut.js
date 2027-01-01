@@ -2,7 +2,7 @@ import { onActivated, onBeforeUnmount, onDeactivated, onMounted } from 'vue'
 
 import store from '../store/index'
 import { KeyboardShortcuts } from '../../constants'
-import { isTypingTarget, matchesKeyboardShortcut } from '../helpers/keyboardShortcuts'
+import { isTypingKey, matchesKeyboardShortcut } from '../helpers/keyboardShortcuts'
 import { useTabContext } from '../tabs/TabContext'
 
 /**
@@ -24,8 +24,7 @@ export function useFeedRefreshShortcut(canRefresh, refresh) {
     if (isTabPresented && !isTabPresented.value) {
       return
     }
-    const target = event.target
-    if (isTypingTarget(target) || target instanceof HTMLSelectElement) {
+    if (isTypingKey(event) || event.target instanceof HTMLSelectElement) {
       return
     }
     // Avoid handling events due to user holding a key (not released)

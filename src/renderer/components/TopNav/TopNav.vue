@@ -1745,6 +1745,32 @@ async function focusSearch(selectText = false) {
   if (selectText === true) searchInput.value?.select()
 }
 
+/** @type {string | null} the blank new tab that focuses the search once it shows */
+let searchFocusTabId = null
+
+// Like the address bar of browsers' new tabs. Vim-style keys act on the page
+// instead, and phone layouts would open their search over it.
+function focusSearchOfNewTab() {
+  const presentedTabId = store.getters.getPresentedTabId
+  if (searchFocusTabId === null) return
+  if (searchFocusTabId !== presentedTabId) {
+    // Another tab was selected before the new one showed
+    if (searchFocusTabId !== store.getters.getActiveTabId) searchFocusTabId = null
+    return
+  }
+  searchFocusTabId = null
+  if (phoneLayout.value || store.getters.getVimNavigation ||
+    (store.getters.getSettingsWindowOpen && !store.getters.getSettingsWindowMinimized)) return
+  searchInput.value?.focusWithoutOptions()
+}
+
+watch(() => store.getters.getPresentedTabId, focusSearchOfNewTab, { flush: 'post' })
+
+// All tabs share the search field, whose focus would keep the next tab's keys.
+watch(() => store.getters.getActiveTabId, (_tabId, previousTabId) => {
+  if (previousTabId != null) searchInput.value?.blur()
+})
+
 function closePhoneSearch(event) {
   if (!phoneLayout.value || !showSearchContainer.value) return
   event?.preventDefault()
@@ -1827,6 +1853,9 @@ function handleKeyboardShortcuts(event) {
   }
 }
 
+/** @type {(() => void) | undefined} */
+let removeFocusSearchListener
+
 onMounted(() => {
   // The observer's initial report measures the header once layout completes,
   // avoiding a forced synchronous layout while the app shell is still mounting.
@@ -1853,6 +1882,11 @@ onMounted(() => {
     window.addEventListener('keydown', handleKeyboardShortcuts)
     window.addEventListener('opentubex:paste-and-search', pasteAndSearch)
 
+    removeFocusSearchListener = window.ftElectron.tabs.onFocusSearch(tabId => {
+      searchFocusTabId = tabId
+      focusSearchOfNewTab()
+    })
+
     window.ftElectron.handleUpdateSearchInputText((searchQueryText) => {
       if (searchQueryText) {
         updateSearchInputText(searchQueryText)
@@ -1871,6 +1905,7 @@ onBeforeUnmount(() => {
   if (process.env.IS_ELECTRON) {
     window.removeEventListener('keydown', handleKeyboardShortcuts)
     window.removeEventListener('opentubex:paste-and-search', pasteAndSearch)
+    removeFocusSearchListener?.()
 
     window.ftElectron.handleUpdateSearchInputText(null)
   }

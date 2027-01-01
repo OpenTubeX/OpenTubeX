@@ -653,7 +653,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
         label: contextMenuLabel('New Tab'),
         visible: isTabBarContextMenu && contextMenuTab == null,
         click: () => {
-          manager?.createTabWithPreference({ makeActive: true }).catch(error => {
+          manager?.createTabWithPreference({ makeActive: true, focusSearch: true }).catch(error => {
             console.error('Failed to create a new tab from the tab bar context menu:', error)
           })
         }
@@ -662,7 +662,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
         label: contextMenuLabel('New Incognito Tab'),
         visible: isTabBarContextMenu && contextMenuTab == null,
         click: () => {
-          manager?.createTabWithPreference({ makeActive: true, isIncognito: true }).catch(error => {
+          manager?.createTabWithPreference({ makeActive: true, isIncognito: true, focusSearch: true }).catch(error => {
             console.error('Failed to create an incognito tab from the tab bar context menu:', error)
           })
         }

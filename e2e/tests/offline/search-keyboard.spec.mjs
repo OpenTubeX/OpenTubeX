@@ -46,6 +46,47 @@ test.describe('search input', () => {
     await input.press('Enter')
     await expect(page).not.toHaveURL(/#\/search\//)
   })
+
+  test('takes the keys of blank new tabs without covering them, and releases them with the tab', async ({ app, page }) => {
+    const input = page.locator(sel.searchInput)
+    const suggestions = page.locator('.topNav .searchContainer .options .list li')
+    const tabs = page.locator(sel.tabs)
+
+    await page.keyboard.press('Control+t')
+    await expect(tabs).toHaveCount(2)
+    await expect(input).toBeFocused()
+    await expect(suggestions).toHaveCount(0)
+    await page.keyboard.type('typed')
+    await expect(input).toHaveValue('typed')
+
+    await page.keyboard.press('Control+1')
+    await expect(tabs.first()).toHaveClass(/active/)
+    await expect(input).toHaveValue('')
+    await expect(input).not.toBeFocused()
+
+    await page.locator(sel.newTabButton).click()
+    await expect(input).toBeFocused()
+    await expect(suggestions).toHaveCount(0)
+    // The window gives the focus back to the field
+    await input.evaluate(element => element.dispatchEvent(new FocusEvent('focus')))
+    await page.keyboard.press('Shift')
+    await expect(suggestions).toHaveCount(0)
+    await page.keyboard.press('ArrowDown')
+    await expect(suggestions).toHaveCount(1)
+
+    // The app menu creates its tabs in the main process
+    await app.electronApp.evaluate(({ BrowserWindow, Menu }) => {
+      const findItem = items => items.flatMap(item => [item, ...(item.submenu ? findItem(item.submenu.items) : [])])
+      findItem(Menu.getApplicationMenu().items).find(item => item.label === 'New Tab').click({}, BrowserWindow.getAllWindows()[0])
+    })
+    await expect(tabs).toHaveCount(4)
+    await expect(suggestions).toHaveCount(0)
+    await expect(input).toBeFocused()
+
+    await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: true }))
+    await expect(page).toHaveURL(/#\/history/)
+    await expect(input).not.toBeFocused()
+  })
 })
 
 test('back navigation restores the previous search text', async ({ page }) => {
