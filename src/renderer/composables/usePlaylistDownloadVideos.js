@@ -2,6 +2,7 @@ import { onScopeDispose, ref, shallowRef } from 'vue'
 
 import store from '../store/index'
 import { usesInvidiousApi } from '../../apiBackends'
+import { isEndlessMix } from '../helpers/playlists'
 import { getLocalPlaylist, getLocalPlaylistContinuation, parseLocalPlaylistPage } from '../helpers/api/local'
 import { parseInRequestLanguage } from '../helpers/youtube-text'
 import { invidiousGetPlaylistInfo } from '../helpers/api/invidious'
@@ -12,17 +13,18 @@ import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../
  */
 
 /**
+ * @param {string} playlistId
  * @param {() => Promise<import('youtubei.js').YT.Playlist | null>} request
  * @param {number} offset the number of playlist entries before this page
  * @returns {Promise<PlaylistPage>}
  */
-async function getLocalPage(request, offset) {
+async function getLocalPage(playlistId, request, offset) {
   const playlist = await request()
   if (playlist == null) return { videos: [], next: null }
   return {
     videos: parseInRequestLanguage(playlist, () => parseLocalPlaylistPage(playlist.items, offset)),
-    next: playlist.has_continuation
-      ? () => getLocalPage(() => getLocalPlaylistContinuation(playlist), offset + playlist.items.length)
+    next: playlist.has_continuation && !isEndlessMix(playlistId)
+      ? () => getLocalPage(playlistId, () => getLocalPlaylistContinuation(playlist), offset + playlist.items.length)
       : null
   }
 }
@@ -79,7 +81,7 @@ export function usePlaylistDownloadVideos() {
   async function loadFirstPage(playlistId) {
     reset()
     const requestGeneration = generation
-    const local = () => getLocalPage(() => getLocalPlaylist(playlistId), 0)
+    const local = () => getLocalPage(playlistId, () => getLocalPlaylist(playlistId), 0)
     const invidious = () => getInvidiousPage(playlistId, 1, [])
     const preferInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)
     const requests = preferInvidious ? [invidious, local] : [local, invidious]

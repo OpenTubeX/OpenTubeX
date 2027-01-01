@@ -20,6 +20,16 @@ test('local snapshot follows every continuation, including pages with no playabl
   assert.deepEqual(result, { title: 'Source', description: 'Description', videos: [video('a', 0), video('b', 2), video('a', 3)], videoCount: null, pageCount: 3 })
 })
 
+test('a snapshot of an endless mix is its first page, unlike one of a curated playlist', async () => {
+  const load = id => loadLocalPlaylistSnapshot(id, {
+    getPlaylist: async () => ({ info: { title: 'Mix' }, items: [video('a', 0)], has_continuation: true }),
+    getContinuation: async () => ({ items: [video('b', 1)], has_continuation: false }),
+    parseVideos: items => items,
+  })
+  assert.equal((await load('RDTMAKendlessmix')).pageCount, 1)
+  assert.equal((await load('RDCLAKcurated')).pageCount, 2)
+})
+
 test('an unchanged long playlist is left after its first page, and a short one is still read', async () => {
   const seen = []
   const isUnchanged = page => { seen.push(page); return true }

@@ -235,5 +235,5 @@ export function usePlaylistRowWindow({ items, getKey, scroller, rowSelector, cur
   // Catches up with the scrolling and layout changes of the time lists were held
   onBeforeUnmount(onWindowedListsReleased(renderVisibleRows))
 
-  return { range, spaceBefore, spaceAfter, rememberedRowHeight, renderRow, renderVisibleRows, rowElement, rowElements, firstRow }
+  return { range, spaceBefore, spaceAfter, rememberedRowHeight, renderRow, renderVisibleRows, scrollParent, rowElement, rowElements, firstRow }
 }

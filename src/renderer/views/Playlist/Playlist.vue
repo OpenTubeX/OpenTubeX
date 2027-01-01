@@ -249,13 +249,13 @@
           </TransitionGroup>
         </template>
         <FtStatusMessage
-          v-else-if="playlistInVideoSearchMode && !moreVideoDataAvailable"
+          v-else-if="playlistInVideoSearchMode && !nextPageAvailable"
           tone="neutral"
           :icon="['fas', 'magnifying-glass']"
           :message="t(&quot;User Playlists['Empty Search Message']&quot;)"
         />
         <FtStatusMessage
-          v-if="nextPageError && moreVideoDataAvailable && !isLoadingMore"
+          v-if="nextPageError && nextPageAvailable && !isLoadingMore"
           compact
           class="paginationErrorState"
           :message="nextPageError"
@@ -263,7 +263,7 @@
           <FtRetryButton @click="getNextPage" />
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
-          v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
+          v-else-if="nextPageAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
           @load-next-page="getNextPage"
         >
           <FtFlexBox>
@@ -361,7 +361,7 @@ import {
   parseLocalPlaylistLastUpdated,
   updatePlaylistBookmarkMetadata,
 } from '../../helpers/playlist-bookmarks'
-import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isEndlessMix, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { runAt } from '../../../sharedUtils.js'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -526,7 +526,7 @@ const playlistPreloadVideoIds = computed(() => [...new Set(toRaw(playlistItems.v
   .filter(videoId => typeof videoId === 'string' && videoId !== ''))])
 // Remote playlists only load their first page before preloading, so also use their reported total
 const playlistPreloadRequiresConfirmation = computed(() => {
-  return store.getters.getConfirmLargePlaylistPreload && Math.max(videoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
+  return store.getters.getConfirmLargePlaylistPreload && Math.max(shownVideoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
 })
 const playlistPreloadVideoIdsKey = computed(() => playlistPreloadVideoIds.value.join('\0'))
 const ytDlpPlaybackCacheKey = computed(() => buildYtDlpPlaybackCacheKey(store.getters))
@@ -547,7 +547,7 @@ async function refreshPlaylistPreloadComplete() {
   cancelPlaylistPreloadExpiryTimer = null
   const generation = ++playlistPreloadCompleteGeneration
 
-  if (isLoading.value || playlistPreloadHasUnknownVideos.value) {
+  if (isLoading.value || remainingPagesAvailable.value) {
     playlistPreloadComplete.value = false
     return
   }
@@ -704,7 +704,11 @@ function changeSeason(season) {
 
 const { options: seasonOptions, mobileActions: seasonMobileActions } = useSortMenu(seasonSelectValues, seasonSelectNames, selectedSeason, changeSeason)
 
-const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
+const isMix = computed(() => !isUserPlaylistRequested.value && isEndlessMix(playlistId.value))
+
+// The pages that searching, sorting, preloading, and selecting downloads load
+// first. A mix has no last page, so those cover only the videos loaded so far.
+const remainingPagesAvailable = computed(() => !isUserPlaylistRequested.value && !isMix.value && moreVideoDataAvailable.value)
 
 watch(
   [
@@ -712,7 +716,7 @@ watch(
     ytDlpPlaybackCacheKey,
     ytDlpPlaybackUseAuthentication,
     isLoading,
-    playlistPreloadHasUnknownVideos,
+    remainingPagesAvailable,
   ],
   refreshPlaylistPreloadComplete
 )
@@ -802,7 +806,7 @@ async function preloadPlaylist() {
   const preloadRun = { progressOperation }
   playlistPreloadRun = preloadRun
   try {
-    while (!isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '') {
+    while (remainingPagesAvailable.value && nextPageError.value === '') {
       if (isLoadingMore.value) {
         await new Promise(resolve => {
           const stop = watch(isLoadingMore, loading => {
@@ -813,14 +817,14 @@ async function preloadPlaylist() {
           })
         })
         if (requestGeneration !== playlistRequestGeneration) return
-        if (!moreVideoDataAvailable.value || nextPageError.value !== '') break
+        if (!remainingPagesAvailable.value || nextPageError.value !== '') break
       }
 
       await getNextPage()
       if (requestGeneration !== playlistRequestGeneration) return
     }
 
-    if (!isUserPlaylistRequested.value && moreVideoDataAvailable.value) {
+    if (remainingPagesAvailable.value) {
       showTabToast({
         message: t('Playlist.Playlist Preload Pagination Failed'),
         icon: ['fas', 'circle-exclamation'],
@@ -976,12 +980,18 @@ const visiblePlaylistItems = computed(() => {
 
 // The search only sees loaded videos, so YouTube playlists load their remaining pages while searching
 const loadingPagesForSearch = computed(() =>
-  playlistInVideoSearchMode.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  playlistInVideoSearchMode.value && remainingPagesAvailable.value && nextPageError.value === ''
 )
 
 // Sorting only sees loaded videos, so YouTube playlists load their remaining pages while sorted
 const loadingPagesForSort = computed(() =>
-  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  !isSortOrderCustom.value && remainingPagesAvailable.value && nextPageError.value === ''
+)
+
+// Another page would keep reordering a sorted mix, and a search without results
+// would keep the end of the list in view and load page after page.
+const nextPageAvailable = computed(() =>
+  moreVideoDataAvailable.value && !(isMix.value && (playlistInVideoSearchMode.value || !isSortOrderCustom.value))
 )
 
 const sortLoadingProgress = computed(() => {
@@ -1003,7 +1013,7 @@ const sortLoadingProgress = computed(() => {
 // The download prompt's video selection lists every video, so it loads the remaining pages too
 const downloadVideoSelectionOpen = ref(false)
 const loadingPagesForDownload = computed(() =>
-  downloadVideoSelectionOpen.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  downloadVideoSelectionOpen.value && remainingPagesAvailable.value && nextPageError.value === ''
 )
 
 watch([loadingPagesForSearch, loadingPagesForSort, loadingPagesForDownload, isLoadingMore, isLoading], () => {
@@ -1112,7 +1122,10 @@ const playlistItemPositions = computed(() => new Map(
 
 const shownPlaylistItemCount = computed(() => shownPlaylistItems.value)
 
-const shownVideoCount = computed(() => isUserPlaylistRequested.value ? shownPlaylistItemCount.value.length : videoCount.value)
+// YouTube doesn't say how many videos a mix has, so the loaded ones count
+const shownVideoCount = computed(() => isUserPlaylistRequested.value || !Number.isFinite(videoCount.value)
+  ? shownPlaylistItemCount.value.length
+  : videoCount.value)
 
 function getPlaylistInfo() {
   isLoading.value = true

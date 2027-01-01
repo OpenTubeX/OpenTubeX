@@ -1,6 +1,6 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { openPagedPlaylist, pagedPlaylistVideoId, waitForPlaylistPagesIdle } from '../../helpers/pagedPlaylist.mjs'
-import { waitForPlayback } from '../../helpers/player.mjs'
+import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
 
 // A YouTube playlist of 300 videos in three pages, of which the watch view
 // starts with the first. Later pages load only when something needs them.
@@ -243,4 +243,56 @@ test('a later copy of a repeated video loads the pages up to its own position', 
   await waitForPlaylistPagesIdle(watch)
   expect(requestedPages).toEqual([2, 3])
   expect(await watch.evaluate(view => view.$refs.watchVideoPlaylist.nextVideo?.videoId)).toBe(pagedPlaylistVideoId(151, playableIndex))
+})
+
+test('an endless mix loads another page only when its list or playback nears the end', async ({ app, page }) => {
+  // YouTube generated the mix without the current video, which a playlist would load every page to find
+  const { watch, panel, requestedPages } = await openPagedPlaylist({ app, page }, { videoCount: 2000, playlistId: 'RDTMAKendlessmix', playableIndex: 1999 })
+  const playlist = expression => watch.evaluate((view, name) => view.$refs.watchVideoPlaylist[name], expression)
+  await waitForPlaylistPagesIdle(watch)
+  expect((await playlist('nextVideo'))?.videoId).toBe(pagedPlaylistVideoId(0, 1999))
+
+  // These load every page of a playlist. Reversed, the mix ends with its first video instead of waiting for more.
+  for (const name of ['Loop Playlist', 'Shuffle Playlist', 'Reverse Playlist']) {
+    const button = panel.getByRole('button', { name, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await waitForPlaylistPagesIdle(watch)
+    expect(await playlist('isWaitingForNextVideo')).toBe(false)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+  }
+  expect(requestedPages).toEqual([])
+  await expect(panel.locator('.playlistItem')).toHaveCount(100)
+
+  await watch.evaluate((view, videoId) => view.tabRouter.push({ path: `/watch/${videoId}`, query: { playlistId: 'RDTMAKendlessmix' } }), pagedPlaylistVideoId(60, 1999))
+  await expect(panel.locator('.playlistItem')).toHaveCount(200)
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([2])
+})
+
+test('an endless mix waits for scrolling in a fullscreen dock that several panels share', async ({ app, page }) => {
+  const { watch, requestedPages } = await openPagedPlaylist({ app, page }, { videoCount: 2000, playlistId: 'RDTMAKendlessmix' })
+  await (await waitForPlayback(page)).evaluate(video => video.pause())
+  await setPlayerFullscreen(page, true)
+  const player = page.locator('.ftVideoPlayer')
+  await clickFullscreenAction(player, '.fullscreenPlaylistToggle')
+  await clickFullscreenAction(player, '.fullscreenCommentsToggle')
+
+  // The panel around the list scrolls here, so the list itself is always at its end
+  const list = player.locator('.fullscreenPlaylistTarget .playlistItemsWrapper')
+  await expect(list).toHaveCSS('overflow-y', 'visible')
+  // Measured again after the layout change, as the panel does
+  await list.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([])
+
+  const scroller = player.locator('.fullscreenPlaylistTarget .fullscreenPlaylistContent')
+  await expect.poll(async () => {
+    if (requestedPages.length === 0) await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    return requestedPages.length
+  }).toBeGreaterThan(0)
+  await expect(list.locator('.playlistItem')).toHaveCount(200)
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([2])
 })
