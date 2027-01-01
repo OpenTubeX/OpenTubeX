@@ -55,6 +55,10 @@ export function useSeekHistory({
   watch(seekHistoryEnabled, () => {
     seekHistoryJump = null
   })
+  // Forgotten from anywhere, even in the middle of a jump, which then counts as a new one.
+  watch(seekHistory, history => {
+    if (history.entries.length === 0) seekHistoryJump = null
+  })
 
   /** @param {import('../../../helpers/player/seekHistory').SeekHistory} history */
   function updateSeekHistory(history) {
@@ -127,7 +131,6 @@ export function useSeekHistory({
   }
 
   function forgetSeekHistory() {
-    seekHistoryJump = null
     forgetSeekHistories([mediaKey.value])
   }
 
