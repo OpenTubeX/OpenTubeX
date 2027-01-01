@@ -22,7 +22,7 @@ async function readFiles(directory) {
   const files = {}
   for (const entry of entries) {
     const name = path.relative(directory, path.join(entry.parentPath, entry.name))
-    if (entry.isFile() && !name.startsWith('OpenTubeX-update')) files[name] = await readFile(path.join(directory, name), 'utf8')
+    if (entry.isFile() && !name.startsWith('OpenTubeX-update')) files[name.replaceAll(path.sep, '/')] = await readFile(path.join(directory, name), 'utf8')
   }
   return files
 }
