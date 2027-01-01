@@ -212,9 +212,9 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     const hasWatchedEnough = (threshold = store.getters.getWatchedPercentageThreshold) =>
       finished || (playing && hasReachedWatchedThreshold(seconds, duration, threshold))
     const historyId = getHistoryId()
-    const removals = engaged && historyId !== null
-      ? takeWatchedElsewhereRemovals(historyId, playlist.value?._id, seconds, hasWatchedEnough)
-      : []
+    const removals = historyId === null
+      ? []
+      : takeWatchedElsewhereRemovals(historyId, playlist.value?._id, seconds, threshold => engaged && hasWatchedEnough(threshold))
     const playingEntry = takeWatchedEntry(hasWatchedEnough)
     if (playingEntry) removals.unshift(playingEntry)
     if (removals.length > 0) removeVideoFromPlaylists(removals, getThumbnail())

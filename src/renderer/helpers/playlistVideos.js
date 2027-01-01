@@ -89,11 +89,11 @@ export function createWatchedElsewhereRemovals() {
   /**
    * @param {string} videoId
    * @param {string | undefined} playingPlaylistId the playlist it plays from, which only loses the playing entry
-   * @param {number} seconds the playback position
+   * @param {number} seconds the playback position, also before the video counts as played
    * @param {(threshold: number | undefined) => boolean} hasWatchedEnough whether the video reached a playlist's threshold, or the global one
    */
   return function takeRemovals(videoId, playingPlaylistId, seconds, hasWatchedEnough) {
-    // From the position, as Repeat, the queue, skips and the seek bar all start it over differently
+    // From the position, as Repeat, the queue, skips, the seek bar and opening it again all start it over differently
     if (seconds < position && seconds < REPLAY_START_SECONDS) handled.clear()
     position = seconds
     if (!store.getters.getPlaylistsReady) return []

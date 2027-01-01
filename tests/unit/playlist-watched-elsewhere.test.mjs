@@ -100,7 +100,10 @@ test('a video saved after it was watched stays in the playlist until it plays ag
   view.removeFromPlaylistIfWatched(96, false)
   await settle()
   assert.deepEqual(removed, [])
+  // Opening it again reloads it, and it has to play for a few seconds again
+  view.historyEngaged = false
   view.removeFromPlaylistIfWatched(0.3, false)
+  view.historyEngaged = true
   await settle()
   assert.deepEqual(removed, [])
   view.removeFromPlaylistIfWatched(95, false)

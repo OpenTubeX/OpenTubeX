@@ -391,9 +391,9 @@ export const watchHistoryMethods = {
     // Like the history, other playlists wait until the video has played for a
     // few seconds: a glance at it doesn't count, and the outgoing player can
     // still report the previous video's time.
-    const removals = this.historyEngaged || (isFinished && this.historyPlaybackSeconds > 0)
-      ? this.takeWatchedElsewhereRemovals(this.videoId, this.selectedUserPlaylist?._id, currentSeconds, hasWatchedEnough)
-      : []
+    const hasPlayed = this.historyEngaged || (isFinished && this.historyPlaybackSeconds > 0)
+    const removals = this.takeWatchedElsewhereRemovals(this.videoId, this.selectedUserPlaylist?._id, currentSeconds,
+      threshold => hasPlayed && hasWatchedEnough(threshold))
     const playingEntry = this.takeWatchedPlaylistEntry(hasWatchedEnough)
     if (playingEntry) removals.unshift(playingEntry)
     if (removals.length > 0) removeVideoFromPlaylists(removals, this.toastThumbnail)
