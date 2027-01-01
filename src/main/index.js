@@ -615,6 +615,7 @@ function runApp() {
     isQuitting: () => isQuitting,
     isRefreshingInBackground: () => keepRefreshingInBackground,
     isMinimizeSupported: () => isTrayOnMinimizeSupported,
+    isX11: process.platform === 'linux' && !isWaylandPlatform,
     getIconPack: () => menuIconPack,
     createMediaMenuItems: dockMedia.createMediaMenuItems,
     getNewWindowLabel: dockMedia.getNewWindowLabel,
@@ -851,7 +852,7 @@ function runApp() {
   })
 
   function updateBackgroundSubscriptionVisibility() {
-    const hidden = TabManager.getWindows().every(window => !window.isVisible() || window.isMinimized())
+    const hidden = TabManager.getWindows().every(window => !window.isVisible() || window.isMinimized() || tray.isHidden(window))
     backgroundSubscriptions.setBackground(hidden && !isSubscriptionAutoRefreshInProgress()).catch(console.error)
   }
 
@@ -976,9 +977,9 @@ function runApp() {
         // Launching the app again without a URL is not a deep link
         if (!openDeepLinksInNewWindow || !newStartupUrl) {
           let targetWindow = mainWindow
+          // Minimized windows count as visible, and so does one that the tray is about to hide.
+          const isOnScreen = window => window.isVisible() && !window.isMinimized() && !tray.isHidden(window)
           if (!newStartupUrl) {
-            // Minimized windows count as visible, so they're excluded here.
-            const isOnScreen = window => window.isVisible() && !window.isMinimized()
             const onScreenWindow = TabManager.getWindows().find(isOnScreen)
             if (!onScreenWindow) {
               // Launching the app while no window is on screen brings back the ones
@@ -991,7 +992,7 @@ function runApp() {
             }
           }
           // Just focus the main window (instead of starting a new instance)
-          if (!targetWindow.isVisible() || targetWindow.isMinimized()) {
+          if (!isOnScreen(targetWindow)) {
             if (tray.isHidden(targetWindow)) {
               tray.showWindow(targetWindow)
             } else {
@@ -1910,7 +1911,7 @@ function runApp() {
       newWindow.on(event, () => {
         updateBackgroundSubscriptionVisibility()
         // backgroundThrottling is disabled, so Chromium may not emit visibilitychange.
-        if (event === 'show' || event === 'restore') {
+        if ((event === 'show' || event === 'restore') && !tray.isHidden(newWindow)) {
           newWindow.webContents.send(IpcChannels.SUBSCRIPTION_BACKGROUND)
         }
       })

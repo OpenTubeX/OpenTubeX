@@ -43,9 +43,10 @@ export function createKdeWindowIdentity(window, enabled) {
  * @param {object} options
  * @param {Promise<unknown> | null} options.kdeBackend KWin's window state, on KDE Wayland
  * @param {ReturnType<typeof createKdeWindowIdentity>} options.identity
+ * @param {() => boolean} options.isHidden whether the window is in the tray, which briefly restores a minimized window to hide it
  * @param {() => void} options.onKdeMinimized called when KWin reports the window minimized
  */
-export function forwardWindowState(window, { kdeBackend, identity, onKdeMinimized }) {
+export function forwardWindowState(window, { kdeBackend, identity, isHidden, onKdeMinimized }) {
   const send = (channel, value) => {
     if (!window.isDestroyed() && !window.webContents.isDestroyed()) {
       window.webContents.send(channel, value)
@@ -53,7 +54,7 @@ export function forwardWindowState(window, { kdeBackend, identity, onKdeMinimize
   }
   const sendMinimizedState = minimized => send(IpcChannels.WINDOW_MINIMIZED_STATE, minimized)
   window.on('minimize', () => sendMinimizedState(true))
-  window.on('restore', () => sendMinimizedState(false))
+  window.on('restore', () => sendMinimizedState(isHidden()))
   // Cover minimize-to-tray (and app hide), where the window is hidden rather than minimized.
   window.on('hide', () => sendMinimizedState(true))
   window.on('show', () => sendMinimizedState(false))
@@ -79,7 +80,7 @@ export function forwardWindowState(window, { kdeBackend, identity, onKdeMinimize
       releaseWindowIdentity: identity.release,
     })
   } else {
-    window.on('focus', () => sendFocusedState(true))
+    window.on('focus', () => sendFocusedState(!isHidden()))
     window.on('blur', () => sendFocusedState(false))
   }
 }
