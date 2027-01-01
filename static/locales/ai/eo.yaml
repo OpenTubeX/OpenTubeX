@@ -677,7 +677,7 @@ Settings:
     Customize: "Adapti aŭdvidaĵan sciigon"
     Add Button: "Aldoni butonon"
     Empty: "Neniuj aldonaj butonoj elektitaj"
-    Hint: "Android montras la unuajn butonojn, kiuj trovas lokon apud Malsekva, Ludi kaj Sekva. Kiam video ne havas antaŭan aŭ sekvan videon, la unuaj butonoj prenas ilian lokon. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas."
+    Hint: "Android montras la unuajn butonojn de ĉi tiu listo, kiuj trovas lokon apud Ludi. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas, ekzemple Malsekva kaj Sekva en ludlisto aŭ atendovico."
     Playlist: "Ludlisto"
     Single Video: "Unuopa video"
     Rewind: "Revolvi"

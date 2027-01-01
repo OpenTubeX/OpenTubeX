@@ -578,7 +578,7 @@ Settings:
     Customize: "Tùy chỉnh thông báo nội dung nghe nhìn"
     Add Button: "Thêm nút"
     Empty: "Chưa chọn nút bổ sung nào"
-    Hint: "Android hiển thị những nút đầu tiên vừa chỗ bên cạnh Trước, Phát và Tiếp theo. Khi video không có video trước đó hoặc tiếp theo, những nút đầu tiên sẽ thế chỗ. Các nút chỉ xuất hiện trên những video phù hợp."
+    Hint: "Android hiển thị những nút đầu tiên trong danh sách này vừa chỗ bên cạnh Phát. Các nút chỉ xuất hiện trên những video phù hợp, chẳng hạn như Trước và Tiếp theo trong danh sách phát hoặc hàng đợi."
     Playlist: "Danh sách phát"
     Single Video: "Video đơn lẻ"
     Rewind: "Tua lại"

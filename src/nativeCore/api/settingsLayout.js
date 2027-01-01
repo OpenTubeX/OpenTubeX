@@ -59,11 +59,11 @@ const LISTS = {
   },
   phoneMiniPlayerControls: miniPlayerList('phone', () => getters.getPhoneMiniPlayerControls, DEFAULT_PHONE_MINI_PLAYER_CONTROLS, 'phoneMiniPlayerControls'),
   floatingMiniPlayerControls: miniPlayerList('floating', () => getters.getFloatingMiniPlayerControls, DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, 'floatingMiniPlayerControls'),
-  mediaNotificationButtons: {
-    items: () => getters.getMediaNotificationButtons,
+  mediaNotificationControls: {
+    items: () => getters.getMediaNotificationControls,
     defaults: DEFAULT_MEDIA_NOTIFICATION_BUTTONS,
     definitions: () => MEDIA_NOTIFICATION_BUTTON_DEFINITIONS,
-    save: items => saveSetting('mediaNotificationButtons', items),
+    save: items => saveSetting('mediaNotificationControls', items),
     turnedOff: () => getters.getEnableTimestampNotes ? [] : ['mark'],
   },
   subscriptionTabs: {

@@ -34,8 +34,7 @@ internal class SessionPlayer(private val controller: PlayerController) : Forward
         if (state.isSeekable) {
             commands.addAll(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM, Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD, Player.COMMAND_SEEK_TO_DEFAULT_POSITION)
         }
-        if (MediaAction.PREVIOUS in actions) commands.addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
-        if (MediaAction.NEXT in actions) commands.addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+        commands.addSkips(actions)
 
         val metadata = metadata(state.info)
             .setDurationMs(state.durationSeconds?.takeIf { !state.isLive }?.let { (it * 1000).toLong() })
@@ -44,6 +43,13 @@ internal class SessionPlayer(private val controller: PlayerController) : Forward
             .setAvailableCommands(commands.build())
             .setPlaylist(player.currentTimeline, player.currentTracks, metadata)
             .build()
+    }
+
+    /** Android shows its own previous and next buttons for these commands, so they follow the user's buttons. */
+    private fun Player.Commands.Builder.addSkips(available: Set<MediaAction>) {
+        val skips = MediaButtons.skips(controller.settingsChanges.value.mediaButtons, available)
+        if (MediaAction.PREVIOUS in skips) addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+        if (MediaAction.NEXT in skips) addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
     }
 
     private fun metadata(info: MediaInfo) = MediaMetadata.Builder()
@@ -58,8 +64,10 @@ internal class SessionPlayer(private val controller: PlayerController) : Forward
             Player.COMMAND_GET_CURRENT_MEDIA_ITEM, Player.COMMAND_GET_TIMELINE, Player.COMMAND_GET_METADATA, Player.COMMAND_GET_AUDIO_ATTRIBUTES,
             Player.COMMAND_GET_VOLUME, Player.COMMAND_GET_DEVICE_VOLUME, Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS, Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
         )
-        if (info.hasPrevious) commands.addAll(Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
-        if (info.hasNext) commands.addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+        commands.addSkips(buildSet {
+            if (info.hasPrevious) add(MediaAction.PREVIOUS)
+            if (info.hasNext) add(MediaAction.NEXT)
+        })
         return super.getState().buildUpon()
             .setAvailableCommands(commands.build())
             .setPlaylist(listOf(MediaItemData.Builder("loading").setMediaMetadata(metadata(if (info.title.isEmpty()) info.copy(title = APP_NAME) else info).build()).setIsPlaceholder(true).build()))

@@ -578,7 +578,7 @@ Settings:
     Customize: "Prispôsobiť oznámenie médií"
     Add Button: "Pridať tlačidlo"
     Empty: "Nie sú vybrané žiadne ďalšie tlačidlá"
-    Hint: "Android zobrazí prvé tlačidlá, ktoré sa zmestia vedľa tlačidiel Predchádzajúce, Prehrať a Ďalšie. Keď video nemá predchádzajúce ani nasledujúce video, ich miesto zaujmú prvé tlačidlá. Tlačidlá sa zobrazujú len pri videách, na ktoré sa vzťahujú."
+    Hint: "Android zobrazí prvé tlačidlá z tohto zoznamu, ktoré sa zmestia vedľa tlačidla Prehrať. Tlačidlá sa zobrazujú len pri videách, na ktoré sa vzťahujú, napríklad Predchádzajúce a Ďalšie v playliste alebo vo fronte."
     Playlist: "Playlist"
     Single Video: "Jednotlivé video"
     Rewind: "Pretočiť späť"

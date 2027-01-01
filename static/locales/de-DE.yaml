@@ -742,7 +742,7 @@ Settings:
     Customize: "Medienbenachrichtigung anpassen"
     Add Button: "Schaltfläche hinzufügen"
     Empty: "Keine zusätzlichen Schaltflächen ausgewählt"
-    Hint: "Android zeigt neben Zurück, Wiedergabe und Weiter die ersten Schaltflächen, die Platz haben. Hat ein Video kein vorheriges oder nächstes Video, nehmen die ersten Schaltflächen deren Plätze ein. Schaltflächen erscheinen nur bei Videos, für die sie gelten."
+    Hint: "Android zeigt die ersten Schaltflächen dieser Liste, die neben Wiedergabe Platz haben. Schaltflächen erscheinen nur bei Videos, für die sie gelten, etwa Vorheriges und Weiter in einer Playlist oder Warteschlange."
     Playlist: "Playlist"
     Single Video: "Einzelnes Video"
     Rewind: "Zurückspulen"

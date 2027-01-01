@@ -570,7 +570,7 @@ Settings:
     Customize: "Mediamelding aanpassen"
     Add Button: "Knop toevoegen"
     Empty: "Geen extra knoppen geselecteerd"
-    Hint: "Android toont de eerste knoppen die passen naast Vorige, Afspelen en Volgende. Als een video geen vorige of volgende video heeft, nemen de eerste knoppen hun plaats in. Knoppen verschijnen alleen bij video's waarvoor ze gelden."
+    Hint: "Android toont de eerste knoppen in deze lijst die naast Afspelen passen. Knoppen verschijnen alleen bij video's waarvoor ze gelden, zoals Vorige en Volgende in een afspeellijst of wachtrij."
     Playlist: "Afspeellijst"
     Single Video: "Losse video"
     Rewind: "Terugspoelen"

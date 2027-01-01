@@ -1036,7 +1036,7 @@ Settings:
     Customize: "Customize media notification"
     Add Button: "Add button"
     Empty: "No extra buttons selected"
-    Hint: "Android shows the first buttons that fit next to Previous, Play, and Next. When a video has no previous or next video, the first buttons take their places. Buttons only appear on videos they apply to."
+    Hint: "Android shows the first buttons in this list that fit next to Play. Buttons only appear on videos they apply to, such as Previous and Next in a playlist or queue."
     Playlist: "Playlist"
     Single Video: "Single video"
     Rewind: "Rewind"

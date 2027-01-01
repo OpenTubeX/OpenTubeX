@@ -228,8 +228,8 @@ const tabs = computed(() => {
       id: 'mediaNotification',
       icon: ['fas', 'bell-plain'],
       label: t('Settings.Media Notification.Title'),
-      syncKey: 'mediaNotificationButtons',
-      // Videos with previous and next leave fewer places for the other buttons.
+      syncKey: 'mediaNotificationControls',
+      // A single video has no previous and next, which leaves their places to other buttons.
       previewModes: [
         { id: 'playlist', icon: ['fas', 'list'], label: t('Settings.Media Notification.Playlist') },
         { id: 'single', icon: ['fas', 'play'], label: t('Settings.Media Notification.Single Video') },

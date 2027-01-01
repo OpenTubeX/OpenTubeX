@@ -699,7 +699,7 @@ Settings:
     Customize: "Prilagodi obvestilo predstavnosti"
     Add Button: "Dodaj gumb"
     Empty: "Ni izbranih dodatnih gumbov"
-    Hint: "Android prikaže prve gumbe, ki se prilegajo poleg gumbov Nazaj, Predvajaj in Naprej. Ko videoposnetek nima prejšnjega ali naslednjega videoposnetka, njihova mesta zasedejo prvi gumbi. Gumbi se prikažejo samo pri videoposnetkih, za katere veljajo."
+    Hint: "Android prikaže prve gumbe s tega seznama, ki se prilegajo poleg gumba Predvajaj. Gumbi se prikažejo samo pri videoposnetkih, za katere veljajo, na primer Nazaj in Naprej na seznamu predvajanja ali v čakalni vrsti."
     Playlist: "Seznam predvajanja"
     Single Video: "Posamezen videoposnetek"
     Rewind: "Previj nazaj"

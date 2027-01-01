@@ -83,7 +83,7 @@ public class AndroidMediaSessionService extends Service {
                 // notification buttons use this service's PendingIntents, so
                 // neither passes through here.
                 if (AndroidMediaSessionPlugin.ignoresMediaButtons()) return true;
-                if (seekWithMediaButton(mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT))) return true;
+                if (handleMediaButton(mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT))) return true;
                 return super.onMediaButtonEvent(mediaButtonIntent);
             }
 
@@ -136,7 +136,7 @@ public class AndroidMediaSessionService extends Service {
             public void onCustomAction(String action, Bundle extras) {
                 // Android 13+ shows custom actions in the system media controls,
                 // including on the lock screen.
-                if (AndroidMediaActions.isCustom(action)) AndroidMediaSessionPlugin.emitAction(action);
+                if (AndroidMediaActions.isNotificationButton(action)) dispatchNotificationAction(action);
             }
         });
         mediaSession.setActive(true);
@@ -174,11 +174,12 @@ public class AndroidMediaSessionService extends Service {
     }
 
     /**
-     * Seeks by the user's interval for the keys that would skip to another video.
-     * @return whether the key was handled. A video that can't seek, such as a
-     *     live stream, keeps previous and next.
+     * Handles the previous and next keys that Android can't: those that seek by
+     * the user's interval instead, and those whose button it does not show as
+     * its own, which it ignores.
+     * @return whether the key was handled
      */
-    private boolean seekWithMediaButton(KeyEvent event) {
+    private boolean handleMediaButton(KeyEvent event) {
         if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
         // A press that waits for a second one must not undo a key that follows it, such as pause.
         boolean secondPress = headsetPressPending;
@@ -186,20 +187,39 @@ public class AndroidMediaSessionService extends Service {
             mainHandler.removeCallbacks(toggleAfterSinglePress);
             headsetPressPending = false;
         }
-        if (!AndroidMediaSessionPlugin.seeksWithMediaButtons() || currentState == null) return false;
+        if (currentState == null) return false;
         Set<String> actions = readActions(currentState.optJSONArray("actions"));
-        if (!actions.contains(AndroidMediaActions.SEEK_FORWARD) ||
-            !actions.contains(AndroidMediaActions.SEEK_BACKWARD)) return false;
+        // A video that can't seek, such as a live stream, keeps previous and next.
+        boolean seeks = AndroidMediaSessionPlugin.seeksWithMediaButtons() &&
+            actions.contains(AndroidMediaActions.SEEK_FORWARD) &&
+            actions.contains(AndroidMediaActions.SEEK_BACKWARD);
+        List<String> buttons = readButtons(currentState, actions);
+        String previous = null;
+        String next = null;
+        if (seeks) {
+            previous = AndroidMediaActions.SEEK_BACKWARD;
+            next = AndroidMediaActions.SEEK_FORWARD;
+        } else {
+            if (actions.contains(AndroidMediaActions.PREVIOUS) && !showsPrevious(buttons)) previous = AndroidMediaActions.PREVIOUS;
+            if (actions.contains(AndroidMediaActions.NEXT) && !showsNext(buttons)) next = AndroidMediaActions.NEXT;
+        }
 
         switch (event.getKeyCode()) {
-            case KeyEvent.KEYCODE_MEDIA_NEXT -> AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
-            case KeyEvent.KEYCODE_MEDIA_PREVIOUS -> AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_BACKWARD);
+            case KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                if (next == null) return false;
+                dispatchNotificationAction(next);
+            }
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
+                if (previous == null) return false;
+                dispatchNotificationAction(previous);
+            }
             // Headsets with a single button skip to the next video with a double
             // press. Android detects it, but drops it when there is no next video.
             case KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                if (next == null) return false;
                 if (event.getRepeatCount() > 0) return true;
                 if (secondPress) {
-                    AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
+                    dispatchNotificationAction(next);
                 } else {
                     headsetPressPending = true;
                     mainHandler.postDelayed(toggleAfterSinglePress, ViewConfiguration.getDoubleTapTimeout());
@@ -234,7 +254,7 @@ public class AndroidMediaSessionService extends Service {
         }
 
         Set<String> actions = readActions(state.optJSONArray("actions"));
-        List<String> customActions = readCustomActions(state.optJSONArray("customActions"), actions);
+        List<String> buttons = readButtons(state, actions);
         long durationMs = secondsToMillis(state.optDouble("duration", 0));
         float playbackRate = (float) Math.max(0, state.optDouble("playbackRate", 1));
         long positionMs = secondsToMillis(state.optDouble("position", 0));
@@ -278,13 +298,16 @@ public class AndroidMediaSessionService extends Service {
             mainHandler.postDelayed(releasePlaybackWakeLock, PAUSED_WAKE_LOCK_GRACE_MS);
         }
         PlaybackState.Builder playback = new PlaybackState.Builder()
-            .setActions(toPlaybackActions(actions))
+            .setActions(toPlaybackActions(actions, buttons))
             .setState(nativeState, positionMs, playbackRate);
         // Android 13+ builds its media controls from the playback state and
-        // ignores the notification's buttons. Its controls skip the rewind and
-        // fast forward actions, so those are custom actions there too. Custom
-        // actions fill the places of previous and next when those are missing.
-        for (String action : customActions) {
+        // ignores the notification's buttons. It shows previous on the left and
+        // next on the right, and custom actions in the places that are left.
+        // Every other button is one, also rewind and fast forward, whose own
+        // actions its controls skip.
+        for (int index = 0; index < buttons.size(); index++) {
+            String action = buttons.get(index);
+            if (action.isEmpty() || (index == 0 && showsPrevious(buttons)) || (index == 1 && showsNext(buttons))) continue;
             playback.addCustomAction(new PlaybackState.CustomAction.Builder(
                 action,
                 text(actionLabel(action)),
@@ -302,19 +325,19 @@ public class AndroidMediaSessionService extends Service {
             nextMetadataSignature,
             playbackState,
             actions,
-            customActions
+            buttons
         );
         // Every startForegroundService request needs an acknowledgement, even
         // when Android demoted an existing service whose notification is unchanged.
         if ((startId != 0 || !nextNotificationSignature.equals(notificationSignature)) &&
-            enterForeground(state, actions, customActions)) {
+            enterForeground(state, actions, buttons)) {
             notificationSignature = nextNotificationSignature;
         }
     }
 
-    private boolean enterForeground(JSONObject state, Set<String> actions, List<String> customActions) {
+    private boolean enterForeground(JSONObject state, Set<String> actions, List<String> buttons) {
         try {
-            startForeground(NOTIFICATION_ID, buildNotification(state, actions, customActions));
+            startForeground(NOTIFICATION_ID, buildNotification(state, actions, buttons));
             return true;
         } catch (IllegalStateException error) {
             // Android 12+ refuses this in the background, including after it
@@ -354,7 +377,7 @@ public class AndroidMediaSessionService extends Service {
         return AppLocale.localize(this).getString(id);
     }
 
-    private Notification buildNotification(JSONObject state, Set<String> actions, List<String> customActions) {
+    private Notification buildNotification(JSONObject state, Set<String> actions, List<String> buttons) {
         Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_opentubex)
             .setContentTitle(state.optString("title", text(R.string.app_name)))
@@ -369,7 +392,7 @@ public class AndroidMediaSessionService extends Service {
 
         List<String> notificationActions = AndroidMediaNotificationState.notificationActions(
             actions,
-            customActions,
+            buttons,
             state.optString("playbackState")
         );
         int[] compactIndices = compactActionIndices(notificationActions);
@@ -389,8 +412,8 @@ public class AndroidMediaSessionService extends Service {
     private static int actionIcon(String action) {
         return switch (action) {
             case AndroidMediaActions.PAUSE -> android.R.drawable.ic_media_pause;
-            case AndroidMediaActions.PREVIOUS -> android.R.drawable.ic_media_previous;
-            case AndroidMediaActions.NEXT -> android.R.drawable.ic_media_next;
+            case AndroidMediaActions.PREVIOUS -> R.drawable.ic_pip_previous;
+            case AndroidMediaActions.NEXT -> R.drawable.ic_pip_next;
             case AndroidMediaActions.STOP -> android.R.drawable.ic_menu_close_clear_cancel;
             case AndroidMediaActions.PLAY -> android.R.drawable.ic_media_play;
             // They seek by the user's interval, which an icon showing 10 seconds would misstate.
@@ -468,8 +491,8 @@ public class AndroidMediaSessionService extends Service {
     private void promoteForPlayback() {
         if (currentState == null) return;
         Set<String> actions = readActions(currentState.optJSONArray("actions"));
-        List<String> customActions = readCustomActions(currentState.optJSONArray("customActions"), actions);
-        if (!enterForeground(currentState, actions, customActions)) return;
+        List<String> buttons = readButtons(currentState, actions);
+        if (!enterForeground(currentState, actions, buttons)) return;
         // Keep the CPU awake until the renderer reports playback.
         mainHandler.removeCallbacks(releasePlaybackWakeLock);
         if (!playbackWakeLock.isHeld()) playbackWakeLock.acquire();
@@ -509,8 +532,6 @@ public class AndroidMediaSessionService extends Service {
     private RemoteAction buildPictureInPictureAction(String action, int requestCode) {
         int icon = switch (action) {
             case AndroidMediaActions.PAUSE -> R.drawable.ic_pip_pause;
-            case AndroidMediaActions.PREVIOUS -> R.drawable.ic_pip_previous;
-            case AndroidMediaActions.NEXT -> R.drawable.ic_pip_next;
             case AndroidMediaActions.PLAY -> R.drawable.ic_pip_play;
             default -> actionIcon(action);
         };
@@ -563,20 +584,32 @@ public class AndroidMediaSessionService extends Service {
         return actions;
     }
 
-    /** The user's extra buttons in their order, for the actions the video offers. */
-    private List<String> readCustomActions(JSONArray values, Set<String> actions) {
+    /**
+     * The user's buttons for the actions the video offers: those left and right
+     * of play or pause, which are empty without one, and the ones after them.
+     */
+    private static List<String> readButtons(JSONObject state, Set<String> actions) {
         List<String> result = new ArrayList<>();
-        if (values == null) return result;
-        for (int index = 0; index < values.length(); index++) {
+        JSONArray values = state.optJSONArray("notificationActions");
+        for (int index = 0; values != null && index < values.length(); index++) {
             String action = values.optString(index);
-            if (AndroidMediaActions.isCustom(action) && actions.contains(action) && !result.contains(action)) {
-                result.add(action);
-            }
+            if (AndroidMediaActions.isNotificationButton(action) && actions.contains(action)) result.add(action);
+            else if (index < 2) result.add("");
         }
+        while (result.size() < 2) result.add("");
         return result;
     }
 
-    private long toPlaybackActions(Set<String> actions) {
+    /** Whether Android shows its own previous button, instead of one like the others or none. */
+    private static boolean showsPrevious(List<String> buttons) {
+        return AndroidMediaActions.PREVIOUS.equals(buttons.get(0));
+    }
+
+    private static boolean showsNext(List<String> buttons) {
+        return AndroidMediaActions.NEXT.equals(buttons.get(1));
+    }
+
+    private long toPlaybackActions(Set<String> actions, List<String> buttons) {
         long result = 0;
         if (actions.contains(AndroidMediaActions.PLAY)) result |= PlaybackState.ACTION_PLAY;
         if (actions.contains(AndroidMediaActions.PAUSE)) result |= PlaybackState.ACTION_PAUSE;
@@ -584,8 +617,8 @@ public class AndroidMediaSessionService extends Service {
         if (actions.contains(AndroidMediaActions.SEEK_BACKWARD)) result |= PlaybackState.ACTION_REWIND;
         if (actions.contains(AndroidMediaActions.SEEK_FORWARD)) result |= PlaybackState.ACTION_FAST_FORWARD;
         if (actions.contains(AndroidMediaActions.SEEK_TO)) result |= PlaybackState.ACTION_SEEK_TO;
-        if (actions.contains(AndroidMediaActions.PREVIOUS)) result |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
-        if (actions.contains(AndroidMediaActions.NEXT)) result |= PlaybackState.ACTION_SKIP_TO_NEXT;
+        if (showsPrevious(buttons)) result |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        if (showsNext(buttons)) result |= PlaybackState.ACTION_SKIP_TO_NEXT;
         return result;
     }
 

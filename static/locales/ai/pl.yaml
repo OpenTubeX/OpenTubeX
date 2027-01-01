@@ -368,7 +368,7 @@ Settings:
     Customize: "Dostosuj powiadomienie multimedialne"
     Add Button: "Dodaj przycisk"
     Empty: "Nie wybrano dodatkowych przycisków"
-    Hint: "Android wyświetla pierwsze przyciski, które mieszczą się obok przycisków Poprzedni, Odtwarzaj i Dalej. Gdy film nie ma poprzedniego ani następnego filmu, ich miejsce zajmują pierwsze przyciski. Przyciski pojawiają się tylko przy filmach, których dotyczą."
+    Hint: "Android wyświetla pierwsze przyciski z tej listy, które mieszczą się obok przycisku Odtwarzaj. Przyciski pojawiają się tylko przy filmach, których dotyczą, na przykład Poprzedni i Dalej na playliście lub w kolejce."
     Playlist: "Playlista"
     Single Video: "Pojedynczy film"
     Rewind: "Przewiń do tyłu"

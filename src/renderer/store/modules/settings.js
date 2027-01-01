@@ -698,7 +698,7 @@ export function trackSettingWrite(settingId, write) {
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
   'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack',
-  'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
+  'fullscreenActions', 'mediaNotificationControls', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout', 'watchPageLayout',
 ])
 
@@ -1138,7 +1138,7 @@ const customGetters = {
     (state.thumbnailDataSaverMode === 'metered' && networkMetered.value),
 
   getFullscreenActions: (state) => normalizeFullscreenActions(state.fullscreenActions),
-  getMediaNotificationButtons: (state) => normalizeMediaNotificationButtons(state.mediaNotificationButtons),
+  getMediaNotificationControls: (state) => normalizeMediaNotificationButtons(state.mediaNotificationControls),
   getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
   getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
@@ -1457,7 +1457,7 @@ async function savedPlaylistBookmarkIds() {
  */
 const ORDERED_SETTINGS = {
   fullscreenActions: normalizeFullscreenActions,
-  mediaNotificationButtons: normalizeMediaNotificationButtons,
+  mediaNotificationControls: normalizeMediaNotificationButtons,
   floatingMiniPlayerControls: normalizeFloatingMiniPlayerControls,
   phoneMiniPlayerControls: normalizePhoneMiniPlayerControls,
   disabledPlatforms: value => value,

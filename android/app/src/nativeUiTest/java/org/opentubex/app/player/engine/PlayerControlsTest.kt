@@ -74,7 +74,8 @@ class PlayerControlsTest {
     fun `the keys of headphones that skip videos seek instead`() = runTest {
         val done = mutableListOf<String>()
         val keys = HeadsetKeys(this, { done += it.name }, { done += "toggle" })
-        fun press(keyCode: Int, isRepeated: Boolean = false, canSeek: Boolean = true) = keys.onKey(keyCode, isRepeated, canSeek)
+        fun press(keyCode: Int, isRepeated: Boolean = false, canSeek: Boolean = true) = 
+            keys.onKey(keyCode, isRepeated, MediaAction.REWIND.takeIf { canSeek }, MediaAction.FAST_FORWARD.takeIf { canSeek })
 
         assertTrue(press(KeyEvent.KEYCODE_MEDIA_NEXT))
         assertTrue(press(KeyEvent.KEYCODE_MEDIA_PREVIOUS))
@@ -102,6 +103,20 @@ class PlayerControlsTest {
         assertFalse(press(KeyEvent.KEYCODE_MEDIA_PAUSE))
         advanceUntilIdle()
         assertEquals("The press must not undo the pause", emptyList<String>(), done)
+    }
+
+    @Test
+    fun `the keys of headphones skip videos without buttons for it`() {
+        val skips = setOf(MediaAction.PREVIOUS, MediaAction.NEXT)
+        val seeks = setOf(MediaAction.REWIND, MediaAction.FAST_FORWARD)
+        fun keys(vararg buttons: String, available: Set<MediaAction> = skips + seeks, prefersSeek: Boolean = false) =
+            MediaButtons.headphoneKeys(available, buttons.toList(), prefersSeek)
+        assertEquals("Android skips them", null to null, keys("previoustrack", "nexttrack", "seekbackward"))
+        assertEquals(MediaAction.PREVIOUS to MediaAction.NEXT, keys("seekbackward", "seekforward"))
+        assertEquals("Previous is not on its own side", MediaAction.PREVIOUS to null, keys("seekbackward", "nexttrack", "previoustrack"))
+        assertEquals("No other videos", null to null, keys("seekbackward", available = seeks))
+        assertEquals(MediaAction.REWIND to MediaAction.FAST_FORWARD, keys("previoustrack", "nexttrack", prefersSeek = true))
+        assertEquals("a live stream", MediaAction.PREVIOUS to MediaAction.NEXT, keys("mark", available = skips, prefersSeek = true))
     }
 
     @Test

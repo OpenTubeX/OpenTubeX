@@ -579,7 +579,7 @@ Settings:
     Customize: "Addasu’r hysbysiad cyfryngau"
     Add Button: "Ychwanegu botwm"
     Empty: "Dim botymau ychwanegol wedi’u dewis"
-    Hint: "Mae Android yn dangos y botymau cyntaf sy’n ffitio wrth ymyl Blaenorol, Chwarae a Nesaf. Pan nad oes gan fideo fideo blaenorol neu nesaf, mae’r botymau cyntaf yn cymryd eu lle. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos."
+    Hint: "Mae Android yn dangos y botymau cyntaf yn y rhestr hon sy’n ffitio wrth ymyl Chwarae. Dim ond ar fideos y maen nhw’n berthnasol iddyn nhw y mae botymau’n ymddangos, fel Blaenorol a Nesaf mewn rhestr chwarae neu giw."
     Playlist: "Rhestr chwarae"
     Single Video: "Fideo unigol"
     Rewind: "Weindio’n ôl"

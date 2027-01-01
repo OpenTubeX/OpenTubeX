@@ -693,7 +693,7 @@ Settings:
     Customize: "Tinkinti medijos pranešimą"
     Add Button: "Pridėti mygtuką"
     Empty: "Nepasirinkta jokių papildomų mygtukų"
-    Hint: "Android rodo pirmuosius mygtukus, kurie telpa šalia „Ankstesnis“, „Leisti“ ir „Kitas“. Kai vaizdo įrašas neturi ankstesnio ar kito vaizdo įrašo, jų vietas užima pirmieji mygtukai. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi."
+    Hint: "Android rodo pirmuosius šio sąrašo mygtukus, kurie telpa šalia „Leisti“. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi, pavyzdžiui, „Ankstesnis“ ir „Kitas“ grojaraštyje arba eilėje."
     Playlist: "Grojaraštis"
     Single Video: "Pavienis vaizdo įrašas"
     Rewind: "Atsukti atgal"

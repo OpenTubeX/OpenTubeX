@@ -69,7 +69,7 @@ class PlayerRulesTest {
     )
     @Serializable class ChapterTarget(val action: String, val position: Double, val target: Int?)
     @Serializable class Buttons(
-        val buttons: List<String>, val available: List<String>, val actions: List<String>, val previous: String?, val next: String?, val extras: List<String>,
+        val buttons: List<String>, val available: List<String>, val actions: List<String>, val left: String?, val right: String?, val extras: List<String>,
     )
 
     private val rules = Vectors.json.decodeFromString<Rules>(Vectors.text("player-rules.json"))
@@ -325,11 +325,10 @@ class PlayerRulesTest {
             val available = it.available.mapTo(HashSet()) { id -> MediaAction.entries.first { action -> action.id == id } }
             val actions = MediaButtons.actions(it.buttons, available)
             assertEquals(it.actions, actions.map(MediaAction::id))
-            val layout = MediaButtons.layout(actions, available)
-            // The shared code calls the video's own buttons previous and next.
-            assertEquals(it.previous, layout.previous?.id?.removeSuffix("track"))
-            assertEquals(it.next, layout.next?.id?.removeSuffix("track"))
-            assertEquals(it.extras, layout.extras.take(2).map(MediaAction::id))
+            val layout = MediaButtons.layout(actions, MediaAction::id)
+            assertEquals(it.left, layout.left?.id)
+            assertEquals(it.right, layout.right?.id)
+            assertEquals(it.extras, layout.extras.map(MediaAction::id))
         }
     }
 }

@@ -577,7 +577,7 @@ Settings:
     Customize: "Médiaértesítés testreszabása"
     Add Button: "Gomb hozzáadása"
     Empty: "Nincs kiválasztva további gomb"
-    Hint: "Az Android az első olyan gombokat jeleníti meg, amelyek elférnek az Előző, a Lejátszás és a Következő mellett. Ha egy videónak nincs előző vagy következő videója, az első gombok kerülnek a helyükre. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
+    Hint: "Az Android a lista első olyan gombjait jeleníti meg, amelyek elférnek a Lejátszás mellett. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak, például az Előző és a Következő egy lejátszási listában vagy várólistában."
     Playlist: "Lejátszási lista"
     Single Video: "Egyetlen videó"
     Rewind: "Visszatekerés"

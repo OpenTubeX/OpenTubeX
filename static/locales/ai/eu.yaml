@@ -578,7 +578,7 @@ Settings:
     Customize: "Pertsonalizatu multimedia-jakinarazpena"
     Add Button: "Gehitu botoia"
     Empty: "Ez da botoi gehigarririk hautatu"
-    Hint: "Android-ek Aurrekoa, Erreproduzitu eta Hurrengoa botoien ondoan sartzen diren lehen botoiak erakusten ditu. Bideo batek aurreko edo hurrengo bideorik ez duenean, lehen botoiek hartzen dute haien lekua. Botoiak dagozkien bideoetan soilik agertzen dira."
+    Hint: "Android-ek zerrenda honetan Erreproduzitu botoiaren ondoan sartzen diren lehen botoiak erakusten ditu. Botoiak dagozkien bideoetan soilik agertzen dira, adibidez Aurrekoa eta Hurrengoa erreprodukzio-zerrenda edo ilara batean."
     Playlist: "Erreprodukzio-zerrenda"
     Single Video: "Bideo bakarra"
     Rewind: "Atzeratu"

@@ -39,37 +39,28 @@ public class AndroidMediaNotificationStateTest {
     }
 
     @Test
-    public void customButtonsTakeTheMissingPlacesOfPreviousAndNext() {
-        List<String> custom = Arrays.asList(
-            AndroidMediaActions.SEEK_BACKWARD,
-            AndroidMediaActions.SEEK_FORWARD,
-            AndroidMediaActions.MARK
-        );
-        Set<String> single = new HashSet<>(custom);
-        single.addAll(Arrays.asList(AndroidMediaActions.PAUSE, AndroidMediaActions.STOP));
+    public void buttonsSurroundPlayAndStopStaysLast() {
+        Set<String> actions = new HashSet<>(Arrays.asList(
+            AndroidMediaActions.PAUSE, AndroidMediaActions.STOP, AndroidMediaActions.NEXT
+        ));
         assertEquals(
             Arrays.asList(
                 AndroidMediaActions.SEEK_BACKWARD,
                 AndroidMediaActions.PAUSE,
                 AndroidMediaActions.SEEK_FORWARD,
-                AndroidMediaActions.MARK,
+                AndroidMediaActions.PREVIOUS_CHAPTER,
                 AndroidMediaActions.STOP
             ),
-            AndroidMediaNotificationState.notificationActions(single, custom, "playing")
-        );
-
-        // With previous and next, only one of them still fits before Stop.
-        Set<String> playlist = new HashSet<>(single);
-        playlist.addAll(Arrays.asList(AndroidMediaActions.PREVIOUS, AndroidMediaActions.NEXT));
-        assertEquals(
-            Arrays.asList(
-                AndroidMediaActions.PREVIOUS,
-                AndroidMediaActions.PAUSE,
-                AndroidMediaActions.NEXT,
+            AndroidMediaNotificationState.notificationActions(actions, Arrays.asList(
                 AndroidMediaActions.SEEK_BACKWARD,
-                AndroidMediaActions.STOP
-            ),
-            AndroidMediaNotificationState.notificationActions(playlist, custom, "playing")
+                AndroidMediaActions.SEEK_FORWARD,
+                AndroidMediaActions.PREVIOUS_CHAPTER,
+                AndroidMediaActions.NEXT_CHAPTER
+            ), "playing")
+        );
+        assertEquals(
+            Arrays.asList(AndroidMediaActions.PAUSE, AndroidMediaActions.NEXT, AndroidMediaActions.STOP),
+            AndroidMediaNotificationState.notificationActions(actions, Arrays.asList("", AndroidMediaActions.NEXT), "playing")
         );
     }
 }

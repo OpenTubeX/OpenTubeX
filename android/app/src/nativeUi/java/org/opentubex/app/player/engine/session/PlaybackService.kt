@@ -122,13 +122,13 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    /** The user's buttons in the places that the video leaves free. */
+    /** The user's buttons in their places. */
     private fun buttons(available: Set<MediaAction>, wanted: List<String>): List<CommandButton> {
-        val layout = MediaButtons.layout(MediaButtons.actions(wanted, available), available)
+        val layout = MediaButtons.layout(MediaButtons.actions(wanted, available), MediaAction::id)
         return buildList {
-            // Media3 adds the video's own buttons from the commands of the player.
-            layout.previous?.takeIf { it != MediaAction.PREVIOUS }?.let { add(button(it, CommandButton.SLOT_BACK)) }
-            layout.next?.takeIf { it != MediaAction.NEXT }?.let { add(button(it, CommandButton.SLOT_FORWARD)) }
+            // Media3 adds previous and next in these places from the commands of the player.
+            layout.left?.takeIf { it != MediaAction.PREVIOUS }?.let { add(button(it, CommandButton.SLOT_BACK)) }
+            layout.right?.takeIf { it != MediaAction.NEXT }?.let { add(button(it, CommandButton.SLOT_FORWARD)) }
             for ((index, action) in layout.extras.withIndex()) {
                 add(button(action, if (index == 0) CommandButton.SLOT_BACK_SECONDARY else CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW))
             }
@@ -174,8 +174,8 @@ class PlaybackService : MediaSessionService() {
             if (settings.ignoresHeadphoneButtons) return true
             val key = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) ?: return false
             if (key.action != KeyEvent.ACTION_DOWN) return false
-            val canSeek = settings.seeksWithHeadphoneButtons && player.mediaActions.value.containsAll(listOf(MediaAction.REWIND, MediaAction.FAST_FORWARD))
-            return headset.onKey(key.keyCode, isRepeated = key.repeatCount > 0, canSeek)
+            val (back, forward) = MediaButtons.headphoneKeys(player.mediaActions.value, settings.mediaButtons, settings.seeksWithHeadphoneButtons)
+            return headset.onKey(key.keyCode, isRepeated = key.repeatCount > 0, back, forward)
         }
     }
 

@@ -580,7 +580,7 @@ Settings:
     Customize: "Prilagodi obavijest o medijima"
     Add Button: "Dodaj gumb"
     Empty: "Nisu odabrani dodatni gumbi"
-    Hint: "Android prikazuje prve gumbe koji stanu pored gumba Prethodno, Reproduciraj i Dalje. Kad videozapis nema prethodni ili sljedeći videozapis, prvi gumbi zauzimaju njihova mjesta. Gumbi se prikazuju samo na videozapisima na koje se odnose."
+    Hint: "Android prikazuje prve gumbe s ovog popisa koji stanu pored gumba Reproduciraj. Gumbi se prikazuju samo na videozapisima na koje se odnose, primjerice Prethodno i Dalje u playlisti ili redu čekanja."
     Playlist: "Zbirka"
     Single Video: "Pojedinačni videozapis"
     Rewind: "Premotaj natrag"
