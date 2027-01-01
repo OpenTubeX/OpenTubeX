@@ -4,6 +4,7 @@ import { readVrLayout } from '../../../helpers/player/vrLayout'
 import { renameYouTubeFmp4HlsSegments } from '../../../helpers/player/youtubeHlsSegments'
 import store from '../../../store/index'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../../helpers/player/subtitleCookies'
+import { createServerSelector, TWO_SERVER_RETRY_PARAMETERS } from '../../../helpers/player/alternativeServers'
 import { hlsProxiedUrlReplacer } from '../../../helpers/player/utils'
 import { preferOriginalHlsAudio } from '../../../helpers/player/hlsAudioTracks'
 import { ignoreLoneHlsVideoDefaults } from '../../../helpers/player/hlsVideoRenditions'
@@ -126,13 +127,20 @@ export function usePlayerRequests({
 
   ensureSabrStream()
 
+  const selectServer = createServerSelector()
+
   /** @type {shaka.extern.RequestFilter} */
   function requestFilter(type, request, _context) {
     if (type === RequestType.SEGMENT) {
       request.uris = request.uris.map(avoidUnreachableGoogleVideoHost)
+      const { connectionTimeout, maxAttempts } = getPlayer().getConfiguration().streaming.retryParameters
+      if (selectServer(request) && maxAttempts !== TWO_SERVER_RETRY_PARAMETERS.maxAttempts) {
+        // Shaka reads these before the filter runs, so they apply from the next request on
+        getPlayer().configure({ streaming: { retryParameters: TWO_SERVER_RETRY_PARAMETERS } })
+      }
       const url = new URL(request.uris[0])
       if (url.hostname.endsWith('.googlevideo.com')) {
-        setGoogleVideoConnectionTimeout(request, getPlayer().getConfiguration().streaming.retryParameters.connectionTimeout)
+        setGoogleVideoConnectionTimeout(request, connectionTimeout)
       }
       const isSabrRequest = props.sabrData && url.protocol === `${props.sabrData.scheme}:`
 

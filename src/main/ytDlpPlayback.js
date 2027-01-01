@@ -2,6 +2,7 @@ import { redactDiagnosticText } from '../diagnosticLog'
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, ytDlpImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
+import { addBilibiliStreamMirrors } from '../bilibiliStreamMirrors'
 import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -53,6 +54,7 @@ function senderSignal(sender) {
  * @typedef YtDlpPlaybackFormat
  * @property {string} formatId
  * @property {string | null} url
+ * @property {string} [mirrorUrl] the same file on another server
  * @property {string | null} manifestUrl
  * @property {string} protocol
  * @property {string} ext
@@ -416,10 +418,11 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     return { error: 'yt-dlp returned invalid JSON', ...(rateLimitFallback ? { rateLimitFallback: true } : {}) }
   }
 
-  const formats = Array.isArray(info.formats) ? info.formats : []
-  let streamRequests = null
   // Only playback requests the streams, and shows the creator
   const playsExternalMedia = !isYouTubeVideo && !forDownload
+  if (playsExternalMedia) info = await addBilibiliStreamMirrors(info, (url, options) => net.fetch(url, options))
+  const formats = Array.isArray(info.formats) ? info.formats : []
+  let streamRequests = null
   if (playsExternalMedia) {
     const externalRequests = getExternalStreamRequests(info)
     registerExternalStreamHeaders(event.sender, externalRequests)

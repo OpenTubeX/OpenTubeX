@@ -415,3 +415,116 @@ test('plays direct radio streams named after their URL as live, and podcast file
     assert.equal(source.isLive, false, JSON.stringify(headers))
   }
 })
+
+test('starts Bilibili streams without waiting for a stalled server, and offers both servers that work', async () => {
+  const load = async (origins, { stalled = null, rejecting = null } = {}) => {
+    const [assigned, mirror] = origins
+    const signals = []
+    const { getExternalYtDlpPlaybackSource } = await loadYtDlpPlayback({
+      process: { env: {} },
+      ytDlp: {
+        ytDlpGetPlaybackInfo: async () => ({
+          isLive: false,
+          liveStatus: 'not_live',
+          duration: 60,
+          storyboardVtt: null,
+          hlsManifestUrl: null,
+          formats: [
+            { formatId: '30080', vcodec: 'avc1.640032', acodec: 'none', height: 1080, width: 1920 },
+            { formatId: '30280', vcodec: 'none', acodec: 'mp4a.40.2', height: null, width: null },
+          ].map(format => ({ ...format, url: `${assigned}/${format.formatId}?a=1&upsig=a`, mirrorUrl: `${mirror}/${format.formatId}?a=1&upsig=a`, protocol: 'https', ext: 'mp4', fps: 30, dynamicRange: 'SDR', language: null, formatNote: null, audioSampleRate: 44_100, audioChannels: 2, bitrate: 1_000_000 })),
+        }),
+      },
+      probeStreamByteRanges: (url, _isWebm, _useRangeHeader, signal) => {
+        signals.push(signal)
+        if (stalled && url.startsWith(stalled)) return new Promise(() => {})
+        if (rejecting && url.startsWith(rejecting)) return Promise.reject(new Error('403 Forbidden'))
+        // The other server answers a little later
+        return new Promise(resolve => setTimeout(resolve, url.startsWith(assigned) ? 0 : 5, { initRange: { start: 0, end: 99 }, indexRange: { start: 100, end: 199 } }))
+      },
+      parseTwitchChannelLogin: () => null,
+      parseTwitchVodId: () => null,
+    })
+    const { source } = await getExternalYtDlpPlaybackSource('https://www.bilibili.com/video/BV1')
+    // Stalled requests don't keep connections from the first segments
+    assert.ok(signals.every(signal => signal.aborted))
+    const video = decodeURIComponent(source.manifestSrc).split('<Representation').find(representation => representation.includes('/30080?'))
+    return [...video.matchAll(/<BaseURL>(.*?)<\/BaseURL>/g)].map(match => match[1].replaceAll('&amp;', '&'))
+  }
+
+  const assigned = 'https://upos-hz-mirrorakam.akamaized.net/upgcxcode'
+  const mirror = 'https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode'
+  const file = origin => `${origin}/30080?a=1&upsig=a`
+  assert.deepEqual(await load([assigned, mirror]), [file(assigned), file(mirror)])
+  // A server that stalls now can still send the segments that the other one doesn't
+  assert.deepEqual(await load([assigned, mirror], { stalled: assigned }), [file(mirror), file(assigned)])
+  assert.deepEqual(await load([assigned, mirror], { rejecting: assigned }), [file(mirror)])
+  // A server that rejects another stream keeps this one
+  assert.deepEqual(await load([assigned, mirror], { rejecting: `${assigned}/30280` }), [file(assigned), file(mirror)])
+})
+
+test('Bilibili manifests list both servers, also behind the iOS media proxy', async () => {
+  const { createDashManifest } = await loadYtDlpPlayback({ process: { env: {} } })
+  for (const [url, mirror] of [
+    ['https://upos-hz-mirrorakam.akamaized.net/1.m4s?a=1&upsig=a', 'https://upos-sz-mirrorcosov.bilivideo.com/1.m4s?a=1&upsig=a'],
+    ['capacitor://localhost/_opentubex_media/0', 'capacitor://localhost/_opentubex_media/1'],
+  ]) {
+    const format = new Misc.Format({ itag: 30080, mimeType: 'video/mp4; codecs="avc1.640032"', bitrate: 1000, width: 1920, height: 1080, fps: 30, qualityLabel: '1080p', approxDurationMs: 60_000, url, initRange: { start: 0, end: 99 }, indexRange: { start: 100, end: 199 } })
+    format.mirror_url = mirror
+    const manifest = await createDashManifest([format])
+    assert.deepEqual([...manifest.matchAll(/<BaseURL>(.*?)<\/BaseURL>/g)].map(match => match[1].replaceAll('&amp;', '&')), [url, mirror])
+  }
+})
+
+test('segments move to the other server when the preferred one does not respond in time', async () => {
+  const { createServerSelector } = await import('../../src/renderer/helpers/player/alternativeServers.js')
+  const select = createServerSelector()
+  const configured = { connectionTimeout: 10_000, stallTimeout: 5000, maxAttempts: 2 }
+  const request = () => ({ uris: ['first', 'second'], attempt: 0, retryParameters: configured })
+  const send = (request, attempt) => {
+    request.attempt = attempt
+    assert.equal(select(request), true)
+    return request.uris[attempt % request.uris.length]
+  }
+
+  // Audio and video requests that fail together switch the server once
+  const [audio, video] = [request(), request()]
+  assert.deepEqual([send(audio, 0), send(video, 0)], ['first', 'first'])
+  const patience = audio.retryParameters.connectionTimeout
+  assert.ok(patience < 5000 && audio.retryParameters.stallTimeout === patience)
+  assert.deepEqual([send(audio, 1), send(video, 1)], ['second', 'second'])
+  assert.ok(audio.retryParameters.connectionTimeout > patience)
+
+  // Occasional stalls keep switching quickly
+  for (let index = 0; index < 5; index++) assert.equal(send(request(), 0), 'second')
+  const stalled = request()
+  send(stalled, 0)
+  assert.equal(send(stalled, 1), 'first')
+  const next = request()
+  assert.equal(send(next, 0), 'first')
+  assert.equal(next.retryParameters.connectionTimeout, patience)
+
+  // On a slow connection the other server doesn't send in time either
+  assert.equal(send(next, 1), 'second')
+  const slow = request()
+  send(slow, 0)
+  assert.ok(slow.retryParameters.connectionTimeout > patience)
+
+  // When neither sends in time, both get another try with up to the configured timeouts
+  const selectFresh = createServerSelector()
+  const unlucky = request()
+  const attempts = [0, 1, 2, 3].map(attempt => {
+    unlucky.attempt = attempt
+    selectFresh(unlucky)
+    return [unlucky.uris[attempt % 2], unlucky.retryParameters.connectionTimeout]
+  })
+  assert.deepEqual(attempts.map(([uri]) => uri), ['first', 'second', 'first', 'second'])
+  assert.ok(attempts.every(([, timeout], index) => index === 0 || timeout >= attempts[index - 1][1]))
+  assert.ok(attempts[1][1] > attempts[0][1])
+  assert.equal(attempts[3][1], configured.connectionTimeout)
+
+  // Streams on one server keep the configured timeouts
+  const single = { uris: ['only'], attempt: 0, retryParameters: configured }
+  assert.equal(select(single), false)
+  assert.equal(single.retryParameters, configured)
+})

@@ -138,9 +138,10 @@ function parseStreamByteRanges(buffer, isWebm) {
  * @param {string} url
  * @param {boolean} isWebm
  * @param {boolean} [useRangeHeader] for proxies that don't forward YouTube's range parameter
+ * @param {AbortSignal} [signal]
  * @returns {Promise<StreamByteRanges | null>}
  */
-export async function probeStreamByteRanges(url, isWebm, useRangeHeader = false) {
+export async function probeStreamByteRanges(url, isWebm, useRangeHeader = false, signal = undefined) {
   let requestedBytes = INITIAL_PROBE_BYTES
   // Only googlevideo takes YouTube's range parameter. Other servers, such as
   // the CDNs of other platforms and the iOS media proxy, get a Range header
@@ -154,7 +155,7 @@ export async function probeStreamByteRanges(url, isWebm, useRangeHeader = false)
     // stall the whole extraction rather than just dropping this one format.
     const end = requestedBytes - 1
     const response = await fetchGoogleVideo(sendRangeHeader ? url : `${url}&range=0-${end}`, {
-      signal: AbortSignal.timeout(PROBE_TIMEOUT),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(PROBE_TIMEOUT)]) : AbortSignal.timeout(PROBE_TIMEOUT),
       ...(sendRangeHeader ? { headers: { Range: `bytes=0-${end}` } } : {})
     })
 
