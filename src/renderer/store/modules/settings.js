@@ -626,22 +626,30 @@ function updateSettingSyncTimestamp(commit, settingIds, update) {
 function saveSettingEdit(commit, settingId, save, editedAt = Date.now(), editedParts = []) {
   if (!isSettingSyncable(settingId) && settingId !== CUSTOM_THEMES_SYNC_KEY && !isProfileSettingsId(settingId)) return save()
 
-  return withLock(`opentubex-setting-edit-${settingId}`, async () => {
-    const ids = [settingId, ...editedParts]
-    const previous = new Map()
-    const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
-      previous.set(id, saved)
-      return editedAt
-    })
-    if (!recorded) throw new Error(`Failed to save when ${settingId} was edited`)
-    try {
-      return await save()
-    } catch (error) {
-      // Keep an edit time that something else saved meanwhile.
-      await updateSettingSyncTimestamp(commit, ids, (saved, id) => saved === editedAt ? previous.get(id) : saved)
-      throw error
-    }
+  return withSettingEditLock(settingId, () => saveWithEditTime(commit, settingId, save, editedAt, editedParts))
+}
+
+/** Edits of a setting take turns in all windows. */
+function withSettingEditLock(settingId, edit) {
+  return withLock(`opentubex-setting-edit-${settingId}`, edit)
+}
+
+/** The part of `saveSettingEdit` that needs `withSettingEditLock`. */
+async function saveWithEditTime(commit, settingId, save, editedAt, editedParts = []) {
+  const ids = [settingId, ...editedParts]
+  const previous = new Map()
+  const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
+    previous.set(id, saved)
+    return editedAt
   })
+  if (!recorded) throw new Error(`Failed to save when ${settingId} was edited`)
+  try {
+    return await save()
+  } catch (error) {
+    // Keep an edit time that something else saved meanwhile.
+    await updateSettingSyncTimestamp(commit, ids, (saved, id) => saved === editedAt ? previous.get(id) : saved)
+    throw error
+  }
 }
 
 const settingWrites = createSettingWriteTracker(settingId => DBSettingHandlers.findValue(settingId))
@@ -2080,8 +2088,6 @@ const customActions = {
       // of counting as a new edit, so a newer choice from another device wins.
       const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
       const lastEditOf = names => Math.max(...names.map(name => savedEditTimes?.[name]).filter(time => typeof time === 'number'))
-      // A failed save of the value or its edit time saves neither.
-      const saveSplitOut = (name, editedAt, save) => Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save()
       const savedValues = new Map(userSettings.map(({ _id, value }) => [_id, value]))
       for (const { setting, value, from } of splitOutSettingValues(savedValues)) {
         commit(defaultMutationId(setting), value)
@@ -2103,18 +2109,30 @@ const customActions = {
               } else if (Object.hasOwn(saved, setting) || (await readSavedSettingEditTimes())[name] > editedAt) {
                 profileSettings[profileId] = saved
               } else {
-                await saveSplitOut(name, editedAt, () => DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] }))
+                const save = () => DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
+                await (Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save())
               }
             })
           }
-          const excluded = state.syncServerSettingsExcluded
-          if (Array.isArray(excluded) && from.some(id => excluded.includes(id)) && !excluded.includes(setting)) {
-            if (!await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])) {
-              throw new Error('The settings excluded from sync were not saved')
+          await withSettingEditLock(setting, async () => {
+            const saved = await DBSettingHandlers.findValue(setting)
+            const excluded = await DBSettingHandlers.findValue('syncServerSettingsExcluded')
+            // Another window finished this since, and may have saved newer choices.
+            if (saved !== undefined) {
+              commit(defaultMutationId(setting), saved)
+              if (Array.isArray(excluded)) commit('setSyncServerSettingsExcluded', excluded)
+              return
             }
-          }
-          // Saved last, so the next start retries all of it after a failure.
-          await saveSplitOut(setting, lastEditOf(from), () => DBSettingHandlers.upsert(setting, value))
+            if (Array.isArray(excluded) && from.some(id => excluded.includes(id)) && !excluded.includes(setting)) {
+              if (!await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])) {
+                throw new Error('The settings excluded from sync were not saved')
+              }
+            }
+            // Saved last, so the next start retries all of it after a failure.
+            const editedAt = lastEditOf(from)
+            const save = () => DBSettingHandlers.upsert(setting, value)
+            await (Number.isFinite(editedAt) ? saveWithEditTime(commit, setting, save, editedAt) : save())
+          })
         } catch (error) {
           console.error(`Failed to save ${setting}`, error)
         }

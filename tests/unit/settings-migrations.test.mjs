@@ -565,6 +565,24 @@ test('startup keeps how far profiles rewind, and what syncs, when rewinding gets
     assert.deepEqual(shown.profileSettingsList.car ?? null, choice)
   }
 
+  // It can also finish the split, and then pick a shared interval and sync it.
+  const finished = {
+    ...structuredClone(upgraded),
+    defaultRewindInterval: 60,
+    syncServerSettingsExcluded: ['defaultSkipInterval'],
+    syncServerSettingUpdatedAt: { ...upgraded.syncServerSettingUpdatedAt, defaultRewindInterval: 100 },
+  }
+  const raced = structuredClone(stored)
+  const other = await startUp(raced, {
+    findValue(key) {
+      Object.assign(raced, structuredClone(finished))
+      return structuredClone(raced[key])
+    },
+  })
+  assert.deepEqual(Object.fromEntries(Object.keys(finished).map(key => [key, raced[key]])), finished)
+  assert.equal(other.shown.defaultRewindInterval, 60)
+  assert.deepEqual(other.shown.syncServerSettingsExcluded, finished.syncServerSettingsExcluded)
+
   // While the exclusion or the profile can't be saved, the shared interval isn't either, so the next start retries.
   await startUp(stored, { fails: key => key === 'syncServerSettingsExcluded' })
   assert.equal(Object.hasOwn(stored, 'defaultRewindInterval'), false)
