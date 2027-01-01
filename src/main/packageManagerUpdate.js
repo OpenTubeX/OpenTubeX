@@ -104,11 +104,15 @@ export async function getPackageManagerUpdate(appPath, {
     // Scoop installs apps to <root>\apps\<name>\<version or current>.
     const name = appPath.match(/[\\/]apps[\\/](opentubex(?:-nightly)?)[\\/][^\\/]+[\\/]resources[\\/]app\.asar$/i)?.[1]
     if (!name) return null
-    try {
-      // Apps installed from a manifest file or URL have no bucket to update from.
-      const install = JSON.parse(await readTextFile(path.win32.join(appPath, '..', '..', 'install.json')))
-      if (install.bucket) return { packageManager: 'Scoop', command: `scoop update ${name}` }
-    } catch {}
+    // Scoop before 0.6.0 writes install.json.
+    for (const fileName of ['scoop-install.json', 'install.json']) {
+      try {
+        const install = JSON.parse(await readTextFile(path.win32.join(appPath, '..', '..', fileName)))
+        // Apps installed from a manifest file or URL have no bucket to update from.
+        // Without its own name, Scoop only looks for new versions every three hours.
+        return install.bucket ? { packageManager: 'Scoop', command: `scoop update scoop ${name}` } : null
+      } catch {}
+    }
     return null
   }
 
