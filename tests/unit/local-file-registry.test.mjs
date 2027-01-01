@@ -38,6 +38,8 @@ test('a folder opens the media files in it', async t => {
   await create('Season 1/Episode 1.mp4')
   await create('Season 1/cover.jpg')
   await create('trailer.mp4')
+  await create('._trailer.mp4')
+  await create('.Trashes/501/deleted.mp4')
   const added = await open().add([media])
   assert.deepEqual(added.map(({ name, folder }) => folder + name).sort(), ['/Season 1/Episode 1.mp4', '/trailer.mp4'])
 })
@@ -87,6 +89,9 @@ test('a file comes with the subtitle files that are named after it', async t => 
   for (const name of ['part 1.srt', 'Part 1.de.forced.ass', 'Part 1.5.txt', 'Part 10.srt', 'other.srt']) await create(name)
   const { subtitles } = await files.get(id)
   assert.deepEqual(subtitles.map(({ name }) => name).sort(), ['Part 1.de.forced.ass', 'part 1.srt'])
+  const [dotted] = await files.add([await create('İzmir.mkv')])
+  await create('İzmir.tr.srt')
+  assert.deepEqual((await files.get(dotted.id)).subtitles.map(({ name }) => name), ['İzmir.tr.srt'])
   // They open by their IDs, like media
   assert.match(await files.getPath(subtitles[0].id), /part 1\./i)
 })

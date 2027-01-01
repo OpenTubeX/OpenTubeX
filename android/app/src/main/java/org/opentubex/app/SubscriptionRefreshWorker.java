@@ -18,6 +18,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -216,10 +217,8 @@ public final class SubscriptionRefreshWorker extends Worker {
         long batchStartedAt
     ) {
         SubscriptionRefreshConfiguration.Feed feed = feeds.get(0);
-        Set<String> channelIds = new LinkedHashSet<>();
-        for (SubscriptionRefreshConfiguration.Feed profileFeed : feeds) {
-            channelIds.addAll(profileFeed.channelIds);
-        }
+        Map<String, List<String>> profileIdsByChannel = profileIdsByChannel(feeds);
+        Set<String> channelIds = profileIdsByChannel.keySet();
 
         SubscriptionRefreshCoordinator.update(token, feedType, 0);
         int notifiedProgress = 0;
@@ -275,12 +274,12 @@ public final class SubscriptionRefreshWorker extends Worker {
                 if (fetching.isEmpty()) return Outcome.UNFINISHED;
                 Future<JSONObject> fetch = fetching.remove();
                 String channelId = orderedChannelIds.get(index);
-                List<String> profileIds = targetProfileIds(feeds, channelId);
+                List<String> profileIds = profileIdsByChannel.get(channelId);
                 JSONObject payload = null;
                 Exception fetchError = null;
                 while (payload == null && fetchError == null) {
                     if (SubscriptionRefreshCoordinator.isCancelled(token)) {
-                        recordPendingRetryFailures(context, feeds, feedType, checkpoint.pendingRetryFailures);
+                        recordPendingRetryFailures(context, profileIdsByChannel, feedType, checkpoint.pendingRetryFailures);
                         checkpoint.clear();
                         return Outcome.CANCELLED;
                     }
@@ -382,7 +381,7 @@ public final class SubscriptionRefreshWorker extends Worker {
             }
 
             if (SubscriptionRefreshCoordinator.isCancelled(token)) {
-                recordPendingRetryFailures(context, feeds, feedType, checkpoint.pendingRetryFailures);
+                recordPendingRetryFailures(context, profileIdsByChannel, feedType, checkpoint.pendingRetryFailures);
                 checkpoint.clear();
                 return Outcome.CANCELLED;
             }
@@ -428,13 +427,13 @@ public final class SubscriptionRefreshWorker extends Worker {
         }
     }
 
-    static List<String> targetProfileIds(
-        List<SubscriptionRefreshConfiguration.Feed> feeds,
-        String channelId
-    ) {
-        List<String> profileIds = new ArrayList<>();
+    /** The subscribed profiles of each channel, in the order the channels are refreshed. */
+    static Map<String, List<String>> profileIdsByChannel(List<SubscriptionRefreshConfiguration.Feed> feeds) {
+        Map<String, List<String>> profileIds = new LinkedHashMap<>();
         for (SubscriptionRefreshConfiguration.Feed feed : feeds) {
-            if (feed.channelIds.contains(channelId)) profileIds.add(feed.profileId);
+            for (String channelId : new LinkedHashSet<>(feed.channelIds)) {
+                profileIds.computeIfAbsent(channelId, id -> new ArrayList<>()).add(feed.profileId);
+            }
         }
         return profileIds;
     }
@@ -475,7 +474,7 @@ public final class SubscriptionRefreshWorker extends Worker {
     /** Lists the channels whose retry a cancellation stopped with their first failure. */
     private static void recordPendingRetryFailures(
         Context context,
-        List<SubscriptionRefreshConfiguration.Feed> feeds,
+        Map<String, List<String>> profileIdsByChannel,
         String feedType,
         Map<String, JSONObject> pendingRetryFailures
     ) {
@@ -483,7 +482,7 @@ public final class SubscriptionRefreshWorker extends Worker {
             try {
                 writeFailure(
                     context,
-                    targetProfileIds(feeds, failure.getKey()),
+                    profileIdsByChannel.getOrDefault(failure.getKey(), Collections.emptyList()),
                     feedType,
                     failure.getKey(),
                     SubscriptionRefreshRequestDiagnostic.fromJson(failure.getValue().getJSONObject("diagnostic")),

@@ -106,7 +106,7 @@ public final class LocalFiles {
     /** The media files of a picked folder. @param extensions of media files that Android has no type for */
     synchronized List<JSONObject> addFolder(Uri tree, Set<String> extensions) throws IOException, JSONException {
         List<DocumentFolder.Entry> found = new ArrayList<>();
-        DocumentFolder.visit(context.getContentResolver(), tree, file -> {
+        DocumentFolder.visit(context.getContentResolver(), tree, LocalFiles::isHidden, file -> {
             if (isMedia(file.name(), file.type(), extensions)) found.add(file);
             return found.size() < MAX_FOLDER_FILES;
         });
@@ -116,6 +116,11 @@ public final class LocalFiles {
                 .put("size", file.size()).put("type", file.type()).put("folder", "/" + file.folder()));
         }
         return files;
+    }
+
+    /** See isHiddenFileName in src/localFiles.js */
+    private static boolean isHidden(String name) {
+        return name.startsWith(".") || name.equalsIgnoreCase("$RECYCLE.BIN");
     }
 
     static boolean isMedia(String name, String type, Set<String> extensions) {

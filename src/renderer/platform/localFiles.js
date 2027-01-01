@@ -2,7 +2,7 @@
 import { Capacitor } from '@capacitor/core'
 import { shallowRef } from 'vue'
 
-import { compareFileNames, isLocalMediaFileName, isLocalSubtitleFileName, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../../localFiles.js'
+import { compareFileNames, isHiddenFileName, isLocalMediaFileName, isLocalSubtitleFileName, LOCAL_MEDIA_EXTENSIONS, LOCAL_SUBTITLE_EXTENSIONS } from '../../localFiles.js'
 import { registerPluginOnce } from '../helpers/capacitorPlugins.js'
 
 /**
@@ -83,7 +83,7 @@ async function readDroppedEntries(dropped) {
         const children = await readEntry((resolve, reject) => reader.readEntries(resolve, reject), [])
         if (children.length === 0) break
         visited += children.length
-        entries.push(...children)
+        entries.push(...children.filter(child => !isHiddenFileName(child.name)))
       }
     } else if (isOpenable(entry.name)) {
       /** @type {File | null} */
@@ -120,9 +120,10 @@ function createBrowserFiles() {
       input.multiple = multiple
       input.webkitdirectory = folder
       input.accept = EXTENSIONS.map(extension => `.${extension}`).join(',')
-      input.onchange = () => resolve(add(Array.from(input.files ?? [], file => ({
-        file, folder: file.webkitRelativePath.slice(0, -file.name.length)
-      }))))
+      input.onchange = () => resolve(add(Array.from(input.files ?? [])
+        // The path starts with the picked folder, and is empty for picked files
+        .filter(file => !file.webkitRelativePath.split('/').slice(1).some(isHiddenFileName))
+        .map(file => ({ file, folder: file.webkitRelativePath.slice(0, -file.name.length) }))))
       input.oncancel = () => resolve(null)
       input.click()
     }),

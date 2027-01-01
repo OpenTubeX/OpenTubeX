@@ -104,7 +104,7 @@ export async function describeLocalFile(file, locale) {
       new Promise(resolve => { timer = setTimeout(() => resolve(null), DETAILS_TIMEOUT_MS) })
     ])
     clearTimeout(timer)
-    if (details === null) reading.then(late => late.release())
+    if (details === null) reading.then(late => late.release(), () => {})
     return details
   } catch (error) {
     console.warn('Could not read the details of a file', /** @type {Error} */ (error).name)

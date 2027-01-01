@@ -16,11 +16,11 @@ public class SubscriptionRefreshWorkerTargetsTest {
 
         assertEquals(
             List.of("first", "second"),
-            SubscriptionRefreshWorker.targetProfileIds(feeds, "shared")
+            SubscriptionRefreshWorker.profileIdsByChannel(feeds).get("shared")
         );
         assertEquals(
             List.of("second"),
-            SubscriptionRefreshWorker.targetProfileIds(feeds, "second-only")
+            SubscriptionRefreshWorker.profileIdsByChannel(feeds).get("second-only")
         );
     }
 

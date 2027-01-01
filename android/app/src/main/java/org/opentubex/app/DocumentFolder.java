@@ -15,6 +15,7 @@ import android.util.Log;
 import java.io.FileNotFoundException;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.function.Predicate;
 
 /** The files in a folder that the user picked, and in those below it. */
 final class DocumentFolder {
@@ -33,7 +34,8 @@ final class DocumentFolder {
 
     private record Folder(String documentId, String path) {}
 
-    static void visit(ContentResolver resolver, Uri tree, Visitor visitor) throws FileNotFoundException {
+    /** @param isSkipped leaves out files by their name, and folders with all that is in them */
+    static void visit(ContentResolver resolver, Uri tree, Predicate<String> isSkipped, Visitor visitor) throws FileNotFoundException {
         Deque<Folder> folders = new ArrayDeque<>();
         folders.add(new Folder(DocumentsContract.getTreeDocumentId(tree), ""));
         int visited = 0;
@@ -47,7 +49,7 @@ final class DocumentFolder {
                 while (cursor.moveToNext()) {
                     if (++visited > MAX_VISITED_ENTRIES) return;
                     String name = cursor.getString(1);
-                    if (name == null) continue;
+                    if (name == null || isSkipped.test(name)) continue;
                     if (MIME_TYPE_DIR.equals(cursor.getString(2))) {
                         folders.add(new Folder(cursor.getString(0), folder.path + name + "/"));
                     } else if (!visitor.visit(new Entry(DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0)),
