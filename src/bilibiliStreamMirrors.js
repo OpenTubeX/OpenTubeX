@@ -5,12 +5,15 @@ const REQUEST_TIMEOUT_MS = 3000
 
 /** @param {unknown} url */
 const pathOf = url => typeof url === 'string' ? URL.parse(url)?.pathname : undefined
+/** @param {string} url */
+const hostOf = url => URL.parse(url)?.host
 
 /**
  * Bilibili has each stream on two servers and assigns one at random. Either can
  * take many seconds to send a part of a video, and its own player then uses the
  * other one, but yt-dlp only returns the assigned server. Asks Bilibili for both
- * and adds the other one as `mirror_url` to the formats.
+ * and adds the second one as `mirror_url` to the formats. `url` is on the same
+ * server for all of them, so the player can move audio and video together.
  * @template {Record<string, any>} T
  * @param {T} info yt-dlp's playback metadata
  * @param {import('./platforms/types.js').PlatformFetch} fetch
@@ -35,12 +38,19 @@ export async function addBilibiliStreamMirrors(info, fetch) {
       const path = pathOf(urls[0])
       if (path) servers.set(path, urls)
     }
+    /** @type {string | undefined} */
+    let firstHost
     return {
       ...info,
       formats: formats.map(format => {
-        const host = URL.parse(format.url)?.host
-        const mirror = servers.get(pathOf(format.url) ?? '')?.find(url => URL.parse(url)?.host !== host)
-        return mirror ? { ...format, mirror_url: mirror } : format
+        const host = hostOf(format.url)
+        const others = servers.get(pathOf(format.url) ?? '')?.filter(url => hostOf(url) !== host) ?? []
+        const mirror = others.find(url => hostOf(url) === firstHost) ?? others[0]
+        if (!mirror) return format
+        firstHost ??= host
+        return host !== firstHost && hostOf(mirror) === firstHost
+          ? { ...format, url: mirror, mirror_url: format.url }
+          : { ...format, mirror_url: mirror }
       })
     }
   } catch {

@@ -304,7 +304,9 @@ test('mobile apps ask Bilibili for the other server of each stream, and register
     ].map(format => ({ ...format, protocol: 'https', ext: 'mp4', http_headers: headers })),
   }
   const stream = id => ({ baseUrl: `${MIRROR}/123-${id}.m4s?upsig=d`, backupUrl: [`${AKAMAI}/123-${id}.m4s?upsig=e`] })
-  const mirrors = [`${MIRROR}/123-30080.m4s?upsig=d`, `${AKAMAI}/123-30280.m4s?upsig=e`, undefined]
+  // Each server has the same place in every stream, so audio and video switch servers together
+  const urls = [`${AKAMAI}/123-30080.m4s?upsig=a`, `${AKAMAI}/123-30280.m4s?upsig=e`, `${MIRROR}/123-30120.m4s?upsig=c`]
+  const mirrors = [`${MIRROR}/123-30080.m4s?upsig=d`, `${MIRROR}/123-30280.m4s?upsig=b`, undefined]
   const requests = []
   const appFetch = async url => {
     requests.push(new URL(url))
@@ -319,8 +321,11 @@ test('mobile apps ask Bilibili for the other server of each stream, and register
   const androidInfo = await android.ytDlpGetPlaybackInfo(info.webpage_url)
   assert.equal(androidInfo.error, undefined, androidInfo.error)
   assert.deepEqual([requests[0].searchParams.get('bvid'), requests[0].searchParams.get('cid')], ['BV1aaaaaaaaa', '123'])
+  assert.deepEqual(androidInfo.formats.map(format => format.url), urls)
   assert.deepEqual(androidInfo.formats.map(format => format.mirrorUrl), mirrors)
-  assert.deepEqual(registered.find(request => request.url === mirrors[0]).http_headers, headers)
+  for (const url of [...urls, mirrors[0], mirrors[1]]) {
+    assert.deepEqual(registered.find(request => request.url === url).http_headers, headers)
+  }
   // A later session registers them again from the cached metadata
   assert.ok(androidInfo.streamRequests.some(request => request.url === mirrors[1]))
 
