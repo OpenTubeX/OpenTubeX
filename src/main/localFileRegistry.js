@@ -4,7 +4,7 @@ import { readdir, stat } from 'node:fs/promises'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 
 import { createSerialQueue } from '../serialQueue.js'
-import { getSubtitleSuffix, isLocalMediaFileName, isLocalSubtitleFileName } from '../localFiles.js'
+import { getSubtitleSuffix, isHiddenFileName, isLocalMediaFileName, isLocalSubtitleFileName } from '../localFiles.js'
 import { walkFolder } from './folderFiles.js'
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
@@ -78,7 +78,7 @@ export function createLocalFileRegistry(file) {
         if (stats?.isDirectory()) {
           let count = 0
           try {
-            for await (const entry of walkFolder(path)) {
+            for await (const entry of walkFolder(path, isHiddenFileName)) {
               if (!isLocalMediaFileName(entry.name)) continue
               files.push(await register(entry.path, entry.path.slice(path.length, -entry.name.length).replaceAll(sep, '/')))
               if (++count === MAX_FOLDER_FILES) break

@@ -49,6 +49,15 @@ export function isLocalSubtitleFileName(name) {
 }
 
 /**
+ * Whether an opened folder leaves out a file or folder, such as the `._` files
+ * that macOS adds on other drives, which are named like media, and the trash.
+ * @param {string} name
+ */
+export function isHiddenFileName(name) {
+  return name.startsWith('.') || name.toUpperCase() === '$RECYCLE.BIN'
+}
+
+/**
  * What a subtitle file adds to the name of its media file, such as `en.forced`
  * for `Film.en.forced.srt` beside `Film.mkv`.
  * @param {string} mediaName
@@ -57,10 +66,10 @@ export function isLocalSubtitleFileName(name) {
  */
 export function getSubtitleSuffix(mediaName, subtitleName) {
   if (!isLocalSubtitleFileName(subtitleName)) return null
-  const media = mediaName.replace(/\.[^.]+$/, '').toLowerCase()
+  const media = mediaName.replace(/\.[^.]+$/, '')
   const subtitle = subtitleName.replace(/\.[^.]+$/, '')
-  const name = subtitle.slice(0, media.length).toLowerCase()
-  if (name !== media) return null
+  // Lowercase letters can be longer, such as those of İ
+  if (subtitle.slice(0, media.length).toLowerCase() !== media.toLowerCase()) return null
   return subtitle.length === media.length ? '' : subtitle[media.length] === '.' ? subtitle.slice(media.length + 1) : null
 }
 

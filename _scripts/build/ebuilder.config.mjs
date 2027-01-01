@@ -67,6 +67,7 @@ export default {
   linux: {
     category: 'AudioVideo;Video;Player;Feed;Network',
     synopsis: packageDetails.description,
+    // The desktop files in the aur and flatpak repositories list them too
     mimeTypes: [...new Set([
       ...Object.values(LOCAL_MEDIA_MIME_TYPES),
       // What shared-mime-info calls some of these files, newer versions differently

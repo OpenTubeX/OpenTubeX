@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -377,7 +378,7 @@ final class SubscriptionRefreshResultStore {
     }
 
     private static String createId() {
-        return String.format("%013d-%s", System.currentTimeMillis(), UUID.randomUUID());
+        return String.format(Locale.ROOT, "%013d-%s", System.currentTimeMillis(), UUID.randomUUID());
     }
 
     /**

@@ -18,8 +18,8 @@ export function getFileArgs(argv, workingDirectory) {
     if (arg.startsWith('-')) return []
     try {
       if (/^file:/i.test(arg)) arg = fileURLToPath(arg)
-      // Links can end like a media file too, unlike drive letters they have more than one letter
-      else if (/^[a-z][a-z\d+.-]+:/i.test(arg)) return []
+      // Links can end like a media file too, and names of files can have a colon
+      else if (/^(?:[a-z][a-z\d+.-]*:\/\/|(?:opentubex|freetube|https?):)/i.test(arg)) return []
     } catch {
       return []
     }

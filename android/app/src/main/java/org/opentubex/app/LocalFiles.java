@@ -26,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -43,6 +44,8 @@ public final class LocalFiles {
     private static final int MAX_KEPT_ACCESS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? 400 : 100;
     /** A folder such as a whole memory card opens the first of its files only */
     private static final int MAX_FOLDER_FILES = 1000;
+    /** See isHiddenFileName in src/localFiles.js */
+    private static final Pattern HIDDEN_PATH = Pattern.compile("(^|/)(\\.|\\$RECYCLE\\.BIN/)", Pattern.CASE_INSENSITIVE);
     private static LocalFiles instance;
 
     /** @param tree the picked folder that gives access to the file, null for a file of its own */
@@ -107,7 +110,7 @@ public final class LocalFiles {
     synchronized List<JSONObject> addFolder(Uri tree, Set<String> extensions) throws IOException, JSONException {
         List<DocumentFolder.Entry> found = new ArrayList<>();
         DocumentFolder.visit(context.getContentResolver(), tree, file -> {
-            if (isMedia(file.name(), file.type(), extensions)) found.add(file);
+            if (!HIDDEN_PATH.matcher(file.folder() + file.name()).find() && isMedia(file.name(), file.type(), extensions)) found.add(file);
             return found.size() < MAX_FOLDER_FILES;
         });
         List<JSONObject> files = new ArrayList<>();

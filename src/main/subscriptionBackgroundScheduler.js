@@ -61,11 +61,18 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
       try {
         for (const feedType of FEED_TYPES) {
           const due = feeds().filter(feed => feed.feedType === feedType && deadlines.get(feed.key) <= now())
-          const channelIds = [...new Set(due.flatMap(feed => feed.channelIds))]
+          const feedsByChannel = new Map()
+          for (const feed of due) {
+            for (const channelId of new Set(feed.channelIds)) {
+              const channelFeeds = feedsByChannel.get(channelId)
+              if (channelFeeds) channelFeeds.push(feed)
+              else feedsByChannel.set(channelId, [feed])
+            }
+          }
           const failed = new Set()
           const retryLater = []
           const refreshChannel = async (channelId, retryLaterOnFailure) => {
-            const targets = due.filter(feed => feed.channelIds.includes(channelId))
+            const targets = feedsByChannel.get(channelId)
             let payload
             try {
               payload = await fetchChannel(snapshot, feedType, channelId, controller.signal)
@@ -125,7 +132,7 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
               if (!controller.signal.aborted) await refreshChannel(channelId, retryLaterOnFailure)
             })
           }
-          await refreshChannels(channelIds, true)
+          await refreshChannels([...feedsByChannel.keys()], true)
           await refreshChannels(retryLater, false)
           if (controller.signal.aborted) break
           for (const feed of due) {
