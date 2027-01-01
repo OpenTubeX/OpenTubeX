@@ -83,3 +83,8 @@ export const outdatedWebViewStrings = {
   outdated_webview_update: 'Update WebView',
   outdated_webview_dismiss: 'Dismiss'
 }
+
+// What the bridge app in android/youtube-bridge shows once OpenTubeX is gone.
+export const youTubeBridgeStrings = {
+  app_missing: 'Install OpenTubeX'
+}

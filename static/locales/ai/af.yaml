@@ -104,6 +104,7 @@ Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met App
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'
 Download for Arm64: 'Laai af vir Arm64'
+Install OpenTubeX: 'Installeer OpenTubeX om YouTube-skakels oop te maak.'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Donation Notice: 'Geniet jy OpenTubeX? Dit is gratis en het geen advertensies nie. ''n Skenking help om die ontwikkeling daarvan te befonds. Hierdie boodskap is eenmalig en kom nie terug nadat jy dit toegemaak het nie.'
@@ -1111,6 +1112,10 @@ Settings:
       Tooltip: Beweeg die muis oor ’n duimnael om die gewone tydsduur te sien. As ’n kanaal sy eie gestoorde spoed het, word dié gebruik, en musiek tel teen normale spoed.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
+    Google TV Videos:
+      Label: 'Maak Google TV-video''s in OpenTubeX oop'
+      Description: 'Vervang die YouTube-app met ''n hulpapp, sodat video''s op die Google TV-tuisskerm hier oopmaak.'
+      Tooltip: 'As jou TV jou nie toelaat om YouTube te verwyder nie, kan jy dit nie aanskakel nie. Om YouTube terug te kry, skakel dit af en installeer YouTube weer.'
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
       Language and Region: Taal en streek

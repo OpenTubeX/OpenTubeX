@@ -898,6 +898,10 @@ Settings:
       Tooltip: Hold musen over en miniature for at se den normale varighed. Hvis en kanal har sin egen gemte hastighed, bruges den, og musik tæller ved normal hastighed.
     Haptic Feedback: Haptisk feedback
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
+    Google TV Videos:
+      Label: 'Åbn Google TV-videoer i OpenTubeX'
+      Description: 'Erstatter YouTube-appen med en hjælpeapp, så videoer på Google TV''s startskærm åbnes her.'
+      Tooltip: 'Hvis dit tv ikke lader dig afinstallere YouTube, kan du ikke slå dette til. Slå dette fra, og installer YouTube igen for at få YouTube tilbage.'
     Share Menu Playlist: Playliste til delte videoer
     Sections:
       Language and Region: Sprog og område
@@ -3997,6 +4001,7 @@ Intel Build on Apple Silicon: 'Du bruger Intel-versionen på en Mac med Apple si
 Download for Apple Silicon: 'Download til Apple silicon'
 x64 Build on Windows on Arm: 'Du bruger x64-versionen på en Windows-pc med en Arm-processor, så appen kører langsommere. Installer Arm64-versionen i stedet.'
 Download for Arm64: 'Download til Arm64'
+Install OpenTubeX: 'Installer OpenTubeX for at åbne YouTube-links.'
 Outdated WebView: 'Android System WebView {version} er for gammel til OpenTubeX, så dele af appen kan se forkerte ud eller ikke virke. Opdater Android System WebView til version {minimum} eller nyere, eller vælg en nyere WebView-implementering under Indstillinger for udviklere.'
 Update WebView: Opdater
 Donation Notice: 'Er du glad for OpenTubeX? Det er gratis og uden reklamer. En donation hjælper med at finansiere udviklingen. Dette er en engangsbesked, og den kommer ikke igen, når du har lukket den.'

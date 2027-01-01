@@ -887,6 +887,10 @@ Settings:
       Tooltip: Jarri kurtsorea koadro txiki baten gainean ohiko iraupena ikusteko. Kanal batek bere abiadura gordeta badu, hori erabiltzen da, eta musika abiadura normalean zenbatzen da.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
+    Google TV Videos:
+      Label: 'Ireki Google TVko bideoak OpenTubeX-en'
+      Description: 'YouTube aplikazioa laguntzaile batekin ordezten du, Google TVren hasierako pantailako bideoak hemen ireki daitezen.'
+      Tooltip: 'Zure telebistak ez badizu YouTube desinstalatzen uzten, ezin duzu hau aktibatu. YouTube berreskuratzeko, desaktibatu hau eta instalatu YouTube berriro.'
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
       Language and Region: Hizkuntza eta eskualdea
@@ -3913,6 +3917,7 @@ Intel Build on Apple Silicon: 'Intelen bertsioa erabiltzen ari zara Apple silico
 Download for Apple Silicon: 'Deskargatu Apple siliconentzat'
 x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea duen Windows ordenagailu batean, eta horregatik aplikazioa motelago dabil. Instalatu Arm64 bertsioa.'
 Download for Arm64: 'Deskargatu Arm64rentzat'
+Install OpenTubeX: 'Instalatu OpenTubeX YouTubeko estekak irekitzeko.'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
 Update WebView: Eguneratu
 Donation Notice: 'OpenTubeX gustatzen zaizu? Doakoa da eta ez du iragarkirik. Dohaintza batek garapena finantzatzen laguntzen du. Mezu hau behin bakarrik agertzen da, eta ez da berriro agertuko itxi ondoren.'

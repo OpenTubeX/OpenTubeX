@@ -759,6 +759,10 @@ Settings:
       Tooltip: Tavalise kestuse nägemiseks vii kursor pisipildi kohale. Kui kanalil on oma salvestatud kiirus, kasutatakse seda, ja muusika arvestatakse tavakiirusel.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
+    Google TV Videos:
+      Label: 'Ava Google TV videod OpenTubeX-is'
+      Description: 'Asendab YouTube''i rakenduse abirakendusega, et Google TV avakuva videod avaneksid siin.'
+      Tooltip: 'Kui sinu teler ei luba YouTube''i eemaldada, ei saa sa seda sisse lülitada. YouTube''i tagasi saamiseks lülita see välja ja paigalda YouTube uuesti.'
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
       Language and Region: Keel ja piirkond
@@ -3748,6 +3752,7 @@ App Update:
   Not Installed: Viimast uuendust ei paigaldatud. Proovi uuesti või laadi see alla veebisaidist.
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
+Install OpenTubeX: 'YouTube''i linkide avamiseks paigalda OpenTubeX.'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Donation Notice: 'Kas OpenTubeX meeldib teile? See on tasuta ja reklaamivaba. Annetus aitab rahastada selle arendamist. See on ühekordne teade ega ilmu pärast sulgemist uuesti.'
 Native Alpha Notice: 'Proovige uut Androidi omarakendust OpenTubeX Alpha. See paigaldatakse eraldi, nii et saate selle rakenduse alles jätta. Teie tagasiside aitab selle valmis saada.'

@@ -102,6 +102,7 @@ app/src/main/res/values*/widget_strings.xml
 app/src/main/res/values*/app_lock_strings.xml
 app/src/main/res/values*/share_strings.xml
 app/src/main/res/values*/outdated_webview_strings.xml
+youtube-bridge/src/main/res/values*/youtube_bridge_strings.xml
 
 # Generated Config files
 app/src/main/assets/capacitor.config.json

@@ -1008,6 +1008,10 @@ Settings:
       Tooltip: Užveskite žymeklį ant miniatiūros, kad pamatytumėte įprastą trukmę. Jei kanalas turi savo išsaugotą greitį, naudojamas jis, o muzika skaičiuojama įprastu greičiu.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
+    Google TV Videos:
+      Label: 'Atverti „Google TV“ vaizdo įrašus „OpenTubeX“'
+      Description: 'Pakeičia „YouTube“ programėlę pagalbine, kad „Google TV“ pradžios ekrano vaizdo įrašai būtų atveriami čia.'
+      Tooltip: 'Jei jūsų televizorius neleidžia pašalinti „YouTube“, šio nustatymo įjungti negalite. Norėdami susigrąžinti „YouTube“, išjunkite šį nustatymą ir vėl įdiekite „YouTube“.'
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
       Language and Region: Kalba ir regionas
@@ -4388,6 +4392,7 @@ Intel Build on Apple Silicon: 'Naudojate „Intel“ versiją „Mac“ kompiute
 Download for Apple Silicon: 'Atsisiųsti „Apple silicon“ versiją'
 x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje su „Arm“ procesoriumi, todėl programa veikia lėčiau. Vietoj jos įdiekite Arm64 versiją.'
 Download for Arm64: 'Atsisiųsti Arm64 versiją'
+Install OpenTubeX: 'Įdiekite „OpenTubeX“, kad galėtumėte atverti „YouTube“ nuorodas.'
 Outdated WebView: 'Android System WebView {version} yra per sena OpenTubeX programai, todėl kai kurios programos dalys gali atrodyti sugadintos arba neveikti. Atnaujinkite Android System WebView į {minimum} ar naujesnę versiją arba kūrėjo parinktyse pasirinkite naujesnį WebView diegimą.'
 Update WebView: Atnaujinti
 Donation Notice: 'Patinka „OpenTubeX“? Programa nemokama ir be reklamų. Parama padeda finansuoti jos kūrimą. Tai vienkartinis pranešimas ir jį uždarius jis daugiau nebepasirodys.'

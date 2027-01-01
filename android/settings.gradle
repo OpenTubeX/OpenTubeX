@@ -1,3 +1,4 @@
 include ':app'
+include ':youtube-bridge'
 
 apply from: 'capacitor.settings.gradle'

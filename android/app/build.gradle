@@ -161,6 +161,15 @@ def downloadYtDlp = tasks.register('downloadYtDlp') {
 }
 if (!liteBuild) tasks.named('preBuild').configure { dependsOn(downloadYtDlp) }
 
+// The app that YouTubeBridgeActivity installs. Every build contains the same one.
+def youTubeBridgeOutput = layout.buildDirectory.dir('generated/youtube-bridge')
+def copyYouTubeBridge = tasks.register('copyYouTubeBridge', Copy) {
+    dependsOn ':youtube-bridge:packageRelease'
+    from(rootProject.file('youtube-bridge/build/outputs/apk/release/youtube-bridge-release.apk')) { rename { 'youtube-bridge.apk' } }
+    into youTubeBridgeOutput
+}
+tasks.named('preBuild').configure { dependsOn(copyYouTubeBridge) }
+
 android {
     namespace = "org.opentubex.app"
     buildFeatures {
@@ -234,7 +243,7 @@ android {
         nightly {
             // This public testing key keeps local builds installable. CI re-signs
             // published nightlies with the private nightly key.
-            // Never use it for a distributable release APK.
+            // Never use it for a distributable release APK of this app.
             storeFile rootProject.file("nightly.keystore")
             storePassword "opentubex-nightly"
             keyAlias "opentubex-nightly"
@@ -252,6 +261,7 @@ android {
     sourceSets {
         main.jniLibs.srcDirs += [new File(castSenderOutput.get().asFile, 'jniLibs')]
         main.assets.srcDirs += [new File(castSenderOutput.get().asFile, 'licenses')]
+        main.assets.srcDirs += [youTubeBridgeOutput.get().asFile]
         if (!liteBuild) {
             main.jniLibs.srcDirs += [new File(rumbleHttpOutput.get().asFile, 'jniLibs')]
             main.assets.srcDirs += [new File(rumbleHttpOutput.get().asFile, 'licenses')]

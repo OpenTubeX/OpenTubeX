@@ -887,6 +887,10 @@ Settings:
       Tooltip: Наведіть курсор на мініатюру, щоб побачити звичайну тривалість. Якщо для каналу збережено власну швидкість, використовується вона, а музика рахується на звичайній швидкості.
     Haptic Feedback: Тактильний відгук
     Ignore System Haptics Setting: Ігнорувати системне налаштування тактильного відгуку
+    Google TV Videos:
+      Label: 'Відкривати відео Google TV в OpenTubeX'
+      Description: 'Замінює застосунок YouTube допоміжним, щоб відео з головного екрана Google TV відкривалися тут.'
+      Tooltip: 'Якщо ваш телевізор не дозволяє видалити YouTube, увімкнути це неможливо. Щоб повернути YouTube, вимкніть це та встановіть YouTube знову.'
     Share Menu Playlist: Список відтворення для поширених відео
     Sections:
       Language and Region: Мова й регіон
@@ -3906,6 +3910,7 @@ Intel Build on Apple Silicon: 'Ви використовуєте версію д
 Download for Apple Silicon: 'Завантажити для Apple silicon'
 x64 Build on Windows on Arm: 'Ви використовуєте версію x64 на комп’ютері з Windows і процесором Arm, тому застосунок працює повільніше. Установіть натомість версію Arm64.'
 Download for Arm64: 'Завантажити для Arm64'
+Install OpenTubeX: 'Установіть OpenTubeX, щоб відкривати посилання YouTube.'
 Outdated WebView: 'Android System WebView {version} застарий для OpenTubeX, тому частини застосунку можуть виглядати зламаними або не працювати. Оновіть Android System WebView до версії {minimum} або новішої чи виберіть новішу реалізацію WebView у параметрах розробника.'
 Update WebView: Оновити
 Donation Notice: 'Подобається OpenTubeX? Він безкоштовний і без реклами. Пожертва допомагає фінансувати його розробку. Це одноразове повідомлення, і після закриття воно більше не з''явиться.'

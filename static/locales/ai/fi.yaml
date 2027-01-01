@@ -887,6 +887,10 @@ Settings:
       Tooltip: Vie osoitin pikkukuvan päälle nähdäksesi tavallisen keston. Jos kanavalla on oma tallennettu nopeus, käytetään sitä, ja musiikki lasketaan normaalinopeudella.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
+    Google TV Videos:
+      Label: 'Avaa Google TV:n videot OpenTubeX:ssä'
+      Description: 'Korvaa YouTube-sovelluksen apusovelluksella, jotta Google TV:n aloitusnäytön videot avautuvat täällä.'
+      Tooltip: 'Jos televisiosi ei anna poistaa YouTubea, et voi ottaa tätä käyttöön. Jos haluat YouTuben takaisin, poista tämä käytöstä ja asenna YouTube uudelleen.'
     Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
       Language and Region: Kieli ja alue
@@ -3913,6 +3917,7 @@ Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple s
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'
 Download for Arm64: 'Lataa Arm64:lle'
+Install OpenTubeX: 'Asenna OpenTubeX avataksesi YouTube-linkkejä.'
 Outdated WebView: 'Android System WebView {version} on liian vanha OpenTubeX:lle, joten sovelluksen osat voivat näyttää rikkinäisiltä tai lakata toimimasta. Päivitä Android System WebView versioon {minimum} tai uudempaan tai valitse uudempi WebView-toteutus kehittäjäasetuksista.'
 Update WebView: Päivitä
 Donation Notice: 'Pidätkö OpenTubeX:stä? Se on ilmainen ja mainokseton. Lahjoitus auttaa rahoittamaan sen kehitystä. Tämä viesti on kertaluonteinen, eikä se palaa sulkemisen jälkeen.'

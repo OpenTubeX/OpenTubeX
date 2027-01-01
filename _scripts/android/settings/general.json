@@ -156,6 +156,15 @@
               "icon": ["fas", "arrows-rotate"]
             },
             {
+              "id": "youTubeBridge",
+              "control": "switch",
+              "labelKey": "Settings.General Settings.Google TV Videos.Label",
+              "descriptionKey": "Settings.General Settings.Google TV Videos.Description",
+              "tooltipKey": "Settings.General Settings.Google TV Videos.Tooltip",
+              "icon": ["fas", "tv"],
+              "visibleWhen": "getters.getTelevisionDevice"
+            },
+            {
               "id": "hapticFeedback",
               "control": "switch",
               "settingId": "hapticFeedback",

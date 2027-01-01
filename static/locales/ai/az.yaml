@@ -909,6 +909,10 @@ Settings:
       Tooltip: Adi müddəti görmək üçün kursoru miniatürün üzərinə gətirin. Kanalın öz yadda saxlanmış sürəti varsa, o istifadə olunur, musiqi isə normal sürətlə hesablanır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
+    Google TV Videos:
+      Label: 'Google TV videolarını OpenTubeX-də aç'
+      Description: 'YouTube tətbiqini köməkçi tətbiqlə əvəz edir ki, Google TV ana ekranındakı videolar burada açılsın.'
+      Tooltip: 'Televizorunuz YouTube-u silməyə icazə vermirsə, bunu yandıra bilməzsiniz. YouTube-u geri qaytarmaq üçün bunu söndürün və YouTube-u yenidən quraşdırın.'
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
       Language and Region: Dil və bölgə
@@ -3911,6 +3915,7 @@ Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından is
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
 Download for Arm64: 'Arm64 üçün endir'
+Install OpenTubeX: 'YouTube keçidlərini açmaq üçün OpenTubeX-i quraşdırın.'
 Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Update WebView: Yenilə
 Donation Notice: 'OpenTubeX xoşunuza gəlir? O, pulsuzdur və reklamsızdır. İanə onun inkişafını maliyyələşdirməyə kömək edir. Bu, birdəfəlik mesajdır və bağladıqdan sonra bir daha görünməyəcək.'

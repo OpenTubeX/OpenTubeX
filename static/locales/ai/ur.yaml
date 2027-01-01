@@ -102,6 +102,7 @@ Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژ
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
+Install OpenTubeX: 'YouTube لنکس کھولنے کے لیے OpenTubeX انسٹال کریں۔'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Donation Notice: 'OpenTubeX پسند آیا؟ یہ مفت ہے اور اس میں اشتہارات نہیں ہیں۔ عطیہ اس کی تیاری کے اخراجات میں مدد کرتا ہے۔ یہ پیغام صرف ایک بار آتا ہے اور بند کرنے کے بعد دوبارہ نہیں آئے گا۔'
@@ -1004,6 +1005,10 @@ Settings:
       Tooltip: عام دورانیہ دیکھنے کے لیے تھمب نیل پر کرسر لے جائیں۔ اگر کسی چینل کی اپنی محفوظ کردہ رفتار ہو تو وہی استعمال ہوتی ہے، اور موسیقی عام رفتار پر شمار ہوتی ہے۔
     Haptic Feedback: ہیپٹک فیڈبیک
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
+    Google TV Videos:
+      Label: 'Google TV کی ویڈیوز OpenTubeX میں کھولیں'
+      Description: 'YouTube ایپ کی جگہ ایک مددگار ایپ لگاتا ہے تاکہ Google TV ہوم اسکرین کی ویڈیوز یہاں کھلیں۔'
+      Tooltip: 'اگر آپ کا ٹی وی YouTube کو اَن انسٹال کرنے نہیں دیتا تو آپ اسے آن نہیں کر سکتے۔ YouTube واپس لانے کے لیے اسے بند کریں، پھر YouTube دوبارہ انسٹال کریں۔'
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
       Language and Region: زبان اور خطہ

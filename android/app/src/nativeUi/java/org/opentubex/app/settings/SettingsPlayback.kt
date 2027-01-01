@@ -342,6 +342,22 @@ internal fun BatteryExemptionRow(row: SettingsRow) {
     SwitchRow(row, isExempt, activity != null) { SettingsSystem.changeBatteryExemption(activity!!, it) }
 }
 
+// --- Google TV videos
+
+/** Android installs and uninstalls the bridge app in its own dialogs, so the row reads it again when they close. */
+@Composable
+internal fun YouTubeBridgeRow(row: SettingsRow) {
+    val activity = LocalActivity.current
+    val context = LocalContext.current
+    var isInstalled by remember { mutableStateOf(SettingsSystem.isYouTubeBridgeInstalled(context)) }
+    var isAvailable by remember { mutableStateOf(SettingsSystem.isYouTubeBridgeAvailable(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        isInstalled = SettingsSystem.isYouTubeBridgeInstalled(context)
+        isAvailable = SettingsSystem.isYouTubeBridgeAvailable(context)
+    }
+    SwitchRow(row, isInstalled, activity != null && isAvailable) { SettingsSystem.changeYouTubeBridge(activity!!, it) }
+}
+
 // --- File names
 
 @Serializable

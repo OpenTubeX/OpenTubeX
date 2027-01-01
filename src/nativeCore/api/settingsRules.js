@@ -9,6 +9,7 @@ export const ROW_RULES = {
   vimNavigation: { visibleWhen: getters => !getters.getTelevision },
   vimNavigationScrollStep: { visibleWhen: getters => !getters.getTelevision && getters.getVimNavigation },
   disabledPlatforms: { visibleWhen: (_getters, flags) => flags.supportsYtDlp },
+  youTubeBridge: { visibleWhen: getters => getters.getTelevisionDevice },
   hapticFeedbackIgnoresSystemSetting: { visibleWhen: getters => getters.getHapticFeedback },
   newTabPosition: { visibleWhen: getters => getters.getTabsEnabled },
   tabCloseFocus: { visibleWhen: getters => getters.getTabsEnabled, descriptionWhen: getters => getters.getTabCloseFocus === 'lastActiveTab' },

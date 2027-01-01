@@ -93,7 +93,7 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, useId, watch } from 'vue'
+import { computed, inject, nextTick, ref, useId, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
@@ -193,9 +193,13 @@ watch(() => props.defaultValue, (value) => {
   currentValue.value = value
 })
 
-function change() {
+function change(event) {
   const value = currentValue.value
-  if (props.controlled) currentValue.value = props.defaultValue
+  if (props.controlled) {
+    currentValue.value = props.defaultValue
+    // Vue leaves the checkbox as the user set it when it ends up with the value it rendered last.
+    nextTick(() => { event.target.checked = currentValue.value })
+  }
   emit('change', value)
 }
 

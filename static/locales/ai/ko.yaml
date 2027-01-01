@@ -987,6 +987,10 @@ Settings:
       Tooltip: 섬네일 위에 마우스를 올리면 원래 길이가 표시됩니다. 채널에 따로 저장된 속도가 있으면 그 속도를 사용하고, 음악은 일반 속도로 계산합니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
+    Google TV Videos:
+      Label: 'Google TV 동영상을 OpenTubeX에서 열기'
+      Description: 'YouTube 앱을 도우미 앱으로 바꿔 Google TV 홈 화면의 동영상이 여기에서 열리게 합니다.'
+      Tooltip: 'TV에서 YouTube를 제거할 수 없으면 켤 수 없습니다. YouTube를 다시 사용하려면 이 설정을 끈 다음 YouTube를 다시 설치하세요.'
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록
     Sections:
       Language and Region: 언어 및 지역
@@ -4342,6 +4346,7 @@ Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'
 Download for Arm64: 'Arm64용 다운로드'
+Install OpenTubeX: 'YouTube 링크를 열려면 OpenTubeX를 설치하세요.'
 Outdated WebView: 'Android System WebView {version}은(는) OpenTubeX에 비해 너무 오래되어 앱 일부가 깨져 보이거나 작동하지 않을 수 있습니다. Android System WebView를 {minimum} 이상 버전으로 업데이트하거나 개발자 옵션에서 더 최신 WebView 구현을 선택하세요.'
 Update WebView: 업데이트
 Donation Notice: 'OpenTubeX가 마음에 드시나요? 무료이며 광고가 없습니다. 기부는 개발 자금에 도움이 됩니다. 이 메시지는 한 번만 표시되며 닫으면 다시 나타나지 않습니다.'

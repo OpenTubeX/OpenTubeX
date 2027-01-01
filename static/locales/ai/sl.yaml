@@ -1014,6 +1014,10 @@ Settings:
       Tooltip: Premaknite kazalec na sličico, da vidite običajno trajanje. Če ima kanal svojo shranjeno hitrost, se uporabi ta, glasba pa se šteje pri običajni hitrosti.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
+    Google TV Videos:
+      Label: 'Odpri videoposnetke iz Google TV v OpenTubeX'
+      Description: 'Zamenja aplikacijo YouTube s pomožno, da se videoposnetki z začetnega zaslona Google TV odprejo tukaj.'
+      Tooltip: 'Če vaš televizor ne dovoli odstranitve YouTuba, tega ne morete vklopiti. Za vrnitev YouTuba to izklopite in znova namestite YouTube.'
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
     Sections:
       Language and Region: Jezik in regija
@@ -4469,6 +4473,7 @@ Intel Build on Apple Silicon: 'Uporabljate različico za Intel na Macu z Apple s
 Download for Apple Silicon: 'Prenesi za Apple silicon'
 x64 Build on Windows on Arm: 'Uporabljate različico x64 na računalniku z Windows in procesorjem Arm, zato aplikacija deluje počasneje. Namesto nje namestite različico Arm64.'
 Download for Arm64: 'Prenesi za Arm64'
+Install OpenTubeX: 'Namestite OpenTubeX, da boste odpirali povezave YouTube.'
 Outdated WebView: 'Android System WebView {version} je prestar za OpenTubeX, zato so lahko deli aplikacije videti pokvarjeni ali ne delujejo. Posodobite Android System WebView na različico {minimum} ali novejšo ali v Možnostih za razvijalce izberite novejšo izvedbo WebView.'
 Update WebView: Posodobi
 Donation Notice: 'Vam je OpenTubeX všeč? Je brezplačen in brez oglasov. Donacija pomaga financirati njegov razvoj. To sporočilo je enkratno in se po zaprtju ne bo več prikazalo.'

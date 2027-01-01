@@ -149,6 +149,11 @@
         </receiver>
 
         <activity
+            android:name=".YouTubeBridgeActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|assetsPaths"
             android:name=".MainActivity"
             android:enableOnBackInvokedCallback="true"
@@ -663,6 +668,8 @@
             <category android:name="android.intent.category.OPENABLE" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- YouTubeBridgeActivity replaces the YouTube app for TVs. -->
+        <package android:name="com.google.android.youtube.tv" />
     </queries>
 
     <!-- Permissions -->
@@ -682,7 +689,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- AppUpdatePlugin installs updates from GitHub releases when the user asks for one. -->
+    <!-- AppUpdatePlugin installs updates from GitHub releases when the user asks for one, and YouTubeBridgeActivity the bridge app. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- YouTubeBridgeActivity asks to uninstall the YouTube app for TVs or the bridge app. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

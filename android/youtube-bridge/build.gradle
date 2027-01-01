@@ -1,0 +1,57 @@
+apply plugin: 'com.android.application'
+
+// The Google TV home screen sends YouTube links only to the package of the
+// official app. This app takes that package's place and opens them in OpenTubeX,
+// which contains it and installs it when the user asks for it.
+
+// The launcher icon and TV banner of the app
+def brandingOutput = layout.buildDirectory.dir('generated/branding')
+def copyBranding = tasks.register('copyBranding', Sync) {
+    dependsOn ':app:generateAppIconPresets'
+    into brandingOutput
+    from(rootProject.file('app/src/main/res')) {
+        include 'mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-*/ic_launcher_foreground.png',
+            'drawable/ic_launcher_monochrome.xml', 'values/ic_launcher_background.xml'
+    }
+    from(rootProject.file('../build/generated/app-icons/android/main/res')) { include 'drawable/tv_banner.xml' }
+}
+tasks.named('preBuild').configure { dependsOn(copyBranding) }
+
+android {
+    namespace = 'org.opentubex.bridge'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId 'com.google.android.youtube.tv'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Above every version of the official app, so that Google Play doesn't
+        // offer that one as an update, which could not be installed over this one.
+        versionCode = 2_000_000_000
+        versionName = '1.0'
+    }
+    // Leaves the Kotlin library out of the APK
+    enableKotlin = false
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    sourceSets {
+        main.res.srcDirs += [brandingOutput.get().asFile]
+    }
+    signingConfigs {
+        bridge {
+            // A public key, because F-Droid has to build the same APK to confirm
+            // that the app is built from this source. The bridge holds no data and
+            // no permissions, and Android asks the user before anything replaces it.
+            storeFile rootProject.file('nightly.keystore')
+            storePassword 'opentubex-nightly'
+            keyAlias 'opentubex-nightly'
+            keyPassword 'opentubex-nightly'
+        }
+    }
+    buildTypes.release {
+        signingConfig = signingConfigs.bridge
+        // The commit would make every build a different APK.
+        vcsInfo.include = false
+    }
+}
