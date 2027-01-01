@@ -1089,17 +1089,21 @@ async function convertLegacyFormats(formats, onTimeout, endlessUrls) {
  * @param {() => void} [onTimeout]
  */
 async function convertAdaptiveFormats(formats, duration, onTimeout) {
-  /** @param {YtDlpPlaybackFormat} format */
-  const convert = async format => {
+  /**
+   * @param {YtDlpPlaybackFormat} format
+   * @param {AbortSignal} [signal]
+   */
+  const convert = async (format, signal) => {
     try {
       if (!await waitForYtDlpFormatAvailability(format)) {
         return null
       }
 
-      const byteRanges = await probeStreamByteRanges(format.url, format.ext === 'webm')
+      const byteRanges = await probeStreamByteRanges(format.url, format.ext === 'webm', false, signal)
 
       return byteRanges === null ? null : convertYtDlpToLocalFormat(format, byteRanges, duration)
     } catch (error) {
+      if (signal?.aborted) return null
       if (error.name === 'TimeoutError') onTimeout?.()
       console.error(`Failed to read the byte ranges of yt-dlp format ${format.formatId}`, error)
       return null
@@ -1108,30 +1112,34 @@ async function convertAdaptiveFormats(formats, duration, onTimeout) {
 
   /** How often each server answered first. @type {Record<'url' | 'mirrorUrl', number>} */
   const wins = { url: 0, mirrorUrl: 0 }
-  const failed = new Set()
   const results = await Promise.all(formats.map(async format => {
     if (!format.mirrorUrl) return await convert(format)
     // The file is the same on both servers, so the slower one doesn't hold up playback
+    const answered = new AbortController()
+    const working = new Set(['url', 'mirrorUrl'])
     const probe = async (/** @type {'url' | 'mirrorUrl'} */ server) => {
-      const localFormat = await convert({ ...format, url: format[server] })
+      const localFormat = await convert({ ...format, url: format[server] }, answered.signal)
       if (localFormat !== null) return { server, localFormat }
-      failed.add(server)
+      if (!answered.signal.aborted) working.delete(server)
       throw new Error(`No byte ranges from ${server}`)
     }
     const first = await Promise.any([probe('url'), probe('mirrorUrl')]).catch(() => null)
+    // Stalled requests would take up the connections that the first segments need
+    answered.abort()
     if (first === null) return null
     wins[first.server]++
-    return first.localFormat
+    return { format, localFormat: first.localFormat, working }
   }))
-  // The player switches between the servers by their order, so it is the same for every format
-  const servers = Object.keys(wins).filter(server => !failed.has(server)).toSorted((a, b) => wins[b] - wins[a])
-  results.forEach((localFormat, index) => {
-    if (localFormat === null || !formats[index].mirrorUrl || servers.length === 0) return
-    localFormat.url = formats[index][servers[0]]
-    localFormat.mirror_url = formats[index][servers[1]]
-  })
 
-  return addAudioTrackFields(results.filter(format => format !== null))
+  return addAudioTrackFields(results.filter(result => result !== null).map(result => {
+    if (!('working' in result)) return result
+    const { format, localFormat, working } = result
+    // The player switches between the servers by their order, so it is the same for every format on both
+    const [server, mirror] = [...working].toSorted((a, b) => wins[b] - wins[a])
+    localFormat.url = format[server]
+    if (mirror) localFormat.mirror_url = format[mirror]
+    return localFormat
+  }))
 }
 
 /**

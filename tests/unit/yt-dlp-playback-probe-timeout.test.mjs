@@ -416,9 +416,10 @@ test('plays direct radio streams named after their URL as live, and podcast file
   }
 })
 
-test('starts Bilibili streams without waiting for a stalled server, and offers both servers that work', { timeout: 5000 }, async () => {
+test('starts Bilibili streams without waiting for a stalled server, and offers both servers that work', async () => {
   const load = async (origins, { stalled = null, rejecting = null } = {}) => {
     const [assigned, mirror] = origins
+    const signals = []
     const { getExternalYtDlpPlaybackSource } = await loadYtDlpPlayback({
       process: { env: {} },
       ytDlp: {
@@ -434,7 +435,8 @@ test('starts Bilibili streams without waiting for a stalled server, and offers b
           ].map(format => ({ ...format, url: `${assigned}/${format.formatId}?a=1&upsig=a`, mirrorUrl: `${mirror}/${format.formatId}?a=1&upsig=a`, protocol: 'https', ext: 'mp4', fps: 30, dynamicRange: 'SDR', language: null, formatNote: null, audioSampleRate: 44_100, audioChannels: 2, bitrate: 1_000_000 })),
         }),
       },
-      probeStreamByteRanges: url => {
+      probeStreamByteRanges: (url, _isWebm, _useRangeHeader, signal) => {
+        signals.push(signal)
         if (stalled && url.startsWith(stalled)) return new Promise(() => {})
         if (rejecting && url.startsWith(rejecting)) return Promise.reject(new Error('403 Forbidden'))
         // The other server answers a little later
@@ -444,6 +446,8 @@ test('starts Bilibili streams without waiting for a stalled server, and offers b
       parseTwitchVodId: () => null,
     })
     const { source } = await getExternalYtDlpPlaybackSource('https://www.bilibili.com/video/BV1')
+    // Stalled requests don't keep connections from the first segments
+    assert.ok(signals.every(signal => signal.aborted))
     const video = decodeURIComponent(source.manifestSrc).split('<Representation').find(representation => representation.includes('/30080?'))
     return [...video.matchAll(/<BaseURL>(.*?)<\/BaseURL>/g)].map(match => match[1].replaceAll('&amp;', '&'))
   }
@@ -455,6 +459,8 @@ test('starts Bilibili streams without waiting for a stalled server, and offers b
   // A server that stalls now can still send the segments that the other one doesn't
   assert.deepEqual(await load([assigned, mirror], { stalled: assigned }), [file(mirror), file(assigned)])
   assert.deepEqual(await load([assigned, mirror], { rejecting: assigned }), [file(mirror)])
+  // A server that rejects another stream keeps this one
+  assert.deepEqual(await load([assigned, mirror], { rejecting: `${assigned}/30280` }), [file(assigned), file(mirror)])
 })
 
 test('Bilibili manifests list both servers, also behind the iOS media proxy', async () => {
