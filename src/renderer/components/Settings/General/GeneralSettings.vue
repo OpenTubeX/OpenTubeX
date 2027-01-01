@@ -159,6 +159,7 @@
         :title="t('Settings.General Settings.Check for Updates')"
         :icon="['fas', 'arrows-rotate']"
       />
+      <GoogleTvVideosRow v-if="IS_ANDROID && store.getters.getTelevisionDevice" />
       <template v-if="IS_CAPACITOR">
         <FtSettingSwitchRow
           setting="hapticFeedback"
@@ -289,6 +290,7 @@ import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import GoogleTvVideosRow from './GoogleTvVideosRow.vue'
 
 import { profileMenuDescription } from '../../../helpers/profileSwitching'
 import store from '../../../store/index'
@@ -322,6 +324,7 @@ import {
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
 const IS_IOS = !!process.env.IS_IOS
+const IS_ANDROID = !!process.env.IS_ANDROID
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_WINDOWS = process.platform === 'win32'
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API

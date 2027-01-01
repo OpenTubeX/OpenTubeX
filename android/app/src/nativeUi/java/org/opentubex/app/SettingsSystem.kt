@@ -48,6 +48,12 @@ internal object SettingsSystem {
 
     fun changeBatteryExemption(activity: Activity, exempt: Boolean) = BatteryOptimization.change(activity, exempt)
 
+    fun isYouTubeBridgeInstalled(context: Context): Boolean = YouTubeBridgeActivity.isInstalled(context)
+
+    fun isYouTubeBridgeAvailable(context: Context): Boolean = YouTubeBridgeActivity.isAvailable(context)
+
+    fun changeYouTubeBridge(activity: Activity, enabled: Boolean) = YouTubeBridgeActivity.change(activity, enabled)
+
     /** What vivo's own font weight setting adds to normal text. Compose follows Android's Bold Text itself. */
     fun fontWeightAdjustment(): Int = AndroidUiPlugin.vivoFontWeightAdjustment().coerceAtLeast(0)
 

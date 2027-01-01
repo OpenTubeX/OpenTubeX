@@ -892,6 +892,10 @@ Settings:
       Tooltip: יש לרחף מעל תמונה ממוזערת כדי לראות את משך הזמן הרגיל. אם לערוץ יש מהירות שמורה משלו, נעשה שימוש בה, ומוזיקה מחושבת במהירות רגילה.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
+    Google TV Videos:
+      Label: 'פתיחת סרטונים מ-Google TV ב-OpenTubeX'
+      Description: 'מסיר את אפליקציית YouTube ואת הנתונים שלה מהטלוויזיה הזו ומוסיף אפליקציית עזר, כדי שסרטונים ממסך הבית ייפתחו כאן.'
+      Tooltip: 'אם הטלוויזיה שלכם לא מאפשרת להסיר את YouTube, או שבפרופיל אחר בה עדיין יש YouTube, לא ניתן להפעיל זאת. כדי להחזיר את YouTube, כבו זאת והתקינו את YouTube מחדש.'
     Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
     Sections:
       Language and Region: שפה ואזור
@@ -3967,6 +3971,7 @@ Intel Build on Apple Silicon: 'אתם משתמשים בגרסת Intel ב־Mac ע
 Download for Apple Silicon: 'הורדה עבור Apple silicon'
 x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Windows עם מעבד Arm, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Arm64.'
 Download for Arm64: 'הורדה עבור Arm64'
+Install OpenTubeX: 'התקינו את OpenTubeX כדי לפתוח קישורי YouTube.'
 Outdated WebView: 'Android System WebView {version} ישן מדי עבור OpenTubeX, ולכן חלקים מהאפליקציה עלולים להיראות שבורים או לא לעבוד. יש לעדכן את Android System WebView לגרסה {minimum} ומעלה, או לבחור הטמעת WebView חדשה יותר באפשרויות למפתחים.'
 Update WebView: עדכון
 Donation Notice: 'נהנים מ-OpenTubeX? האפליקציה חינמית וללא פרסומות. תרומה עוזרת לממן את הפיתוח שלה. זוהי הודעה חד־פעמית והיא לא תחזור אחרי שתסגרו אותה.'

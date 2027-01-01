@@ -396,6 +396,19 @@ export function changeAndroidBatteryExemption(exempt) {
 }
 
 /**
+ * Whether the bridge app takes the place of the YouTube app for TVs, and whether it can, see YouTubeBridgeActivity.java.
+ * @returns {Promise<{ installed: boolean, available: boolean }>}
+ */
+export function getAndroidYouTubeBridge() {
+  return AndroidUi.getYouTubeBridge()
+}
+
+/** Opens the system's dialogs, where the user decides. */
+export function changeAndroidYouTubeBridge(enabled) {
+  return AndroidUi.changeYouTubeBridge({ enabled })
+}
+
+/**
  * Whether Android runs on a TV or a TV box whose remote has been used, see Television.java.
  * @returns {Promise<boolean>}
  */

@@ -888,6 +888,10 @@ Settings:
       Tooltip: Hofrwch dros fân-lun i weld yr hyd arferol. Os oes gan sianel ei chyflymder ei hun wedi’i gadw, defnyddir hwnnw, ac mae cerddoriaeth yn cyfrif ar gyflymder arferol.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
+    Google TV Videos:
+      Label: 'Agor fideos Google TV yn OpenTubeX'
+      Description: 'Yn tynnu''r ap YouTube a''i ddata o''r teledu hwn ac yn ychwanegu ap cynorthwyol, fel bod fideos ar y sgrin gartref yn agor yma.'
+      Tooltip: 'Os nad yw eich teledu''n gadael i chi ddadosod YouTube, neu os oes gan broffil arall arno YouTube o hyd, allwch chi ddim troi hwn ymlaen. I gael YouTube yn ôl, diffoddwch hwn, yna gosodwch YouTube eto.'
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
       Language and Region: Iaith a rhanbarth
@@ -3942,6 +3946,7 @@ Intel Build on Apple Silicon: 'Rydych chi’n defnyddio’r fersiwn Intel ar Mac
 Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'
 Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
+Install OpenTubeX: 'Gosodwch OpenTubeX i agor dolenni YouTube.'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Update WebView: Diweddaru
 Donation Notice: 'Mwynhau OpenTubeX? Mae am ddim a heb hysbysebion. Mae cyfraniad yn helpu i ariannu ei ddatblygiad. Neges untro yw hon ac ni fydd yn dod yn ôl ar ôl i chi ei chau.'

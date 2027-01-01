@@ -8,6 +8,7 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Confirmation Options',
   'Default Comment Order',
   'Default Landing Page',
+  'Google TV Videos',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
   'Open Profile List First',

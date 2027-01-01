@@ -886,6 +886,10 @@ Settings:
       Tooltip: A normál időtartam megtekintéséhez vidd az egérmutatót egy bélyegkép fölé. Ha egy csatornának saját mentett sebessége van, az érvényes, a zene pedig normál sebességgel számít.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
+    Google TV Videos:
+      Label: 'Google TV-videók megnyitása az OpenTubeX-ben'
+      Description: 'Eltávolítja a YouTube alkalmazást és az adatait erről a tévéről, és egy segédalkalmazást ad hozzá, hogy a kezdőképernyő videói itt nyíljanak meg.'
+      Tooltip: 'Ha a tévéd nem engedi eltávolítani a YouTube-ot, vagy egy másik profilban még megvan a YouTube, ezt nem tudod bekapcsolni. Ha vissza szeretnéd kapni a YouTube-ot, kapcsold ki ezt, majd telepítsd újra a YouTube-ot.'
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
       Language and Region: Nyelv és régió
@@ -3903,6 +3907,7 @@ Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos 
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
 Download for Arm64: 'Letöltés Arm64-re'
+Install OpenTubeX: 'Telepítsd az OpenTubeX-et a YouTube-linkek megnyitásához.'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
 Update WebView: Frissítés
 Donation Notice: 'Tetszik az OpenTubeX? Ingyenes és reklámmentes. Az adományok segítenek a fejlesztés finanszírozásában. Ez egy egyszeri üzenet, és a bezárása után nem jelenik meg újra.'

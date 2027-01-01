@@ -102,6 +102,7 @@ Intel Build on Apple Silicon: 'Vi uzas la Intel-version en Mac kun Apple silicon
 Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'
 Download for Arm64: 'Elŝuti por Arm64'
+Install OpenTubeX: 'Instalu OpenTubeX por malfermi ligilojn de YouTube.'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
@@ -991,6 +992,10 @@ Settings:
       Tooltip: Ŝvebigu la musmontrilon super bildeto por vidi la ordinaran daŭron. Se kanalo havas propran konservitan rapidon, tiu estas uzata, kaj muziko kalkuliĝas je normala rapido.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
+    Google TV Videos:
+      Label: 'Malfermi filmetojn de Google TV en OpenTubeX'
+      Description: 'Forigas la aplikaĵon YouTube kaj ĝiajn datumojn de ĉi tiu televidilo kaj aldonas helpan aplikaĵon, por ke filmetoj de la hejmekrano malfermiĝu ĉi tie.'
+      Tooltip: 'Se via televidilo ne permesas malinstali YouTube, aŭ alia profilo en ĝi ankoraŭ havas YouTube, vi ne povas ŝalti ĉi tion. Por rehavi YouTube, malŝaltu ĉi tion kaj reinstalu YouTube.'
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
       Language and Region: Lingvo kaj regiono

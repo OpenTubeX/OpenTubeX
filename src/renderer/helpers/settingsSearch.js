@@ -565,6 +565,7 @@ const VISIBILITY_RULES = {
     ], inApp),
     ...each(['Swipe to refresh', 'Ignore System Haptics Setting'], onAndroid),
     ...each(['Mobile Layout', 'Haptic Feedback', 'Share Menu Playlist'], inMobileApp),
+    'Google TV Videos': context => onAndroid(context) && context.getters.getTelevisionDevice,
     'Vim Navigation': ({ getters }) => !getters.getTelevision,
     'Taskbar Media Buttons': ({ usingElectron }) => usingElectron && process.platform === 'win32',
     'System Tray': ({ usingElectron, supportsAutoPictureInPictureMinimize }, item) => (

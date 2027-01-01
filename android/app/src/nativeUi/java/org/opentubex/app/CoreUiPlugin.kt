@@ -8,6 +8,8 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -48,8 +50,11 @@ class CoreUiPlugin : Plugin() {
 
     override fun load() {
         // Settings start with lighter defaults on TVs, which the page needs to
-        // know before its scripts run.
-        if (Television.isTelevision(context)) bridge.injectScriptBeforeLoad("android-television.js")
+        // know before its scripts run. Capacitor's own way reads the script from
+        // the folder of the WebView interface, which this build leaves out.
+        if (Television.isTelevision(context) && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(bridge.webView, "globalThis.opentubexTelevision = true", setOf(bridge.localUrl))
+        }
         connectivity.registerDefaultNetworkCallback(networkCallback)
     }
 

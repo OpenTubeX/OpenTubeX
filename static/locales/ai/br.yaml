@@ -886,6 +886,10 @@ Settings:
       Tooltip: Lakait al logodenn war ur skeudennig evit gwelet ar pad boutin. Ma’z eus un tizh enrollet evit ur chadenn e vez implijet hennezh, ha kontet e vez ar sonerezh gant an tizh boutin.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
+    Google TV Videos:
+      Label: 'Digeriñ videoioù Google TV e OpenTubeX'
+      Description: 'Lemel a ra arload YouTube hag e roadennoù diouzh ar skinwel-mañ hag ouzhpennañ un arload skoazell, evit ma tigoro amañ videoioù ar skramm degemer.'
+      Tooltip: 'Ma ne aotre ket ho skinwel distaliañ YouTube, pe ma''z eus YouTube c''hoazh gant ur profil all warnañ, ne c''hallit ket gweredekaat an dra-mañ. Evit adkavout YouTube, lazhit an dra-mañ ha staliit YouTube en-dro.'
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
       Language and Region: Yezh ha rannvro
@@ -3912,6 +3916,7 @@ Intel Build on Apple Silicon: 'Implijout a rit stumm Intel war ur Mac gant Apple
 Download for Apple Silicon: 'Pellgargañ evit Apple silicon'
 x64 Build on Windows on Arm: 'Implijout a rit stumm x64 war un urzhiataer Windows gant ur prosesor Arm, setu e ya an arload gorrekoc’h. Staliit stumm Arm64 e-lec’h.'
 Download for Arm64: 'Pellgargañ evit Arm64'
+Install OpenTubeX: 'Staliit OpenTubeX evit digeriñ liammoù YouTube.'
 Outdated WebView: 'Re gozh eo Android System WebView {version} evit OpenTubeX, neuze e c''hall lodennoù eus an arload bezañ torret pe chom hep mont en-dro. Hizivait Android System WebView d''ar stumm {minimum} pe nevesoc''h, pe dibabit un implementadur WebView nevesoc''h en dibarzhioù an diorroerien.'
 Update WebView: Hizivaat
 Donation Notice: 'Plijout a ra OpenTubeX deoc''h? Digoust eo ha n''eus bruderezh ebet ennañ. Un donezon a sikour da arc''hantaouiñ e ziorren. Ur wech hepken e teu ar gemennadenn-mañ ha ne zeuio ket en-dro goude bezañ serret.'

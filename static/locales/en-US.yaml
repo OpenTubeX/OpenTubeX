@@ -150,6 +150,7 @@ Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.
 Download for Arm64: Download for Arm64
+Install OpenTubeX: 'Install OpenTubeX to open YouTube links.'
 Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Update WebView: Update
 Donation Notice: Enjoying OpenTubeX? It's free and has no ads. A donation helps fund its development. This is a one-time message and won't come back after you dismiss it.
@@ -1261,6 +1262,10 @@ Settings:
     Swipe to refresh: Swipe to refresh
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
+    Google TV Videos:
+      Label: 'Open Google TV videos in OpenTubeX'
+      Description: 'Removes the YouTube app and its data from this TV and adds a helper app, so videos on the home screen open here.'
+      Tooltip: 'If your TV doesn''t let you uninstall YouTube, or another profile on it still has YouTube, you can''t turn this on. To get YouTube back, turn this off, then install it again.'
     Share Menu Playlist: Playlist for shared videos
     Blur Thumbnails: Blur thumbnails
     General Settings: General

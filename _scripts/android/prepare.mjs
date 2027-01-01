@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { appLockStrings, homeWidgetStrings, loadTranslator, locales, outdatedWebViewStrings, root, shareMenuStrings } from '../i18n/nativeTranslations.mjs'
+import { appLockStrings, homeWidgetStrings, loadTranslator, locales, outdatedWebViewStrings, root, shareMenuStrings, youTubeBridgeStrings } from '../i18n/nativeTranslations.mjs'
 
 // Android still resolves Hebrew and Indonesian through their legacy language codes.
 const legacyLanguages = { he: 'iw', id: 'in' }
@@ -37,12 +37,13 @@ export function androidFormatString(value, placeholders) {
   }, value.replaceAll('%', '%%'))
 }
 
-// [file, section (null for top-level keys), resource names, placeholders by resource name]
+// [file, section (null for top-level keys), resource names, placeholders by resource name, module]
 const resourceFiles = [
   ['widget_strings.xml', 'Home Widgets', homeWidgetStrings],
   ['app_lock_strings.xml', 'App Lock', appLockStrings],
   ['share_strings.xml', 'Share Menu', shareMenuStrings],
-  ['outdated_webview_strings.xml', null, outdatedWebViewStrings, { outdated_webview_message: ['version', 'minimum'] }]
+  ['outdated_webview_strings.xml', null, outdatedWebViewStrings, { outdated_webview_message: ['version', 'minimum'] }],
+  ['youtube_bridge_strings.xml', null, youTubeBridgeStrings, {}, 'youtube-bridge']
 ]
 
 if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
@@ -55,9 +56,9 @@ if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
   }
   for (const locale of locales) {
     const translate = loadTranslator(locale)
-    const directory = new URL(`android/app/src/main/res/${resourceDirectory(locale)}/`, root)
-    mkdirSync(directory, { recursive: true })
-    for (const [file, section, names, placeholders = {}] of resourceFiles) {
+    for (const [file, section, names, placeholders = {}, module = 'app'] of resourceFiles) {
+      const directory = new URL(`android/${module}/src/main/res/${resourceDirectory(locale)}/`, root)
+      mkdirSync(directory, { recursive: true })
       const strings = Object.entries(names).map(([name, key]) => {
         const message = section ? translate(section, key) : translate(key)
         return `    <string name="${name}">${escapeAndroidString(androidFormatString(message, placeholders[name] ?? []))}</string>`

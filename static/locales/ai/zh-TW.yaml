@@ -887,6 +887,10 @@ Settings:
       Tooltip: 將滑鼠停在縮圖上即可查看一般的時間長度。如果頻道有自己儲存的速度，就會使用該速度；音樂則以一般速度計算。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
+    Google TV Videos:
+      Label: '在 OpenTubeX 中開啟 Google TV 影片'
+      Description: '從這台電視移除 YouTube 應用程式及其資料，並加入輔助應用程式，讓主畫面上的影片在這裡開啟。'
+      Tooltip: '如果你的電視不允許解除安裝 YouTube，或電視上的其他個人資料仍有 YouTube，就無法開啟此項。若要恢復 YouTube，請關閉此項，然後重新安裝 YouTube。'
     Share Menu Playlist: 用於分享影片的播放清單
     Sections:
       Language and Region: 語言與地區
@@ -3907,6 +3911,7 @@ Intel Build on Apple Silicon: '你正在搭載 Apple 晶片的 Mac 上使用 Int
 Download for Apple Silicon: '下載 Apple 晶片版本'
 x64 Build on Windows on Arm: '你正在搭載 Arm 處理器的 Windows 電腦上使用 x64 版本，因此 App 執行速度較慢。請改為安裝 Arm64 版本。'
 Download for Arm64: '下載 Arm64 版本'
+Install OpenTubeX: '請安裝 OpenTubeX 以開啟 YouTube 連結。'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
 Update WebView: 更新
 Donation Notice: '喜歡 OpenTubeX 嗎？它免費且沒有廣告。捐款有助於資助它的開發。此訊息僅顯示一次，關閉後不會再出現。'

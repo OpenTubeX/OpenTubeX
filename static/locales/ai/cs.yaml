@@ -887,6 +887,10 @@ Settings:
       Tooltip: Najetím na miniaturu zobrazíte běžnou délku. Pokud má kanál vlastní uloženou rychlost, použije se ta, a hudba se počítá normální rychlostí.
     Haptic Feedback: Haptická odezva
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
+    Google TV Videos:
+      Label: 'Otevírat videa z Google TV v OpenTubeX'
+      Description: 'Odebere z této televize aplikaci YouTube i její data a přidá pomocnou aplikaci, aby se videa z domovské obrazovky otevírala zde.'
+      Tooltip: 'Pokud váš televizor nedovolí YouTube odinstalovat nebo má YouTube stále jiný profil, nelze toto zapnout. Chcete-li YouTube zpět, toto vypněte a YouTube znovu nainstalujte.'
     Share Menu Playlist: Playlist pro sdílená videa
     Sections:
       Language and Region: Jazyk a oblast
@@ -3903,6 +3907,7 @@ Intel Build on Apple Silicon: 'Používáte verzi pro Intel na Macu s Apple sili
 Download for Apple Silicon: 'Stáhnout pro Apple silicon'
 x64 Build on Windows on Arm: 'Používáte verzi x64 na počítači s Windows a procesorem Arm, takže aplikace běží pomaleji. Místo ní nainstalujte verzi Arm64.'
 Download for Arm64: 'Stáhnout pro Arm64'
+Install OpenTubeX: 'Pro otevírání odkazů YouTube nainstalujte OpenTubeX.'
 Outdated WebView: 'Android System WebView {version} je pro OpenTubeX příliš starý, takže části aplikace mohou vypadat rozbitě nebo nefungovat. Aktualizujte Android System WebView na verzi {minimum} nebo novější, nebo v Možnostech pro vývojáře zvolte novější implementaci WebView.'
 Update WebView: Aktualizovat
 Donation Notice: 'Líbí se vám OpenTubeX? Je zdarma a bez reklam. Příspěvek pomáhá financovat jeho vývoj. Tato zpráva je jednorázová a po zavření se už neobjeví.'

@@ -805,6 +805,10 @@ Settings:
       Tooltip: مرّر المؤشر فوق الصورة المصغّرة لرؤية المدة العادية. إذا كانت للقناة سرعة محفوظة خاصة بها، فستُستخدم تلك السرعة، وتُحسب الموسيقى بالسرعة العادية.
     Haptic Feedback: الاهتزاز اللمسي
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
+    Google TV Videos:
+      Label: 'فتح فيديوهات Google TV في OpenTubeX'
+      Description: 'يزيل تطبيق YouTube وبياناته من هذا التلفاز ويضيف تطبيقًا مساعدًا، لتُفتح فيديوهات الشاشة الرئيسية هنا.'
+      Tooltip: 'إذا كان تلفازك لا يسمح بإلغاء تثبيت YouTube، أو كان YouTube لا يزال مثبتًا في ملف شخصي آخر عليه، فلا يمكنك تشغيل هذا الخيار. لاستعادة YouTube، أوقف هذا الخيار ثم ثبّت YouTube من جديد.'
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
       Language and Region: اللغة والمنطقة
@@ -4197,3 +4201,4 @@ App Update:
   Restart and Update: إعادة التشغيل والتحديث
   Prepare Failed: 'تعذّر تحضير التحديث: {error}'
   Not Installed: لم يُثبَّت التحديث الأخير. حاول مرة أخرى أو نزّله من الموقع.
+Install OpenTubeX: 'ثبّت OpenTubeX لفتح روابط YouTube.'

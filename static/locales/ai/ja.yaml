@@ -887,6 +887,10 @@ Settings:
       Tooltip: サムネイルにカーソルを合わせると、通常の長さが表示されます。チャンネルに保存された速度がある場合はその速度を使い、音楽は通常の速度で計算します。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
+    Google TV Videos:
+      Label: 'Google TV の動画を OpenTubeX で開く'
+      Description: 'このテレビから YouTube アプリとそのデータを削除して補助アプリを追加し、ホーム画面の動画をここで開けるようにします。'
+      Tooltip: 'テレビで YouTube をアンインストールできない場合や、別のプロフィールに YouTube が残っている場合は、オンにできません。YouTube を元に戻すには、これをオフにしてから YouTube を再インストールしてください。'
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
       Language and Region: 言語と地域
@@ -3903,6 +3907,7 @@ Intel Build on Apple Silicon: 'Apple シリコン搭載の Mac で Intel 版を�
 Download for Apple Silicon: 'Apple シリコン版をダウンロード'
 x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 版を使用しているため、アプリの動作が遅くなっています。代わりに Arm64 版をインストールしてください。'
 Download for Arm64: 'Arm64 版をダウンロード'
+Install OpenTubeX: 'YouTube のリンクを開くには OpenTubeX をインストールしてください。'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
 Update WebView: 更新
 Donation Notice: 'OpenTubeX を気に入っていただけましたか？無料で広告もありません。寄付は開発資金の支えになります。このメッセージは一度限りで、閉じると再び表示されることはありません。'

@@ -853,6 +853,10 @@ Settings:
     Swipe to refresh: Zum Aktualisieren wischen
     Haptic Feedback: Haptisches Feedback
     Ignore System Haptics Setting: Systemeinstellung für haptisches Feedback ignorieren
+    Google TV Videos:
+      Label: 'Google-TV-Videos in OpenTubeX öffnen'
+      Description: 'Entfernt die YouTube-App samt ihren Daten von diesem Fernseher und installiert eine Hilfs-App, damit Videos vom Startbildschirm hier geöffnet werden.'
+      Tooltip: 'Wenn sich YouTube auf deinem Fernseher nicht deinstallieren lässt oder ein anderes Profil YouTube noch hat, kannst du das nicht einschalten. Um YouTube zurückzubekommen, schalte das aus und installiere YouTube neu.'
     Share Menu Playlist: Playlist für geteilte Videos
     Blur Thumbnails: Vorschaubilder weichzeichnen
     General Settings: Allgemein
@@ -3898,6 +3902,7 @@ Intel Build on Apple Silicon: Du verwendest die Intel-Version auf einem Mac mit 
 Download for Apple Silicon: Für Apple Silicon herunterladen
 x64 Build on Windows on Arm: Du verwendest die x64-Version auf einem Windows-PC mit Arm-Prozessor, daher läuft die App langsamer. Installiere stattdessen die Arm64-Version.
 Download for Arm64: Für Arm64 herunterladen
+Install OpenTubeX: 'Installiere OpenTubeX, um YouTube-Links zu öffnen.'
 Outdated WebView: Android System WebView {version} ist zu alt für OpenTubeX, daher können Teile der App fehlerhaft aussehen oder nicht funktionieren. Aktualisiere Android System WebView auf Version {minimum} oder neuer oder wähle in den Entwickleroptionen eine neuere WebView-Implementierung.
 Update WebView: Aktualisieren
 Donation Notice: Gefällt dir OpenTubeX? Es ist kostenlos und werbefrei. Mit einer Spende hilfst du, die Entwicklung zu finanzieren. Diese Nachricht erscheint nur einmal und kommt nach dem Ausblenden nicht wieder.

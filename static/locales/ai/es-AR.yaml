@@ -915,6 +915,10 @@ Settings:
       Tooltip: Pasá el cursor por encima de una miniatura para ver la duración normal. Si un canal tiene su propia velocidad guardada, se usa esa, y la música cuenta a velocidad normal.
     Haptic Feedback: Respuesta háptica
     Ignore System Haptics Setting: Ignorar la configuración háptica del sistema
+    Google TV Videos:
+      Label: 'Abrir los videos de Google TV en OpenTubeX'
+      Description: 'Elimina la aplicación de YouTube y sus datos de este televisor y agrega una auxiliar, para que los videos de la pantalla de inicio se abran acá.'
+      Tooltip: 'Si tu televisor no te deja desinstalar YouTube, u otro perfil todavía tiene YouTube, no podés activarlo. Para recuperar YouTube, desactivalo y volvé a instalar YouTube.'
     Share Menu Playlist: Lista de reproducción para videos compartidos
     Sections:
       Language and Region: Idioma y región
@@ -4439,6 +4443,7 @@ Intel Build on Apple Silicon: 'Estás usando la versión para Intel en una Mac c
 Download for Apple Silicon: 'Descargar para Apple silicon'
 x64 Build on Windows on Arm: 'Estás usando la versión x64 en una PC con Windows y procesador Arm, por eso la aplicación anda más lenta. Instalá la versión Arm64.'
 Download for Arm64: 'Descargar para Arm64'
+Install OpenTubeX: 'Instalá OpenTubeX para abrir enlaces de YouTube.'
 Outdated WebView: 'Android System WebView {version} es demasiado antiguo para OpenTubeX, por lo que algunas partes de la aplicación pueden verse mal o no funcionar. Actualizá Android System WebView a la versión {minimum} o posterior, o elegí una implementación de WebView más reciente en las Opciones para desarrolladores.'
 Update WebView: Actualizar
 Donation Notice: '¿Te gusta OpenTubeX? Es gratis y no tiene anuncios. Una donación ayuda a financiar su desarrollo. Este mensaje es único y no va a volver a aparecer después de que lo cierres.'
