@@ -79,6 +79,8 @@ const { nativePromise, PluginHeaders } = globalThis.Capacitor
 PluginHeaders.push({ name: 'AndroidHttp', methods: ['request', 'abort'].map(name => ({ name, rtype: 'promise' })) })
 globalThis.Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin !== 'AndroidHttp') return await nativePromise(plugin, method, options)
+  // Like a network, so that loading without an end fails the test instead of blocking it.
+  await new Promise(resolve => setImmediate(resolve))
   const isBrowse = method === 'request' && options.url.includes('/youtubei/v1/browse')
   return { status: isBrowse ? 200 : 404, url: options.url, headers: { 'content-type': 'application/json' }, data: isBrowse ? JSON.stringify(browse(JSON.parse(options.data))) : '{}' }
 }

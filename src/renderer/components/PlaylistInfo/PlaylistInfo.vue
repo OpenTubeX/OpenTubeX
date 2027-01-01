@@ -221,7 +221,7 @@
                 {{ durationPrefix }}<FtVideoDuration
                   :seconds="totalPlaylistDuration"
                   :seconds-at-speed="totalPlaylistDurationAtSpeed"
-                />{{ durationSuffix }}
+                />{{ unloadedVideosSuffix }}
               </template>
             </I18nT>
           </template>
@@ -731,7 +731,7 @@ if (props.videoCount > 0) {
 }
 
 const durationPrefix = computed(() => props.isDurationApproximate ? '~' : '')
-const durationSuffix = computed(() => props.moreVideoDataAvailable && !isUserPlaylist.value ? '+' : '')
+const unloadedVideosSuffix = computed(() => props.moreVideoDataAvailable && !isUserPlaylist.value ? '+' : '')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
@@ -772,7 +772,7 @@ const firstVideoIdExists = computed(() => props.firstVideoId !== '')
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
 const parsedViewCount = computed(() => formatViewCount(props.viewCount, shortenViewCounts.value))
-const parsedVideoCount = computed(() => formatNumber(props.videoCount) + (isEndlessMix(props.id) ? durationSuffix.value : ''))
+const parsedVideoCount = computed(() => formatNumber(props.videoCount) + (isEndlessMix(props.id) ? unloadedVideosSuffix.value : ''))
 
 /** @type {import('vue').ComputedRef<string>} */
 const thumbnail = computed(() => {

@@ -1660,6 +1660,7 @@ const {
   rememberedRowHeight,
   renderRow,
   renderVisibleRows,
+  scrollParent,
   rowElement,
   rowElements,
   firstRow,
@@ -1816,7 +1817,10 @@ watch(playlistItemsWrapper, (wrapper) => {
     })
   }
   playlistItemsScrollListener = new AbortController()
-  container.addEventListener('scroll', updatePlaylistPanelNearEnd, { passive: true, signal: playlistItemsScrollListener.signal })
+  // Captured on the document, as either the list or the dock around it scrolls.
+  document.addEventListener('scroll', event => {
+    if (event.target.contains(container)) updatePlaylistPanelNearEnd()
+  }, { capture: true, passive: true, signal: playlistItemsScrollListener.signal })
   container.addEventListener('scroll', () => updateScrollFade(container), { passive: true, signal: playlistItemsScrollListener.signal })
   container.addEventListener('scroll', rememberScrollPosition, { passive: true, signal: playlistItemsScrollListener.signal })
   // Windowed rows shrink to measured shells after layout changes without any
@@ -1842,8 +1846,8 @@ onBeforeUnmount(stopObservingPlaylistItems)
 
 // Load later pages before the end of the panel scrolls into view.
 function updatePlaylistPanelNearEnd() {
-  const container = playlistScroller.value
-  playlistPanelNearEnd.value = canLoadMorePlaylistVideos.value && container != null && isRendered(container) && container.clientHeight > 0 &&
+  const container = canLoadMorePlaylistVideos.value ? scrollParent() : null
+  playlistPanelNearEnd.value = container != null && isRendered(container) && container.clientHeight > 0 &&
     container.scrollHeight - container.scrollTop - container.clientHeight < container.clientHeight * 2
 }
 

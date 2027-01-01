@@ -1,6 +1,6 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { openPagedPlaylist, pagedPlaylistVideoId, waitForPlaylistPagesIdle } from '../../helpers/pagedPlaylist.mjs'
-import { waitForPlayback } from '../../helpers/player.mjs'
+import { clickFullscreenAction, waitForPlayback } from '../../helpers/player.mjs'
 
 // A YouTube playlist of 300 videos in three pages, of which the watch view
 // starts with the first. Later pages load only when something needs them.
@@ -267,6 +267,32 @@ test('an endless mix loads another page only when its list or playback nears the
 
   await watch.evaluate((view, videoId) => view.tabRouter.push({ path: `/watch/${videoId}`, query: { playlistId: 'RDTMAKendlessmix' } }), pagedPlaylistVideoId(60, 1999))
   await expect(panel.locator('.playlistItem')).toHaveCount(200)
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([2])
+})
+
+test('an endless mix waits for scrolling in a fullscreen dock that several panels share', async ({ app, page }) => {
+  const { watch, requestedPages } = await openPagedPlaylist({ app, page }, { videoCount: 2000, playlistId: 'RDTMAKendlessmix' })
+  await (await waitForPlayback(page)).evaluate(video => video.pause())
+  await setPlayerFullscreen(page, true)
+  const player = page.locator('.ftVideoPlayer')
+  await clickFullscreenAction(player, '.fullscreenPlaylistToggle')
+  await clickFullscreenAction(player, '.fullscreenCommentsToggle')
+
+  // The panel around the list scrolls here, so the list itself is always at its end
+  const list = player.locator('.fullscreenPlaylistTarget .playlistItemsWrapper')
+  await expect(list).toHaveCSS('overflow-y', 'visible')
+  // Measured again after the layout change, as the panel does
+  await list.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([])
+
+  const scroller = player.locator('.fullscreenPlaylistTarget .fullscreenPlaylistContent')
+  await expect.poll(async () => {
+    if (requestedPages.length === 0) await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    return requestedPages.length
+  }).toBeGreaterThan(0)
+  await expect(list.locator('.playlistItem')).toHaveCount(200)
   await waitForPlaylistPagesIdle(watch)
   expect(requestedPages).toEqual([2])
 })

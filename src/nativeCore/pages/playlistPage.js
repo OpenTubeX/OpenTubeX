@@ -372,6 +372,7 @@ export function createPlaylistPage(input, page) {
       description: own ? playlist.value?.description ?? '' : remote?.info.description ?? '',
       sourcePlaylistId: own ? playlist.value?.sourcePlaylistId : id,
     }
+    if (isMix) return openSheet('addToPlaylists', { videos: availableVideos.value, defaults })
     return openSheet('addToPlaylists', own ? { playlistId: id, defaults } : { remotePlaylistId: id, title: title(), videoCount: videoCount(), defaults })
   }
 
