@@ -198,8 +198,17 @@
       <div class="settingsRows">
         <FtSettingSliderRow
           setting="defaultSkipInterval"
-          :title="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
+          :title="t('Settings.Player Settings.Fast-Forward Interval')"
           :icon="['fas', 'forward-10']"
+          :min-value="1"
+          :max-value="70"
+          :step="1"
+          value-extension="s"
+        />
+        <FtSettingSliderRow
+          setting="defaultRewindInterval"
+          :title="t('Settings.Player Settings.Rewind Interval')"
+          :icon="['fas', 'rewind-10']"
           :min-value="1"
           :max-value="70"
           :step="1"

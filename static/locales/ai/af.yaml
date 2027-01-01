@@ -1560,6 +1560,8 @@ Settings:
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
+    Fast-Forward Interval: "Vorentoespoelinterval"
+    Rewind Interval: "Terugspoelinterval"
     Double-Tap the Sides to Skip: "Dubbeltik die kante van die video om oor te slaan"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofstukke oor te slaan"
     Player Controls:

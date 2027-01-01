@@ -1280,6 +1280,8 @@ Settings:
     Timestamp Notes:
       Enable: "Включить заметки с отметками времени"
       Show Notes: 'Показать заметки'
+    Fast-Forward Interval: "Шаг перемотки вперёд"
+    Rewind Interval: "Шаг перемотки назад"
     Double-Tap the Sides to Skip: "Двойное касание по краям видео для перемотки"
     Double-Tap With Two Fingers to Skip Chapters: "Двойное касание двумя пальцами для перехода по главам"
     Player Controls:

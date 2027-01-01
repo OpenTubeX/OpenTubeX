@@ -853,8 +853,8 @@ class PlayerController private constructor(private val application: Application)
             else -> {}
         }
         when (action) {
-            MediaAction.REWIND -> seekBy(-settings.seekSeconds)
-            MediaAction.FAST_FORWARD -> seekBy(settings.seekSeconds)
+            MediaAction.REWIND -> seekBy(-settings.seekBackSeconds)
+            MediaAction.FAST_FORWARD -> seekBy(settings.seekForwardSeconds)
             MediaAction.PREVIOUS_CHAPTER -> seekToChapter(ChapterStep.PREVIOUS)
             MediaAction.NEXT_CHAPTER -> seekToChapter(ChapterStep.NEXT)
             MediaAction.ENABLE_LOOP, MediaAction.DISABLE_LOOP -> toggleLoop()

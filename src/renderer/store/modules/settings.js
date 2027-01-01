@@ -56,7 +56,7 @@ import { SEEN_POST_MARKS } from '../../../subscriptionSeenPosts.js'
 import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
 import { normalizeNavigationItems } from '../../../navigationItems.js'
-import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
+import { splitOutSettingValues, withSplitOutProfileSettings } from '../../../datastores/settingsMigrations.js'
 import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setShowDaysInDurations } from '../../helpers/durationFormat.js'
@@ -2079,13 +2079,34 @@ const customActions = {
       // copied. For sync, the copy keeps the edit time of that setting instead
       // of counting as a new edit, so a newer choice from another device wins.
       const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
-      for (const { setting, value, from } of splitOutSettingValues(new Map(userSettings.map(({ _id, value }) => [_id, value])))) {
+      const saveSplitOut = (name, from, save) => {
         const editedAt = Math.max(...from.map(id => savedEditTimes?.[id]).filter(time => typeof time === 'number'))
-        const save = () => DBSettingHandlers.upsert(setting, value)
+        // A failed save of the value or its edit time saves neither.
+        return Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save()
+      }
+      const savedValues = new Map(userSettings.map(({ _id, value }) => [_id, value]))
+      for (const { setting, value, from } of splitOutSettingValues(savedValues)) {
         commit(defaultMutationId(setting), value)
         try {
-          // A failed save of the value or its edit time saves neither, so the next start retries.
-          await (Number.isFinite(editedAt) ? saveSettingEdit(commit, setting, save, editedAt) : save())
+          // Profiles with their own value of that setting keep it too.
+          for (const [profileId, own] of Object.entries(profileSettings)) {
+            const split = withSplitOutProfileSettings(own, Object.fromEntries(savedValues))
+            if (Object.hasOwn(own, setting) || !Object.hasOwn(split, setting)) continue
+            own[setting] = split[setting]
+            const id = profileSettingsId(profileId)
+            await saveSplitOut(profileSettingEditTimeId(id, setting), from.map(key => profileSettingEditTimeId(id, key)), () => (
+              withProfileSettingsLock(profileId, async () => {
+                const saved = await DBSettingHandlers.findValue(id)
+                if (isPlainObject(saved) && !Object.hasOwn(saved, setting)) await DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
+              })
+            ))
+          }
+          const excluded = state.syncServerSettingsExcluded
+          if (Array.isArray(excluded) && from.some(id => excluded.includes(id)) && !excluded.includes(setting)) {
+            await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])
+          }
+          // Saved last, so the next start retries all of it after a failure.
+          await saveSplitOut(setting, from, () => DBSettingHandlers.upsert(setting, value))
         } catch (error) {
           console.error(`Failed to save ${setting}`, error)
         }

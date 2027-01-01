@@ -9,7 +9,7 @@ import { getTransferableSettings } from '../nonTransferableSettings.js'
 import { collectProfileSettings } from '../profileSettings.js'
 import { createDefaultSettings, resolveDefaultLandingPage } from '../settingsDefaults.js'
 import { BACKUP_SECTIONS, createUnifiedBackup } from '../renderer/helpers/unifiedBackup.js'
-import { migrateLegacySettings } from '../datastores/settingsMigrations.js'
+import { migrateLegacySettings, withSplitOutProfileSettings } from '../datastores/settingsMigrations.js'
 
 const { profileDirectory, sections = BACKUP_SECTIONS, settings: currentSettings } = workerData
 
@@ -61,7 +61,8 @@ async function prepareArchive() {
       ])
       const isFreshInstallation = savedSettings.length === 0 && savedProfiles.length === 0
       const defaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
-      const saved = migrateLegacySettings(Object.fromEntries(savedSettings.map(setting => [setting._id, setting.value])))
+      const savedValues = Object.fromEntries(savedSettings.map(setting => [setting._id, setting.value]))
+      const saved = migrateLegacySettings(savedValues)
       // Like the app's settings, without other saved values such as the tutorial's state,
       // which a restore would report as unknown settings
       const resolvedSettings = {
@@ -71,7 +72,9 @@ async function prepareArchive() {
       }
       // The own settings of each profile, which the app checks when it restores them
       const profileIds = new Set(savedProfiles.map(profile => profile._id))
-      const profileSettings = Object.entries(collectProfileSettings(savedSettings)).filter(([id]) => profileIds.has(id))
+      const profileSettings = Object.entries(collectProfileSettings(savedSettings))
+        .filter(([id]) => profileIds.has(id))
+        .map(([id, settings]) => [id, withSplitOutProfileSettings(settings, savedValues)])
       return {
         ...getTransferableSettings(resolvedSettings),
         ...(profileSettings.length > 0 ? { profileSettings: Object.fromEntries(profileSettings) } : {}),

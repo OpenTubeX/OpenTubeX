@@ -110,6 +110,7 @@ export function useControlsSetup({
     controlsContainer.addEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.addEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.addEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
+    controlsContainer.addEventListener('click', containerClicks.updateTapSeekDistance, true)
     controlsContainer.addEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
     controlsContainer.addEventListener('mousedown', keepBrowserFromMovingSlider, true)
     controlsContainer.addEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)

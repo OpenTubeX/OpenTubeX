@@ -1325,6 +1325,8 @@ Settings:
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
+    Fast-Forward Interval: "Millibil hraðspólunar áfram"
+    Rewind Interval: "Millibil spólunar til baka"
     Double-Tap the Sides to Skip: "Tvísmella á hliðar myndskeiðsins til að spóla"
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmella með tveimur fingrum til að hoppa á milli kafla"
     Player Controls:

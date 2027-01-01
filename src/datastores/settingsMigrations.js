@@ -317,6 +317,13 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     sync: false,
     convert: ({ thumbnailSize }) => thumbnailSize ?? SETTING_DEFAULTS.thumbnailSize,
   },
+  // Fast-Forward / Rewind Interval only sets how far to fast-forward now.
+  {
+    from: ['defaultSkipInterval'],
+    to: 'defaultRewindInterval',
+    keep: ['defaultSkipInterval'],
+    convert: ({ defaultSkipInterval }) => defaultSkipInterval ?? SETTING_DEFAULTS.defaultSkipInterval,
+  },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of
   // the settings that replaced others. Quick Settings that match the former
   // defaults follow the current ones: a list reset or rearranged back to them
@@ -473,6 +480,22 @@ export function splitOutSettingValues(savedValues) {
       value: rule.convert(Object.fromEntries(rule.from.filter(key => savedValues.has(key)).map(key => [key, savedValues.get(key)])), undefined),
       from: rule.from,
     }))
+}
+
+/**
+ * A profile's own settings with those split out of a setting that it has its
+ * own value of, as long as the shared settings don't have them either.
+ * @param {Record<string, unknown>} own
+ * @param {Record<string, unknown>} shared the saved shared settings
+ * @returns {Record<string, unknown>}
+ */
+export function withSplitOutProfileSettings(own, shared) {
+  return {
+    ...own,
+    ...Object.fromEntries(splitOutSettingValues(new Map(Object.entries({ ...shared, ...own })))
+      .filter(({ from }) => from.some(key => Object.hasOwn(own, key)))
+      .map(({ setting, value }) => [setting, value])),
+  }
 }
 
 // Every setting that the stored migrations read

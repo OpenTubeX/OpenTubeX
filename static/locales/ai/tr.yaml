@@ -1322,6 +1322,8 @@ Settings:
     Timestamp Notes:
       Enable: "Zaman Damgalı Notları Etkinleştir"
       Show Notes: 'Notları göster'
+    Fast-Forward Interval: "İleri sarma aralığı"
+    Rewind Interval: "Geri sarma aralığı"
     Double-Tap the Sides to Skip: "Atlamak için videonun kenarlarına çift dokunun"
     Double-Tap With Two Fingers to Skip Chapters: "Bölümleri atlamak için iki parmakla çift dokunun"
     Player Controls:

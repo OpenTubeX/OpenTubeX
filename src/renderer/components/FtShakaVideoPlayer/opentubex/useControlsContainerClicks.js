@@ -8,15 +8,18 @@ import { isMobilePlayer } from '../../../helpers/mobilePlayer'
  *   getFullscreenTitleOverlay: () => HTMLElement | null,
  *   getResetPlaybackRate: () => number,
  *   getMobileTapDirection: (clientX: any, bounds?: any) => -1 | 0 | 1,
+ *   getSkipDistance: import('./useSeeking').Seeking['getSkipDistance'],
  *   setPlaybackRate: (rate: number) => void,
  * }} options
  */
 export function useControlsContainerClicks({
   video,
+  getUi,
   valueChangePopup,
   getFullscreenTitleOverlay,
   getResetPlaybackRate,
   getMobileTapDirection,
+  getSkipDistance,
   setPlaybackRate,
 }) {
   /**
@@ -32,6 +35,16 @@ export function useControlsContainerClicks({
 
       valueChangePopup.showValueChange(`${rate}x`, 'gauge')
     }
+  }
+
+  /**
+   * Shaka handles double taps outside the phone layout, with one distance for
+   * both sides of the video and in whole seconds. Give it that of the tapped side.
+   * @param {MouseEvent} event
+   */
+  function updateTapSeekDistance(event) {
+    const rewinds = event.target instanceof Element && event.target.closest('.shaka-rewind-container') !== null
+    getUi().getControls().getConfig().tapSeekDistance = Math.max(1, Math.round(Math.abs(getSkipDistance(rewinds ? -1 : 1))))
   }
 
   let fullscreenTitleClickPending = false
@@ -129,6 +142,7 @@ export function useControlsContainerClicks({
 
   return {
     handleControlsContainerClick,
+    updateTapSeekDistance,
     rememberFullscreenTitleClick,
     handleControlsContainerDoubleClick,
     handlePlayerControlDoubleClick,

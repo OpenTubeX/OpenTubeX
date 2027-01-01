@@ -1323,6 +1323,8 @@ Settings:
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
       Show Notes: 'Tampilkan catatan'
+    Fast-Forward Interval: "Interval maju cepat"
+    Rewind Interval: "Interval mundur"
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi video untuk melompat"
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari untuk melompati bab"
     Player Controls:

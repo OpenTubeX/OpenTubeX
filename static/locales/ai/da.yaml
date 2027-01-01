@@ -1347,6 +1347,8 @@ Settings:
     Timestamp Notes:
       Enable: "Aktivér tidsstempelnoter"
       Show Notes: "Vis noter"
+    Fast-Forward Interval: "Interval for spol frem"
+    Rewind Interval: "Interval for spol tilbage"
     Double-Tap the Sides to Skip: "Dobbelttryk på siderne af videoen for at spole"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre for at springe mellem kapitler"
     Player Controls:

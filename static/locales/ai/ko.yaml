@@ -1501,6 +1501,8 @@ Settings:
     Timestamp Notes:
       Enable: "타임스탬프 메모 사용"
       Show Notes: '메모 표시'
+    Fast-Forward Interval: "빨리 감기 간격"
+    Rewind Interval: "되감기 간격"
     Double-Tap the Sides to Skip: "동영상 양쪽을 두 번 탭하여 건너뛰기"
     Double-Tap With Two Fingers to Skip Chapters: "두 손가락으로 두 번 탭하여 챕터 건너뛰기"
     Player Controls:

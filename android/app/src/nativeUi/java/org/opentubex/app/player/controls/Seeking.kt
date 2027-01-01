@@ -158,8 +158,11 @@ class Seeking internal constructor(private val model: PlayerModel) {
 
     // Skipping
 
-    val skipSeconds: Double
-        get() = Settings.get("defaultSkipInterval", 5.0) * if (Settings.get("seekIntervalMultiplyByPlaybackRate", false)) controller.state.value.speed.toDouble() else 1.0
+    /** How far one skip goes, negative when rewinding. */
+    fun skipSeconds(forward: Boolean): Double {
+        val seconds = if (forward) Settings.get("defaultSkipInterval", 5.0) else -Settings.get("defaultRewindInterval", 5.0)
+        return seconds * if (Settings.get("seekIntervalMultiplyByPlaybackRate", false)) controller.state.value.speed.toDouble() else 1.0
+    }
 
     /** Adds a tap to those that skip. They are sent once the last one is over, see [commitTaps]. */
     fun tap(forward: Boolean): Boolean {
@@ -168,7 +171,7 @@ class Seeking internal constructor(private val model: PlayerModel) {
         if (tapped == null) tapOrigin = controller.position
         isSwiping = false
         val range = range(state)
-        val next = (tapOrigin + (tapped ?: 0.0) + if (forward) skipSeconds else -skipSeconds).coerceIn(range)
+        val next = (tapOrigin + (tapped ?: 0.0) + skipSeconds(forward)).coerceIn(range)
         val before = tapped
         tapped = next - tapOrigin
         target = next

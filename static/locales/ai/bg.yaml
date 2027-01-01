@@ -1316,6 +1316,8 @@ Settings:
     Timestamp Notes:
       Enable: "Включване на бележки с времеви отметки"
       Show Notes: "Показване на бележките"
+    Fast-Forward Interval: "Интервал за превъртане напред"
+    Rewind Interval: "Интервал за превъртане назад"
     Double-Tap the Sides to Skip: "Двойно докосване отстрани на видеото за превъртане"
     Double-Tap With Two Fingers to Skip Chapters: "Двойно докосване с два пръста за прескачане на глави"
     Player Controls:

@@ -1321,6 +1321,8 @@ Settings:
     Timestamp Notes:
       Enable: "启用时间戳笔记"
       Show Notes: '显示笔记'
+    Fast-Forward Interval: "快进间隔"
+    Rewind Interval: "快退间隔"
     Double-Tap the Sides to Skip: "双击视频两侧以快进或快退"
     Double-Tap With Two Fingers to Skip Chapters: "双指双击以跳转章节"
     Player Controls:

@@ -61,8 +61,7 @@ export function useMouseScrollGestures({
   const mouseScrollPlaybackRateHandler = throttleTouchpad(direction => playbackSpeed.changePlayBackRate(0.05 * direction))
 
   const mouseScrollSkip = throttleTouchpad(direction => {
-    const seekMultiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
-    seeking.seekBySeconds(direction * store.getters.getDefaultSkipInterval * seekMultiplier, true)
+    seeking.seekBySeconds(seeking.getSkipDistance(direction), true)
   })
 
   /** @param {WheelEvent} event */

@@ -2000,7 +2000,8 @@ Settings:
     Concurrent Preloads Description: The maximum number of yt-dlp processes used to preload videos and RSS episodes at once.
     Ask Before Preloading Large Playlists: "Ask before preloading large playlists"
     Pause Preloading on Metered Networks: "Pause preloading on metered networks"
-    Fast-Forward / Rewind Interval: "Fast-forward / rewind interval"
+    Fast-Forward Interval: "Fast-forward interval"
+    Rewind Interval: "Rewind interval"
     Default Volume: "Default volume"
     Remember Playback Speed: "Remember playback speed"
     Remember Playback Speed Description: "Starts videos at the speed you last picked in the player"

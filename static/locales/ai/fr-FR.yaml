@@ -1294,6 +1294,8 @@ Settings:
     Timestamp Notes:
       Enable: "Activer les notes horodatées"
       Show Notes: 'Afficher les notes'
+    Fast-Forward Interval: "Pas de l’avance rapide"
+    Rewind Interval: "Pas du retour rapide"
     Double-Tap the Sides to Skip: "Toucher deux fois les côtés de la vidéo pour avancer ou reculer"
     Double-Tap With Two Fingers to Skip Chapters: "Toucher deux fois avec deux doigts pour changer de chapitre"
     Player Controls:

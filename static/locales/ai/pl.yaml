@@ -906,6 +906,8 @@ Settings:
     Timestamp Notes:
       Enable: "Włącz notatki ze znacznikami czasu"
       Show Notes: 'Pokaż notatki'
+    Fast-Forward Interval: "Interwał przewijania do przodu"
+    Rewind Interval: "Interwał przewijania do tyłu"
     Double-Tap the Sides to Skip: "Dwukrotne stuknięcie boków filmu przewija"
     Double-Tap With Two Fingers to Skip Chapters: "Dwukrotne stuknięcie dwoma palcami przełącza rozdziały"
     Player Controls:

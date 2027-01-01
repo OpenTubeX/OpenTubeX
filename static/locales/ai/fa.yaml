@@ -1364,6 +1364,8 @@ Settings:
     Timestamp Notes:
       Enable: "فعال‌سازی یادداشت‌های مهر زمانی"
       Show Notes: "نمایش یادداشت‌ها"
+    Fast-Forward Interval: "بازه زمانی جلو بردن"
+    Rewind Interval: "بازه زمانی عقب بردن"
     Double-Tap the Sides to Skip: "دو ضربه روی کناره‌های ویدیو برای پرش"
     Double-Tap With Two Fingers to Skip Chapters: "دو ضربه با دو انگشت برای رد شدن از فصل‌ها"
     Player Controls:

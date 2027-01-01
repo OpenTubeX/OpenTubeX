@@ -1322,6 +1322,8 @@ Settings:
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
+    Fast-Forward Interval: "早送り間隔"
+    Rewind Interval: "巻き戻し間隔"
     Double-Tap the Sides to Skip: "動画の左右をダブルタップしてスキップ"
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:

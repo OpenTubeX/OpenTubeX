@@ -1522,6 +1522,8 @@ Settings:
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
       Show Notes: 'Rodyti pastabas'
+    Fast-Forward Interval: "Persukimo pirmyn intervalas"
+    Rewind Interval: "Atsukimo atgal intervalas"
     Double-Tap the Sides to Skip: "Dukart bakstelėkite vaizdo įrašo šonus, kad persuktumėte"
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais, kad praleistumėte skyrius"
     Player Controls:

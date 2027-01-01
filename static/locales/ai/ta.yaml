@@ -1348,6 +1348,8 @@ Settings:
     Timestamp Notes:
       Enable: "நேர முத்திரைக் குறிப்புகளை இயக்கு"
       Show Notes: 'குறிப்புகளைக் காட்டு'
+    Fast-Forward Interval: "முன்னோக்கி நகர்த்தும் இடைவெளி"
+    Rewind Interval: "பின்னோக்கி நகர்த்தும் இடைவெளி"
     Double-Tap the Sides to Skip: "தவிர்க்க வீடியோவின் பக்கங்களில் இருமுறை தட்டவும்"
     Double-Tap With Two Fingers to Skip Chapters: "அத்தியாயங்களைத் தவிர்க்க இரண்டு விரல்களால் இருமுறை தட்டவும்"
     Player Controls:

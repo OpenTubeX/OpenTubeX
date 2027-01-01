@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { migrateLegacySettings, migrateStoredSettings, splitOutSettingValues } from '../../src/datastores/settingsMigrations.js'
+import { migrateLegacySettings, migrateStoredSettings, splitOutSettingValues, withSplitOutProfileSettings } from '../../src/datastores/settingsMigrations.js'
 import { DEFAULT_NAVIGATION_ITEMS } from '../../src/navigationItems.js'
 import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings.js'
 import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
+import { profileSettingEditTimeId, profileSettingsId } from '../../src/profileSettings.js'
 import { NON_SYNCABLE_SETTINGS } from '../../src/settingTraits.js'
 import { loadModule } from '../helpers/load-module.mjs'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
@@ -216,6 +217,7 @@ async function startUp(stored, { pending = [], fails = () => false, findValue = 
     },
     console: { error() {} },
   })
+  state.syncServerSettingsExcluded = stored.syncServerSettingsExcluded ?? []
   const settingOf = name => name[0].toLowerCase() + name.slice(1)
   await actions.grabUserSettings({
     state,
@@ -439,6 +441,7 @@ test('startup saves settings split out of one that is still a setting once, with
     hideLiveChatReplay: false,
     autoLoadComments: true,
     playlistThumbnailSize: 100,
+    defaultRewindInterval: 5,
   }
   const { autoLoadComments: _autoLoadComments, ...withoutComments } = splitOut
   const editTimes = { generalAutoLoadMorePaginatedItemsEnabled: 20, keyboardShortcuts: 30 }
@@ -466,6 +469,7 @@ test('startup saves settings split out of one that is still a setting once, with
     hideLiveChatReplay: true,
     autoLoadComments: true,
     playlistThumbnailSize: 3,
+    defaultRewindInterval: 5,
   })
 
   // A failed save of either the value or its edit time leaves both unsaved,
@@ -516,6 +520,55 @@ test('startup saves settings split out of one that is still a setting once, with
     generalAutoLoadMorePaginatedItemsEnabled: false,
     hideLiveChat: true,
   }), { ...splitOut, generalAutoLoadMorePaginatedItemsEnabled: false, hideLiveChat: true })
+})
+
+test('startup keeps how far profiles rewind, and what syncs, when rewinding gets its own interval', async () => {
+  const own = profileSettingsId('car')
+  const unrelated = profileSettingsId('work')
+  const interval = profileSettingEditTimeId(own, 'defaultSkipInterval')
+  const stored = {
+    defaultSkipInterval: 20,
+    [own]: { defaultSkipInterval: 30 },
+    [unrelated]: { hideComments: true },
+    syncServerSettingsExcluded: ['defaultSkipInterval'],
+    syncServerSettingUpdatedAt: { defaultSkipInterval: 10, [interval]: 20 },
+  }
+  const upgraded = {
+    defaultSkipInterval: 20,
+    defaultRewindInterval: 20,
+    [own]: { defaultSkipInterval: 30, defaultRewindInterval: 30 },
+    [unrelated]: { hideComments: true },
+    syncServerSettingsExcluded: ['defaultSkipInterval', 'defaultRewindInterval'],
+    syncServerSettingUpdatedAt: {
+      defaultSkipInterval: 10,
+      defaultRewindInterval: 10,
+      [interval]: 20,
+      [profileSettingEditTimeId(own, 'defaultRewindInterval')]: 20,
+    },
+  }
+  // While the profile can't be saved, the shared interval isn't either, so the next start retries.
+  const { shown } = await startUp(stored, { fails: key => key === own })
+  assert.equal(Object.hasOwn(stored, 'defaultRewindInterval'), false)
+  assert.equal(shown.defaultRewindInterval, 20)
+  assert.deepEqual(shown.profileSettingsList.car, upgraded[own])
+
+  await startUp(stored)
+  const saved = () => Object.fromEntries(Object.keys(upgraded).map(key => [key, stored[key]]))
+  assert.deepEqual(saved(), upgraded)
+
+  // Later choices stay, also going back to the shared value.
+  stored.defaultSkipInterval = 60
+  delete stored[own].defaultRewindInterval
+  await startUp(stored)
+  assert.deepEqual(saved(), { ...upgraded, defaultSkipInterval: 60, [own]: { defaultSkipInterval: 30 } })
+})
+
+test('profiles in backups from before the rewind interval rewind as far as they did', () => {
+  const own = { defaultSkipInterval: 30 }
+  assert.deepEqual(withSplitOutProfileSettings(own, { defaultSkipInterval: 20 }), { ...own, defaultRewindInterval: 30 })
+  // Newer backups without an own rewind interval follow the shared one.
+  assert.deepEqual(withSplitOutProfileSettings(own, { defaultSkipInterval: 20, defaultRewindInterval: 10 }), own)
+  assert.deepEqual(withSplitOutProfileSettings({ hideComments: true }, { defaultSkipInterval: 20 }), { hideComments: true })
 })
 
 test('replaces the switches that turned settings on and off in stored settings', async () => {
@@ -815,6 +868,7 @@ const LEGACY_SETTING_CASES = [
   [{ hideLiveChat: true }, { hideLiveChat: true, hideLiveChatReplay: true }, { sync: false }],
   [{ generalAutoLoadMorePaginatedItemsEnabled: false }, { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: false }],
   [{ thumbnailSize: 150 }, { thumbnailSize: 150, playlistThumbnailSize: 150 }, { sync: false }],
+  [{ defaultSkipInterval: 20 }, { defaultSkipInterval: 20, defaultRewindInterval: 20 }],
   [
     // An ID that is already in the list isn't repeated.
     {

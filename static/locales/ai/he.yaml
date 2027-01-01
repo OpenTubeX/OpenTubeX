@@ -1338,6 +1338,8 @@ Settings:
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
       Show Notes: 'הצגת הערות'
+    Fast-Forward Interval: "משך קפיצה קדימה"
+    Rewind Interval: "משך חזרה אחורה"
     Double-Tap the Sides to Skip: "הקשה כפולה בצדי הסרטון לדילוג"
     Double-Tap With Two Fingers to Skip Chapters: "הקשה כפולה בשתי אצבעות לדילוג בין פרקים"
     Player Controls:

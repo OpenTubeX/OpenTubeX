@@ -1346,6 +1346,8 @@ Settings:
     Timestamp Notes:
       Enable: "Омогући белешке са временским ознакама"
       Show Notes: 'Прикажи белешке'
+    Fast-Forward Interval: "Интервал премотавања унапред"
+    Rewind Interval: "Интервал премотавања уназад"
     Double-Tap the Sides to Skip: "Двоструки додир са стране видео снимка за премотавање"
     Double-Tap With Two Fingers to Skip Chapters: "Двоструки додир са два прста за прескакање поглавља"
     Player Controls:

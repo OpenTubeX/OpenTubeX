@@ -107,7 +107,7 @@ internal object TvKeys {
         }
         if (event.repeatCount == 0) distance = 0.0
         val steps = minOf(MAX_STEPS, 1 + event.repeatCount / 5)
-        distance += model.seeking.skipSeconds * steps * if (forward) 1 else -1
+        distance += model.seeking.skipSeconds(forward) * steps
         model.controls.showSeekBar()
         model.seeking.preview(model.controller.position + distance)
     }

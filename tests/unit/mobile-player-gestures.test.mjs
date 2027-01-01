@@ -40,7 +40,7 @@ async function playerGestureOptions (names, scope) {
   return options
 }
 
-function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, isPlayerSurfaceTarget = target => target === surface, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400 } = {}) {
+function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, isPlayerSurfaceTarget = target => target === surface, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, doubleTapSeek = false, dragDistance = 400 } = {}) {
   t.mock.method(globalThis, 'setTimeout', setTimeout)
   const previous = { document: globalThis.document, window: globalThis.window, Element: globalThis.Element, HTMLElement: globalThis.HTMLElement, requestAnimationFrame: globalThis.requestAnimationFrame }
   const frames = []
@@ -70,10 +70,12 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
     setup() {
       gestures = useMobileFullscreenGestures({
         getContainer: () => container,
-        getControls: () => controls ?? ({ getControlsContainer: () => ({ hasAttribute: () => false, getBoundingClientRect: () => ({ left: 10, width: surfaceWidth, height }) }), anySettingsMenusAreOpen: () => false, getConfig: () => ({ tapSeekDistance: 0 }), showUI: () => calls.push('show') }),
+        getControls: () => controls ?? ({ getControlsContainer: () => ({ hasAttribute: () => false, getBoundingClientRect: () => ({ left: 10, width: surfaceWidth, height }) }), anySettingsMenusAreOpen: () => false, showUI: () => calls.push('show') }),
         getSeekState: seekState,
         seekToTime: time => calls.push(['seek', time]),
-        seekOnDoubleTap: seconds => {
+        isDoubleTapSeekEnabled: () => doubleTapSeek,
+        seekOnDoubleTap: direction => {
+          const seconds = direction < 0 ? -10 : 30
           calls.push(['preview', seconds])
           return seconds
         },
@@ -192,7 +194,7 @@ test('a tap still shows controls and does not call native adjustments', t => {
 })
 
 test('a tap that hides the controls keeps its touchend from showing them again', t => {
-  const config = { tapSeekDistance: 0, fadeDelay: 1 }
+  const config = { fadeDelay: 1 }
   const calls = []
   const controls = {
     getControlsContainer: () => ({ hasAttribute: name => name === 'shown', getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
@@ -246,7 +248,7 @@ test('a long tap that Shaka showed the controls for does not hide them again', t
   const controls = {
     getControlsContainer: () => ({ hasAttribute: name => name === 'shown' && shown, getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
     anySettingsMenusAreOpen: () => false,
-    getConfig: () => ({ tapSeekDistance: 0 }),
+    getConfig: () => ({}),
     hideUI: () => calls.push('hide'),
     showUI: () => calls.push('show'),
   }
@@ -884,11 +886,11 @@ function seekTapFixture(t, options = {}) {
   const controls = {
     getControlsContainer: () => ({ hasAttribute: name => name === 'shown', getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
     anySettingsMenusAreOpen: () => false,
-    getConfig: () => ({ tapSeekDistance: 10, fadeDelay: 1 }),
+    getConfig: () => ({ fadeDelay: 1 }),
     showUI() {},
     hideUI() {},
   }
-  const fixtureResult = fixture(t, { controls, ...options })
+  const fixtureResult = fixture(t, { controls, doubleTapSeek: true, ...options })
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const tap = x => {
     fixtureResult.gestures.startMobileFullscreenGesture(fixtureResult.event(x))
@@ -901,15 +903,15 @@ test('a run of double taps previews each seek and seeks once after its last tap'
   const { calls, tap } = seekTapFixture(t)
   tap(370)
   tap(370)
-  assert.deepEqual(calls, [['preview', 10]])
+  assert.deepEqual(calls, [['preview', 30]])
   // Once the run started, single taps on its side seek further.
   t.mock.timers.tick(500)
   tap(370)
-  assert.deepEqual(calls, [['preview', 10], ['preview', 10]])
+  assert.deepEqual(calls, [['preview', 30], ['preview', 30]])
   t.mock.timers.tick(599)
-  assert.deepEqual(calls, [['preview', 10], ['preview', 10]])
+  assert.deepEqual(calls, [['preview', 30], ['preview', 30]])
   t.mock.timers.tick(1)
-  assert.deepEqual(calls, [['preview', 10], ['preview', 10], 'commit'])
+  assert.deepEqual(calls, [['preview', 30], ['preview', 30], 'commit'])
   t.mock.timers.tick(1000)
   assert.equal(calls.filter(call => call === 'commit').length, 1)
 })
@@ -919,11 +921,11 @@ test('a tap on the other side seeks right away and does not continue the run', t
   tap(370)
   tap(370)
   tap(50)
-  assert.deepEqual(calls, [['preview', 10], 'commit'])
+  assert.deepEqual(calls, [['preview', 30], 'commit'])
   tap(50)
-  assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10]])
+  assert.deepEqual(calls, [['preview', 30], 'commit', ['preview', -10]])
   t.mock.timers.tick(600)
-  assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10], 'commit'])
+  assert.deepEqual(calls, [['preview', 30], 'commit', ['preview', -10], 'commit'])
 })
 
 test('a Shorts side tap that a center tap follows still toggles playback', t => {
@@ -941,9 +943,9 @@ test('a horizontal seek swipe seeks a pending run first', t => {
   tap(370)
   g.startMobileFullscreenGesture(event(210, 150))
   g.moveMobileFullscreenGesture(event(310, 150))
-  assert.deepEqual(calls, [['preview', 10], 'commit'])
+  assert.deepEqual(calls, [['preview', 30], 'commit'])
   t.mock.timers.tick(600)
-  assert.deepEqual(calls, [['preview', 10], 'commit'])
+  assert.deepEqual(calls, [['preview', 30], 'commit'])
 })
 
 test('a center double tap plays or pauses with the controls shown, and a slower second tap hides them', t => {
@@ -952,7 +954,7 @@ test('a center double tap plays or pauses with the controls shown, and a slower 
   const controls = {
     getControlsContainer: () => ({ hasAttribute: name => name === 'shown' && shown, getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
     anySettingsMenusAreOpen: () => false,
-    getConfig: () => ({ tapSeekDistance: 10, fadeDelay: 1 }),
+    getConfig: () => ({ fadeDelay: 1 }),
     showUI: () => { shown = true; record('show') },
     hideUI: () => { shown = false; record('hide') },
   }
