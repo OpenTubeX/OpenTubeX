@@ -134,8 +134,9 @@ function addToQueue(media, { saves, playNext }) {
 /**
  * Leaves out the files that the Flatpak sandbox blocks, and says why files don't open.
  * @param {LocalFile[]} files
+ * @param {boolean} [queues] whether the files that the user picks instead join the queue
  */
-function takeReadableFiles(files) {
+function takeReadableFiles(files, queues = false) {
   const t = /** @type {any} */ (i18n.global.t)
   const readable = files.filter(({ blocked }) => !blocked)
   if (readable.length < files.length) {
@@ -145,8 +146,8 @@ function takeReadableFiles(files) {
       icon: ['fas', 'circle-exclamation'],
       time: 10000,
       buttons: [
-        { label: t('Local Files.Choose Files'), icon: ['fas', 'file-video'], primary: true, action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose()) },
-        { label: t('Local Files.Open Folder'), icon: ['fas', 'folder-open'], action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose({ folder: true })) },
+        { label: t('Local Files.Choose Files'), icon: ['fas', 'file-video'], primary: true, action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose(), { queues }) },
+        { label: t('Local Files.Open Folder'), icon: ['fas', 'folder-open'], action: () => requestLocalFiles(() => /** @type {any} */ (localFiles).choose({ folder: true }), { queues }) },
       ],
     })
   } else if (readable.every(({ name }) => isLocalSubtitleFileName(name))) {
@@ -193,9 +194,11 @@ export async function openLocalFiles(files, tabId = null, replacesPage = null) {
  * Opens the files that the user picks or drops in the tab that shows now, as
  * the user can switch to one that isn't incognito until they are read.
  * @param {() => Promise<LocalFile[] | null>} request resolves to null when the user cancels
- * @param {{ replacesPage?: boolean }} [options] whether they replace the page that asks for them, unless the tab left it by then
+ * @param {object} [options]
+ * @param {boolean} [options.replacesPage] whether they replace the page that asks for them, unless the tab left it by then
+ * @param {boolean} [options.queues] whether they join the queue instead of opening
  */
-export async function requestLocalFiles(request, { replacesPage = false } = {}) {
+export async function requestLocalFiles(request, { replacesPage = false, queues = false } = {}) {
   const { getters } = store
   const tabId = getters.getPresentedTabId ?? getters.getActiveTabId
   const scope = getters.getActiveDataScope
@@ -209,7 +212,9 @@ export async function requestLocalFiles(request, { replacesPage = false } = {}) 
     console.error('Could not read the opened files', /** @type {Error} */ (error)?.name)
   }
   // The user can also close the tab or switch to a profile with other data meanwhile
-  if (files !== null && getters.getTabById(tabId) !== null && getters.getActiveDataScope === scope) await openLocalFiles(files, tabId, page)
+  if (files === null || getters.getTabById(tabId) === null || getters.getActiveDataScope !== scope) return
+  if (queues) addLocalFilesToQueue(files)
+  else await openLocalFiles(files, tabId, page)
 }
 
 /**
@@ -217,14 +222,16 @@ export async function requestLocalFiles(request, { replacesPage = false } = {}) 
  * @param {LocalFile[]} files
  */
 export function addLocalFilesToQueue(files) {
-  files = takeReadableFiles(files)
-  if (files.length === 0) return
+  files = takeReadableFiles(files, true)
+  const media = files.filter(({ name }) => !isLocalSubtitleFileName(name))
+  if (media.length === 0) return
   const { getters } = store
   const saves = savesLocalFiles(getters.getTabIncognito(getters.getPresentedTabId ?? getters.getActiveTabId))
   if (saves) remember(files.map(({ id }) => id))
-  addToQueue(sortLocalFiles(files), { saves, playNext: false })
+  addOpenedSubtitles(matchSubtitles(media, files.filter(({ name }) => isLocalSubtitleFileName(name))), saves)
+  addToQueue(sortLocalFiles(media), { saves, playNext: false })
   showToast({
-    message: /** @type {any} */ (i18n.global.t)('Search Bar.Videos Added to Queue', { count: files.length }, files.length),
+    message: /** @type {any} */ (i18n.global.t)('Search Bar.Videos Added to Queue', { count: media.length }, media.length),
     icon: ['fas', 'add-to-queue'],
   })
 }
