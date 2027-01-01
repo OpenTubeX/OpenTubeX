@@ -95,8 +95,10 @@ test.describe('fullscreen dock bounds at 200%', () => {
     await clickInFullscreen(page.getByRole('menuitem', { name: 'Remove from Queue', exact: true }))
     await expect(queue.locator('.queueItem')).toHaveCount(2)
     await expectOverlayScrollRange(queue.locator('.queueItems'), '.queueItemsContent')
-    await queue.locator('.queueItem h3').first().scrollIntoViewIfNeeded()
-    await expect.poll(() => queue.locator('.queueItem h3').first().evaluate(element => {
+    // Scroll to the row, as its title only renders once the row is near the view
+    const firstRow = queue.locator('.queueItem').first()
+    await firstRow.scrollIntoViewIfNeeded()
+    await expect.poll(() => firstRow.locator('h3').evaluate(element => {
       const rect = element.getBoundingClientRect()
       const player = element.closest('.ftVideoPlayer').getBoundingClientRect()
       return rect.width > 0 && rect.left >= player.left && rect.right <= player.right
