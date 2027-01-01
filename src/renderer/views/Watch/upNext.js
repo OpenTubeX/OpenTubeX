@@ -276,8 +276,9 @@ export const upNextMethods = {
     this.wellbeingFinishing = false
     const presented = this.isPlaybackPresented()
     if (presented) this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
-    // Playing it again from here can mark it again
+    // Playing it again from here can mark and remove it again
     this.watchedMarkScopes.clear()
+    this.watchedElsewherePlaylists.clear()
     if (!presented) {
       this.showWellbeingPromptAtEnd()
       this.stopAfterVideoEnded()

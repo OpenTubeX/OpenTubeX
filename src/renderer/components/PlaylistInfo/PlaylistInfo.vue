@@ -122,8 +122,15 @@
             />
             <div
               v-if="newRemoveWatchedVideos"
-              class="removalThresholdOptions"
+              class="removalOptions"
             >
+              <FtToggleSwitch
+                :label="t('User Playlists.Also remove videos watched elsewhere')"
+                :tooltip="t('User Playlists.Also remove videos watched elsewhere Tooltip')"
+                :default-value="newRemoveWatchedVideosElsewhere"
+                :sync-setting-keys="watchedElsewhereSyncKeys"
+                @change="newRemoveWatchedVideosElsewhere = $event"
+              />
               <FtToggleSwitch
                 :label="t('User Playlists.Use global watched threshold')"
                 :tooltip="t('User Playlists.Use global watched threshold Tooltip')"
@@ -525,6 +532,7 @@ import {
   PLAYLIST_AUDIO_ONLY_SYNC_KEY,
   PLAYLIST_MUSIC_MODE_SYNC_KEY,
   PLAYLIST_PREFERENCES_SYNC_KEY,
+  PLAYLIST_WATCHED_ELSEWHERE_SYNC_KEY,
   PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY,
   normalizeRemoveWatchedVideosThreshold
 } from '../../helpers/playlist-preferences-sync'
@@ -707,10 +715,12 @@ const newShuffleByDefault = ref(false)
 const newAudioOnly = ref(false)
 const newMusicMode = ref(false)
 const newRemoveWatchedVideos = ref(false)
+const newRemoveWatchedVideosElsewhere = ref(false)
 /** @type {import('vue').Ref<number | null>} null uses the global watched percentage threshold */
 const newRemoveWatchedVideosThreshold = ref(null)
 // Preferences sync with the playlists
 const preferencesSyncKeys = [PLAYLIST_PREFERENCES_SYNC_KEY]
+const watchedElsewhereSyncKeys = [PLAYLIST_WATCHED_ELSEWHERE_SYNC_KEY]
 const thresholdSyncKeys = [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]
 const audioOnlySyncKeys = [PLAYLIST_AUDIO_ONLY_SYNC_KEY]
 const musicModeSyncKeys = [PLAYLIST_MUSIC_MODE_SYNC_KEY]
@@ -1279,6 +1289,7 @@ function getEditedPlaylistInfo() {
     audioOnly: newAudioOnly.value,
     musicMode: newMusicMode.value,
     removeWatchedVideos: newRemoveWatchedVideos.value,
+    removeWatchedVideosElsewhere: newRemoveWatchedVideosElsewhere.value,
     removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
     quickBookmarkIcon: newQuickBookmarkIcon.value,
     customThumbnail: newCustomThumbnail.value,
@@ -1325,6 +1336,7 @@ function enterEditMode() {
   newAudioOnly.value = selectedUserPlaylist.value.audioOnly === true
   newMusicMode.value = selectedUserPlaylist.value.musicMode === true
   newRemoveWatchedVideos.value = selectedUserPlaylist.value.removeWatchedVideos === true
+  newRemoveWatchedVideosElsewhere.value = selectedUserPlaylist.value.removeWatchedVideosElsewhere === true
   newRemoveWatchedVideosThreshold.value = normalizeRemoveWatchedVideosThreshold(selectedUserPlaylist.value.removeWatchedVideosThreshold)
   newQuickBookmarkIcon.value = getQuickBookmarkIconValue(selectedUserPlaylist.value)
   newCustomThumbnail.value = selectedUserPlaylist.value.customThumbnail || ''

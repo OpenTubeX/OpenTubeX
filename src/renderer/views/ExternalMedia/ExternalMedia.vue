@@ -2124,7 +2124,11 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (source.value && !source.value.isLive &&
     (isFinished || !source.value.separateAudioUrl || hasCompanionMetadata())) {
-    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), { finished: isFinished, playing: player.value?.isPaused() === false })
+    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), {
+      finished: isFinished,
+      playing: player.value?.isPaused() === false,
+      engaged: historyEngaged || (isFinished && historyPlaybackSeconds > 0),
+    })
   }
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()

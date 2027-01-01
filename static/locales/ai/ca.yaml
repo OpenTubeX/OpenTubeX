@@ -475,6 +475,8 @@ User Playlists:
   Shuffle videos by default: "Reprodueix els vídeos en ordre aleatori per defecte"
   Remove videos once watched: "Elimina els vídeos un cop vistos"
   Remove videos once watched Tooltip: "Quan reprodueixes aquesta llista de reproducció, cada vídeo se n'elimina en arribar al llindar d'eliminació."
+  Also remove videos watched elsewhere: "Elimina'ls també quan es reprodueixin fora d'aquesta llista"
+  Also remove videos watched elsewhere Tooltip: "Elimina un vídeo d'aquesta llista de reproducció encara que el reprodueixis des d'un altre lloc, com ara l'historial, la cerca o una altra llista de reproducció."
   Use global watched threshold: "Utilitza el llindar global de percentatge vist"
   Use global watched threshold Tooltip: "Elimina els vídeos en arribar al llindar de percentatge vist definit a la configuració de privadesa."
   Removal threshold: "Llindar d'eliminació"

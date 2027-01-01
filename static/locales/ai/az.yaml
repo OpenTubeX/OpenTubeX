@@ -407,6 +407,8 @@ User Playlists:
   Shuffle videos by default: "Videoları defolt olaraq qarışıq sırada oynat"
   Remove videos once watched: "Videoları baxıldıqdan sonra sil"
   Remove videos once watched Tooltip: "Bu pleylisti oynatdığınız zaman hər video silinmə həddinə çatan kimi ondan silinir."
+  Also remove videos watched elsewhere: "Bu pleylistdən kənarda oynadıldıqda da sil"
+  Also remove videos watched elsewhere Tooltip: "Videonu tarixçə, axtarış və ya başqa pleylist kimi başqa yerdən oynatdığınız zaman da bu pleylistdən silir."
   Use global watched threshold: "Qlobal baxılmış sayılma faizindən istifadə et"
   Use global watched threshold Tooltip: "Videoları Məxfilik ayarlarında təyin edilmiş baxılmış sayılma faizinə çatan kimi silir."
   Removal threshold: "Silinmə həddi"

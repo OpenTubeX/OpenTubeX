@@ -405,6 +405,8 @@ User Playlists:
   Shuffle videos by default: "기본적으로 동영상 셔플 재생"
   Remove videos once watched: "시청한 동영상 삭제"
   Remove videos once watched Tooltip: "이 재생목록을 재생하면 각 동영상이 삭제 기준에 도달하는 즉시 재생목록에서 삭제됩니다."
+  Also remove videos watched elsewhere: "이 재생목록 밖에서 재생해도 삭제"
+  Also remove videos watched elsewhere Tooltip: "시청 기록, 검색, 다른 재생목록 등 다른 곳에서 동영상을 재생해도 이 재생목록에서 삭제합니다."
   Use global watched threshold: "전역 시청함 처리 기준 비율 사용"
   Use global watched threshold Tooltip: "개인정보 설정에서 지정한 시청함 처리 기준 비율에 도달하는 즉시 동영상을 삭제합니다."
   Removal threshold: "삭제 기준"

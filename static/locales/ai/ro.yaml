@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "Redă videoclipurile în ordine aleatorie în mod implicit"
   Remove videos once watched: "Elimină videoclipurile după vizionare"
   Remove videos once watched Tooltip: "Când redai acest playlist, fiecare videoclip este eliminat din el imediat ce atinge pragul de eliminare."
+  Also remove videos watched elsewhere: "Elimină și la redarea în afara acestui playlist"
+  Also remove videos watched elsewhere Tooltip: "Elimină un videoclip din acest playlist chiar și când îl redai din altă parte, cum ar fi din istoric, din căutare sau din alt playlist."
   Use global watched threshold: "Folosește pragul procentual global pentru vizionare"
   Use global watched threshold Tooltip: "Elimină videoclipurile imediat ce ating pragul procentual pentru vizionare setat în setările de confidențialitate."
   Removal threshold: "Prag de eliminare"

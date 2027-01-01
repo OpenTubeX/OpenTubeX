@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "デフォルトで動画をシャッフル再生"
   Remove videos once watched: "視聴後に動画を削除"
   Remove videos once watched Tooltip: "この再生リストを再生すると、各動画は削除のしきい値に達した時点でリストから削除されます。"
+  Also remove videos watched elsewhere: "この再生リスト以外での再生時も削除"
+  Also remove videos watched elsewhere Tooltip: "履歴、検索、別の再生リストなど、ほかの場所から動画を再生した場合も、この再生リストから削除します。"
   Use global watched threshold: "全体の「視聴済みとする割合」を使用"
   Use global watched threshold Tooltip: "プライバシー設定で指定した「視聴済みとする割合」に達した時点で動画を削除します。"
   Removal threshold: "削除のしきい値"

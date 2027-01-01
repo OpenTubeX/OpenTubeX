@@ -12,7 +12,7 @@ import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
 import { getDataScope } from '../../../datastores/handlers/dataScope.js'
-import { isListedInPlaylist, removeVideoFromPlaylist } from '../../helpers/playlistVideos'
+import { isListedInPlaylist, removeVideoFromPlaylists, takeWatchedElsewhereRemovals } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -368,29 +368,45 @@ export const watchHistoryMethods = {
   },
 
   /**
-   * Removes the playing video from its user playlist once it reaches the
-   * playlist's removal threshold, or the watched threshold, even when it was
-   * already marked as watched before.
+   * Removes the playing video from its user playlist, and from those that also
+   * remove videos watched elsewhere, once it reaches the playlist's removal
+   * threshold, or the watched threshold, even when it was already marked as
+   * watched before.
    * @param {number} currentSeconds
    * @param {boolean} isFinished
    */
   removeFromPlaylistIfWatched(currentSeconds, isFinished) {
-    const playlist = this.selectedUserPlaylist
     if (
-      playlist?.removeWatchedVideos !== true ||
       this.isIncognitoTab ||
       // The end of a section isn't the end of the video
       this.playsSectionDownload ||
       this.isUpcoming ||
       this.isPaidTrailer ||
-      this.isLive ||
-      this.isRemovedPlaylistEntry()
+      this.isLive
     ) {
       return
     }
 
-    if (!this.hasWatchedEnough(currentSeconds, isFinished,
-      normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) return
+    const hasWatchedEnough = threshold => this.hasWatchedEnough(currentSeconds, isFinished, threshold)
+    // Like the history, other playlists wait until the video has played for a
+    // few seconds: a glance at it doesn't count, and the outgoing player can
+    // still report the previous video's time.
+    const removals = this.historyEngaged || (isFinished && this.historyPlaybackSeconds > 0)
+      ? takeWatchedElsewhereRemovals(this.videoId, this.selectedUserPlaylist?._id, this.watchedElsewherePlaylists, hasWatchedEnough)
+      : []
+    const playingEntry = this.takeWatchedPlaylistEntry(hasWatchedEnough)
+    if (playingEntry) removals.unshift(playingEntry)
+    if (removals.length > 0) removeVideoFromPlaylists(removals, this.toastThumbnail)
+  },
+
+  /**
+   * The entry to remove from the playlist that plays, once.
+   * @param {(threshold: number | undefined) => boolean} hasWatchedEnough
+   */
+  takeWatchedPlaylistEntry(hasWatchedEnough) {
+    const playlist = this.selectedUserPlaylist
+    if (playlist?.removeWatchedVideos !== true || this.isRemovedPlaylistEntry() ||
+      !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) return null
 
     // Without an entry ID, remove the duplicate the playlist panel shows as playing
     const shownItem = this.playlistItemId ? null : this.$refs.watchVideoPlaylist?.getPlayingItem()
@@ -399,7 +415,7 @@ export const watchHistoryMethods = {
       : shownItem?.videoId === this.videoId && shownItem.playlistItemId
         ? video.playlistItemId === shownItem.playlistItemId
         : video.videoId === this.videoId)
-    if (playlistItem == null) { return }
+    if (playlistItem == null) { return null }
 
     // Without an entry ID, the playlist would take another entry of this video
     // for the playing one once this one is gone, and skip it.
@@ -411,7 +427,7 @@ export const watchHistoryMethods = {
       videoId: this.videoId,
       playlistItemId: this.playlistItemId ?? null,
     }
-    removeVideoFromPlaylist(playlist, { videoId: playlistItem.videoId, playlistItemId: playlistItem.playlistItemId }, this.toastThumbnail)
+    return { playlist, video: { videoId: playlistItem.videoId, playlistItemId: playlistItem.playlistItemId } }
   },
 
   /** Whether the playing playlist entry was removed once watched, unlike a later entry of the same video. */

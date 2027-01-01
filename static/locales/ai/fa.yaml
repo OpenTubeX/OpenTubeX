@@ -408,6 +408,8 @@ User Playlists:
   Shuffle videos by default: "پخش تصادفی ویدیوها به‌صورت پیش‌فرض"
   Remove videos once watched: "حذف ویدیوها پس از تماشا"
   Remove videos once watched Tooltip: "وقتی این فهرست پخش را پخش می‌کنید، هر ویدیو به‌محض رسیدن به آستانهٔ حذف از آن حذف می‌شود."
+  Also remove videos watched elsewhere: "حذف هنگام پخش در خارج از این فهرست پخش هم"
+  Also remove videos watched elsewhere Tooltip: "ویدیو را حتی وقتی از جای دیگری مانند تاریخچه، جستجو یا فهرست پخشی دیگر پخش می‌کنید، از این فهرست پخش حذف می‌کند."
   Use global watched threshold: "استفاده از آستانهٔ سراسری درصد تماشاشده"
   Use global watched threshold Tooltip: "ویدیوها را به‌محض رسیدن به آستانهٔ درصد تماشاشدهٔ تعیین‌شده در تنظیمات حریم خصوصی حذف می‌کند."
   Removal threshold: "آستانهٔ حذف"

@@ -117,6 +117,7 @@ internal class PlaylistEditor(val page: String, private val saved: PlaylistEdit)
         if (edit.audioOnly != saved.audioOnly) put("audioOnly", edit.audioOnly)
         if (edit.musicMode != saved.musicMode) put("musicMode", edit.musicMode)
         if (edit.removeWatchedVideos != saved.removeWatchedVideos) put("removeWatchedVideos", edit.removeWatchedVideos)
+        if (edit.removeWatchedVideosElsewhere != saved.removeWatchedVideosElsewhere) put("removeWatchedVideosElsewhere", edit.removeWatchedVideosElsewhere)
         if (edit.removeWatchedVideosThreshold != saved.removeWatchedVideosThreshold) put("removeWatchedVideosThreshold", edit.removeWatchedVideosThreshold)
         if (edit.customThumbnail != saved.customThumbnail) put("customThumbnail", edit.customThumbnail.orEmpty())
         if (icon != BookmarkIcon.of(saved.quickBookmarkIcon)) put("quickBookmarkIcon", icon.toJson())
@@ -172,6 +173,7 @@ internal fun PlaylistForm(editor: PlaylistEditor) {
             Preference("Video.Player.Music Mode", edit.musicMode, "Settings.Player Settings.Player Controls.Music Mode Description") { edit = edit.copy(musicMode = it) }
             Preference("User Playlists.Remove videos once watched", edit.removeWatchedVideos, "User Playlists.Remove videos once watched Tooltip") { edit = edit.copy(removeWatchedVideos = it) }
             if (edit.removeWatchedVideos) Column(Modifier.padding(start = 24.dp)) {
+                Preference("User Playlists.Also remove videos watched elsewhere", edit.removeWatchedVideosElsewhere, "User Playlists.Also remove videos watched elsewhere Tooltip") { edit = edit.copy(removeWatchedVideosElsewhere = it) }
                 val threshold = edit.removeWatchedVideosThreshold
                 Preference("User Playlists.Use global watched threshold", threshold == null, "User Playlists.Use global watched threshold Tooltip") { edit = edit.copy(removeWatchedVideosThreshold = if (it) null else editor.globalThreshold) }
                 if (threshold != null) {

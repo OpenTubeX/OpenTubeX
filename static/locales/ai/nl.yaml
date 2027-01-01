@@ -374,6 +374,8 @@ User Playlists:
   Shuffle videos by default: "Video’s standaard in willekeurige volgorde afspelen"
   Remove videos once watched: "Video's verwijderen zodra ze bekeken zijn"
   Remove videos once watched Tooltip: "Wanneer je deze afspeellijst afspeelt, wordt elke video eruit verwijderd zodra die de verwijderdrempel bereikt."
+  Also remove videos watched elsewhere: "Ook verwijderen bij afspelen buiten deze afspeellijst"
+  Also remove videos watched elsewhere Tooltip: "Verwijdert een video ook uit deze afspeellijst als je die ergens anders vandaan afspeelt, zoals uit de geschiedenis, zoekresultaten of een andere afspeellijst."
   Use global watched threshold: "Algemene drempel voor percentage bekeken gebruiken"
   Use global watched threshold Tooltip: "Verwijdert video's zodra ze de drempel voor het percentage bekeken uit de privacyinstellingen bereiken."
   Removal threshold: "Verwijderdrempel"

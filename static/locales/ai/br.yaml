@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Meskañ ar videoioù dre ziouer"
   Remove videos once watched: "Dilemel ar videoioù goude bezañ sellet outo"
   Remove videos once watched Tooltip: "Pa lennit ar roll-lenn-mañ, e vez dilamet pep video diouti kerkent ha ma tizh ar gwehin dilemel."
+  Also remove videos watched elsewhere: "Dilemel ivez pa vez lennet er-maez eus ar roll-lenn-mañ"
+  Also remove videos watched elsewhere Tooltip: "Dilemel a ra ur video eus ar roll-lenn-mañ ha pa lennfec'h anezhi eus ul lec'h all, evel ar roll istor, an enklask pe ur roll-lenn all."
   Use global watched threshold: "Implijout ar gwehin hollek evit dregantad sellet"
   Use global watched threshold Tooltip: "Dilemel a ra ar videoioù kerkent ha ma tizhont ar gwehin evit dregantad sellet termenet en arventennoù prevezded."
   Removal threshold: "Gwehin dilemel"

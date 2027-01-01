@@ -580,6 +580,8 @@ export default defineComponent({
       watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
+      /** The playlists that already handled this video as watched elsewhere, see `takeWatchedElsewhereRemovals` */
+      watchedElsewherePlaylists: markRaw(new Set()),
     }
   },
   computed: {
@@ -1605,6 +1607,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
+          this.watchedElsewherePlaylists = markRaw(new Set())
           this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null

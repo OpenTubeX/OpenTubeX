@@ -7,7 +7,7 @@ import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
 import { itemsInOrder, playlistSessionKey, queuedRoutePath, routePlaylistSessionKey, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
-import { removeVideoFromPlaylist } from '../helpers/playlistVideos'
+import { removeVideoFromPlaylists, takeWatchedElsewhereRemovals } from '../helpers/playlistVideos'
 
 /**
  * The user playlist that the media page plays an entry of, so it continues
@@ -196,26 +196,47 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', tabId))
 
   let removedEntry = null
+  /** The playlists that already handled this playback as watched elsewhere, see `takeWatchedElsewhereRemovals` */
+  const watchedElsewherePlaylists = new Set()
+  watch(getHistoryId, () => watchedElsewherePlaylists.clear(), { flush: 'sync' })
 
   /**
-   * Like the watch page, removes the playing entry once it reaches the
+   * Like the watch page, removes the playing entry, and the media from the
+   * playlists that also remove what is watched elsewhere, once it reaches the
    * playlist's removal threshold, or the watched threshold.
    * @param {number} seconds
    * @param {number} duration
-   * @param {{ finished: boolean, playing: boolean }} state
+   * @param {{ finished: boolean, playing: boolean, engaged: boolean }} state `engaged` once it has played long enough to join the history
    */
-  function removeIfWatched(seconds, duration, { finished, playing }) {
+  function removeIfWatched(seconds, duration, { finished, playing, engaged }) {
+    if (isIncognito()) return
+    const hasWatchedEnough = (threshold = store.getters.getWatchedPercentageThreshold) =>
+      finished || (playing && hasReachedWatchedThreshold(seconds, duration, threshold))
+    const historyId = getHistoryId()
+    const removals = engaged && historyId !== null
+      ? takeWatchedElsewhereRemovals(historyId, playlist.value?._id, watchedElsewherePlaylists, hasWatchedEnough)
+      : []
+    // Playing it again can remove it again
+    if (finished) watchedElsewherePlaylists.clear()
+    const playingEntry = takeWatchedEntry(hasWatchedEnough)
+    if (playingEntry) removals.unshift(playingEntry)
+    if (removals.length > 0) removeVideoFromPlaylists(removals, getThumbnail())
+  }
+
+  /**
+   * The entry to remove from the playlist that plays, once.
+   * @param {(threshold: number | undefined) => boolean} hasWatchedEnough
+   */
+  function takeWatchedEntry(hasWatchedEnough) {
     const current = playlist.value
-    if (current?.removeWatchedVideos !== true || isIncognito()) return
-    if (!finished && (!playing || !hasReachedWatchedThreshold(seconds, duration,
-      normalizeRemoveWatchedVideosThreshold(current.removeWatchedVideosThreshold) ?? store.getters.getWatchedPercentageThreshold))) return
-    const index = findCurrentIndex(orderedItems.value)
-    const entry = orderedItems.value[index]
-    if (!entry) return
+    if (current?.removeWatchedVideos !== true ||
+      !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(current.removeWatchedVideosThreshold) ?? undefined)) return null
+    const entry = orderedItems.value[findCurrentIndex(orderedItems.value)]
+    if (!entry) return null
     const key = `${current._id}\n${entry.playlistItemId}`
-    if (removedEntry === key) return
+    if (removedEntry === key) return null
     removedEntry = key
-    removeVideoFromPlaylist(current, { videoId: entry.videoId, playlistItemId: entry.playlistItemId }, getThumbnail())
+    return { playlist: current, video: { videoId: entry.videoId, playlistItemId: entry.playlistItemId } }
   }
 
   return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }

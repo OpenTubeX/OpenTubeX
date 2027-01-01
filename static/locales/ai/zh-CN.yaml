@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "默认随机播放视频"
   Remove videos once watched: "观看后移除视频"
   Remove videos once watched Tooltip: "播放此播放列表时，每个视频一旦达到移除阈值，就会从列表中移除。"
+  Also remove videos watched elsewhere: "在此播放列表之外播放时也移除"
+  Also remove videos watched elsewhere Tooltip: "即使您从其他位置（例如历史记录、搜索或其他播放列表）播放视频，也会将其从此播放列表中移除。"
   Use global watched threshold: "使用全局已观看百分比阈值"
   Use global watched threshold Tooltip: "视频达到隐私设置中设定的已观看百分比阈值后即会移除。"
   Removal threshold: "移除阈值"

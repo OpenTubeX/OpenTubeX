@@ -407,6 +407,8 @@ User Playlists:
   Shuffle videos by default: "Reproducir videos en orden aleatorio de forma predeterminada"
   Remove videos once watched: "Quitar los videos una vez vistos"
   Remove videos once watched Tooltip: "Cuando reproducís esta playlist, cada video se quita de ella en cuanto alcanza el umbral de eliminación."
+  Also remove videos watched elsewhere: "Quitar también al reproducir fuera de esta playlist"
+  Also remove videos watched elsewhere Tooltip: "Quita un video de esta playlist aunque lo reproduzcas desde otro lugar, como el historial, la búsqueda u otra playlist."
   Use global watched threshold: "Usar el umbral global de porcentaje visto"
   Use global watched threshold Tooltip: "Quita los videos en cuanto alcanzan el umbral de porcentaje visto definido en la configuración de privacidad."
   Removal threshold: "Umbral de eliminación"

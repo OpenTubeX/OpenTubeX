@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "Phát ngẫu nhiên video theo mặc định"
   Remove videos once watched: "Xóa video sau khi đã xem"
   Remove videos once watched Tooltip: "Khi bạn phát danh sách phát này, mỗi video sẽ bị xóa khỏi danh sách ngay khi đạt ngưỡng xóa."
+  Also remove videos watched elsewhere: "Cũng xóa khi phát bên ngoài danh sách phát này"
+  Also remove videos watched elsewhere Tooltip: "Xóa video khỏi danh sách phát này ngay cả khi bạn phát video từ nơi khác, chẳng hạn như lịch sử, tìm kiếm hoặc danh sách phát khác."
   Use global watched threshold: "Dùng ngưỡng phần trăm đã xem chung"
   Use global watched threshold Tooltip: "Xóa video ngay khi đạt ngưỡng phần trăm đã xem được đặt trong cài đặt quyền riêng tư."
   Removal threshold: "Ngưỡng xóa"

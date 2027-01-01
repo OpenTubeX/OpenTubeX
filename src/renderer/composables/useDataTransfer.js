@@ -1623,6 +1623,7 @@ export function useDataTransfer() {
       'addVideosToTop',
       'shuffleByDefault',
       'removeWatchedVideos',
+      'removeWatchedVideosElsewhere',
       'removeWatchedVideosThreshold',
       'audioOnly',
       'musicMode',
@@ -1634,7 +1635,7 @@ export function useDataTransfer() {
 
     const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
 
-    const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
+    const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'removeWatchedVideosElsewhere', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
     const ignoredKeys = [
       'title',
@@ -1644,6 +1645,7 @@ export function useDataTransfer() {
       'lastPlayedAt',
       'preferencesUpdatedAt',
       'watchedThresholdUpdatedAt',
+      'watchedElsewhereUpdatedAt',
       'audioOnlyUpdatedAt',
       'musicModeUpdatedAt',
       'removeOnWatched',

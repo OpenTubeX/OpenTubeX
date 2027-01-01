@@ -386,6 +386,8 @@ User Playlists:
   Shuffle videos by default: "Prema zadanim postavkama reproduciraj videozapise nasumično"
   Remove videos once watched: "Ukloni videozapise nakon gledanja"
   Remove videos once watched Tooltip: "Kada reproduciraš ovaj popis za reprodukciju, svaki se videozapis uklanja s njega čim dosegne prag za uklanjanje."
+  Also remove videos watched elsewhere: "Ukloni i pri reprodukciji izvan ovog popisa"
+  Also remove videos watched elsewhere Tooltip: "Uklanja videozapis s ovog popisa za reprodukciju čak i kada ga reproduciraš s drugog mjesta, primjerice iz povijesti, pretrage ili drugog popisa za reprodukciju."
   Use global watched threshold: "Koristi globalni prag postotka gledanja"
   Use global watched threshold Tooltip: "Uklanja videozapise čim dosegnu prag postotka gledanja postavljen u postavkama privatnosti."
   Removal threshold: "Prag za uklanjanje"

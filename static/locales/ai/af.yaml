@@ -515,6 +515,8 @@ User Playlists:
   Shuffle videos by default: Skommel video’s by verstek
   Remove videos once watched: "Verwyder video's sodra hulle gekyk is"
   Remove videos once watched Tooltip: "Wanneer jy hierdie snitlys speel, word elke video daaruit verwyder sodra dit die verwyderingsdrempel bereik."
+  Also remove videos watched elsewhere: "Verwyder ook wanneer dit buite hierdie snitlys gespeel word"
+  Also remove videos watched elsewhere Tooltip: "Verwyder 'n video uit hierdie snitlys selfs wanneer jy dit van elders af speel, soos uit die geskiedenis, soektog of 'n ander snitlys."
   Use global watched threshold: "Gebruik die globale drempelpersentasie vir gekyk"
   Use global watched threshold Tooltip: "Verwyder video's sodra hulle die drempelpersentasie vir gekyk bereik wat in die privaatheidsinstellings gestel is."
   Removal threshold: "Verwyderingsdrempel"

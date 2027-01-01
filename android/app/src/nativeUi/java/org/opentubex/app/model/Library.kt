@@ -167,6 +167,7 @@ data class PlaylistEdit(
     val audioOnly: Boolean = false,
     val musicMode: Boolean = false,
     val removeWatchedVideos: Boolean = false,
+    val removeWatchedVideosElsewhere: Boolean = false,
     /** In percent, null for the global one. */
     val removeWatchedVideosThreshold: Int? = null,
     val globalThreshold: Int = 90,

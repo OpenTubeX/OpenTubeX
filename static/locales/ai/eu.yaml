@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Erreproduzitu bideoak ausazko ordenan modu lehenetsian"
   Remove videos once watched: "Kendu bideoak ikusi ondoren"
   Remove videos once watched Tooltip: "Erreprodukzio-zerrenda hau erreproduzitzen duzunean, bideo bakoitza zerrendatik kentzen da kentzeko atalasera iristen denean."
+  Also remove videos watched elsewhere: "Kendu erreprodukzio-zerrenda honetatik kanpo erreproduzitzean ere"
+  Also remove videos watched elsewhere Tooltip: "Bideoa erreprodukzio-zerrenda honetatik kentzen du, beste leku batetik erreproduzitzen duzunean ere, hala nola historiatik, bilaketatik edo beste erreprodukzio-zerrenda batetik."
   Use global watched threshold: "Erabili ikusitako ehunekoaren atalase orokorra"
   Use global watched threshold Tooltip: "Bideoak kentzen ditu pribatutasun-ezarpenetan ezarritako ikusitako ehunekoaren atalasera iristen direnean."
   Removal threshold: "Kentzeko atalasea"

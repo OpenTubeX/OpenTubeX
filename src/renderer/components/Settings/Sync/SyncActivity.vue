@@ -276,6 +276,7 @@ const detailLabels = {
   addVideosToTop: 'User Playlists.Add new videos to the top (custom order)',
   shuffleByDefault: 'User Playlists.Shuffle videos by default',
   removeWatchedVideos: 'User Playlists.Remove videos once watched',
+  removeWatchedVideosElsewhere: 'User Playlists.Also remove videos watched elsewhere',
   removeWatchedVideosThreshold: 'User Playlists.Removal threshold',
   audioOnly: 'User Playlists.Play audio only',
   musicMode: 'Video.Player.Music Mode',

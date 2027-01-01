@@ -375,6 +375,8 @@ User Playlists:
   Shuffle videos by default: "Разбъркване на видеоклиповете по подразбиране"
   Remove videos once watched: "Премахване на видеоклиповете след гледане"
   Remove videos once watched Tooltip: "Когато пускате този плейлист, всеки видеоклип се премахва от него, щом достигне прага за премахване."
+  Also remove videos watched elsewhere: "Премахване и при пускане извън този плейлист"
+  Also remove videos watched elsewhere Tooltip: "Премахва видеоклипа от този плейлист дори когато го пускате от друго място, например от историята, търсенето или друг плейлист."
   Use global watched threshold: "Използване на глобалния праг за отбелязване като гледан"
   Use global watched threshold Tooltip: "Премахва видеоклиповете, щом достигнат прага за отбелязване като гледан, зададен в настройките за поверителност."
   Removal threshold: "Праг за премахване"

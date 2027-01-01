@@ -1,5 +1,9 @@
+import { toRaw } from 'vue'
+
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import i18n from '../i18n/index'
 import store from '../store/index'
+import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync'
 import { showToast } from './utils'
 
 /**
@@ -38,14 +42,55 @@ export async function saveVideoInPlaylist({ _id, playlistName }, videoData, imag
  * @param {{ videoId: string, playlistItemId?: string }} video every item with the video ID, unless it names one item
  * @param {string | null | undefined} image the thumbnail for the toast
  */
-export async function removeVideoFromPlaylist({ _id, playlistName }, video, image) {
-  const { t } = i18n.global
-  const removed = await store.dispatch('removeVideo', { _id, ...video })
-  showToast({
-    message: removed
-      ? t('Video.Video has been removed from {playlistName}', { playlistName })
-      : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-    image,
-    icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-  })
+export function removeVideoFromPlaylist(playlist, video, image) {
+  return removeVideoFromPlaylists([{ playlist, video }], image)
+}
+
+/**
+ * Like `removeVideoFromPlaylist` for several playlists, with one toast for all.
+ * @param {{ playlist: { _id: string, playlistName: string }, video: { videoId: string, playlistItemId?: string } }[]} removals
+ * @param {string | null | undefined} image the thumbnail for the toast
+ */
+export async function removeVideoFromPlaylists(removals, image) {
+  const { t, locale } = i18n.global
+  const results = await Promise.all(removals.map(async ({ playlist: { _id, playlistName }, video }) => ({
+    playlistName,
+    removed: await store.dispatch('removeVideo', { _id, ...video }),
+  })))
+  for (const removed of [true, false]) {
+    const names = results.filter(result => result.removed === removed).map(result => result.playlistName)
+    if (names.length === 0) continue
+    const playlistName = new Intl.ListFormat([locale.value, 'en'], { type: 'conjunction' }).format(names)
+    showToast({
+      message: removed
+        ? t('Video.Video has been removed from {playlistName}', { playlistName })
+        : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
+      image,
+      icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
+    })
+  }
+}
+
+/**
+ * The playlists that lose the playing video although it doesn't play from
+ * them, as they also remove videos watched elsewhere. Each playlist is handled
+ * once per playback, so a video saved again after it was removed stays, and
+ * time updates don't search the playlists again.
+ * @param {string} videoId
+ * @param {string | undefined} playingPlaylistId the playlist it plays from, which only loses the playing entry
+ * @param {Set<string>} handled the playlists handled during this playback
+ * @param {(threshold: number | undefined) => boolean} hasWatchedEnough whether the video reached a playlist's threshold, or the global one
+ */
+export function takeWatchedElsewhereRemovals(videoId, playingPlaylistId, handled, hasWatchedEnough) {
+  if (!store.getters.getPlaylistsReady) return []
+  const removals = []
+  for (const playlist of store.getters.getAllPlaylists) {
+    if (playlist.removeWatchedVideos !== true || playlist.removeWatchedVideosElsewhere !== true || playlist._id === playingPlaylistId) continue
+    // Separate profiles can have playlists with the same ID
+    const key = `${getDataScope() ?? ''}\n${playlist._id}`
+    if (handled.has(key) || !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) continue
+    handled.add(key)
+    if (toRaw(playlist.videos).some(video => video.videoId === videoId)) removals.push({ playlist, video: { videoId } })
+  }
+  return removals
 }

@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Acak video secara default"
   Remove videos once watched: "Hapus video setelah ditonton"
   Remove videos once watched Tooltip: "Saat Anda memutar playlist ini, setiap video dihapus darinya begitu mencapai ambang penghapusan."
+  Also remove videos watched elsewhere: "Hapus juga saat diputar di luar playlist ini"
+  Also remove videos watched elsewhere Tooltip: "Menghapus video dari playlist ini meskipun Anda memutarnya dari tempat lain, seperti riwayat, pencarian, atau playlist lain."
   Use global watched threshold: "Gunakan ambang persentase sudah ditonton global"
   Use global watched threshold Tooltip: "Menghapus video begitu mencapai ambang persentase sudah ditonton yang diatur di pengaturan privasi."
   Removal threshold: "Ambang penghapusan"

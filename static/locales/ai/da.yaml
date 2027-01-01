@@ -389,6 +389,8 @@ User Playlists:
   Shuffle videos by default: "Bland videoer som standard"
   Remove videos once watched: "Fjern videoer, når de er set"
   Remove videos once watched Tooltip: "Når du afspiller denne playliste, fjernes hver video fra den, så snart den når grænsen for fjernelse."
+  Also remove videos watched elsewhere: "Fjern også ved afspilning uden for denne playliste"
+  Also remove videos watched elsewhere Tooltip: "Fjerner en video fra denne playliste, selv når du afspiller den et andet sted fra, f.eks. fra historikken, søgningen eller en anden playliste."
   Use global watched threshold: "Brug den globale procentgrænse for set"
   Use global watched threshold Tooltip: "Fjerner videoer, så snart de når procentgrænsen for set, der er angivet i privatlivsindstillingerne."
   Removal threshold: "Grænse for fjernelse"

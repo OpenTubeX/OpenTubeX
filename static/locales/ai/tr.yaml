@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "Videoları varsayılan olarak karışık oynat"
   Remove videos once watched: "Videoları izlendikten sonra kaldır"
   Remove videos once watched Tooltip: "Bu oynatma listesini oynattığınızda, her video kaldırma eşiğine ulaştığı anda listeden kaldırılır."
+  Also remove videos watched elsewhere: "Bu oynatma listesi dışında oynatıldığında da kaldır"
+  Also remove videos watched elsewhere Tooltip: "Bir videoyu geçmiş, arama veya başka bir oynatma listesi gibi başka bir yerden oynattığınızda da bu oynatma listesinden kaldırır."
   Use global watched threshold: "Genel izlenmiş sayılma yüzdesi eşiğini kullan"
   Use global watched threshold Tooltip: "Videoları, Gizlilik ayarlarında belirlenen izlenmiş sayılma yüzdesi eşiğine ulaştıkları anda kaldırır."
   Removal threshold: "Kaldırma eşiği"

@@ -256,6 +256,8 @@ User Playlists:
   Shuffle videos by default: "Esita videod vaikimisi juhuslikus järjekorras"
   Remove videos once watched: "Eemalda videod pärast vaatamist"
   Remove videos once watched Tooltip: "Kui esitad seda esitusloendit, eemaldatakse iga video sellest kohe, kui see jõuab eemaldamise lävendini."
+  Also remove videos watched elsewhere: "Eemalda ka siis, kui esitatakse väljaspool seda esitusloendit"
+  Also remove videos watched elsewhere Tooltip: "Eemaldab video sellest esitusloendist ka siis, kui esitad seda mujalt, näiteks ajaloost, otsingust või teisest esitusloendist."
   Use global watched threshold: "Kasuta üldist vaadatuks märkimise lävendit"
   Use global watched threshold Tooltip: "Eemaldab videod kohe, kui need jõuavad privaatsusseadetes määratud vaadatuks märkimise lävendini."
   Removal threshold: "Eemaldamise lävend"

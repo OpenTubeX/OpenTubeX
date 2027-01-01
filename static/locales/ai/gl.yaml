@@ -387,6 +387,8 @@ User Playlists:
   Shuffle videos by default: "Reproducir os vídeos en orde aleatoria de forma predeterminada"
   Remove videos once watched: "Retirar os vídeos unha vez vistos"
   Remove videos once watched Tooltip: "Cando reproduces esta lista de reprodución, cada vídeo retírase dela en canto alcanza o limiar de retirada."
+  Also remove videos watched elsewhere: "Retirar tamén ao reproducir fóra desta lista"
+  Also remove videos watched elsewhere Tooltip: "Retira un vídeo desta lista de reprodución aínda que o reproduzas desde outro lugar, como o historial, a busca ou outra lista de reprodución."
   Use global watched threshold: "Usar o limiar global de porcentaxe visto"
   Use global watched threshold Tooltip: "Retira os vídeos en canto alcanzan o limiar de porcentaxe visto definido na configuración de privacidade."
   Removal threshold: "Limiar de retirada"

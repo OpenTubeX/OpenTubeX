@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Toista videot oletuksena satunnaisessa järjestyksessä"
   Remove videos once watched: "Poista videot, kun ne on katsottu"
   Remove videos once watched Tooltip: "Kun toistat tätä soittolistaa, jokainen video poistetaan siitä heti, kun se saavuttaa poistorajan."
+  Also remove videos watched elsewhere: "Poista myös, kun video toistetaan tämän soittolistan ulkopuolella"
+  Also remove videos watched elsewhere Tooltip: "Poistaa videon tästä soittolistasta, vaikka toistaisit sen muualta, kuten historiasta, hausta tai toisesta soittolistasta."
   Use global watched threshold: "Käytä yleistä katsotuksi merkitsemisen rajaa"
   Use global watched threshold Tooltip: "Poistaa videot heti, kun ne saavuttavat tietosuoja-asetuksissa määritetyn katsotuksi merkitsemisen rajan."
   Removal threshold: "Poistoraja"

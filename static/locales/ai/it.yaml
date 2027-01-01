@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Riproduci i video in ordine casuale per impostazione predefinita"
   Remove videos once watched: "Rimuovi i video una volta guardati"
   Remove videos once watched Tooltip: "Quando riproduci questa playlist, ogni video ne viene rimosso non appena raggiunge la soglia di rimozione."
+  Also remove videos watched elsewhere: "Rimuovi anche se riprodotti fuori da questa playlist"
+  Also remove videos watched elsewhere Tooltip: "Rimuove un video da questa playlist anche quando lo riproduci da un'altra posizione, come la cronologia, la ricerca o un'altra playlist."
   Use global watched threshold: "Usa la soglia percentuale di visione globale"
   Use global watched threshold Tooltip: "Rimuove i video non appena raggiungono la soglia percentuale di visione impostata nelle impostazioni della privacy."
   Removal threshold: "Soglia di rimozione"

@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Ve výchozím nastavení přehrávat videa náhodně"
   Remove videos once watched: "Odebírat videa po zhlédnutí"
   Remove videos once watched Tooltip: "Když přehráváte tento playlist, každé video se z něj odebere, jakmile dosáhne prahu pro odebrání."
+  Also remove videos watched elsewhere: "Odebrat i při přehrání mimo tento playlist"
+  Also remove videos watched elsewhere Tooltip: "Odebere video z tohoto playlistu, i když ho přehrajete odjinud, například z historie, vyhledávání nebo jiného playlistu."
   Use global watched threshold: "Použít globální hranici označení za zhlédnuté"
   Use global watched threshold Tooltip: "Odebírá videa, jakmile dosáhnou hranice označení za zhlédnuté nastavené v nastavení soukromí."
   Removal threshold: "Práh pro odebrání"
