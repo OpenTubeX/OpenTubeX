@@ -6,6 +6,7 @@ import { DEFAULT_NAVIGATION_ITEMS } from '../../src/navigationItems.js'
 import { DEFAULT_QUICK_SETTINGS } from '../../src/renderer/helpers/quickSettings.js'
 import { migrateSyncServerUrl } from '../../src/renderer/helpers/settings-migrations.js'
 import { migrateLegacySyncedSettings } from '../../src/renderer/helpers/sync-settings-conflict.js'
+import { withLock } from '../../src/renderer/helpers/locks.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
 import { profileSettingEditTimeId, profileSettingsId } from '../../src/profileSettings.js'
 import { NON_SYNCABLE_SETTINGS } from '../../src/settingTraits.js'
@@ -219,11 +220,14 @@ async function startUp(stored, { pending = [], fails = () => false, findValue = 
   })
   state.syncServerSettingsExcluded = stored.syncServerSettingsExcluded ?? []
   const settingOf = name => name[0].toLowerCase() + name.slice(1)
+  const commit = (mutation, value) => { shown[settingOf(mutation.slice('set'.length))] = value }
   await actions.grabUserSettings({
     state,
-    commit: (mutation, value) => { shown[settingOf(mutation.slice('set'.length))] = value },
+    commit,
     async dispatch(action, value) {
       if (!action.startsWith('update')) return value
+      // Edits of the saved value
+      if (typeof value === 'function') return actions[action]({ state, commit }, value)
       const setting = settingOf(action.slice('update'.length))
       updates.push([setting, value])
       if (fails(setting)) return false
@@ -573,15 +577,36 @@ test('startup keeps how far profiles rewind, and what syncs, when rewinding gets
     syncServerSettingUpdatedAt: { ...upgraded.syncServerSettingUpdatedAt, defaultRewindInterval: 100 },
   }
   const raced = structuredClone(stored)
+  let pending = finished
   const other = await startUp(raced, {
     findValue(key) {
-      Object.assign(raced, structuredClone(finished))
+      Object.assign(raced, structuredClone(pending))
+      pending = {}
       return structuredClone(raced[key])
     },
   })
   assert.deepEqual(Object.fromEntries(Object.keys(finished).map(key => [key, raced[key]])), finished)
   assert.equal(other.shown.defaultRewindInterval, 60)
   assert.deepEqual(other.shown.syncServerSettingsExcluded, finished.syncServerSettingsExcluded)
+
+  // It can also exclude another setting while this window saves its exclusion.
+  const excluding = structuredClone(stored)
+  let exclusion
+  let copying = false
+  await startUp(excluding, {
+    findValue(key) {
+      copying ||= key === 'defaultRewindInterval'
+      const read = structuredClone(excluding[key])
+      if (copying && key === 'syncServerSettingsExcluded') {
+        exclusion ??= withLock('opentubex-setting-syncServerSettingsExcluded', () => {
+          excluding.syncServerSettingsExcluded = [...excluding.syncServerSettingsExcluded, 'uiScale']
+        })
+      }
+      return read
+    },
+  })
+  await exclusion
+  assert.deepEqual(excluding.syncServerSettingsExcluded, ['defaultSkipInterval', 'defaultRewindInterval', 'uiScale'])
 
   // While the exclusion or the profile can't be saved, the shared interval isn't either, so the next start retries.
   await startUp(stored, { fails: key => key === 'syncServerSettingsExcluded' })

@@ -1501,7 +1501,7 @@ const SHARED_LIST_SETTINGS = [
   'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
   'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
-  'channelVolumeBoosts', 'seenNewSettings',
+  'channelVolumeBoosts', 'seenNewSettings', 'syncServerSettingsExcluded',
 ]
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()
@@ -2116,18 +2116,16 @@ const customActions = {
           }
           await withSettingEditLock(setting, async () => {
             const saved = await DBSettingHandlers.findValue(setting)
-            const excluded = await DBSettingHandlers.findValue('syncServerSettingsExcluded')
             // Another window finished this since, and may have saved newer choices.
             if (saved !== undefined) {
               commit(defaultMutationId(setting), saved)
-              if (Array.isArray(excluded)) commit('setSyncServerSettingsExcluded', excluded)
+              const excluded = await DBSettingHandlers.findValue('syncServerSettingsExcluded')
+              if (excluded !== undefined) commit('setSyncServerSettingsExcluded', excluded)
               return
             }
-            if (Array.isArray(excluded) && from.some(id => excluded.includes(id)) && !excluded.includes(setting)) {
-              if (!await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])) {
-                throw new Error('The settings excluded from sync were not saved')
-              }
-            }
+            const isExcluded = await dispatch('updateSyncServerSettingsExcluded', excluded =>
+              from.some(id => excluded.includes(id)) && !excluded.includes(setting) ? [...excluded, setting] : excluded)
+            if (!isExcluded) throw new Error('The settings excluded from sync were not saved')
             // Saved last, so the next start retries all of it after a failure.
             const editedAt = lastEditOf(from)
             const save = () => DBSettingHandlers.upsert(setting, value)
@@ -2200,13 +2198,10 @@ const customActions = {
       if (!settingsById.has(CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING)) {
         try {
           if (legacyPlaybackSpeedSyncEntry?.value === false) {
-            const excluded = Array.isArray(state.syncServerSettingsExcluded)
-              ? state.syncServerSettingsExcluded
-              : []
-            await dispatch('updateSyncServerSettingsExcluded', Array.from(new Set([
-              ...excluded,
-              'channelPlaybackSpeeds',
-            ])))
+            // A failed save leaves the marker unset, so the next launch retries.
+            const saved = await dispatch('updateSyncServerSettingsExcluded', excluded =>
+              Array.from(new Set([...excluded, 'channelPlaybackSpeeds'])))
+            if (!saved) throw new Error('The settings excluded from sync were not saved')
           }
           await DBSettingHandlers.upsert(CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING, true)
         } catch (error) {

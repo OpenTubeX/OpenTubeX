@@ -157,15 +157,11 @@ function resetToDefault() {
 }
 
 async function toggleSync() {
-  const excluded = Array.isArray(store.state.settings.syncServerSettingsExcluded)
-    ? store.state.settings.syncServerSettingsExcluded
-    : []
   const settingKeys = new Set(syncableSettingKeys.value)
   const enableSync = !isSynced.value
-  const next = !enableSync
-    ? Array.from(new Set([...excluded, ...settingKeys]))
-    : excluded.filter(settingKey => !settingKeys.has(settingKey))
-  await store.dispatch('updateSyncServerSettingsExcluded', next)
+  await store.dispatch('updateSyncServerSettingsExcluded', excluded => enableSync
+    ? excluded.filter(settingKey => !settingKeys.has(settingKey))
+    : Array.from(new Set([...excluded, ...settingKeys])))
   if (enableSync) {
     for (const reason of new Set(Array.from(settingKeys, settingSyncReason))) {
       store.dispatch('scheduleSyncServer', reason)
