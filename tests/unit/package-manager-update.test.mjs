@@ -110,17 +110,23 @@ test('updates Scoop installs from a bucket', async () => {
   const appPath = `${appDirectory}\\resources\\app.asar`
   const windows = (files) => system({}, files, { platform: 'win32' })
   assert.deepEqual(
-    await getPackageManagerUpdate(appPath, windows({ [`${appDirectory}\\install.json`]: '{"bucket":"opentubex","architecture":"64bit"}' })),
-    { packageManager: 'Scoop', command: 'scoop update opentubex-nightly' }
+    await getPackageManagerUpdate(appPath, windows({ [`${appDirectory}\\scoop-install.json`]: '{"bucket":"opentubex","architecture":"64bit"}' })),
+    { packageManager: 'Scoop', command: 'scoop update scoop opentubex-nightly' }
   )
   assert.deepEqual(
     await getPackageManagerUpdate('D:\\scoop\\apps\\opentubex\\0.37.3-beta\\resources\\app.asar', windows({
       'D:\\scoop\\apps\\opentubex\\0.37.3-beta\\install.json': '{"bucket":"extras"}',
     })),
-    { packageManager: 'Scoop', command: 'scoop update opentubex' }
+    { packageManager: 'Scoop', command: 'scoop update scoop opentubex' }
+  )
+  assert.deepEqual(
+    await getPackageManagerUpdate('C:\\ProgramData\\scoop\\apps\\opentubex\\current\\resources\\app.asar', system({}, {
+      'C:\\ProgramData\\scoop\\apps\\opentubex\\current\\scoop-install.json': '{"bucket":"opentubex"}',
+    }, { platform: 'win32', env: { ProgramData: 'C:\\ProgramData' } })),
+    { packageManager: 'Scoop', command: 'scoop update -g scoop opentubex' }
   )
   assert.equal(await getPackageManagerUpdate(appPath, windows({
-    [`${appDirectory}\\install.json`]: '{"url":"C:\\\\opentubex.json"}',
+    [`${appDirectory}\\scoop-install.json`]: '{"url":"C:\\\\opentubex.json"}',
   })), null)
   assert.equal(await getPackageManagerUpdate(appPath, windows({})), null)
   assert.equal(await getPackageManagerUpdate('C:\\Program Files\\OpenTubeX\\resources\\app.asar', windows({})), null)
