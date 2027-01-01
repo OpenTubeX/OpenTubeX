@@ -913,7 +913,10 @@ function togglePinnedToTop() {
 }
 
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
-const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
+const downloadableVideos = computed(() => {
+  if (isUserPlaylist.value) return props.videos.filter(video => !isExternalMediaHistoryId(video.videoId))
+  return usesListedVideos.value ? props.sortedVideos : props.videos
+})
 const downloadVideoCount = computed(() => usesListedVideos.value ? downloadableVideos.value.length : props.videoCount)
 const downloadThumbnail = computed(() => isUserPlaylist.value && thumbnailPreference.value !== 'hidden' ? defaultThumbnail.value : thumbnail.value)
 
@@ -1213,7 +1216,9 @@ function copyPlaylist() {
     sourcePlaylistId: isUserPlaylist.value ? selectedUserPlaylist.value?.sourcePlaylistId : props.id,
   }
   if (usesListedVideos.value) {
-    store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: props.videos, newPlaylistDefaultProperties })
+    // Without the members-only videos that the page hides in a mix
+    const videos = isUserPlaylist.value ? props.videos : props.sortedVideos
+    store.dispatch('showAddToPlaylistPromptForManyVideos', { videos, newPlaylistDefaultProperties })
     return
   }
 

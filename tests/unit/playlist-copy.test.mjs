@@ -48,3 +48,12 @@ test('copying a user playlist hands over its videos without loading anything', a
   assert.deepEqual(copied.videos, videos)
   assert.equal(copied.newPlaylistDefaultProperties.sourcePlaylistId, 'source')
 })
+
+test('copying a mix hands over the videos the page lists, without the hidden ones or loading it again', async () => {
+  const listed = [{ videoId: 'b' }, { videoId: 'a' }]
+  const copied = await copy({ id: 'RDTMAKmix', videos: [{ videoId: 'a' }, { videoId: 'hidden' }, { videoId: 'b' }], sortedVideos: listed, title: 'Mix' }, {
+    loadPlaylistVideos: () => assert.fail('A mix has no last page'),
+  })
+  assert.deepEqual(copied.videos, listed)
+  assert.equal(copied.newPlaylistDefaultProperties.sourcePlaylistId, 'RDTMAKmix')
+})

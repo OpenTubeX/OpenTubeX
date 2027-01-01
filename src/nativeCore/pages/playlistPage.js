@@ -314,7 +314,10 @@ export function createPlaylistPage(input, page) {
     return video ? { path: `/watch/${video.videoId}`, query: { playlistId: id, ...(sortOrder.value === SORT_BY_VALUES.Custom ? {} : { playlistSortOrder: sortOrder.value }) } } : undefined
   }
 
-  const downloadableVideos = () => own ? shownVideos.value.filter(video => !isExternalMediaHistoryId(video.videoId)) : shownVideos.value
+  const downloadableVideos = () => {
+    if (own) return shownVideos.value.filter(video => !isExternalMediaHistoryId(video.videoId))
+    return isMix ? availableVideos.value : shownVideos.value
+  }
 
   function downloadTarget() {
     // A mix would download without an end.

@@ -526,7 +526,7 @@ const playlistPreloadVideoIds = computed(() => [...new Set(toRaw(playlistItems.v
   .filter(videoId => typeof videoId === 'string' && videoId !== ''))])
 // Remote playlists only load their first page before preloading, so also use their reported total
 const playlistPreloadRequiresConfirmation = computed(() => {
-  return store.getters.getConfirmLargePlaylistPreload && Math.max(videoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
+  return store.getters.getConfirmLargePlaylistPreload && Math.max(shownVideoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
 })
 const playlistPreloadVideoIdsKey = computed(() => playlistPreloadVideoIds.value.join('\0'))
 const ytDlpPlaybackCacheKey = computed(() => buildYtDlpPlaybackCacheKey(store.getters))
