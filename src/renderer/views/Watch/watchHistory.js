@@ -12,7 +12,7 @@ import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
 import { getDataScope } from '../../../datastores/handlers/dataScope.js'
-import { isListedInPlaylist, removeVideoFromPlaylists, takeWatchedElsewhereRemovals } from '../../helpers/playlistVideos'
+import { isListedInPlaylist, removeVideoFromPlaylists } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -392,7 +392,7 @@ export const watchHistoryMethods = {
     // few seconds: a glance at it doesn't count, and the outgoing player can
     // still report the previous video's time.
     const removals = this.historyEngaged || (isFinished && this.historyPlaybackSeconds > 0)
-      ? takeWatchedElsewhereRemovals(this.videoId, this.selectedUserPlaylist?._id, this.watchedElsewherePlaylists, hasWatchedEnough)
+      ? this.takeWatchedElsewhereRemovals(this.videoId, this.selectedUserPlaylist?._id, currentSeconds, hasWatchedEnough)
       : []
     const playingEntry = this.takeWatchedPlaylistEntry(hasWatchedEnough)
     if (playingEntry) removals.unshift(playingEntry)

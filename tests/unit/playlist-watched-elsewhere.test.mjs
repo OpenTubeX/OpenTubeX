@@ -21,7 +21,7 @@ async function createView(playlists, view = {}) {
     },
   }
   const { normalizeRemoveWatchedVideosThreshold } = await loadModule('src/renderer/helpers/playlist-preferences-sync.js')
-  const { removeVideoFromPlaylists, takeWatchedElsewhereRemovals } = await loadModule('src/renderer/helpers/playlistVideos.js', {
+  const { createWatchedElsewhereRemovals, removeVideoFromPlaylists } = await loadModule('src/renderer/helpers/playlistVideos.js', {
     getDataScope: () => null,
     i18n: { global: { t: (_key, { playlistName }) => playlistName, locale: { value: 'en-US' } } },
     normalizeRemoveWatchedVideosThreshold,
@@ -29,7 +29,7 @@ async function createView(playlists, view = {}) {
     store,
     toRaw: value => value,
   }, { shallow: true })
-  const { methods } = await loadWatch({ normalizeRemoveWatchedVideosThreshold, removeVideoFromPlaylists, takeWatchedElsewhereRemovals })
+  const { methods } = await loadWatch({ normalizeRemoveWatchedVideosThreshold, removeVideoFromPlaylists })
   return {
     removed,
     toasts,
@@ -37,8 +37,6 @@ async function createView(playlists, view = {}) {
       removeFromPlaylistIfWatched: methods.removeFromPlaylistIfWatched,
       takeWatchedPlaylistEntry: methods.takeWatchedPlaylistEntry,
       isRemovedPlaylistEntry: methods.isRemovedPlaylistEntry,
-      restartCurrentVideo: methods.restartCurrentVideo,
-      $refs: {},
       hasWatchedEnough: (seconds, isFinished, threshold = 90) => isFinished || seconds >= threshold,
       historyEngaged: true,
       historyPlaybackSeconds: 5,
@@ -46,7 +44,7 @@ async function createView(playlists, view = {}) {
       playlistId: '',
       playlistItemId: null,
       videoId: VIDEO,
-      watchedElsewherePlaylists: new Set(),
+      takeWatchedElsewhereRemovals: createWatchedElsewhereRemovals(),
       watchedPlaylistVideoRemoval: null,
       ...view,
     },
@@ -97,8 +95,12 @@ test('a video saved after it was watched stays in the playlist until it plays ag
   await settle()
   assert.deepEqual(removed, [])
 
-  view.restartCurrentVideo()
-  view.removeFromPlaylistIfWatched(10, false)
+  // Going back a bit isn't a replay, unlike going back to the start, which Repeat does without an end
+  view.removeFromPlaylistIfWatched(50, false)
+  view.removeFromPlaylistIfWatched(96, false)
+  await settle()
+  assert.deepEqual(removed, [])
+  view.removeFromPlaylistIfWatched(0.3, false)
   await settle()
   assert.deepEqual(removed, [])
   view.removeFromPlaylistIfWatched(95, false)

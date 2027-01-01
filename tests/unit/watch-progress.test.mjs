@@ -580,7 +580,6 @@ test('unmarking the playing video as watched stays until it plays again', async 
     watchedPercentageThreshold: 90,
     watchedMarkPendingVideoIds: new Set(),
     watchedMarkScopes: new Set(),
-    watchedElsewherePlaylists: new Set(),
     videoId: 'aaaaaaaaaaa',
     videoLengthSeconds: 100,
     isPlaybackPaused: () => paused,

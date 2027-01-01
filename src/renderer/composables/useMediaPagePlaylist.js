@@ -7,7 +7,7 @@ import { hasReachedWatchedThreshold } from '../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../helpers/playlist-preferences-sync'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../helpers/playlists'
 import { itemsInOrder, playlistSessionKey, queuedRoutePath, routePlaylistSessionKey, shuffleItems, updateShuffledOrder } from '../helpers/playlistSession'
-import { removeVideoFromPlaylists, takeWatchedElsewhereRemovals } from '../helpers/playlistVideos'
+import { createWatchedElsewhereRemovals, removeVideoFromPlaylists } from '../helpers/playlistVideos'
 
 /**
  * The user playlist that the media page plays an entry of, so it continues
@@ -196,14 +196,8 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', tabId))
 
   let removedEntry = null
-  /** The playlists that already handled this playback as watched elsewhere, see `takeWatchedElsewhereRemovals` */
-  const watchedElsewherePlaylists = new Set()
-  watch(getHistoryId, () => watchedElsewherePlaylists.clear(), { flush: 'sync' })
-
-  /** Lets a replay remove the media from other playlists again. */
-  function handleRestart() {
-    watchedElsewherePlaylists.clear()
-  }
+  let takeWatchedElsewhereRemovals = createWatchedElsewhereRemovals()
+  watch(getHistoryId, () => { takeWatchedElsewhereRemovals = createWatchedElsewhereRemovals() }, { flush: 'sync' })
 
   /**
    * Like the watch page, removes the playing entry, and the media from the
@@ -219,10 +213,8 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
       finished || (playing && hasReachedWatchedThreshold(seconds, duration, threshold))
     const historyId = getHistoryId()
     const removals = engaged && historyId !== null
-      ? takeWatchedElsewhereRemovals(historyId, playlist.value?._id, watchedElsewherePlaylists, hasWatchedEnough)
+      ? takeWatchedElsewhereRemovals(historyId, playlist.value?._id, seconds, hasWatchedEnough)
       : []
-    // Playing it again can remove it again
-    if (finished) watchedElsewherePlaylists.clear()
     const playingEntry = takeWatchedEntry(hasWatchedEnough)
     if (playingEntry) removals.unshift(playingEntry)
     if (removals.length > 0) removeVideoFromPlaylists(removals, getThumbnail())
@@ -244,5 +236,5 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     return { playlist: current, video: { videoId: entry.videoId, playlistItemId: entry.playlistItemId } }
   }
 
-  return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched, handleRestart }
+  return { playlist, playlistItemId, nextItem, upcomingItems, returnItem, autoplayChoice, interruptForQueue, takeReturnItem, removeIfWatched }
 }

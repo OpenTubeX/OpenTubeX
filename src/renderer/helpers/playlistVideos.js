@@ -71,26 +71,41 @@ export async function removeVideoFromPlaylists(removals, image) {
   }
 }
 
+/** Playback that goes back to within this position starts over */
+const REPLAY_START_SECONDS = 5
+
 /**
- * The playlists that lose the playing video although it doesn't play from
- * them, as they also remove videos watched elsewhere. Each playlist is handled
- * once per playback, so a video saved again after it was removed stays, and
- * time updates don't search the playlists again.
- * @param {string} videoId
- * @param {string | undefined} playingPlaylistId the playlist it plays from, which only loses the playing entry
- * @param {Set<string>} handled the playlists handled during this playback
- * @param {(threshold: number | undefined) => boolean} hasWatchedEnough whether the video reached a playlist's threshold, or the global one
+ * Finds the playlists that lose the playing video although it doesn't play
+ * from them, as they also remove videos watched elsewhere. Each playlist is
+ * handled once until the video starts over, so a video saved again after it
+ * was removed stays, and time updates don't search the playlists again.
+ * Create one for each video that plays.
  */
-export function takeWatchedElsewhereRemovals(videoId, playingPlaylistId, handled, hasWatchedEnough) {
-  if (!store.getters.getPlaylistsReady) return []
-  const removals = []
-  for (const playlist of store.getters.getPlaylistsRemovingWatchedElsewhere) {
-    if (playlist._id === playingPlaylistId) continue
-    // Separate profiles can have playlists with the same ID
-    const key = `${getDataScope() ?? ''}\n${playlist._id}`
-    if (handled.has(key) || !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) continue
-    handled.add(key)
-    if (toRaw(playlist.videos).some(video => video.videoId === videoId)) removals.push({ playlist, video: { videoId } })
+export function createWatchedElsewhereRemovals() {
+  /** @type {Set<string>} */
+  const handled = new Set()
+  let position = 0
+
+  /**
+   * @param {string} videoId
+   * @param {string | undefined} playingPlaylistId the playlist it plays from, which only loses the playing entry
+   * @param {number} seconds the playback position
+   * @param {(threshold: number | undefined) => boolean} hasWatchedEnough whether the video reached a playlist's threshold, or the global one
+   */
+  return function takeRemovals(videoId, playingPlaylistId, seconds, hasWatchedEnough) {
+    // From the position, as Repeat, the queue, skips and the seek bar all start it over differently
+    if (seconds < position && seconds < REPLAY_START_SECONDS) handled.clear()
+    position = seconds
+    if (!store.getters.getPlaylistsReady) return []
+    const removals = []
+    for (const playlist of store.getters.getPlaylistsRemovingWatchedElsewhere) {
+      if (playlist._id === playingPlaylistId) continue
+      // Separate profiles can have playlists with the same ID
+      const key = `${getDataScope() ?? ''}\n${playlist._id}`
+      if (handled.has(key) || !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) continue
+      handled.add(key)
+      if (toRaw(playlist.videos).some(video => video.videoId === videoId)) removals.push({ playlist, video: { videoId } })
+    }
+    return removals
   }
-  return removals
 }

@@ -276,9 +276,8 @@ export const upNextMethods = {
     this.wellbeingFinishing = false
     const presented = this.isPlaybackPresented()
     if (presented) this.markAsWatchedIfFinished(this.videoLengthSeconds, true)
-    // Playing it again from here can mark and remove it again
+    // Playing it again from here can mark it again
     this.watchedMarkScopes.clear()
-    this.watchedElsewherePlaylists.clear()
     if (!presented) {
       this.showWellbeingPromptAtEnd()
       this.stopAfterVideoEnded()
@@ -596,8 +595,6 @@ export const upNextMethods = {
    */
   restartCurrentVideo: function (autoplay = true) {
     this.$refs.player?.setCurrentTime(0)
-    // After the seek, as a time update from before it could remove the video right away
-    this.watchedElsewherePlaylists.clear()
     if (autoplay) this.$refs.player?.play()
   },
 
