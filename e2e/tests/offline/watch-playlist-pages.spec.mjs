@@ -244,3 +244,29 @@ test('a later copy of a repeated video loads the pages up to its own position', 
   expect(requestedPages).toEqual([2, 3])
   expect(await watch.evaluate(view => view.$refs.watchVideoPlaylist.nextVideo?.videoId)).toBe(pagedPlaylistVideoId(151, playableIndex))
 })
+
+test('an endless mix loads another page only when its list or playback nears the end', async ({ app, page }) => {
+  // YouTube generated the mix without the current video, which a playlist would load every page to find
+  const { watch, panel, requestedPages } = await openPagedPlaylist({ app, page }, { videoCount: 2000, playlistId: 'RDTMAKendlessmix', playableIndex: 1999 })
+  const playlist = expression => watch.evaluate((view, name) => view.$refs.watchVideoPlaylist[name], expression)
+  await waitForPlaylistPagesIdle(watch)
+  expect((await playlist('nextVideo'))?.videoId).toBe(pagedPlaylistVideoId(0, 1999))
+
+  // These load every page of a playlist. Reversed, the mix ends with its first video instead of waiting for more.
+  for (const name of ['Loop Playlist', 'Shuffle Playlist', 'Reverse Playlist']) {
+    const button = panel.getByRole('button', { name, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await waitForPlaylistPagesIdle(watch)
+    expect(await playlist('isWaitingForNextVideo')).toBe(false)
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+  }
+  expect(requestedPages).toEqual([])
+  await expect(panel.locator('.playlistItem')).toHaveCount(100)
+
+  await watch.evaluate((view, videoId) => view.tabRouter.push({ path: `/watch/${videoId}`, query: { playlistId: 'RDTMAKendlessmix' } }), pagedPlaylistVideoId(60, 1999))
+  await expect(panel.locator('.playlistItem')).toHaveCount(200)
+  await waitForPlaylistPagesIdle(watch)
+  expect(requestedPages).toEqual([2])
+})

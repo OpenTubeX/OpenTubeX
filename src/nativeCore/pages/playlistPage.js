@@ -14,6 +14,7 @@ import {
   getSortedPlaylistItems,
   getSortedRemotePlaylistItems,
   isDurationSortOrder,
+  isEndlessMix,
   isSortedByYouTube,
   SORT_BY_VALUES,
 } from '../../renderer/helpers/playlists'
@@ -145,9 +146,13 @@ export function createPlaylistPage(input, page) {
     : sortOrders.value.includes(remoteSortOrder.value) ? remoteSortOrder.value : SORT_BY_VALUES.Custom)
   const hasMore = computed(() => remote?.hasMore.value ?? false)
   const canLoadMore = () => hasMore.value && remote?.status.moreError === null
+  // A mix has no last page, so sorting, searching, preloading, and selecting
+  // downloads cover only its loaded videos instead of loading the rest first.
+  const isMix = !own && isEndlessMix(id)
+  const canLoadRest = () => !isMix && canLoadMore()
   /** Whether the download prompt waits for the rest of the videos. */
   const loadsAll = ref(false)
-  const waitsForSort = computed(() => !own && sortOrder.value !== SORT_BY_VALUES.Custom && canLoadMore())
+  const waitsForSort = computed(() => !own && sortOrder.value !== SORT_BY_VALUES.Custom && canLoadRest())
 
   function sortVideos() {
     const order = sortOrder.value
@@ -185,7 +190,7 @@ export function createPlaylistPage(input, page) {
   })
   const positions = computed(() => new Map((own ? shownVideos.value : availableVideos.value).map((video, index) => [video.playlistItemId ?? video, index])))
   // Searching and sorting only see loaded videos, so they load the remaining pages while the page shows.
-  watch(() => page.shown.value && (waitsForSort.value || (!own && query.value.trim() !== '' && canLoadMore())) && !remote?.status.loadingMore && !remote?.status.loading, load => {
+  watch(() => page.shown.value && (waitsForSort.value || (!own && query.value.trim() !== '' && canLoadRest())) && !remote?.status.loadingMore && !remote?.status.loading, load => {
     if (load) remote?.loadMore()
   })
 
@@ -224,7 +229,8 @@ export function createPlaylistPage(input, page) {
       },
     }),
     key: video => video.playlistItemId ?? (video.index != null ? `${video.videoId}@${video.index}` : video.videoId),
-    hasMore: () => hasMore.value,
+    // Another page would keep reordering a sorted mix, and a search without results would keep asking for more.
+    hasMore: () => hasMore.value && !(isMix && (query.value.trim() !== '' || sortOrder.value !== SORT_BY_VALUES.Custom)),
     async more() {
       await remote?.loadMore()
       if (remote?.status.moreError) throw new Error(remote.status.moreError)
@@ -241,17 +247,18 @@ export function createPlaylistPage(input, page) {
 
   const preload = createPlaylistPreload({
     videoIds: () => [...new Set(videos.value.map(video => video.videoId).filter(videoId => typeof videoId === 'string' && videoId !== '' && !isExternalMediaHistoryId(videoId)))],
-    isComplete: () => !hasMore.value && !(remote?.status.loading),
+    isComplete: () => (isMix || !hasMore.value) && !(remote?.status.loading),
     async loadAll() {
-      while (canLoadMore()) await remote?.loadMore()
-      return !hasMore.value
+      while (canLoadRest()) await remote?.loadMore()
+      return isMix || !hasMore.value
     },
     incognito,
   })
 
   const title = () => own ? playlist.value?.playlistName ?? '' : remote?.info.title ?? ''
   const channelName = () => remote?.info.channelName ?? ''
-  const videoCount = () => own ? shownVideos.value.length : remote?.info.videoCount ?? 0
+  // YouTube doesn't say how many videos a mix has, so the loaded ones count.
+  const videoCount = () => remote && Number.isFinite(remote.info.videoCount) ? remote.info.videoCount : shownVideos.value.length
   const isSaved = () => !own && store.getters.getPlaylistBookmark(id) != null
 
   function error() {
@@ -276,7 +283,7 @@ export function createPlaylistPage(input, page) {
       : remote?.info.updatedText || (remote?.status.source === 'invidious' && remote.info.updatedAt ? updatedText(remote.info.updatedAt) : '')
     const views = remote?.info.viewCount
     const first = [
-      videosText(videoCount()),
+      videosText(videoCount(), isMix && hasMore.value ? '+' : ''),
       ...(views != null && views > 0 && !store.getters.getHideVideoViews ? [viewsText(views)] : []),
       ...(updated ? [remote?.status.source === 'local' && !own ? updated : `${t('Playlist.Last Updated On')} ${updated}`] : []),
     ].join(' - ')
@@ -310,13 +317,15 @@ export function createPlaylistPage(input, page) {
   const downloadableVideos = () => own ? shownVideos.value.filter(video => !isExternalMediaHistoryId(video.videoId)) : shownVideos.value
 
   function downloadTarget() {
-    const ids = own ? downloadableVideos().map(video => video.videoId) : []
+    // A mix would download without an end.
+    const listed = own || isMix
+    const ids = listed ? downloadableVideos().map(video => video.videoId) : []
     return {
-      playlistId: own ? '' : id,
+      playlistId: listed ? '' : id,
       playlistKey: id,
       videoIds: ids,
       isPlaylist: true,
-      videoCount: own ? ids.length : videoCount(),
+      videoCount: listed ? ids.length : videoCount(),
       title: title(),
       thumbnail: thumbnail() ?? undefined,
     }
@@ -342,8 +351,8 @@ export function createPlaylistPage(input, page) {
       cancelQueueing?.()
       return
     }
-    if (own) {
-      queuePlaylist(availableVideos.value, { id, type: 'user' })
+    if (own || isMix) {
+      queuePlaylist(availableVideos.value, { id, type: own ? 'user' : '' })
       return
     }
     queueing.value = true
@@ -615,7 +624,7 @@ export function createPlaylistPage(input, page) {
         seasonError: remote?.status.seasonError ?? null,
         notice: remote?.info.hidesUnavailable && !noticeClosed.value ? t('Playlist.Unavailable videos are hidden') : null,
         query: query.value,
-        searching: search.searching.value || (query.value.trim() !== '' && canLoadMore()),
+        searching: search.searching.value || (query.value.trim() !== '' && canLoadRest()),
         canReorder: canReorder.value,
         empty: emptyText(),
         list: listInfo(list),
@@ -661,7 +670,7 @@ export function createPlaylistPage(input, page) {
         if (loadsAll.value) return
         loadsAll.value = true
         try {
-          while (canLoadMore()) await remote?.loadMore()
+          while (canLoadRest()) await remote?.loadMore()
         } finally {
           loadsAll.value = false
         }

@@ -363,7 +363,7 @@ import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externa
 import { requestQueuedPlayback } from '../../helpers/queuedPlayback'
 import { itemsInOrder, playlistSessionKey, shuffleItems, updateShuffledOrder } from '../../helpers/playlistSession'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlaylistSortOrder, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isEndlessMix, isPlaylistSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { useTabContext } from '../../tabs/TabContext'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
@@ -583,28 +583,34 @@ const videoIsLastPlaylistItem = computed(() => {
 
 const videoIsNotPlaylistItem = computed(() => videoIndexInPlaylistItems.value === -1)
 
-// Until the last page loads, the loaded videos are not the whole playlist.
-const canLoadMorePlaylistVideos = computed(() => hasUnloadedPlaylistVideos.value && !playlistContinuationFailed.value)
+const isMix = computed(() => isEndlessMix(props.playlistId))
+
+// Until the last page loads, the loaded videos are not the whole playlist. A mix
+// has no last page to sort or reverse from, so those orders cover its loaded videos.
+const canLoadMorePlaylistVideos = computed(() => hasUnloadedPlaylistVideos.value && !playlistContinuationFailed.value &&
+  !(isMix.value && (reversePlaylist.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom)))
 
 // The current video may still be on an unloaded page, and a sorted remote
 // playlist may receive a video that belongs before the current next entry,
 // so do not select or wrap to the next video while later pages can still load.
 const isWaitingForNextVideo = computed(() => canLoadMorePlaylistVideos.value &&
-  (videoIsLastPlaylistItem.value || videoIsNotPlaylistItem.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom))
+  (videoIsLastPlaylistItem.value || (videoIsNotPlaylistItem.value && !isMix.value) || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom))
 
 // A page that is still loading or failed to load may hold the current video;
 // wrapping to the first or last entry would jump away from its real neighbors.
-const currentVideoMayBeUnloaded = computed(() => hasUnloadedPlaylistVideos.value && videoIsNotPlaylistItem.value)
+// YouTube generates a mix anew each time, which can leave the current video out.
+const currentVideoMayBeUnloaded = computed(() => hasUnloadedPlaylistVideos.value && videoIsNotPlaylistItem.value && !isMix.value)
 
 // Sequential playback loads the next page while this many videos are still ahead.
 const PLAYLIST_PRELOAD_DISTANCE = 50
 
 const needsMorePlaylistVideos = computed(() => {
   if (!canLoadMorePlaylistVideos.value) return false
+  if (playlistPanelNearEnd.value || playlistItems.value.length < requestedPlaylistVideoCount.value) return true
+  if (isMix.value) return videoIndexInPlaylistItems.value >= playlistItems.value.length - PLAYLIST_PRELOAD_DISTANCE
   // Reversed playback starts at the end, shuffle picks from the whole playlist,
   // and a sorted remote playlist needs every page to order its videos accurately.
-  if (reversePlaylist.value || shuffleEnabled.value || playlistPanelNearEnd.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) return true
-  if (playlistItems.value.length < requestedPlaylistVideoCount.value) return true
+  if (reversePlaylist.value || shuffleEnabled.value || remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom) return true
   const index = currentVideoIndexZeroBased.value
   // -1: the current video is on a later page. Loop steps back from the first video to the last.
   return index === -1 || index >= playlistItems.value.length - PLAYLIST_PRELOAD_DISTANCE ||
@@ -942,7 +948,7 @@ function findIndexOfCurrentVideoInPlaylist(videoList, removedVideoStandIn = prev
   // another copy of the video before every page has loaded.
   if (props.playlistItemIndex != null) {
     const index = videoList.findIndex(item => item.videoId === videoId && remotePlaylistItemIndex(item) === props.playlistItemIndex)
-    if (index !== -1 || hasUnloadedPlaylistVideos.value) return index
+    if (index !== -1 || (hasUnloadedPlaylistVideos.value && !isMix.value)) return index
   }
 
   return videoList.findIndex((item) => {

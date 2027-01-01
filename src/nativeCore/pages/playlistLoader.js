@@ -303,6 +303,7 @@ export function createPlaylistLoader({ id, show, season, incognito, onSeason }) 
     const current = ++generation
     flushIndexSave()
     Object.assign(status, { loading: true, error: null, loadingMore: false, moreError: null, seasonLoading: false, seasonError: null })
+    loadingMore = null
     videos.value = []
     continuation.value = null
     nextInvidiousPage.value = null
@@ -320,12 +321,8 @@ export function createPlaylistLoader({ id, show, season, incognito, onSeason }) 
     if (!hasMore.value) return Promise.resolve()
     const current = generation
     if (loadingMore) return loadingMore
-    const request = loadNextPages(() => current === generation).finally(() => {
-      // Another season can be loading its own pages by now.
-      if (loadingMore === request) loadingMore = null
-    })
-    loadingMore = request
-    return request
+    loadingMore = loadNextPages(() => current === generation)
+    return loadingMore
   }
 
   /** @param {() => boolean} isCurrent */
@@ -340,7 +337,12 @@ export function createPlaylistLoader({ id, show, season, incognito, onSeason }) 
       console.error(error)
       status.moreError = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
     } finally {
-      if (isCurrent()) status.loadingMore = false
+      // Another season can be loading its own pages by now.
+      if (isCurrent()) {
+        // First, as sorting and searching ask for the next page once the status changes.
+        loadingMore = null
+        status.loadingMore = false
+      }
     }
   }
 
@@ -360,7 +362,8 @@ export function createPlaylistLoader({ id, show, season, incognito, onSeason }) 
       indexPage(result)
       continuation.value = result.has_continuation ? result : null
       shown += page.length
-      if (shown >= PAGE_SIZE || listedCount >= info.videoCount) return
+      // A playlist without a known count, such as a mix, loads one page at a time.
+      if (shown >= PAGE_SIZE || !(listedCount < info.videoCount)) return
     }
   }
 

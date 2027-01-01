@@ -1,10 +1,12 @@
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from './api/invidious-playlists.js'
+import { isEndlessMix } from './playlists.js'
 
 /**
  * Fetch a fresh snapshot without exposing partially loaded pages to callers.
  * `onProgress` receives the number of videos loaded so far and the playlist's
  * reported size, when `getTotal` knows it. `isUnchanged` receives that size and
  * the last update of a playlist with more pages, which it can leave unread.
+ * An endless mix is only its first page.
  * @returns {Promise<{ title: string, description: string, videos: object[], videoCount: number | null, pageCount: number } | null>}
  * null when `isUnchanged` returned true
  */
@@ -22,7 +24,7 @@ export async function loadLocalPlaylistSnapshot(id, { getPlaylist, getContinuati
     pageCount++
     videos.push(...parseVideos(page.items))
     onProgress(videos.length, total)
-    if (!page.has_continuation) break
+    if (!page.has_continuation || isEndlessMix(id)) break
     page = await getContinuation(page)
     if (!page) throw new Error('Missing playlist continuation')
   }

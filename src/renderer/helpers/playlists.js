@@ -21,6 +21,15 @@ export const YOUTUBE_PLAYLIST_ORDERS = Object.freeze({
   [SORT_BY_VALUES.PublishedOldest]: 5
 })
 
+/**
+ * YouTube generates a mix (`RD…`) page by page and never ends it, so waiting for
+ * its last page loads forever. Its curated playlists (`RDCL…`) do end.
+ * @param {string} playlistId
+ */
+export function isEndlessMix(playlistId) {
+  return playlistId.startsWith('RD') && !playlistId.startsWith('RDCL')
+}
+
 /** Values written by a newer version are not sort orders this one knows. */
 export function isPlaylistSortOrder(value) {
   return Object.values(SORT_BY_VALUES).includes(value)

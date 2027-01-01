@@ -67,9 +67,9 @@ function compactCount(count) {
   return formatNumber(count, isRoundedNumber(count) ? { notation: 'compact' } : undefined)
 }
 
-/** @param {number} count */
-export function videosText(count) {
-  return t('Global.Counts.Video Count', { count: compactCount(count) }, count)
+/** @param {number} count @param {string} [suffix] follows the number, such as `+` when there are more */
+export function videosText(count, suffix = '') {
+  return t('Global.Counts.Video Count', { count: compactCount(count) + suffix }, count)
 }
 
 /** @param {number} count */

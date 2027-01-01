@@ -447,9 +447,9 @@
       />
       <WatchVideoDownloadPrompt
         v-if="enableDownloads && showDownloadPrompt"
-        :playlist-id="isUserPlaylist ? '' : id"
+        :playlist-id="usesListedVideos ? '' : id"
         :playlist-key="id"
-        :video-ids="isUserPlaylist ? downloadableVideos.map(video => video.videoId) : []"
+        :video-ids="usesListedVideos ? downloadableVideos.map(video => video.videoId) : []"
         :is-playlist="true"
         :video-count="downloadVideoCount"
         :title="title"
@@ -518,7 +518,7 @@ import {
   getSavedVideoThumbnailUrl,
 } from '../../helpers/utils'
 import { addingMissingVideos, addMissingPlaylistVideos, addNewSourceVideosToPlaylist, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
-import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, isEndlessMix, SORT_BY_VALUES } from '../../helpers/playlists'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
 import {
@@ -772,7 +772,7 @@ const firstVideoIdExists = computed(() => props.firstVideoId !== '')
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
 const parsedViewCount = computed(() => formatViewCount(props.viewCount, shortenViewCounts.value))
-const parsedVideoCount = computed(() => formatNumber(props.videoCount))
+const parsedVideoCount = computed(() => formatNumber(props.videoCount) + (isEndlessMix(props.id) ? durationSuffix.value : ''))
 
 /** @type {import('vue').ComputedRef<string>} */
 const thumbnail = computed(() => {
@@ -810,6 +810,9 @@ const defaultThumbnail = computed(() => {
 })
 
 const isUserPlaylist = computed(() => props.infoSource === 'user')
+// Actions on a user playlist or an endless mix take the videos the page lists,
+// while those on other playlists load the whole playlist
+const usesListedVideos = computed(() => isUserPlaylist.value || isEndlessMix(props.id))
 const videoPlaylistType = computed(() => isUserPlaylist.value ? 'user' : '')
 
 const shuffledStartVideo = ref(null)
@@ -911,15 +914,15 @@ function togglePinnedToTop() {
 
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
 const downloadableVideos = computed(() => isUserPlaylist.value ? props.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : props.videos)
-const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : props.videoCount)
+const downloadVideoCount = computed(() => usesListedVideos.value ? downloadableVideos.value.length : props.videoCount)
 const downloadThumbnail = computed(() => isUserPlaylist.value && thumbnailPreference.value !== 'hidden' ? defaultThumbnail.value : thumbnail.value)
 
 /** The download menus start downloads of the prompt's playlist with a template. */
 const downloadMenu = {
   target: () => ({
-    playlistId: isUserPlaylist.value ? '' : props.id,
+    playlistId: usesListedVideos.value ? '' : props.id,
     playlistKey: props.id,
-    videoIds: isUserPlaylist.value ? downloadableVideos.value.map(video => video.videoId) : [],
+    videoIds: usesListedVideos.value ? downloadableVideos.value.map(video => video.videoId) : [],
     isPlaylist: true,
     videoCount: downloadVideoCount.value,
     title: props.title,
@@ -1209,7 +1212,7 @@ function copyPlaylist() {
     description: props.description,
     sourcePlaylistId: isUserPlaylist.value ? selectedUserPlaylist.value?.sourcePlaylistId : props.id,
   }
-  if (isUserPlaylist.value) {
+  if (usesListedVideos.value) {
     store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: props.videos, newPlaylistDefaultProperties })
     return
   }
@@ -1229,7 +1232,7 @@ async function addPlaylistToQueue() {
   if (queueSnapshotPending.value) return
   // Queue playlists in their displayed sort order.
   let videos = props.sortedVideos
-  if (!isUserPlaylist.value) {
+  if (!usesListedVideos.value) {
     queueSnapshotPending.value = true
     queueSnapshot = loadPlaylistVideos(props.id, {
       icon: ['fas', 'add-to-queue'],

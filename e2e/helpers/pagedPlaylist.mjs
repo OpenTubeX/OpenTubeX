@@ -53,12 +53,12 @@ function continuationRenderer(pageNumber) {
  * come from mocked continuation requests, which the returned list records.
  *
  * @param {{ app: object, page: import('@playwright/test').Page }} fixtures
- * @param {{ videoCount: number, playableIndex?: number | number[], startIndex?: number, cachedPageCount?: number, beforePage?: (pageNumber: number) => Promise<void> | void }} options
+ * @param {{ videoCount: number, playlistId?: string, playableIndex?: number | number[], startIndex?: number, cachedPageCount?: number, beforePage?: (pageNumber: number) => Promise<void> | void }} options
  *   `playableIndex` can list several positions, where the playlist repeats the playable video.
  *   `startIndex` opens the watch view on that position instead of the playable video.
  *   `beforePage` can hold back a page response until the promise it returns settles.
  */
-export async function openPagedPlaylist({ app, page }, { videoCount, playableIndex = 0, startIndex = [playableIndex].flat()[0], cachedPageCount = 1, beforePage }) {
+export async function openPagedPlaylist({ app, page }, { videoCount, playlistId = PLAYLIST_ID, playableIndex = 0, startIndex = [playableIndex].flat()[0], cachedPageCount = 1, beforePage }) {
   await mockPlayableWatchPage(app, page)
   await page.route('https://i.ytimg.com/**', route => route.fulfill({
     path: fileURLToPath(new URL('../fixtures/media/video-thumbnail.svg', import.meta.url)),
@@ -122,7 +122,7 @@ export async function openPagedPlaylist({ app, page }, { videoCount, playableInd
     startIndex,
     startVideoId: pagedPlaylistVideoId(startIndex, playableIndex),
     videoCount,
-    playlistId: PLAYLIST_ID,
+    playlistId,
     prefix: CONTINUATION_PREFIX,
     playable: PLAYABLE_VIDEO_ID
   })
