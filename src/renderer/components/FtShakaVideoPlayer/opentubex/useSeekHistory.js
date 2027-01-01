@@ -3,6 +3,7 @@ import store from '../../../store/index'
 import { formatDurationAsTimestamp } from '../../../helpers/utils'
 import {
   SEEK_HISTORY_MIN_JUMP_SECONDS,
+  forgetSeekHistories,
   getSeekHistory,
   recordSeekHistoryJump,
   setSeekHistory,
@@ -125,6 +126,11 @@ export function useSeekHistory({
     seeking.setCurrentTime(position, true)
   }
 
+  function forgetSeekHistory() {
+    seekHistoryJump = null
+    forgetSeekHistories([mediaKey.value])
+  }
+
   return {
     seekHistoryAvailable,
     seekHistory,
@@ -133,6 +139,7 @@ export function useSeekHistory({
     noteSeekHistoryJump,
     stepSeekHistory,
     selectSeekHistoryEntry,
+    forgetSeekHistory,
   }
 }
 

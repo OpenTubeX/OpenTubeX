@@ -3070,6 +3070,7 @@ Video:
       Positions: '{count} položaj | {count} položaja | {count} položaji | {count} položajev'
       Nothing to undo: Ni česa razveljaviti
       Nothing to redo: Ni česa uveljaviti znova
+      Forget: Pozabi
     Zoom:
       Zoom: Povečava
       'Off': 'Izklopljeno'

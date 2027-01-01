@@ -133,6 +133,10 @@ internal class SeekHistories {
 
     private fun hasStayed(nowMs: Long) = arrivedAtMs.let { it == null || nowMs - it >= MIN_STAY_MS }
 
+    fun forget(videoIds: Collection<String>) {
+        if (histories.keys.removeAll(videoIds.toSet())) jump = null
+    }
+
     fun clear() {
         histories.clear()
         jump = null

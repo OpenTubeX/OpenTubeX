@@ -663,8 +663,8 @@
   margin: 0;
 }
 
-/* A centered title would run into the codecs, so it follows the back icon. */
-:deep(.shaka-sub-menu.ft-menu-grid:has(> .ft-quality-codecs) > .shaka-back-to-overflow-button) {
+/* A centered title would run into the codecs or the Forget button, so it follows the back icon. */
+:deep(.shaka-sub-menu.ft-menu-grid:is(:has(> .ft-quality-codecs), .seek-history-menu) > .shaka-back-to-overflow-button) {
   justify-content: flex-start;
   padding-inline-start: 40px;
 }
@@ -724,12 +724,65 @@
   max-inline-size: 100%;
 }
 
+/* As wide as the header above it */
+:deep(.phonePlayerOptions .seek-history-menu) {
+  inline-size: auto;
+}
+
 :deep(.shaka-sub-menu.seek-history-menu.ft-menu-grid) {
   place-content: start;
   gap: 0;
 }
 
-:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry) {
+:deep(.seek-history-entries) {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-forget.seek-history-forget) {
+  z-index: 1;
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 6px;
+  align-items: center;
+  inline-size: auto;
+  min-inline-size: 0;
+  min-block-size: 28px;
+  padding: 0 8px;
+  border-radius: calc(999px * var(--ui-roundness));
+  font-size: calc(var(--ft-header-action-font-size, 12px) * var(--font-scale, 1));
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-forget.seek-history-forget:not(:hover, :focus-visible)) {
+  background: none;
+}
+
+:deep(.seek-history-menu > .seek-history-forget > span) {
+  margin: 0;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-forget > .shaka-ui-icon) {
+  flex: none;
+  /* stylelint-disable-next-line declaration-no-important -- Shaka's own size is important */
+  font-size: 1.25em !important;
+  padding-inline-end: 0;
+}
+
+/* Above the list, where it doesn't fit beside the title, instead of sharing the free space with it (`setupPhoneOptionsMenu`) */
+:deep(.phonePlayerOptions .seek-history-menu > .seek-history-forget.seek-history-forget) {
+  align-self: flex-end;
+  min-block-size: 36px;
+  margin-inline-start: auto;
+  padding-inline: 12px;
+}
+
+:deep(.phonePlayerOptions:not([data-header-action]) .seek-history-menu > .seek-history-forget) {
+  /* stylelint-disable-next-line declaration-no-important -- Overrides the measured inline margin */
+  margin-block: 0 4px !important;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu .seek-history-entry.seek-history-entry) {
   display: flex;
   flex-flow: row nowrap;
   gap: 12px;
@@ -746,20 +799,20 @@
   text-align: start;
 }
 
-:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry:not(:hover, :focus-visible, [aria-checked='true'])) {
+:deep(.shaka-sub-menu.seek-history-menu .seek-history-entry.seek-history-entry:not(:hover, :focus-visible, [aria-checked='true'])) {
   background: none;
 }
 
-:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry[aria-checked='true']) {
+:deep(.shaka-sub-menu.seek-history-menu .seek-history-entry.seek-history-entry[aria-checked='true']) {
   background: color-mix(in srgb, var(--primary-color) 32%, transparent);
 }
 
-:deep(.seek-history-menu > .seek-history-entry span) {
+:deep(.seek-history-menu .seek-history-entry span) {
   margin: 0;
   text-align: start;
 }
 
-:deep(.seek-history-menu > .seek-history-entry > .seek-history-frame) {
+:deep(.seek-history-menu .seek-history-entry > .seek-history-frame) {
   position: relative;
   display: none;
   flex: none;
@@ -770,7 +823,7 @@
   background: rgb(255 255 255 / 8%);
 }
 
-:deep(.seek-history-with-frames > .seek-history-entry > .seek-history-frame) {
+:deep(.seek-history-with-frames .seek-history-entry > .seek-history-frame) {
   display: block;
 }
 
@@ -801,7 +854,7 @@
   background: var(--seekbar-played-color, var(--primary-color));
 }
 
-:deep(.seek-history-menu > .seek-history-entry > .seek-history-place) {
+:deep(.seek-history-menu .seek-history-entry > .seek-history-place) {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -817,7 +870,7 @@
 }
 
 :deep(.seek-history-menu .seek-history-chapter),
-:deep(.seek-history-menu > .seek-history-entry > .seek-history-left-at) {
+:deep(.seek-history-menu .seek-history-entry > .seek-history-left-at) {
   font-size: calc(12px * var(--font-scale, 1));
   line-height: 1.25;
   opacity: 0.75;
@@ -832,7 +885,7 @@
   white-space: nowrap;
 }
 
-:deep(.seek-history-menu > .seek-history-entry > .seek-history-left-at) {
+:deep(.seek-history-menu .seek-history-entry > .seek-history-left-at) {
   display: block;
   flex: none;
   white-space: nowrap;
@@ -945,7 +998,13 @@
 }
 
 /* Sits in the header, at the end opposite the back button. */
-:deep(.shaka-overflow-menu.ft-menu-grid:not(.phonePlayerOptions > *) .ft-scrolling-submenu > .ft-quality-codecs) {
+:deep(.shaka-overflow-menu:not(.phonePlayerOptions > *) .ft-scrolling-submenu > .seek-history-forget) {
+  position: fixed;
+  inset-block-start: calc((var(--ft-submenu-header-size) - 1px - 28px) / 2);
+  inset-inline-end: calc(var(--ft-menu-padding) + 6px);
+}
+
+:deep(.shaka-overflow-menu.ft-menu-grid:not(.phonePlayerOptions > *) .ft-scrolling-submenu > :is(.ft-quality-codecs, .seek-history-forget)) {
   position: fixed;
   inset-block-start: calc(var(--ft-menu-padding) + (var(--ft-submenu-header-size) - var(--ft-menu-padding) - 1px - 28px) / 2);
   inset-inline-end: calc(var(--ft-menu-padding) + 6px);

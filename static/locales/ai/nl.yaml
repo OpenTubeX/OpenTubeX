@@ -2684,6 +2684,7 @@ Video:
       Positions: '{count} positie | {count} posities'
       Nothing to undo: Niets om ongedaan te maken
       Nothing to redo: Niets om opnieuw uit te voeren
+      Forget: Vergeten
     Zoom:
       Zoom: Zoom
       'Off': Uit

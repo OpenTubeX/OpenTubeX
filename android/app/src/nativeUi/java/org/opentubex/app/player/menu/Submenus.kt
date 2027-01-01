@@ -109,7 +109,17 @@ internal object Submenus {
         in CaptionStyleSetting.IDS -> CaptionStyleSetting.valueOf(id).let { setting -> Page(t("$APPEARANCE.${setting.label}")) { CaptionStyleChoices(setting) } }
         "audioTracks" -> Page(t("Video.Player.Audio Tracks")) { AudioTracks(model, state) }
         "sleepTimer" -> Page(t("Video.Player.Sleep Timer.Sleep Timer")) { SleepTimerMenu(model, state) }
-        "seekHistory" -> Page(t("Video.Player.Seek History.Seek History"), startsAtTop = true) { SeekHistoryMenu(model, state, storyboard) }
+        "seekHistory" -> Page(
+            t("Video.Player.Seek History.Seek History"),
+            // Removing the video from the watch history can empty the open list.
+            action = if (state.seekHistory.listed.isEmpty()) null else ({
+                HeaderButton("trash", t("Video.Player.Seek History.Forget")) {
+                    model.controls.closeSubmenu()
+                    state.videoId?.let { model.controller.forgetSeekHistories(listOf(it)) }
+                }
+            }),
+            isActionWide = true, startsAtTop = true,
+        ) { SeekHistoryMenu(model, state, storyboard) }
         "videoZoom" -> Page(t("Video.Player.Zoom.Zoom")) {
             ScaleMenu(t("Video.Player.Zoom.Zoom"), model.options.zoom.coerceAtMost(3f), 1f..3f, 0.05f, PictureGeometry.ZOOM_LEVELS, ::zoomName) { model.setOption("zoom", it) }
         }

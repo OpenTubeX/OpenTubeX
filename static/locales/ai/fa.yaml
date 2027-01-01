@@ -2731,6 +2731,7 @@ Video:
       Positions: '{count} موقعیت | {count} موقعیت'
       Nothing to undo: چیزی برای واگرد وجود ندارد
       Nothing to redo: چیزی برای ازنو وجود ندارد
+      Forget: فراموش‌کردن
     Zoom:
       Zoom: بزرگ‌نمایی
       'Off': 'خاموش'

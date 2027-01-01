@@ -1129,6 +1129,45 @@ test.describe('with seek history enabled', () => {
     await expect(seekHistoryButton.locator('.shaka-current-selection-span')).toHaveText('1 position')
   })
 
+  test('forgets the seek history of a video on request and with its watch history entry', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page)
+    const player = page.locator(`${activeTab} .ftVideoPlayer`)
+    const menu = player.locator('.shaka-overflow-menu')
+    const seekHistoryButton = menu.locator('.seek-history-button')
+    const openOverflowMenu = async () => {
+      await player.hover()
+      await player.getByRole('button', { name: 'More settings' }).click({ force: true })
+      await expect(menu).toBeVisible()
+    }
+    const jump = async () => {
+      await video.evaluate((element) => {
+        element.pause()
+        element.currentTime = 1
+      })
+      await page.evaluate(() => document.activeElement?.blur())
+      await page.keyboard.press('9')
+      await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(27, 1)
+    }
+
+    await jump()
+    await openOverflowMenu()
+    await seekHistoryButton.focus()
+    await page.keyboard.press('Enter')
+    await menu.getByRole('menuitem', { name: 'Forget' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(seekHistoryButton).toBeHidden()
+    // The focus moves on from the entry that disappears.
+    await expect(menu.locator(':scope > button:focus')).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await jump()
+    await openOverflowMenu()
+    await expect(seekHistoryButton).toBeVisible()
+    await page.evaluate(() => window.$store.dispatch('removeFromHistory', 'jNQXAC9IVRw'))
+    await expect(seekHistoryButton).toBeHidden()
+  })
+
   test('hides playing controls after closing a hovered seek history submenu', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)

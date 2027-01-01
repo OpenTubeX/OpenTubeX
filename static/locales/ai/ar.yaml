@@ -2601,6 +2601,7 @@ Video:
       Positions: '{count} موضع | {count} موضع | {count} موضعان | {count} مواضع | {count} موضعًا | {count} موضع'
       Nothing to undo: لا يوجد ما يمكن التراجع عنه
       Nothing to redo: لا يوجد ما يمكن إعادته
+      Forget: نسيان
     Zoom:
       Zoom: تكبير
       Off: عن

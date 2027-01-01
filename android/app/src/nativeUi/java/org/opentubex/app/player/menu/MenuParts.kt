@@ -61,6 +61,7 @@ import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtSlider
 import org.opentubex.app.design.FtSpinningIcon
 import org.opentubex.app.design.Otx
+import org.opentubex.app.design.iconSizeFor
 import org.opentubex.app.design.tabular
 import org.opentubex.app.player.controls.OnVideo
 import org.opentubex.app.player.controls.PlayerSurface
@@ -384,6 +385,18 @@ internal fun HeaderLink(label: String, opens: String) = LocalControls.current.le
     val size = look.action.let { if (it == 12.sp) 14.sp else it }
     Text(label, Modifier.padding(start = 8.dp, end = if (look.isPopup) 10.dp else 8.dp), OnVideo, style = Otx.type.label.copy(fontSize = size, fontWeight = FontWeight.Normal, textDecoration = TextDecoration.Underline), maxLines = 1)
 } }
+
+/** What the header of a submenu offers for all of its content. */
+@Composable
+internal fun HeaderButton(icon: String, label: String, onClick: () -> Unit) {
+    val look = LocalMenuLook.current
+    PlayerSurface(label, onClick, Modifier.heightIn(min = if (look.isPopup) 28.dp else 36.dp), corner = 18.dp) {
+        Row(Modifier.padding(horizontal = if (look.isPopup) 8.dp else 12.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+            FtIcon(icon, null, Modifier.size(iconSizeFor(look.action)), OnVideo)
+            Text(label, color = OnVideo, style = Otx.type.label.copy(fontSize = look.action, fontWeight = FontWeight.Normal), maxLines = 1)
+        }
+    }
+}
 
 /** Buttons that form one pill, of which one is picked, in the header of a submenu. */
 @Composable

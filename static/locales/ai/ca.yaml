@@ -3128,6 +3128,7 @@ Video:
       Positions: '{count} posició | {count} de posicions | {count} posicions'
       Nothing to undo: No hi ha res per desfer
       Nothing to redo: No hi ha res per refer
+      Forget: Oblida
     Zoom:
       Zoom: Zoom
       'Off': Desactivat

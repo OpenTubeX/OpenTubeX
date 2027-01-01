@@ -2672,6 +2672,7 @@ Video:
       Positions: '{count} mövqe | {count} mövqe'
       Nothing to undo: Geri qaytarılacaq heç nə yoxdur
       Nothing to redo: Təkrarlanacaq heç nə yoxdur
+      Forget: Unut
     Zoom:
       Zoom: Miqyas
       'Off': 'Bağlı'

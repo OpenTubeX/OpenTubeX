@@ -2658,6 +2658,7 @@ Video:
       Positions: '{count} θέση | {count} θέσεις'
       Nothing to undo: Δεν υπάρχει κάτι για αναίρεση
       Nothing to redo: Δεν υπάρχει κάτι για επανάληψη
+      Forget: Διαγραφή
     Zoom:
       Zoom: Μεγέθυνση
       'Off': 'Ανενεργή'

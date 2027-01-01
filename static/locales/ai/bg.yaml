@@ -2657,6 +2657,7 @@ Video:
       Positions: '{count} позиция | {count} позиции'
       Nothing to undo: Няма нищо за отмяна
       Nothing to redo: Няма нищо за повторение
+      Forget: Забравяне
     Zoom:
       Zoom: Мащабиране
       'Off': 'Изключено'

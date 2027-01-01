@@ -2023,6 +2023,7 @@ Video:
       Positions: '{count} pozycja | {count} pozycje | {count} pozycji'
       Nothing to undo: Nie ma nic do cofnięcia
       Nothing to redo: Nie ma nic do ponowienia
+      Forget: Wyczyść
     Zoom:
       Zoom: Powiększenie
       'Off': 'Wyłączone'

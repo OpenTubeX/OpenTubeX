@@ -63,6 +63,11 @@ export function setSeekHistory(key, history) {
   }
 }
 
+/** @param {Iterable<string>} keys */
+export function forgetSeekHistories(keys) {
+  for (const key of keys) histories.delete(key)
+}
+
 export function clearSeekHistories() {
   histories.clear()
 }

@@ -2647,6 +2647,7 @@ Video:
       Positions: '{count} posisjon | {count} posisjoner'
       Nothing to undo: Ingenting å angre
       Nothing to redo: Ingenting å gjøre om
+      Forget: Glem
     Zoom:
       Zoom: Forstørring
       'Off': 'Av'

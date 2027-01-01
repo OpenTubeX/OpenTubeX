@@ -17,10 +17,11 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
    * @param {import('vue').Ref<import('../../../helpers/player/seekHistory').SeekHistory>} history
    * @param {import('vue').Ref<{ title: string, startSeconds: number }[]>} chapters
    * @param {(position: number) => void} selectPosition
+   * @param {() => void} forget
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(history, chapters, selectPosition, parent, controls) {
+  constructor(history, chapters, selectPosition, forget, parent, controls) {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
@@ -34,9 +35,30 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     /** @private */
     this.chapters_ = chapters
 
+    /** @private */
+    this.forgetButton_ = document.createElement('button')
+    // The phone layout moves it into its header while it fits (`setupPhoneOptionsMenu`)
+    this.forgetButton_.classList.add('seek-history-forget', 'ft-submenu-header-action')
+    this.forgetButton_.role = 'menuitem'
+    const forgetIcon = new shaka.ui.Icon(this.forgetButton_)
+    /** @private */
+    this.stopForgetIconWatch_ = drawMappedIcon(forgetIcon.getSvgElement(), () => 'trash')
+    /** @private */
+    this.forgetLabel_ = document.createElement('span')
+    this.forgetButton_.append(this.forgetLabel_)
+
+    /** @private One element, so that the phone layout zooms the list as a whole */
+    this.entries_ = document.createElement('div')
+    this.entries_.classList.add('seek-history-entries')
+    this.entries_.role = 'group'
+    this.menu.append(this.forgetButton_, this.entries_)
+
+    // Runs after Shaka's listener, which closes the submenu and returns the focus to its button.
     this.eventManager.listen(this.menu, 'click', (/** @type {MouseEvent} */ event) => {
-      const entry = /** @type {HTMLElement} */ (event.target).closest('.seek-history-entry')
+      const target = /** @type {HTMLElement} */ (event.target)
+      const entry = target.closest('.seek-history-entry')
       if (entry) selectPosition(Number(entry.dataset.position))
+      else if (this.forgetButton_.contains(target)) forget()
     })
 
     // Shaka opens the menu first, so only the text and frames change under the focus it moves.
@@ -54,6 +76,7 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
   release() {
     this.stopHistoryWatch_()
     this.stopIconWatch_()
+    this.stopForgetIconWatch_()
     super.release()
   }
 
@@ -64,6 +87,7 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     this.nameSpan.textContent = label
     this.backSpan.textContent = label
     this.backButton.ariaLabel = this.localization.resolve('BACK')
+    this.forgetLabel_.textContent = i18n.global.t('Video.Player.Seek History.Forget')
 
     this.updateEntries_()
   }
@@ -72,15 +96,11 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
   updateEntries_() {
     const { entries, index } = this.history_.value
     const listedEntries = getListedSeekHistoryEntries(this.history_.value)
-    const previousEntries = this.menu.querySelectorAll('.seek-history-entry')
+    const previousCount = this.entries_.childElementCount
 
-    for (const entry of previousEntries) {
-      entry.remove()
-    }
-
-    for (const entry of listedEntries) {
-      this.menu.appendChild(this.createEntry_(entry, entry === entries[index]))
-    }
+    this.entries_.replaceChildren(...listedEntries.map(entry => this.createEntry_(entry, entry === entries[index])))
+    // Removing the video from the watch history can empty the open list.
+    this.forgetButton_.classList.toggle('shaka-hidden', listedEntries.length === 0)
 
     this.updateLeftAtLabels_()
     // Frames download storyboard sheets, so they wait until the menu opens.
@@ -90,8 +110,8 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     this.currentSelection.textContent = status
     this.button.setAttribute('shaka-status', status)
 
-    if (this.isSubMenuOpened && listedEntries.length < previousEntries.length) {
-      scheduleOverflowMenuScrollClamp(this.parent, this.menu.lastElementChild)
+    if (this.isSubMenuOpened && listedEntries.length < previousCount) {
+      scheduleOverflowMenuScrollClamp(this.parent, this.entries_)
     }
 
     this.checkAvailability()
@@ -178,10 +198,12 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
   checkAvailability() {
     const wasHidden = this.button.classList.contains('shaka-hidden')
     const hidden = this.history_.value.entries.length === 0 || this.isSubMenuOpened
+    const hadFocus = this.button.ownerDocument.activeElement === this.button
     this.button.classList.toggle('shaka-hidden', hidden)
 
     // Only an empty history hides the entry while the menu shows it.
     if (hidden && !wasHidden && !this.isSubMenuOpened) {
+      if (hadFocus) this.parent.querySelector(':scope > button:not(.shaka-hidden)')?.focus()
       scheduleOverflowMenuScrollClamp(this.parent)
     }
   }

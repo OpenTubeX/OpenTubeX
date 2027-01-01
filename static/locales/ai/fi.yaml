@@ -2650,6 +2650,7 @@ Video:
       Positions: '{count} kohta | {count} kohtaa'
       Nothing to undo: Ei mitään kumottavaa
       Nothing to redo: Ei mitään uudelleen tehtävää
+      Forget: Poista
     Zoom:
       Zoom: Zoomaus
       'Off': 'Pois käytöstä'

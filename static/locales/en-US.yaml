@@ -3760,6 +3760,7 @@ Video:
       Positions: '{count} position | {count} positions'
       Nothing to undo: Nothing to undo
       Nothing to redo: Nothing to redo
+      Forget: Forget
     Zoom:
       Zoom: Zoom
       Off: 'Off'

@@ -2514,6 +2514,7 @@ Video:
       Positions: '{count} asukoht | {count} asukohta'
       Nothing to undo: Pole midagi tagasi võtta
       Nothing to redo: Pole midagi uuesti teha
+      Forget: Unusta
     Zoom:
       Zoom: Suurendus
       'Off': 'Väljas'
