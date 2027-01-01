@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Google TV Videos:
       Label: 'Opna Google TV-myndbönd í OpenTubeX'
-      Description: 'Skiptir YouTube-forritinu út fyrir hjálparforrit, svo að myndbönd á heimaskjá Google TV opnist hér.'
-      Tooltip: 'Ef sjónvarpið þitt leyfir þér ekki að fjarlægja YouTube geturðu ekki kveikt á þessu. Til að fá YouTube aftur skaltu slökkva á þessu og setja YouTube upp á ný.'
+      Description: 'Fjarlægir YouTube-forritið og gögn þess af þessu sjónvarpi og bætir við hjálparforriti, svo að myndbönd á heimaskjánum opnist hér.'
+      Tooltip: 'Ef sjónvarpið þitt leyfir þér ekki að fjarlægja YouTube, eða annar prófíll á því er enn með YouTube, geturðu ekki kveikt á þessu. Til að fá YouTube aftur skaltu slökkva á þessu og setja YouTube upp á ný.'
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
       Language and Region: Tungumál og svæði

@@ -1114,8 +1114,8 @@ Settings:
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Google TV Videos:
       Label: 'Maak Google TV-video''s in OpenTubeX oop'
-      Description: 'Vervang die YouTube-app met ''n hulpapp, sodat video''s op die Google TV-tuisskerm hier oopmaak.'
-      Tooltip: 'As jou TV jou nie toelaat om YouTube te verwyder nie, kan jy dit nie aanskakel nie. Om YouTube terug te kry, skakel dit af en installeer YouTube weer.'
+      Description: 'Verwyder die YouTube-app en sy data van hierdie TV en voeg ''n hulpapp by, sodat video''s op die tuisskerm hier oopmaak.'
+      Tooltip: 'As jou TV jou nie toelaat om YouTube te verwyder nie, of ''n ander profiel daarop nog YouTube het, kan jy dit nie aanskakel nie. Om YouTube terug te kry, skakel dit af en installeer YouTube weer.'
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
       Language and Region: Taal en streek

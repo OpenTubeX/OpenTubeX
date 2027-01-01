@@ -989,8 +989,8 @@ Settings:
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
     Google TV Videos:
       Label: 'Google TV 동영상을 OpenTubeX에서 열기'
-      Description: 'YouTube 앱을 도우미 앱으로 바꿔 Google TV 홈 화면의 동영상이 여기에서 열리게 합니다.'
-      Tooltip: 'TV에서 YouTube를 제거할 수 없으면 켤 수 없습니다. YouTube를 다시 사용하려면 이 설정을 끈 다음 YouTube를 다시 설치하세요.'
+      Description: '이 TV에서 YouTube 앱과 해당 데이터를 삭제하고 도우미 앱을 추가하여 홈 화면의 동영상이 여기에서 열리게 합니다.'
+      Tooltip: 'TV에서 YouTube를 제거할 수 없거나 다른 프로필에 YouTube가 남아 있으면 켤 수 없습니다. YouTube를 다시 사용하려면 이 설정을 끈 다음 YouTube를 다시 설치하세요.'
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록
     Sections:
       Language and Region: 언어 및 지역

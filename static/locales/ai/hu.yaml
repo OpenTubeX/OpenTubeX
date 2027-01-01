@@ -888,8 +888,8 @@ Settings:
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Google TV Videos:
       Label: 'Google TV-videók megnyitása az OpenTubeX-ben'
-      Description: 'A YouTube alkalmazást egy segédalkalmazásra cseréli, hogy a Google TV kezdőképernyőjének videói itt nyíljanak meg.'
-      Tooltip: 'Ha a tévéd nem engedi eltávolítani a YouTube-ot, ezt nem tudod bekapcsolni. Ha vissza szeretnéd kapni a YouTube-ot, kapcsold ki ezt, majd telepítsd újra a YouTube-ot.'
+      Description: 'Eltávolítja a YouTube alkalmazást és az adatait erről a tévéről, és egy segédalkalmazást ad hozzá, hogy a kezdőképernyő videói itt nyíljanak meg.'
+      Tooltip: 'Ha a tévéd nem engedi eltávolítani a YouTube-ot, vagy egy másik profilban még megvan a YouTube, ezt nem tudod bekapcsolni. Ha vissza szeretnéd kapni a YouTube-ot, kapcsold ki ezt, majd telepítsd újra a YouTube-ot.'
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
       Language and Region: Nyelv és régió

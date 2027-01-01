@@ -1264,8 +1264,8 @@ Settings:
     Ignore System Haptics Setting: Ignore system haptics setting
     Google TV Videos:
       Label: 'Open Google TV videos in OpenTubeX'
-      Description: 'Replaces the YouTube app with a helper app, so videos on the Google TV home screen open here.'
-      Tooltip: 'If your TV doesn''t let you uninstall YouTube, you can''t turn this on. To get YouTube back, turn this off, then install it again.'
+      Description: 'Removes the YouTube app and its data from this TV and adds a helper app, so videos on the home screen open here.'
+      Tooltip: 'If your TV doesn''t let you uninstall YouTube, or another profile on it still has YouTube, you can''t turn this on. To get YouTube back, turn this off, then install it again.'
     Share Menu Playlist: Playlist for shared videos
     Blur Thumbnails: Blur thumbnails
     General Settings: General

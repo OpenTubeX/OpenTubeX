@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Google TV Videos:
       Label: 'Avaa Google TV:n videot OpenTubeX:ssä'
-      Description: 'Korvaa YouTube-sovelluksen apusovelluksella, jotta Google TV:n aloitusnäytön videot avautuvat täällä.'
-      Tooltip: 'Jos televisiosi ei anna poistaa YouTubea, et voi ottaa tätä käyttöön. Jos haluat YouTuben takaisin, poista tämä käytöstä ja asenna YouTube uudelleen.'
+      Description: 'Poistaa YouTube-sovelluksen ja sen tiedot tästä televisiosta ja lisää apusovelluksen, jotta aloitusnäytön videot avautuvat täällä.'
+      Tooltip: 'Jos televisiosi ei anna poistaa YouTubea tai toisella profiililla on yhä YouTube, et voi ottaa tätä käyttöön. Jos haluat YouTuben takaisin, poista tämä käytöstä ja asenna YouTube uudelleen.'
     Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
       Language and Region: Kieli ja alue

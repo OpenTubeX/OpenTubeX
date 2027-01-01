@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Google TV Videos:
       Label: 'Ireki Google TVko bideoak OpenTubeX-en'
-      Description: 'YouTube aplikazioa laguntzaile batekin ordezten du, Google TVren hasierako pantailako bideoak hemen ireki daitezen.'
-      Tooltip: 'Zure telebistak ez badizu YouTube desinstalatzen uzten, ezin duzu hau aktibatu. YouTube berreskuratzeko, desaktibatu hau eta instalatu YouTube berriro.'
+      Description: 'YouTube aplikazioa eta haren datuak telebista honetatik kentzen ditu eta laguntzaile bat gehitzen du, hasierako pantailako bideoak hemen ireki daitezen.'
+      Tooltip: 'Zure telebistak ez badizu YouTube desinstalatzen uzten, edo beste profil batek oraindik YouTube badu, ezin duzu hau aktibatu. YouTube berreskuratzeko, desaktibatu hau eta instalatu YouTube berriro.'
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
       Language and Region: Hizkuntza eta eskualdea

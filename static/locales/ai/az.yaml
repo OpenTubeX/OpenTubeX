@@ -911,8 +911,8 @@ Settings:
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Google TV Videos:
       Label: 'Google TV videolarını OpenTubeX-də aç'
-      Description: 'YouTube tətbiqini köməkçi tətbiqlə əvəz edir ki, Google TV ana ekranındakı videolar burada açılsın.'
-      Tooltip: 'Televizorunuz YouTube-u silməyə icazə vermirsə, bunu yandıra bilməzsiniz. YouTube-u geri qaytarmaq üçün bunu söndürün və YouTube-u yenidən quraşdırın.'
+      Description: 'YouTube tətbiqini və məlumatlarını bu televizordan silir və köməkçi tətbiq əlavə edir ki, ana ekrandakı videolar burada açılsın.'
+      Tooltip: 'Televizorunuz YouTube-u silməyə icazə vermirsə və ya başqa profildə hələ də YouTube varsa, bunu yandıra bilməzsiniz. YouTube-u geri qaytarmaq üçün bunu söndürün və YouTube-u yenidən quraşdırın.'
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
       Language and Region: Dil və bölgə

@@ -861,8 +861,8 @@ Settings:
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Google TV Videos:
       Label: 'Ouvrir les vidéos de Google TV dans OpenTubeX'
-      Description: 'Remplace l''application YouTube par une application auxiliaire, afin que les vidéos de l''écran d''accueil de Google TV s''ouvrent ici.'
-      Tooltip: 'Si votre téléviseur ne permet pas de désinstaller YouTube, vous ne pouvez pas activer cette option. Pour retrouver YouTube, désactivez-la, puis réinstallez YouTube.'
+      Description: 'Supprime l''application YouTube et ses données de ce téléviseur et ajoute une application auxiliaire, afin que les vidéos de l''écran d''accueil s''ouvrent ici.'
+      Tooltip: 'Si votre téléviseur ne permet pas de désinstaller YouTube, ou si un autre profil a encore YouTube, vous ne pouvez pas activer cette option. Pour retrouver YouTube, désactivez-la, puis réinstallez YouTube.'
     Share Menu Playlist: Playlist pour les vidéos partagées
     Sections:
       Language and Region: Langue et région

@@ -916,8 +916,8 @@ Settings:
     Ignore System Haptics Setting: Ігнараваць сістэмную наладу тактыльнага водгуку
     Google TV Videos:
       Label: 'Адкрываць відэа Google TV у OpenTubeX'
-      Description: 'Замяняе праграму YouTube дапаможнай, каб відэа з галоўнага экрана Google TV адкрываліся тут.'
-      Tooltip: 'Калі тэлевізар не дазваляе выдаліць YouTube, уключыць гэта немагчыма. Каб вярнуць YouTube, выключыце гэта і ўсталюйце YouTube зноў.'
+      Description: 'Выдаляе праграму YouTube і яе даныя з гэтага тэлевізара і дадае дапаможную, каб відэа з галоўнага экрана адкрываліся тут.'
+      Tooltip: 'Калі тэлевізар не дазваляе выдаліць YouTube або YouTube яшчэ ёсць у іншым профілі, уключыць гэта немагчыма. Каб вярнуць YouTube, выключыце гэта і ўсталюйце YouTube зноў.'
     Share Menu Playlist: Плэй-ліст для абагуленых відэа
     Sections:
       Language and Region: Мова і рэгіён

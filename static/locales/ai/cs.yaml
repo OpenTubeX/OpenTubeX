@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
     Google TV Videos:
       Label: 'Otevírat videa z Google TV v OpenTubeX'
-      Description: 'Nahradí aplikaci YouTube pomocnou aplikací, aby se videa z domovské obrazovky Google TV otevírala zde.'
-      Tooltip: 'Pokud váš televizor nedovolí YouTube odinstalovat, nelze toto zapnout. Chcete-li YouTube zpět, toto vypněte a YouTube znovu nainstalujte.'
+      Description: 'Odebere z této televize aplikaci YouTube i její data a přidá pomocnou aplikaci, aby se videa z domovské obrazovky otevírala zde.'
+      Tooltip: 'Pokud váš televizor nedovolí YouTube odinstalovat nebo má YouTube stále jiný profil, nelze toto zapnout. Chcete-li YouTube zpět, toto vypněte a YouTube znovu nainstalujte.'
     Share Menu Playlist: Playlist pro sdílená videa
     Sections:
       Language and Region: Jazyk a oblast

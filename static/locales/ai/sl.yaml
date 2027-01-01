@@ -1016,8 +1016,8 @@ Settings:
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Google TV Videos:
       Label: 'Odpri videoposnetke iz Google TV v OpenTubeX'
-      Description: 'Zamenja aplikacijo YouTube s pomožno, da se videoposnetki z začetnega zaslona Google TV odprejo tukaj.'
-      Tooltip: 'Če vaš televizor ne dovoli odstranitve YouTuba, tega ne morete vklopiti. Za vrnitev YouTuba to izklopite in znova namestite YouTube.'
+      Description: 'S tega televizorja odstrani aplikacijo YouTube in njene podatke ter doda pomožno, da se videoposnetki z začetnega zaslona odprejo tukaj.'
+      Tooltip: 'Če vaš televizor ne dovoli odstranitve YouTuba ali ima drug profil na njem še vedno YouTube, tega ne morete vklopiti. Za vrnitev YouTuba to izklopite in znova namestite YouTube.'
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
     Sections:
       Language and Region: Jezik in regija

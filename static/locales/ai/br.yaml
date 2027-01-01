@@ -888,8 +888,8 @@ Settings:
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Google TV Videos:
       Label: 'Digeriñ videoioù Google TV e OpenTubeX'
-      Description: 'Lakaat a ra un arload skoazell e-lec''h arload YouTube, evit ma tigoro amañ ar videoioù eus skramm degemer Google TV.'
-      Tooltip: 'Ma ne aotre ket ho skinwel distaliañ YouTube, ne c''hallit ket gweredekaat an dra-mañ. Evit adkavout YouTube, lazhit an dra-mañ ha staliit YouTube en-dro.'
+      Description: 'Lemel a ra arload YouTube hag e roadennoù diouzh ar skinwel-mañ hag ouzhpennañ un arload skoazell, evit ma tigoro amañ videoioù ar skramm degemer.'
+      Tooltip: 'Ma ne aotre ket ho skinwel distaliañ YouTube, pe ma''z eus YouTube c''hoazh gant ur profil all warnañ, ne c''hallit ket gweredekaat an dra-mañ. Evit adkavout YouTube, lazhit an dra-mañ ha staliit YouTube en-dro.'
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
       Language and Region: Yezh ha rannvro

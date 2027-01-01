@@ -807,8 +807,8 @@ Settings:
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Google TV Videos:
       Label: 'فتح فيديوهات Google TV في OpenTubeX'
-      Description: 'يستبدل تطبيق YouTube بتطبيق مساعد، لتُفتح فيديوهات شاشة Google TV الرئيسية هنا.'
-      Tooltip: 'إذا كان تلفازك لا يسمح بإلغاء تثبيت YouTube، فلا يمكنك تشغيل هذا الخيار. لاستعادة YouTube، أوقف هذا الخيار ثم ثبّت YouTube من جديد.'
+      Description: 'يزيل تطبيق YouTube وبياناته من هذا التلفاز ويضيف تطبيقًا مساعدًا، لتُفتح فيديوهات الشاشة الرئيسية هنا.'
+      Tooltip: 'إذا كان تلفازك لا يسمح بإلغاء تثبيت YouTube، أو كان YouTube لا يزال مثبتًا في ملف شخصي آخر عليه، فلا يمكنك تشغيل هذا الخيار. لاستعادة YouTube، أوقف هذا الخيار ثم ثبّت YouTube من جديد.'
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
       Language and Region: اللغة والمنطقة

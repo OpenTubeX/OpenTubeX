@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Google TV Videos:
       Label: 'Mở video Google TV trong OpenTubeX'
-      Description: 'Thay ứng dụng YouTube bằng một ứng dụng hỗ trợ, để video trên màn hình chính Google TV mở tại đây.'
-      Tooltip: 'Nếu TV của bạn không cho gỡ cài đặt YouTube, bạn không thể bật tùy chọn này. Để dùng lại YouTube, hãy tắt tùy chọn này rồi cài đặt lại YouTube.'
+      Description: 'Xóa ứng dụng YouTube và dữ liệu của ứng dụng khỏi TV này rồi thêm một ứng dụng hỗ trợ, để video trên màn hình chính mở tại đây.'
+      Tooltip: 'Nếu TV của bạn không cho gỡ cài đặt YouTube, hoặc hồ sơ khác trên TV vẫn còn YouTube, bạn không thể bật tùy chọn này. Để dùng lại YouTube, hãy tắt tùy chọn này rồi cài đặt lại YouTube.'
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
       Language and Region: Ngôn ngữ và khu vực

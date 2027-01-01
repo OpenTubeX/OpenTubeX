@@ -1007,8 +1007,8 @@ Settings:
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Google TV Videos:
       Label: 'Google TV کی ویڈیوز OpenTubeX میں کھولیں'
-      Description: 'YouTube ایپ کی جگہ ایک مددگار ایپ لگاتا ہے تاکہ Google TV ہوم اسکرین کی ویڈیوز یہاں کھلیں۔'
-      Tooltip: 'اگر آپ کا ٹی وی YouTube کو اَن انسٹال کرنے نہیں دیتا تو آپ اسے آن نہیں کر سکتے۔ YouTube واپس لانے کے لیے اسے بند کریں، پھر YouTube دوبارہ انسٹال کریں۔'
+      Description: 'اس ٹی وی سے YouTube ایپ اور اس کا ڈیٹا ہٹا کر ایک مددگار ایپ شامل کرتا ہے تاکہ ہوم اسکرین کی ویڈیوز یہاں کھلیں۔'
+      Tooltip: 'اگر آپ کا ٹی وی YouTube کو اَن انسٹال کرنے نہیں دیتا یا اس پر کسی اور پروفائل میں YouTube اب بھی موجود ہے تو آپ اسے آن نہیں کر سکتے۔ YouTube واپس لانے کے لیے اسے بند کریں، پھر YouTube دوبارہ انسٹال کریں۔'
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
       Language and Region: زبان اور خطہ

@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Google TV Videos:
       Label: 'Google TV の動画を OpenTubeX で開く'
-      Description: 'YouTube アプリを補助アプリに置き換え、Google TV のホーム画面の動画をここで開けるようにします。'
-      Tooltip: 'テレビで YouTube をアンインストールできない場合、オンにできません。YouTube を元に戻すには、これをオフにしてから YouTube を再インストールしてください。'
+      Description: 'このテレビから YouTube アプリとそのデータを削除して補助アプリを追加し、ホーム画面の動画をここで開けるようにします。'
+      Tooltip: 'テレビで YouTube をアンインストールできない場合や、別のプロフィールに YouTube が残っている場合は、オンにできません。YouTube を元に戻すには、これをオフにしてから YouTube を再インストールしてください。'
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
       Language and Region: 言語と地域

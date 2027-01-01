@@ -6,9 +6,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Process;
+import android.os.UserHandle;
 import android.util.Log;
 
 import androidx.core.content.FileProvider;
@@ -26,6 +29,7 @@ import java.nio.file.StandardCopyOption;
  */
 public final class YouTubeBridgeActivity extends Activity {
     private static final String YOUTUBE_PACKAGE = "com.google.android.youtube.tv";
+    private static final ComponentName BRIDGE = new ComponentName(YOUTUBE_PACKAGE, "org.opentubex.bridge.BridgeActivity");
     private static final String APK = "youtube-bridge.apk";
     private static final String EXTRA_ENABLED = "enabled";
     private static final int UNINSTALL = 1;
@@ -33,17 +37,34 @@ public final class YouTubeBridgeActivity extends Activity {
 
     static boolean isInstalled(Context context) {
         try {
-            context.getPackageManager().getActivityInfo(new ComponentName(YOUTUBE_PACKAGE, "org.opentubex.bridge.BridgeActivity"), 0);
+            context.getPackageManager().getActivityInfo(BRIDGE, 0);
             return true;
         } catch (PackageManager.NameNotFoundException error) {
             return false;
         }
     }
 
-    /** A YouTube app that is part of the system can't be uninstalled, so nothing can take its place. */
+    /**
+     * Nothing can take the place of a YouTube app that stays on the device: one that is part of the
+     * system, or one in another profile, which uninstalling it in this profile leaves there.
+     */
     static boolean isAvailable(Context context) {
         ApplicationInfo youTube = findYouTubePackage(context);
-        return youTube == null || (youTube.flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+        if (youTube != null && (youTube.flags & ApplicationInfo.FLAG_SYSTEM) != 0) return false;
+        LauncherApps launcherApps = context.getSystemService(LauncherApps.class);
+        for (UserHandle profile : launcherApps.getProfiles()) {
+            if (!profile.equals(Process.myUserHandle()) && hasYouTube(launcherApps, profile)) return false;
+        }
+        return true;
+    }
+
+    private static boolean hasYouTube(LauncherApps launcherApps, UserHandle profile) {
+        try {
+            return launcherApps.getApplicationInfo(YOUTUBE_PACKAGE, 0, profile) != null
+                && !launcherApps.isActivityEnabled(BRIDGE, profile);
+        } catch (PackageManager.NameNotFoundException error) {
+            return false;
+        }
     }
 
     static void change(Activity activity, boolean enabled) {

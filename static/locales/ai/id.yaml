@@ -889,8 +889,8 @@ Settings:
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Google TV Videos:
       Label: 'Buka video Google TV di OpenTubeX'
-      Description: 'Mengganti aplikasi YouTube dengan aplikasi pembantu, agar video di layar utama Google TV terbuka di sini.'
-      Tooltip: 'Jika TV Anda tidak mengizinkan YouTube dihapus, Anda tidak dapat menyalakan ini. Untuk mengembalikan YouTube, matikan ini, lalu instal YouTube lagi.'
+      Description: 'Menghapus aplikasi YouTube dan datanya dari TV ini dan menambahkan aplikasi pembantu, agar video di layar utama terbuka di sini.'
+      Tooltip: 'Jika TV Anda tidak mengizinkan YouTube dihapus, atau profil lain di TV masih memiliki YouTube, Anda tidak dapat menyalakan ini. Untuk mengembalikan YouTube, matikan ini, lalu instal YouTube lagi.'
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
       Language and Region: Bahasa dan wilayah

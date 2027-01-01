@@ -613,8 +613,8 @@ Settings:
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Google TV Videos:
       Label: 'Otwieraj filmy z Google TV w OpenTubeX'
-      Description: 'Zastępuje aplikację YouTube aplikacją pomocniczą, aby filmy z ekranu głównego Google TV otwierały się tutaj.'
-      Tooltip: 'Jeśli Twój telewizor nie pozwala odinstalować YouTube, nie możesz tego włączyć. Aby odzyskać YouTube, wyłącz to i zainstaluj YouTube ponownie.'
+      Description: 'Usuwa z tego telewizora aplikację YouTube i jej dane oraz dodaje aplikację pomocniczą, aby filmy z ekranu głównego otwierały się tutaj.'
+      Tooltip: 'Jeśli Twój telewizor nie pozwala odinstalować YouTube lub inny profil nadal ma YouTube, nie możesz tego włączyć. Aby odzyskać YouTube, wyłącz to i zainstaluj YouTube ponownie.'
     Share Menu Playlist: Playlista dla udostępnionych filmów
     Sections:
       Language and Region: Język i region

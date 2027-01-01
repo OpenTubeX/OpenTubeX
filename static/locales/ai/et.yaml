@@ -761,8 +761,8 @@ Settings:
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Google TV Videos:
       Label: 'Ava Google TV videod OpenTubeX-is'
-      Description: 'Asendab YouTube''i rakenduse abirakendusega, et Google TV avakuva videod avaneksid siin.'
-      Tooltip: 'Kui sinu teler ei luba YouTube''i eemaldada, ei saa sa seda sisse lülitada. YouTube''i tagasi saamiseks lülita see välja ja paigalda YouTube uuesti.'
+      Description: 'Eemaldab sellest telerist YouTube''i rakenduse ja selle andmed ning lisab abirakenduse, et avakuva videod avaneksid siin.'
+      Tooltip: 'Kui sinu teler ei luba YouTube''i eemaldada või mõnel teisel profiilil on YouTube veel alles, ei saa sa seda sisse lülitada. YouTube''i tagasi saamiseks lülita see välja ja paigalda YouTube uuesti.'
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
       Language and Region: Keel ja piirkond

@@ -888,8 +888,8 @@ Settings:
     Ignore System Haptics Setting: 忽略系统触感设置
     Google TV Videos:
       Label: '在 OpenTubeX 中打开 Google TV 视频'
-      Description: '用辅助应用替换 YouTube 应用，让 Google TV 主屏幕上的视频在此处打开。'
-      Tooltip: '如果你的电视不允许卸载 YouTube，则无法开启此项。要恢复 YouTube，请关闭此项，然后重新安装 YouTube。'
+      Description: '从这台电视中移除 YouTube 应用及其数据，并添加辅助应用，让主屏幕上的视频在此处打开。'
+      Tooltip: '如果你的电视不允许卸载 YouTube，或者电视上的其他个人资料仍有 YouTube，则无法开启此项。要恢复 YouTube，请关闭此项，然后重新安装 YouTube。'
     Share Menu Playlist: 用于分享视频的播放列表
     Sections:
       Language and Region: 语言和地区

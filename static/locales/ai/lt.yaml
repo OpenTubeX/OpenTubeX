@@ -1010,8 +1010,8 @@ Settings:
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Google TV Videos:
       Label: 'Atverti „Google TV“ vaizdo įrašus „OpenTubeX“'
-      Description: 'Pakeičia „YouTube“ programėlę pagalbine, kad „Google TV“ pradžios ekrano vaizdo įrašai būtų atveriami čia.'
-      Tooltip: 'Jei jūsų televizorius neleidžia pašalinti „YouTube“, šio nustatymo įjungti negalite. Norėdami susigrąžinti „YouTube“, išjunkite šį nustatymą ir vėl įdiekite „YouTube“.'
+      Description: 'Pašalina „YouTube“ programėlę ir jos duomenis iš šio televizoriaus ir prideda pagalbinę, kad pradžios ekrano vaizdo įrašai būtų atveriami čia.'
+      Tooltip: 'Jei jūsų televizorius neleidžia pašalinti „YouTube“ arba kitame jo profilyje dar yra „YouTube“, šio nustatymo įjungti negalite. Norėdami susigrąžinti „YouTube“, išjunkite šį nustatymą ir vėl įdiekite „YouTube“.'
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
       Language and Region: Kalba ir regionas

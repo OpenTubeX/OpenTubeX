@@ -890,8 +890,8 @@ Settings:
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Google TV Videos:
       Label: 'Agor fideos Google TV yn OpenTubeX'
-      Description: 'Yn disodli''r ap YouTube ag ap cynorthwyol, fel bod fideos ar sgrin gartref Google TV yn agor yma.'
-      Tooltip: 'Os nad yw eich teledu''n gadael i chi ddadosod YouTube, allwch chi ddim troi hwn ymlaen. I gael YouTube yn ôl, diffoddwch hwn, yna gosodwch YouTube eto.'
+      Description: 'Yn tynnu''r ap YouTube a''i ddata o''r teledu hwn ac yn ychwanegu ap cynorthwyol, fel bod fideos ar y sgrin gartref yn agor yma.'
+      Tooltip: 'Os nad yw eich teledu''n gadael i chi ddadosod YouTube, neu os oes gan broffil arall arno YouTube o hyd, allwch chi ddim troi hwn ymlaen. I gael YouTube yn ôl, diffoddwch hwn, yna gosodwch YouTube eto.'
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
       Language and Region: Iaith a rhanbarth

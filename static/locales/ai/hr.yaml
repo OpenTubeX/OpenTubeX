@@ -891,8 +891,8 @@ Settings:
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Google TV Videos:
       Label: 'Otvaraj videozapise s Google TV-a u OpenTubeXu'
-      Description: 'Zamjenjuje aplikaciju YouTube pomoćnom aplikacijom kako bi se videozapisi s početnog zaslona Google TV-a otvarali ovdje.'
-      Tooltip: 'Ako vaš televizor ne dopušta deinstaliranje YouTubea, ovo ne možete uključiti. Za povratak YouTubea isključite ovo, a zatim ponovno instalirajte YouTube.'
+      Description: 'Uklanja aplikaciju YouTube i njezine podatke s ovog televizora i dodaje pomoćnu aplikaciju kako bi se videozapisi s početnog zaslona otvarali ovdje.'
+      Tooltip: 'Ako vaš televizor ne dopušta deinstaliranje YouTubea ili drugi profil na njemu još ima YouTube, ovo ne možete uključiti. Za povratak YouTubea isključite ovo, a zatim ponovno instalirajte YouTube.'
     Share Menu Playlist: Zbirka za dijeljene videozapise
     Sections:
       Language and Region: Jezik i regija
