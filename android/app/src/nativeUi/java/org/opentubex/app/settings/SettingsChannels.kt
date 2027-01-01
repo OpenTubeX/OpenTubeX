@@ -286,7 +286,7 @@ private data class SubscriptionChannel(
     val limit: JsonPrimitive? = null,
     val showMembersOnly: Boolean = false,
     val hidesRefreshErrors: Boolean = false,
-    /** The other site that it is followed on, whose channels only have a [limit] and [notifications]. */
+    /** The other site that it is followed on, whose channels only have a [limit], [hidesRefreshErrors] and [notifications]. */
     val platform: ChannelPlatform? = null,
     val notifications: List<FollowNotification> = emptyList(),
 )
@@ -340,7 +340,7 @@ internal fun SubscriptionChannelsPage() {
                             if (hasBoth) PlatformHeading(listOf(YouTube), isCentered = true)
                             if (subscribed.isNotEmpty()) ChannelPreferences(subscribed, state, isCentered = true) { change -> update(change.forChannels(subscribed.map { it.id })) }
                             if (hasBoth) PlatformHeading(followed.mapNotNull { it.platform }.distinctBy { it.name }, isCentered = true)
-                            if (followed.isNotEmpty()) FollowForm(followed.map { it.id }, sharedNotifications(followed), sharedLimit(followed), isCentered = true)
+                            if (followed.isNotEmpty()) FollowForm(followed.map { it.id }, sharedNotifications(followed), sharedLimit(followed), followed.any { it.hidesRefreshErrors }, isCentered = true)
                         }
                     }
                 }
@@ -366,7 +366,7 @@ internal fun SubscriptionChannelsPage() {
                     }
                 }
                 if (channel.platform == null) ChannelPreferences(listOf(channel), state) { update(it.forChannels(listOf(channel.id))) }
-                else FollowForm(listOf(channel.id), channel.notifications, sharedLimit(listOf(channel)))
+                else FollowForm(listOf(channel.id), channel.notifications, sharedLimit(listOf(channel)), channel.hidesRefreshErrors)
             }
         }
     }

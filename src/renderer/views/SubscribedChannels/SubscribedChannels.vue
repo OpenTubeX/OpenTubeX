@@ -525,12 +525,12 @@ import {
   getFollowedChannels,
   PlatformChannelInputError,
   platformFeed,
-  loadPlatformFeedCache,
-  platformFeedFailedChannels
+  loadPlatformFeedCache
 } from '../../helpers/platformFeed'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
 import { isPlainLeftClick } from '../../helpers/externalMediaPlayer'
-import { getRssFeedKey, loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
+import { getRssFeedKey, loadRssFeedCache, rssFeedItems } from '../../helpers/rssFeeds'
+import { getPlatformErrorRows, getRssErrorRows } from '../../helpers/followedFeedErrorRows'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -1216,8 +1216,8 @@ const refreshErrors = computed(() => {
       unavailable: shown.some(([, error]) => error.unavailable)
     })
   }
-  for (const key of platformFeedFailedChannels.value) errors.set(key, { reasons: '', unavailable: false })
-  for (const url of rssFeedErrors.value) errors.set(getRssFeedKey(url), { reasons: '', unavailable: false })
+  for (const { id, reasons, unavailable } of getPlatformErrorRows(getFollowedChannels())) errors.set(id, { reasons: reasons.join('\n'), unavailable })
+  for (const { id, reasons } of getRssErrorRows(rssFeeds.value)) errors.set(getRssFeedKey(id), { reasons: reasons.join('\n'), unavailable: false })
   return errors
 })
 

@@ -87,6 +87,7 @@ export function channelErrors(feeds) {
       id,
       name: channel.name || id,
       thumbnail: channel.thumbnail || null,
+      route: `/channel/${id}`,
       feeds: failed,
       reasons: missing ? [t('Channel.This channel does not exist')] : [...new Set(feedErrors.flatMap(error => error.reasons))],
       details: feedErrors.map(error => error.trace).join('\n'),

@@ -4,7 +4,7 @@
     aria-hidden="true"
   >
     <FtRetryImage
-      :fallback-icon="['fas', 'circle-user']"
+      :fallback-icon="fallbackIcon"
       class="channelAvatarImage"
       :src="thumbnail"
       alt=""
@@ -23,6 +23,10 @@ defineProps({
   thumbnail: {
     type: String,
     default: null
+  },
+  fallbackIcon: {
+    type: Array,
+    default: () => ['fas', 'circle-user']
   }
 })
 </script>

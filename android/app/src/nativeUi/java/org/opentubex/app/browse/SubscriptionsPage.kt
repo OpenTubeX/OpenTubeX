@@ -32,6 +32,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
+import org.opentubex.app.core.tCount
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.FtButton
 import org.opentubex.app.design.Otx
@@ -201,8 +202,13 @@ internal suspend inline fun <reified Input> callCore(method: String, input: Inpu
 }
 
 /** @param isTabbed below the feed's own tabs, whose space to the first thing repeats below it, as no line ends that header */
-private fun ItemGridScope.problems(errors: List<ChannelRefreshError>, isRefreshing: Boolean, isTabbed: Boolean = false) {
-    if (errors.isNotEmpty()) item("channel-errors") { ChannelErrors(errors, isRefreshing, Modifier.padding(top = 2.dp, bottom = if (isTabbed) 10.dp else 0.dp)) }
+private fun ItemGridScope.problems(errors: List<ChannelRefreshError>, isRefreshing: Boolean, isTabbed: Boolean = false, summary: String? = null) {
+    if (errors.isNotEmpty()) item("channel-errors") {
+        ChannelErrors(
+            errors, summary ?: tCount("Subscriptions.Channel Errors.Summary", errors.size.toLong()), isRefreshing,
+            Modifier.padding(top = 2.dp, bottom = if (isTabbed) 10.dp else 0.dp),
+        )
+    }
 }
 
 @Composable
@@ -313,7 +319,7 @@ private fun PlatformsTab(frame: Feed) {
     )
     val scroll = rememberItemScroll("platforms/${section.orEmpty()}")
     frame.Show(status, scroll, { act("feeds.markAllSeen", SeenInput("platforms", section, shownOnly = true)) }) { start ->
-        SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null || state.loading, state?.empty, banner = state?.error, bannerFeed = "platforms")
+        SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null || state.loading, state?.empty, errors = state?.errors.orEmpty(), isRefreshing = state?.loading == true, errorSummary = state?.errorSummary)
     }
 }
 
@@ -331,14 +337,10 @@ private fun RssTab(frame: Feed) {
     frame.Show(status, scroll, { act("feeds.markAllSeen", SeenInput("feeds", shownOnly = true)) }) { start ->
         ItemGrid(page = ItemPage.Subscriptions, scroll = scroll) {
             start()
-            followedErrors(state?.error, "feeds")
+            problems(state?.errors.orEmpty(), state?.loading == true, summary = state?.errorSummary)
             list(list, isLoading = state == null || state.loading, moreLabel = t("Subscriptions.Load More Videos")) { state?.empty?.let { FeedEmpty(it) } }
         }
     }
-}
-
-private fun ItemGridScope.followedErrors(message: String?, feed: String, isTabbed: Boolean = false) {
-    if (message != null) item("feed-errors") { ErrorBanner(message, Modifier.padding(top = 2.dp, bottom = if (isTabbed) 10.dp else 0.dp)) { act("feeds.dismissErrors", FeedInput(feed)) } }
 }
 
 /** The kinds of a mixed feed below each other. Their names only show to tell several apart. */
@@ -353,14 +355,12 @@ private fun SectionedList(
     cacheError: String? = null,
     errors: List<ChannelRefreshError> = emptyList(),
     isRefreshing: Boolean = false,
-    banner: String? = null,
-    bannerFeed: String = "",
+    errorSummary: String? = null,
 ) {
     val shown = sections.filter { (it.list?.count ?: 0) > 0 }.map { it to rememberItemList(it.list) }
     ItemGrid(page = ItemPage.Subscriptions, scroll = scroll) {
         start()
-        problems(errors, isRefreshing, isTabbed)
-        followedErrors(banner, bannerFeed, isTabbed)
+        problems(errors, isRefreshing, isTabbed, errorSummary)
         for ((section, list) in shown) if (list != null) {
             if (sections.size > 1) item("heading:${section.id}", "heading") { SectionHeading(section.title) }
             cards(list)

@@ -23,6 +23,7 @@ import { forEachConcurrently } from './forEachConcurrently'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
+import { createFollowedFeedErrors, toFollowedFeedError } from './followedFeedErrors.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
   findPlatformMetadata,
@@ -39,11 +40,12 @@ import { filterByGroup } from './subscription-groups.js'
 /**
  * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
  * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
- * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[], dailyVideoLimit?: number | null }} FollowedChannel
+ * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[], dailyVideoLimit?: number | null, showRefreshErrors?: false }} FollowedChannel
  * `notifications` are what the channel notifies about, when missing its live
  * streams, where the app checks for them. `dailyVideoLimit` is how many videos,
  * and how many clips, the feed shows of it per day, `null` for all of them, and
- * the global limit when missing, like that of subscriptions.
+ * the global limit when missing, like that of subscriptions. `showRefreshErrors`
+ * is false once the user hid the errors of its refreshes.
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
  * @typedef {object} PlatformFeedHooks the renderer's own work of a platform
@@ -92,8 +94,11 @@ export const platformFeed = shallowRef(/** @type {PlatformFeedCache} */ ({ live:
 export const platformFeedLastRefresh = lastRefresh.ref
 /** Whether this or another window refreshes the feed */
 export const platformFeedRefreshing = crossWindowRefresh.refreshing
-/** The channels that failed in the last refresh, by key */
-export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]))
+const feedErrors = createFollowedFeedErrors()
+/** The errors of the channels that failed in their last refresh, by key */
+export const platformFeedErrors = feedErrors.errors
+/** Whether the user closed the box that lists them */
+export const platformFeedErrorsDismissed = feedErrors.dismissed
 /** When a window refreshes the feed next on its own */
 export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
@@ -412,6 +417,17 @@ export async function updatePlatformChannelNotifications(channels, update) {
 export function updatePlatformChannelDailyLimit(channels, limit) {
   return editFollowedChannels(channels, ({ dailyVideoLimit: _, ...rest }) => (
     limit === undefined ? rest : { ...rest, dailyVideoLimit: limit }
+  ))
+}
+
+/**
+ * Whether the feed lists the errors of followed channels. Listing them is the default, which isn't saved.
+ * @param {{ platform: string, id: string }[]} channels
+ * @param {boolean} shown
+ */
+export function updatePlatformChannelRefreshErrors(channels, shown) {
+  return editFollowedChannels(channels, ({ showRefreshErrors: _, ...rest }) => (
+    shown ? rest : { ...rest, showRefreshErrors: false }
   ))
 }
 
@@ -799,17 +815,33 @@ function announce(announcements) {
 }
 
 /**
- * Loads the live streams, uploads and clips of every followed channel. Channels
- * that fail keep their previous items.
+ * @param {FollowedChannel} channel
+ * @param {unknown} error
  */
-export async function refreshPlatformFeed() {
+function toChannelError(channel, error) {
+  return toFollowedFeedError(error, `${channel.name} (${getPlatformChannelKey(channel)})`, {
+    category: 'platform feed',
+    backend: findPlatformMetadata(channel.platform)?.name ?? channel.platform
+  })
+}
+
+/**
+ * Loads the live streams, uploads and clips of every followed channel, or only
+ * of some to retry them, which doesn't count as a refresh of the feed. Channels
+ * that fail keep their previous items.
+ * @param {{ onlyKeys?: ReadonlySet<string> | null }} [options] `onlyKeys` are the keys of the retried channels
+ */
+export async function refreshPlatformFeed({ onlyKeys = null } = {}) {
+  const getRefreshedChannels = () => onlyKeys === null
+    ? getFollowedChannels()
+    : getFollowedChannels().filter(channel => onlyKeys.has(getPlatformChannelKey(channel)))
   const refresh = crossWindowRefresh.start()
   const { signal } = refresh
   // Keep a hidden Android app running until the refresh ends
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   // Named before the platforms sync, so that windows waiting for a refresh
   // canceled meanwhile don't start another one for channels that failed before
-  refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
+  refresh.attempt(getRefreshedChannels().map(getPlatformChannelKey))
   /**
    * Channels whose items were removed while the refresh loaded them
    * @type {string[]}
@@ -819,7 +851,7 @@ export async function refreshPlatformFeed() {
   try {
     // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
     // Their sync is optional, so the feed still refreshes the local follows without it.
-    await Promise.all(Object.keys(PLATFORM_FEED_HOOKS).filter(isPlatformEnabled).map(async platformId => {
+    await Promise.all(Object.keys(PLATFORM_FEED_HOOKS).filter(id => onlyKeys === null && isPlatformEnabled(id)).map(async platformId => {
       try {
         await (await getPlatformFeedHooks(platformId)).beforeRefresh?.()
       } catch (error) {
@@ -827,15 +859,20 @@ export async function refreshPlatformFeed() {
       }
     }))
     if (signal.aborted) return
-    const followed = getFollowedChannels()
+    const followed = getRefreshedChannels()
     refresh.attempt(followed.map(getPlatformChannelKey))
     const forgottenBefore = new Map(followed.map(channel => [getPlatformChannelKey(channel), timesForgotten.get(getPlatformChannelKey(channel))]))
     const { getPlatform } = await import('../../platforms/index')
     if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
+    /** @type {Map<string, import('./followedFeedErrors').FollowedFeedError>} */
+    const failed = new Map()
     for (const channel of followed) {
-      if (!getPlatform(channel.platform)) continue
+      if (!getPlatform(channel.platform)) {
+        failed.set(getPlatformChannelKey(channel), toChannelError(channel, new Error(`Unknown platform ${channel.platform}`)))
+        continue
+      }
       const channels = byPlatform.get(channel.platform)
       if (channels) channels.push(channel)
       else byPlatform.set(channel.platform, [channel])
@@ -846,7 +883,6 @@ export async function refreshPlatformFeed() {
     const clips = []
     /** @type {PlatformChannel[]} */
     const details = []
-    const failed = new Set(followed.filter(channel => !getPlatform(channel.platform)).map(getPlatformChannelKey))
     /** Channels whose other items loaded, but not their clips */
     const failedClips = new Set()
     /** Channels of platforms whose feed has clips */
@@ -862,11 +898,13 @@ export async function refreshPlatformFeed() {
           items.push(...result.items)
           clips.push(...result.clips)
           details.push(...result.channels)
-          for (const id of result.failed ?? []) failed.add(getPlatformChannelKey({ platform: platform.id, id }))
+          for (const channel of channels) {
+            if (result.failed?.has(channel.id)) failed.set(getPlatformChannelKey(channel), toChannelError(channel, result.failed.get(channel.id)))
+          }
           for (const id of result.failedClips ?? []) failedClips.add(getPlatformChannelKey({ platform: platform.id, id }))
         } catch (error) {
           if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
-          channels.forEach(channel => failed.add(getPlatformChannelKey(channel)))
+          channels.forEach(channel => failed.set(getPlatformChannelKey(channel), toChannelError(channel, error)))
         }
         return
       }
@@ -876,7 +914,7 @@ export async function refreshPlatformFeed() {
           items.push(...await loadChannelItems(platform, channel, signal))
         } catch (error) {
           if (!signal.aborted) console.error('Failed to refresh the %s channel %s', platform.name, channel.id, error)
-          failed.add(getPlatformChannelKey(channel))
+          failed.set(getPlatformChannelKey(channel), toChannelError(channel, error))
         }
       }, limits)
     }))
@@ -885,7 +923,7 @@ export async function refreshPlatformFeed() {
     await waitForPageGestures(signal)
     if (signal.aborted) return
 
-    refreshedHere = true
+    if (onlyKeys === null) refreshedHere = true
     // Channels unfollowed during the refresh stay removed, with their items and history,
     // and the ones followed again meanwhile keep the items loaded for that follow
     const stillFollowed = new Set(getFollowedChannels().map(getPlatformChannelKey)
@@ -911,11 +949,17 @@ export async function refreshPlatformFeed() {
     const keptClips = platformFeed.value.clips.filter(item => failedClips.has(itemChannelKey(item)))
     const saved = replaceChannelItems(loaded, { live, videos, clips: [...loadedClips, ...ofLoadedChannels(keptClips)] })
     announce(announcements)
-    platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
-    // Not when every channel failed
-    if (followed.length === 0 || followed.some(channel => !failed.has(getPlatformChannelKey(channel)))) lastRefresh.set(Date.now())
-    const interval = getPlatformFeedAutoRefreshInterval()
-    setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
+    feedErrors.set(new Map([
+      // A retry keeps the errors of the other channels
+      ...[...platformFeedErrors.value].filter(([key]) => onlyKeys !== null && !onlyKeys.has(key)),
+      ...[...failed].filter(([key]) => stillFollowed.has(key))
+    ]))
+    if (onlyKeys === null) {
+      // Not when every channel failed
+      if (followed.length === 0 || followed.some(channel => !failed.has(getPlatformChannelKey(channel)))) lastRefresh.set(Date.now())
+      const interval = getPlatformFeedAutoRefreshInterval()
+      setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
+    }
     await updateChannelDetails(details, forgottenBefore)
     // A hidden Android app keeps running until the items are written. The
     // windows that wait for the refresh load what it couldn't cache.

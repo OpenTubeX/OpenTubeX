@@ -1,8 +1,11 @@
 <template>
   <div tabindex="-1">
-    <RefreshErrorBanner
-      :message="t('Subscriptions.RSS Feeds.Refresh Errors', { count: errorFeedUrls.length }, errorFeedUrls.length)"
-      :shown="isBannerShown"
+    <RefreshErrors
+      :rows="rssFeedErrorsDismissed ? [] : errorRows"
+      :summary="t('Subscriptions.RSS Feeds.Refresh Errors', { count: errorRows.length }, errorRows.length)"
+      :refreshing="isLoading"
+      :fallback-icon="['fas', 'rss']"
+      @retry="retryRssFeeds"
       @dismiss="rssFeedErrorsDismissed = true"
     />
     <FtStatusMessage
@@ -76,7 +79,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
-import RefreshErrorBanner from '../RefreshErrorBanner/RefreshErrorBanner.vue'
+import RefreshErrors from '../RefreshErrors/RefreshErrors.vue'
 
 import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
@@ -97,6 +100,7 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing
 } from '../../helpers/rssFeeds'
+import { getRssErrorRows, retryRssFeeds } from '../../helpers/followedFeedErrorRows'
 import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
@@ -107,7 +111,7 @@ import { useTabContext } from '../../tabs/TabContext'
 const { t } = useI18n()
 useKeepAliveEffectScope()
 
-const { feeds, shownFeeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
+const { feeds, shownFeeds, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
 // The items of the feed that the header's filter picks
 const items = computed(() => filterFollowedFeedItems(activeRssFeedFilter.value === 'all'
   ? followedItems.value
@@ -128,15 +132,13 @@ function loadMore() {
   dataLimit.value += PAGE_SIZE
   sessionStorage.setItem(dataLimitStorageKey, String(dataLimit.value))
 }
-const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.value.has(url)))
+const errorRows = computed(() => getRssErrorRows(shownFeeds.value))
 // The error banner already explains why failed feeds show no items
 const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
-  ? errorFeedUrls.value.length === shownFeeds.value.length
-  : errorFeedUrls.value.includes(activeRssFeedFilter.value))
+  ? errorRows.value.length === shownFeeds.value.length
+  : rssFeedErrors.value.has(activeRssFeedFilter.value))
 // The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
 const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
-
-const isBannerShown = computed(() => !isLoading.value && errorFeedUrls.value.length > 0 && !rssFeedErrorsDismissed.value)
 
 const { layout, getFirstScreenItemCount } = useFeedItemLayout()
 

@@ -217,7 +217,7 @@
                 :avatar="feed.avatar"
                 :last-item="lastItems.get(feed.url) ?? null"
                 :selected="selectedUrls.has(feed.url)"
-                :has-error="errorFeedUrls.has(feed.url)"
+                :has-error="rssFeedErrors.has(feed.url)"
                 :retrying="retryingFeedUrls.has(feed.url)"
                 :reorderable="canReorder"
                 :show-bell="showBells"
@@ -308,7 +308,6 @@ const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 const autoRefreshInterval = computed(() => store.getters.getRssFeedsAutoRefreshInterval)
 /** @type {import('vue').ComputedRef<import('../../../helpers/rssFeeds').RssFeed[]>} */
 const feeds = computed(() => store.getters.getFollowedRssFeeds)
-const errorFeedUrls = computed(() => new Set(rssFeedErrors.value))
 /** When each feed last published an item, to find the ones that stopped */
 const lastItems = computed(() => getRssFeedLastItems())
 

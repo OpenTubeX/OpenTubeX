@@ -101,7 +101,7 @@
 }
 
 /* The gap spaces the actions instead of the buttons' own margins */
-.channelErrorActions > .channelErrorAction,
+.channelErrorActions > :deep(.btn),
 .channelErrorActions :deep(.buttonList) {
   margin: 0;
 }

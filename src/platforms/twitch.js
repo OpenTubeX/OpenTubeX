@@ -382,7 +382,7 @@ const twitch = {
       })),
       items: [...feed.live, ...feed.videos],
       clips: feed.clips,
-      failed,
+      failed: new Map(failed.map(id => [id, new Error('Twitch returned no videos')])),
       failedClips
     }
   },

@@ -19,10 +19,11 @@ import {
 } from '../../renderer/helpers/lastUploads'
 import { getEmptyGroupState } from '../../renderer/helpers/emptyGroup'
 import { defineSearchFields, filterBySearch } from '../../renderer/helpers/localSearch'
-import { getFollowedChannels, loadPlatformFeedCache, platformFeed, platformFeedFailedChannels } from '../../renderer/helpers/platformFeed'
+import { getPlatformErrorRows, getRssErrorRows } from '../../renderer/helpers/followedFeedErrorRows'
+import { getFollowedChannels, loadPlatformFeedCache, platformFeed } from '../../renderer/helpers/platformFeed'
 import { followRssFeed } from '../../renderer/helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../renderer/helpers/rssFeedLinks'
-import { getRssFeedKey, loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../renderer/helpers/rssFeeds'
+import { getRssFeedKey, loadRssFeedCache, rssFeedItems } from '../../renderer/helpers/rssFeeds'
 import { listsSubscriptionChannelError } from '../../renderer/helpers/subscription-channels'
 import {
   filterByGroup,
@@ -234,7 +235,10 @@ export function createSubscribedChannels(input, page) {
         details: [...new Set(shown.flatMap(error => error.reasons))].join('\n'),
       })
     }
-    for (const key of [...platformFeedFailedChannels.value, ...rssFeedErrors.value.map(getRssFeedKey)]) found.set(key, { text: t('Channels.Refresh Failed'), details: '' })
+    for (const { id, reasons, unavailable } of getPlatformErrorRows(getFollowedChannels())) {
+      found.set(id, { text: unavailable ? t('Channel.This channel does not exist') : t('Channels.Refresh Failed'), details: reasons.join('\n') })
+    }
+    for (const { id, reasons } of getRssErrorRows(feeds())) found.set(getRssFeedKey(id), { text: t('Channels.Refresh Failed'), details: reasons.join('\n') })
     return found
   })
 

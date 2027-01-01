@@ -57,6 +57,18 @@
         @change="updateAutoplay"
       />
     </div>
+    <div
+      v-if="refreshErrorsHidden"
+      class="hiddenRefreshErrors"
+    >
+      <FtButton
+        :label="t('Channel.Show refresh errors')"
+        :icon="['fas', 'eye']"
+        variant="text"
+        size="extra-small"
+        @click="showRefreshErrors"
+      />
+    </div>
   </div>
 </template>
 
@@ -65,6 +77,7 @@ import { FtIcon } from '@opentubex/icons'
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtButton from '../FtButton/FtButton.vue'
 import FtDailyVideoLimit from '../FtDailyVideoLimit/FtDailyVideoLimit.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
@@ -91,9 +104,11 @@ const id = useId()
 const {
   notificationTypes,
   dailyLimit,
+  refreshErrorsHidden,
   autoplayState,
   toggleNotification,
   updateDailyLimit,
+  showRefreshErrors,
   updateAutoplay
 } = usePlatformFollowSettings(() => props.channels)
 

@@ -168,7 +168,7 @@ test('loads the feed of many channels with one request for their live rooms', as
   assert.equal(liveRequests.length, 1)
   assert.deepEqual(liveRequests[0].url.searchParams.getAll('uids[]'), ['123456', '654321', '111'])
   assert.deepEqual(feed.items.map(item => item.id).sort(), [bvid(0), bvid(1), 'live1000_1700000500000'].sort())
-  assert.deepEqual(feed.failed, ['111'])
+  assert.deepEqual([...feed.failed.keys()], ['111'])
   assert.deepEqual(feed.channels.map(channel => [channel.id, channel.name]).sort(), [['123456', 'Example User'], ['654321', 'New name']])
 })
 
@@ -177,12 +177,12 @@ test('fails the feed\'s channels whose live rooms didn\'t load, so that they kee
     ? new Response('', { status: 412 })
     : ok({ item: [upload(0)], has_next: true }))
   const feed = await bilibili.getFeed(fetch, [CHANNEL])
-  assert.deepEqual(feed, { channels: [], items: [], clips: [], failed: ['123456'] })
+  assert.deepEqual({ ...feed, failed: [...feed.failed.keys()] }, { channels: [], items: [], clips: [], failed: ['123456'] })
   // Answers without a list of rooms fail them too
   const notFound = fakeFetch(url => url.hostname === 'api.live.bilibili.com'
     ? Response.json({ code: -404, message: 'Not found' })
     : ok({ item: [upload(0)], has_next: true }))
-  assert.deepEqual((await bilibili.getFeed(notFound.fetch, [CHANNEL])).failed, ['123456'])
+  assert.deepEqual([...(await bilibili.getFeed(notFound.fetch, [CHANNEL])).failed.keys()], ['123456'])
   // Their uploads aren't requested either
   assert.ok(requests.every(({ url }) => url.hostname === 'api.live.bilibili.com'))
 })

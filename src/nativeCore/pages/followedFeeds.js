@@ -1,18 +1,19 @@
 // @ts-check
 // The feeds of channels followed on other platforms and of RSS feeds.
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { useEarlyHistoryEntries } from '../../renderer/composables/useEarlyHistoryEntries'
 import { useFollowedRssFeedItems } from '../../renderer/composables/useFollowedRssFeedItems'
 import { getExternalMediaHistoryId } from '../../renderer/helpers/externalMediaHistory'
 import { feedRefreshesTogether, refreshFeedTogether } from '../../renderer/helpers/feedsRefreshedTogether'
+import { getPlatformErrorRows, getRssErrorRows } from '../../renderer/helpers/followedFeedErrorRows'
 import {
   activePlatformFeedFilter,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
   platformFeed,
   platformFeedCategories,
-  platformFeedFailedChannels,
+  platformFeedErrorsDismissed,
   platformFeedLastRefresh,
   platformFeedLoading,
   platformFeedNextAutoRefresh,
@@ -32,10 +33,12 @@ import {
   rssFeedsLastRefresh,
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing,
+  shownRssFeeds,
 } from '../../renderer/helpers/rssFeeds'
 import { filterFollowedFeedItems } from '../../renderer/helpers/subscriptionFilters'
 import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes.js'
 import { itemResults } from '../../platforms/normalize'
+import { routeText } from '../format/routes.js'
 import { t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 import { emptyGroupState, refreshStatus } from './subscriptionFeed.js'
@@ -58,11 +61,26 @@ export function platformSectionTitle(id) {
   return id === 'clips' ? t('Subscriptions.Platforms.Clips') : t('Global.Videos')
 }
 
+/**
+ * @param {'platforms' | 'feeds'} feed
+ * @param {import('../../renderer/helpers/followedFeedErrorRows').RefreshErrorRow} row
+ */
+function errorRow(feed, { id, name, thumbnail, link, reasons, trace, unavailable, needsCheck = false }) {
+  return { id, name, thumbnail, route: routeText(/** @type {any} */ (link?.to)) ?? null, feeds: [feed], reasons, details: trace, missing: unavailable, needsCheck, hideable: feed === 'platforms' }
+}
+
+/** The channels on other platforms or the RSS feeds that failed to load, unless the user closed their box. @param {'platforms' | 'feeds'} feed */
+export function followedFeedErrors(feed) {
+  if (feed === 'feeds') return rssFeedErrorsDismissed.value ? [] : getRssErrorRows(shownRssFeeds.value).map(row => errorRow(feed, row))
+  return platformFeedErrorsDismissed.value
+    ? []
+    : getPlatformErrorRows(shownFollowedChannels.value).map(row => ({ ...errorRow(feed, row), channel: { platform: row.channel.platform, id: row.channel.id } }))
+}
+
 /** @param {unknown} _input @param {{ id: string }} page */
 export function createPlatformsFeed(_input, page) {
   const channels = computed(() => getFollowedChannels())
   const groupIsEmpty = () => channels.value.length > 0 && shownFollowedChannels.value.length === 0
-  const errorsDismissed = ref(false)
   const sections = computed(() => {
     // Channels that are no longer followed disappear right away.
     const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
@@ -74,18 +92,10 @@ export function createPlatformsFeed(_input, page) {
         (activePlatformFeedFilter.value === 'all' || item.platform === activePlatformFeedFilter.value)), store.getters, itemChannelKey),
     }))
   })
-  const failed = computed(() => {
-    const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-    return platformFeedFailedChannels.value.filter(key => keys.has(key))
-  })
+  const errors = computed(() => followedFeedErrors('platforms'))
   useEarlyHistoryEntries(() => sections.value.flatMap(section => section.items.map((/** @type {any} */ item) => getExternalMediaHistoryId(item.url))))
   // Also for channels followed on another device.
   watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
-  // A closed banner stays closed until other channels fail.
-  watch(platformFeedFailedChannels, (value, previous) => {
-    const before = new Set(previous)
-    if (value.length !== before.size || value.some(key => !before.has(key))) errorsDismissed.value = false
-  })
   const lists = sections.value.map(({ id }, index) => createList(`${page.id}/${id}`, {
     items: () => sections.value[index].items.flatMap(itemResults),
     filter: false,
@@ -96,9 +106,6 @@ export function createPlatformsFeed(_input, page) {
   /** Clips come from viewers, so only live streams and uploads are new content. @param {string[]} categories */
   const newItems = categories => sections.value.filter(section => section.id !== 'clips' && categories.includes(section.id))
     .flatMap(section => section.items.filter((/** @type {any} */ item) => item.isNew === true))
-  const error = () => !platformFeedLoading.value && failed.value.length > 0 && !errorsDismissed.value
-    ? t('Subscriptions.Platforms.Refresh Errors', { count: failed.value.length }, failed.value.length)
-    : null
   return {
     state: () => ({
       loading: platformFeedLoading.value && !groupIsEmpty(),
@@ -108,7 +115,8 @@ export function createPlatformsFeed(_input, page) {
       ...refreshStatus(platformFeedLastRefresh.value ?? 0, getPlatformFeedAutoRefreshInterval() > 0 ? platformFeedNextAutoRefresh.value : null,
         { hasSources: shownFollowedChannels.value.length > 0, loading: platformFeedLoading.value, refreshing: platformFeedRefreshing.value }),
       refreshInterval: getPlatformFeedAutoRefreshInterval() || null,
-      error: error(),
+      errorSummary: t('Subscriptions.Platforms.Refresh Errors', { count: errors.value.length }, errors.value.length),
+      errors: errors.value,
       sections: sections.value.map(({ id }, index) => ({
         id,
         title: platformSectionTitle(id),
@@ -116,11 +124,10 @@ export function createPlatformsFeed(_input, page) {
         hasNew: newItems([id]).length > 0,
         list: listInfo(lists[index]),
       })),
-      // The banner already explains why failed channels show no items.
-      empty: groupIsEmpty() ? emptyGroupState() : error() !== null ? null : { icon: 'globe', text: t('Platforms.Empty Tab') },
+      // The error box already explains why failed channels show no items.
+      empty: groupIsEmpty() ? emptyGroupState() : errors.value.length > 0 ? null : { icon: 'globe', text: t('Platforms.Empty Tab') },
     }),
     refresh: () => refreshFeedTogether('platforms', refreshPlatformFeed),
-    dismissErrors() { errorsDismissed.value = true },
     /** The new items that Mark all as seen marks. @param {string | null} category */
     newItems: category => newItems(category === null ? ['live', 'videos'] : [category]),
   }
@@ -128,12 +135,12 @@ export function createPlatformsFeed(_input, page) {
 
 /** @param {unknown} _input @param {{ id: string }} page */
 export function createRssFeed(_input, page) {
-  const { feeds, shownFeeds, feedUrls, feedAvatars, items: followed, cacheLoading } = useFollowedRssFeedItems()
+  const { feeds, shownFeeds, feedAvatars, items: followed, cacheLoading } = useFollowedRssFeedItems()
   const items = computed(() => filterFollowedFeedItems(activeRssFeedFilter.value === 'all'
     ? followed.value
     : followed.value.filter((/** @type {any} */ item) => item.feedUrl === activeRssFeedFilter.value), store.getters, (/** @type {any} */ item) => item.feedUrl))
   useEarlyHistoryEntries(() => items.value.slice(0, 200).map((/** @type {any} */ item) => getExternalMediaHistoryId(item.url)))
-  const failed = computed(() => rssFeedErrors.value.filter(url => feedUrls.value.has(url)))
+  const errors = computed(() => followedFeedErrors('feeds'))
   const groupIsEmpty = () => feeds.value.length > 0 && shownFeeds.value.length === 0
   const loading = () => rssFeedsRefreshing.value || cacheLoading.value
   const list = createList(page.id, {
@@ -145,8 +152,8 @@ export function createRssFeed(_input, page) {
   return {
     state() {
       const filter = activeRssFeedFilter.value
-      // The banner already explains why failed feeds show no items.
-      const showsFailed = !rssFeedErrorsDismissed.value && (filter === 'all' ? failed.value.length === shownFeeds.value.length : failed.value.includes(filter))
+      // The error box already explains why failed feeds show no items.
+      const showsFailed = !rssFeedErrorsDismissed.value && (filter === 'all' ? errors.value.length === shownFeeds.value.length : rssFeedErrors.value.has(filter))
       return {
         loading: loading() && !groupIsEmpty(),
         refreshing: rssFeedsRefreshing.value,
@@ -155,9 +162,8 @@ export function createRssFeed(_input, page) {
         ...refreshStatus(rssFeedsLastRefresh.value ?? 0, getRssFeedsAutoRefreshInterval() > 0 ? rssFeedsNextAutoRefresh.value : null,
           { hasSources: shownFeeds.value.length > 0, loading: loading(), refreshing: rssFeedsRefreshing.value }),
         refreshInterval: getRssFeedsAutoRefreshInterval() || null,
-        error: !loading() && failed.value.length > 0 && !rssFeedErrorsDismissed.value
-          ? t('Subscriptions.RSS Feeds.Refresh Errors', { count: failed.value.length }, failed.value.length)
-          : null,
+        errorSummary: t('Subscriptions.RSS Feeds.Refresh Errors', { count: errors.value.length }, errors.value.length),
+        errors: errors.value,
         hasNew: items.value.some((/** @type {any} */ item) => item.isNew === true),
         empty: feeds.value.length === 0
           ? { icon: 'rss', text: t('Subscriptions.RSS Feeds.No Feeds'), action: 'manage' }
@@ -170,7 +176,6 @@ export function createRssFeed(_input, page) {
       }
     },
     refresh: () => refreshFeedTogether('feeds', () => refreshRssFeeds(feeds.value)),
-    dismissErrors() { rssFeedErrorsDismissed.value = true },
     newItems: () => items.value.filter((/** @type {any} */ item) => item.isNew === true),
   }
 }

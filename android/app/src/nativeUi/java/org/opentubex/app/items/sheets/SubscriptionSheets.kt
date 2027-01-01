@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -152,7 +153,7 @@ internal fun showSubscriptionSettings(ids: List<String>, description: String) {
             }
             options.follow?.let {
                 if (hasBoth) PlatformHeading(it.platforms)
-                FollowForm(ids, it.notifications, it.dailyLimit)
+                FollowForm(ids, it.notifications, it.dailyLimit, it.hidesRefreshErrors)
             }
         }
         CloseButton(close)
@@ -206,8 +207,13 @@ internal fun PreferencesForm(
         HorizontalDivider(Modifier.padding(top = 4.dp, bottom = 4.dp), thickness = lineWidth(), color = Otx.colors.divider)
         FtSwitch(t("Channel.Show members-only videos"), state == "on", onMembersOnly, Modifier.fillMaxWidth(), icon = "users", trailing = true)
     }
-    if (onShowErrors != null) FtButton(t("Channel.Show refresh errors"), onShowErrors, Modifier.align(Alignment.End), "eye", ButtonVariant.Text, size = ButtonSize.ExtraSmall, color = ButtonColor(Color.Transparent, Otx.colors.textSecondary))
+    if (onShowErrors != null) ShowErrorsButton(onShowErrors)
 }
+
+/** Only shows for channels whose errors the user hid from the feed. */
+@Composable
+private fun ColumnScope.ShowErrorsButton(onClick: () -> Unit) =
+    FtButton(t("Channel.Show refresh errors"), onClick, Modifier.align(Alignment.End), "eye", ButtonVariant.Text, size = ButtonSize.ExtraSmall, color = ButtonColor(Color.Transparent, Otx.colors.textSecondary))
 
 @Composable
 private fun SectionLabel(icon: String, label: String, isCentered: Boolean = false) = Row(
@@ -385,11 +391,12 @@ private fun LimitPart(label: String, modifier: Modifier, isOn: Boolean = false, 
 
 /** What followed channels of other sites notify about, and how much of them shows per day. [ids] are their keys in the groups. */
 @Composable
-internal fun FollowForm(ids: List<String>, notifications: List<FollowNotification>, limit: DailyLimit, isCentered: Boolean = false) {
+internal fun FollowForm(ids: List<String>, notifications: List<FollowNotification>, limit: DailyLimit, hidesErrors: Boolean, isCentered: Boolean = false) {
     if (notifications.isNotEmpty()) Section("bell", t("Channel.Notify about new uploads"), isCentered = isCentered) {
         for (type in notifications) ChipButton(type.label, type.state, { act("follow.toggleNotification", ToggleNotification(ids, type.id)) }, icon = type.icon)
     }
     DailyLimitSection(limit, isCentered) { act("follow.setDailyLimit", SetLimit(ids, it)) }
+    if (hidesErrors) Column(Modifier.fillMaxWidth()) { ShowErrorsButton { act("follow.showRefreshErrors", ChannelIds(ids)) } }
 }
 
 internal val YouTube = ChannelPlatform("YouTube", "fab:youtube")
@@ -412,7 +419,7 @@ internal fun showFollowOptions(key: String) {
         val options = rememberSlice<ChannelIds, SubscriptionOptions?>("subscription.options", ChannelIds(listOf(key)), null) ?: return@showSheet
         val groups = rememberSlice("subscription.groups", ChannelIds(listOf(key)), emptyList<GroupState>())
         Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(horizontal = 12.dp)) {
-            options.follow?.let { FollowForm(listOf(key), it.notifications, it.dailyLimit) }
+            options.follow?.let { FollowForm(listOf(key), it.notifications, it.dailyLimit, it.hidesRefreshErrors) }
             Section("layer-group", t("Subscription Groups.Groups")) { GroupChips(groups, listOf(key), close) }
         }
     }
