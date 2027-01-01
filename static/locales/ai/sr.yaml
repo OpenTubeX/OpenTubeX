@@ -3716,6 +3716,14 @@ Downloads:
     Subtitles Format: Титлови - {format}
   Waiting for Unmetered Network: "Чека се мрежа без ограничења података"
   Waiting for Charging: "Чека се пуњач"
+  Select Downloads: 'Изабери преузимања'
+  Remove Files: 'Уклони датотеке'
+  Remove Files Confirmation: 'Уклонити датотеке {count} преузимања? | Уклонити датотеке {count} преузимања? | Уклонити датотеке {count} преузимања?'
+  Remove Files Choice: 'Преместите их у смеће на уређају, одакле можете да их вратите, или их трајно избришите.'
+  Remove Files Permanently Warning: 'Преузете датотеке ће бити трајно избрисане.'
+  Downloads Without Removable Files Stay: 'Изабрана преузимања без датотека које апликација може да уклони остају на листи.'
+  Remove Files Failed: 'Није било могуће уклонити све датотеке.'
+  Cleared Files Stay: 'Преузете датотеке остају на уређају.'
   Remove File Failed: Није могуће уклонити преузету датотеку.
   Removed Listened Episode: Преузимање „{title}“ је уклоњено након слушања
   Removed Watched Video: Преузимање „{title}“ је уклоњено након гледања

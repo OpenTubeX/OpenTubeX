@@ -3667,6 +3667,14 @@ Downloads:
     Subtitles Format: Titlovi - {format}
   Waiting for Unmetered Network: "Čeka se mreža bez ograničenja podataka"
   Waiting for Charging: "Čeka se punjač"
+  Select Downloads: 'Odaberi preuzimanja'
+  Remove Files: 'Ukloni datoteke'
+  Remove Files Confirmation: 'Ukloniti datoteke {count} preuzimanja? | Ukloniti datoteke {count} preuzimanja? | Ukloniti datoteke {count} preuzimanja?'
+  Remove Files Choice: 'Premjestite ih u smeće uređaja, odakle ih možete vratiti, ili ih trajno izbrišite.'
+  Remove Files Permanently Warning: 'Preuzete datoteke bit će trajno izbrisane.'
+  Downloads Without Removable Files Stay: 'Odabrana preuzimanja bez datoteka koje aplikacija može ukloniti ostaju na popisu.'
+  Remove Files Failed: 'Nije bilo moguće ukloniti sve datoteke.'
+  Cleared Files Stay: 'Preuzete datoteke ostaju na uređaju.'
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
   Removed Listened Episode: Preuzimanje „{title}” uklonjeno je nakon slušanja
   Removed Watched Video: Preuzimanje „{title}” uklonjeno je nakon gledanja

@@ -3641,6 +3641,14 @@ Downloads:
     Subtitles Format: Tekstitykset - {format}
   Waiting for Unmetered Network: "Odotetaan rajoittamatonta verkkoa"
   Waiting for Charging: "Odotetaan laturia"
+  Select Downloads: 'Valitse lataukset'
+  Remove Files: 'Poista tiedostot'
+  Remove Files Confirmation: 'Poistetaanko {count} latauksen tiedostot? | Poistetaanko {count} latauksen tiedostot?'
+  Remove Files Choice: 'Siirrä ne laitteen roskakoriin, josta voit palauttaa ne, tai poista ne pysyvästi.'
+  Remove Files Permanently Warning: 'Ladatut tiedostot poistetaan pysyvästi.'
+  Downloads Without Removable Files Stay: 'Valitut lataukset, joilla ei ole sovelluksen poistettavissa olevia tiedostoja, jäävät luetteloon.'
+  Remove Files Failed: 'Kaikkia tiedostoja ei voitu poistaa.'
+  Cleared Files Stay: 'Ladatut tiedostot jäävät laitteellesi.'
   Remove File Failed: Ladattua tiedostoa ei voitu poistaa.
   Removed Listened Episode: Jakson ”{title}” lataus poistettiin kuuntelun jälkeen
   Removed Watched Video: Kohteen ”{title}” lataus poistettiin katselun jälkeen

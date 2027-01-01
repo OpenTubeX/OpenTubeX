@@ -16,6 +16,7 @@ import { playlistGroupKey } from '../../renderer/helpers/playlist-groups.js'
 import { setRssFeedItemsSeen } from '../../renderer/helpers/rssFeeds'
 import { getYoutubeVideoShareUrl } from '../../renderer/helpers/share'
 import { getDeviceMenuItem } from '../../renderer/helpers/tab-device-menu'
+import { downloadRemovalQuestion } from '../../renderer/helpers/downloadRemoval'
 import { downloadMenuItem } from '../../renderer/helpers/templateDownloads'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../renderer/helpers/thumbnailSaving'
 import { getVideoBadgeState } from '../../renderer/helpers/videoBadge.js'
@@ -767,7 +768,7 @@ export function swipeItem(data, context, place, direction) {
     const reverse = downloadSwipeAction(findSwipeDownload(getters.getYtDlpDownloads, media ? '' : videoId, media?.url), {
       t: /** @type {any} */ (t),
       cancel: (/** @type {any} */ download) => ytDlp.ytDlpCancelDownload(download.id),
-      remove: (/** @type {any} */ download) => removeDownloadQuestion(download),
+      remove: (/** @type {any} */ download) => removeDownloadsQuestion([download]),
     })
     if (reverse) return reverse
   }
@@ -780,16 +781,17 @@ export function swipeItem(data, context, place, direction) {
   return { ...item, undo: item.undo === true || item.pressed === true }
 }
 
-/** @param {{ id: number, title?: string }} download @returns {Effect} */
-export function removeDownloadQuestion({ id, title }) {
+/** @param {any[]} downloads @returns {Effect} */
+export function removeDownloadsQuestion(downloads) {
+  const { ids, title, messages, action } = downloadRemovalQuestion(downloads, false, t)
   return ask({
-    title: t('Downloads.Remove File Confirmation'),
-    message: t('Downloads.Remove File Permanently Warning', { title }),
-    confirm: t('Downloads.Remove File'),
+    title,
+    message: messages.join('\n\n'),
+    confirm: action,
     icon: 'trash',
     destructive: true,
     method: 'downloads.remove',
-    input: { id },
+    input: { ids },
   })
 }
 

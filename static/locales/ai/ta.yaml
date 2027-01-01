@@ -3708,6 +3708,14 @@ Downloads:
     Subtitles Format: துணைத்தலைப்புகள் - {format}
   Waiting for Unmetered Network: "அளவிடப்படாத நெட்வொர்க்கிற்காகக் காத்திருக்கிறது"
   Waiting for Charging: "சார்ஜருக்காகக் காத்திருக்கிறது"
+  Select Downloads: 'பதிவிறக்கங்களைத் தேர்ந்தெடு'
+  Remove Files: 'கோப்புகளை அகற்று'
+  Remove Files Confirmation: '{count} பதிவிறக்கத்தின் கோப்புகளை அகற்றவா? | {count} பதிவிறக்கங்களின் கோப்புகளை அகற்றவா?'
+  Remove Files Choice: 'அவற்றை மீட்டெடுக்கக்கூடிய உங்கள் சாதனத்தின் குப்பைக்கு நகர்த்தவும், அல்லது நிரந்தரமாக நீக்கவும்.'
+  Remove Files Permanently Warning: 'பதிவிறக்கிய கோப்புகள் நிரந்தரமாக நீக்கப்படும்.'
+  Downloads Without Removable Files Stay: 'செயலியால் அகற்றக்கூடிய கோப்புகள் இல்லாத, தேர்ந்தெடுத்த பதிவிறக்கங்கள் பட்டியலிலேயே இருக்கும்.'
+  Remove Files Failed: 'எல்லாக் கோப்புகளையும் அகற்ற முடியவில்லை.'
+  Cleared Files Stay: 'பதிவிறக்கிய கோப்புகள் உங்கள் சாதனத்திலேயே இருக்கும்.'
   Remove File Failed: பதிவிறக்கிய கோப்பை அகற்ற முடியவில்லை.
   Removed Listened Episode: '"{title}" கேட்ட பிறகு அதன் பதிவிறக்கம் அகற்றப்பட்டது'
   Removed Watched Video: '"{title}" பார்த்த பிறகு அதன் பதிவிறக்கம் அகற்றப்பட்டது'

@@ -17,6 +17,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 import androidx.work.WorkRequest;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -1631,7 +1632,21 @@ final class YtDlpDownloads {
         return paths;
     }
 
-    synchronized boolean remove(long id) throws Exception {
+    /** Deletes downloads with their files, and returns the IDs of those whose files are all gone. */
+    JSONArray remove(JSONArray ids) throws Exception {
+        JSONArray deleted = new JSONArray();
+        for (int i = 0; i < ids.length(); i++) {
+            long id = ids.getLong(i);
+            try {
+                if (deleteFiles(id)) deleted.put(id);
+            } catch (JSONException | RuntimeException error) {
+                Log.w("YtDlpDownloads", "Could not delete the files of download " + id, error);
+            }
+        }
+        return deleted.length() == 0 ? deleted : clear(deleted);
+    }
+
+    private synchronized boolean deleteFiles(long id) throws JSONException {
         JSONObject record = records.get(id);
         // The files the user added are theirs, so the list only forgets them
         if (record == null || record.optBoolean("imported") || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;
@@ -1640,7 +1655,6 @@ final class YtDlpDownloads {
             DocumentFile document = DocumentFile.fromSingleUri(context, Uri.parse(paths.getString(i)));
             if (document != null && document.exists() && !document.delete()) return false;
         }
-        clear(new JSONArray().put(id));
         return true;
     }
 

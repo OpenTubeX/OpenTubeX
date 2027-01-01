@@ -4311,6 +4311,14 @@ Downloads:
     Subtitles Format: Subtítols - {format}
   Waiting for Unmetered Network: "S'està esperant una xarxa sense límit de dades"
   Waiting for Charging: "S'està esperant un carregador"
+  Select Downloads: 'Selecciona baixades'
+  Remove Files: 'Suprimeix els fitxers'
+  Remove Files Confirmation: 'Voleu suprimir els fitxers de {count} baixada? | Voleu suprimir els fitxers de {count} de baixades? | Voleu suprimir els fitxers de {count} baixades?'
+  Remove Files Choice: 'Mou-los a la paperera del dispositiu, on els pots restaurar, o suprimeix-los permanentment.'
+  Remove Files Permanently Warning: 'Els fitxers baixats se suprimiran permanentment.'
+  Downloads Without Removable Files Stay: 'Les baixades seleccionades sense fitxers que l’aplicació pugui suprimir es queden a la llista.'
+  Remove Files Failed: 'No s’han pogut suprimir tots els fitxers.'
+  Cleared Files Stay: 'Els fitxers baixats es queden al dispositiu.'
   Remove File Failed: No s’ha pogut eliminar el fitxer baixat.
   Removed Listened Episode: S'ha eliminat la baixada de «{title}» després d'escoltar-lo
   Removed Watched Video: S'ha eliminat la baixada de «{title}» després de mirar-lo

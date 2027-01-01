@@ -3831,6 +3831,14 @@ Downloads:
     Audio Best: آڈیو - بہترین کوالٹی
     Audio Format: آڈیو - {format}
     Subtitles Format: سب ٹائٹلز - {format}
+  Select Downloads: 'ڈاؤن لوڈز منتخب کریں'
+  Remove Files: 'فائلیں ہٹائیں'
+  Remove Files Confirmation: '{count} ڈاؤن لوڈ کی فائلیں ہٹائیں؟ | {count} ڈاؤن لوڈز کی فائلیں ہٹائیں؟'
+  Remove Files Choice: 'انہیں اپنے ڈیوائس کے ردی دان میں منتقل کریں جہاں سے آپ انہیں بحال کر سکتے ہیں، یا مستقل طور پر حذف کریں۔'
+  Remove Files Permanently Warning: 'ڈاؤن لوڈ کی گئی فائلیں مستقل طور پر حذف ہو جائیں گی۔'
+  Downloads Without Removable Files Stay: 'منتخب ڈاؤن لوڈز جن کی کوئی فائل ایپ نہیں ہٹا سکتی، فہرست میں رہتے ہیں۔'
+  Remove Files Failed: 'تمام فائلیں ہٹائی نہیں جا سکیں۔'
+  Cleared Files Stay: 'ڈاؤن لوڈ کی گئی فائلیں آپ کے ڈیوائس پر رہتی ہیں۔'
   Remove File Failed: ڈاؤن لوڈ کی گئی فائل ہٹائی نہیں جا سکی۔
   Removed Listened Episode: '"{title}" سننے کے بعد اس کا ڈاؤن لوڈ ہٹا دیا گیا'
   Removed Watched Video: '"{title}" دیکھنے کے بعد اس کا ڈاؤن لوڈ ہٹا دیا گیا'

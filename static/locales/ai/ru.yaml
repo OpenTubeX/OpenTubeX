@@ -3597,6 +3597,14 @@ Downloads:
     Subtitles Format: Субтитры - {format}
   Waiting for Unmetered Network: "Ожидание безлимитной сети"
   Waiting for Charging: "Ожидание зарядного устройства"
+  Select Downloads: 'Выбрать загрузки'
+  Remove Files: 'Удалить файлы'
+  Remove Files Confirmation: 'Удалить файлы {count} загрузки? | Удалить файлы {count} загрузок? | Удалить файлы {count} загрузок?'
+  Remove Files Choice: 'Переместите их в корзину устройства, откуда их можно восстановить, или удалите навсегда.'
+  Remove Files Permanently Warning: 'Загруженные файлы будут удалены навсегда.'
+  Downloads Without Removable Files Stay: 'Выбранные загрузки без файлов, которые приложение может удалить, останутся в списке.'
+  Remove Files Failed: 'Не удалось удалить все файлы.'
+  Cleared Files Stay: 'Загруженные файлы останутся на устройстве.'
   Remove File Failed: Не удалось удалить скачанный файл.
   Removed Listened Episode: Загрузка «{title}» удалена после прослушивания
   Removed Watched Video: Загрузка «{title}» удалена после просмотра

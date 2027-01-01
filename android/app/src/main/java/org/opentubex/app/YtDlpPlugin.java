@@ -143,10 +143,9 @@ public final class YtDlpPlugin extends Plugin {
     }
     @PluginMethod public void remove(PluginCall call) {
         run(call, () -> {
-            long id = call.getData().optLong("id", -1L);
-            boolean ok = downloads().remove(id);
-            if (ok) notifyListeners("downloadsRemoved", new JSObject().put("ids", new JSONArray().put(id)));
-            return new JSONObject().put("ok", ok);
+            JSONArray ids = downloads().remove(call.getArray("ids"));
+            if (ids.length() > 0) notifyListeners("downloadsRemoved", new JSObject().put("ids", ids));
+            return new JSONObject().put("ids", ids);
         });
     }
     @PluginMethod public void open(PluginCall call) {

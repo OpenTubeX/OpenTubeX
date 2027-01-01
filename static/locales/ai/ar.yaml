@@ -3607,6 +3607,14 @@ Downloads:
     Subtitles Format: ترجمات - {format}
   Waiting for Unmetered Network: "في انتظار شبكة غير محدودة"
   Waiting for Charging: "في انتظار الشاحن"
+  Select Downloads: 'تحديد التنزيلات'
+  Remove Files: 'إزالة الملفات'
+  Remove Files Confirmation: 'إزالة ملفات {count} تنزيل؟ | إزالة ملفات تنزيل واحد ({count})؟ | إزالة ملفات تنزيلين ({count})؟ | إزالة ملفات {count} تنزيلات؟ | إزالة ملفات {count} تنزيلًا؟ | إزالة ملفات {count} تنزيل؟'
+  Remove Files Choice: 'انقلها إلى سلة المهملات بجهازك حيث يمكنك استعادتها، أو احذفها نهائيًا.'
+  Remove Files Permanently Warning: 'سيؤدي هذا إلى حذف الملفات التي تم تنزيلها نهائيًا.'
+  Downloads Without Removable Files Stay: 'تبقى في القائمة التنزيلات المحددة التي ليس لها ملفات يمكن للتطبيق إزالتها.'
+  Remove Files Failed: 'تعذرت إزالة كل الملفات.'
+  Cleared Files Stay: 'تبقى الملفات التي تم تنزيلها على جهازك.'
   Remove File Failed: تعذّرت إزالة الملف الذي تم تنزيله.
   Removed Listened Episode: أُزيل تنزيل "{title}" بعد أن استمعت إليه
   Removed Watched Video: أُزيل تنزيل "{title}" بعد أن شاهدته

@@ -3635,6 +3635,14 @@ Downloads:
     Subtitles Format: Субтитри - {format}
   Waiting for Unmetered Network: "Очікування безлімітної мережі"
   Waiting for Charging: "Очікування зарядного пристрою"
+  Select Downloads: 'Вибрати завантаження'
+  Remove Files: 'Видалити файли'
+  Remove Files Confirmation: 'Видалити файли {count} завантаження? | Видалити файли {count} завантажень? | Видалити файли {count} завантажень?'
+  Remove Files Choice: 'Перемістіть їх до смітника на пристрої, звідки їх можна відновити, або видаліть назавжди.'
+  Remove Files Permanently Warning: 'Завантажені файли буде видалено назавжди.'
+  Downloads Without Removable Files Stay: 'Вибрані завантаження без файлів, які застосунок може видалити, залишаться у списку.'
+  Remove Files Failed: 'Не вдалося видалити всі файли.'
+  Cleared Files Stay: 'Завантажені файли залишаться на пристрої.'
   Remove File Failed: Не вдалося видалити завантажений файл.
   Removed Listened Episode: Завантаження «{title}» вилучено після прослуховування
   Removed Watched Video: Завантаження «{title}» вилучено після перегляду

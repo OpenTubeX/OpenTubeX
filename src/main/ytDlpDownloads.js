@@ -2277,18 +2277,13 @@ export async function handleYtDlpOpenDownload(event, id) {
 }
 
 /**
- * Moves a completed download to the operating system trash, or deletes it
- * permanently.
- * @param {import('electron').IpcMainInvokeEvent} event
+ * Moves the files of a completed download to the operating system trash, or
+ * deletes them permanently.
  * @param {number} id
- * @param {boolean} [permanent]
+ * @param {boolean} permanent
+ * @returns {Promise<boolean>} whether none of its media files remain
  */
-export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
-  if (!Number.isInteger(id) || typeof permanent !== 'boolean') {
-    return false
-  }
-
-  await loadDownloadRecords()
+async function removeDownloadFiles(id, permanent) {
   const record = downloadRecords.get(id)
   const destinations = record?.destinations ?? []
   // The files the user added are theirs, so the list only forgets them
@@ -2309,13 +2304,31 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
       console.warn(permanent ? 'Could not delete download' : 'Could not move download to trash', destination, error)
     }
   }
-  // Keep the record while any of its media files remain, so removing it can be tried again
-  if (destinations.some(existsSync)) return false
+  return !destinations.some(existsSync)
+}
 
-  downloadRecords.delete(id)
+/**
+ * Removes completed downloads with their files.
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {number[]} ids
+ * @param {boolean} [permanent]
+ * @returns {Promise<number[]>} those that were removed
+ */
+export async function handleYtDlpRemoveDownloads(event, ids, permanent = false) {
+  if (!Array.isArray(ids) || ids.some(id => !Number.isInteger(id)) || typeof permanent !== 'boolean') {
+    return []
+  }
+
+  await loadDownloadRecords()
+  const removedIds = []
+  for (const id of ids) {
+    // Keep the record while any of its media files remain, so removing it can be tried again
+    if (await removeDownloadFiles(id, permanent) && downloadRecords.delete(id)) removedIds.push(id)
+  }
+  if (removedIds.length === 0) return removedIds
   await saveDownloadRecords()
-  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [id])
-  return true
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
+  return removedIds
 }
 
 /**

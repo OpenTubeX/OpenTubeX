@@ -1,4 +1,6 @@
 import path from 'node:path'
+import { existsSync } from 'node:fs'
+import { copyFile, mkdir } from 'node:fs/promises'
 
 import { test, expect, expectScrollAtRenderedEnd, goTo, repoRoot, setWindowSize, updateInputWithoutScrolling } from '../../helpers/app.mjs'
 
@@ -163,5 +165,70 @@ test.describe('completed download filters', () => {
       for (let id = 2; id < 34; id++) window.$store.commit('removeYtDlpDownload', id)
     })
     await expectClamped()
+  })
+})
+
+test.describe('selecting downloads', () => {
+  const titles = ['Morning walk', 'Morning song', 'Morning film', 'Evening walk']
+  const filePath = (testInfo, id) => testInfo.outputPath('downloads', `${id}.webm`)
+  test.use({
+    // eslint-disable-next-line no-empty-pattern -- Playwright fixture signature
+    seed: async ({}, use, testInfo) => {
+      await mkdir(testInfo.outputPath('downloads'), { recursive: true })
+      const downloads = await Promise.all(titles.map(async (title, index) => {
+        const id = index + 1
+        const destination = filePath(testInfo, id)
+        await copyFile(media('demo.webm'), destination)
+        return {
+          id,
+          videoId: `select${String(id).padStart(5, '0')}`,
+          title,
+          status: 'completed',
+          mode: 'video',
+          completedAt: now,
+          destination,
+          destinations: [destination],
+          files: [{ videoId: `select${String(id).padStart(5, '0')}`, path: destination, author: 'North Channel', duration: 60, extension: 'webm' }],
+        }
+      }))
+      await use({ settings: { enableDownloads: true }, downloads })
+    },
+  })
+
+  test('adds the selected downloads to a playlist and removes only the files of those shown', async ({ page }, testInfo) => {
+    await goTo(page, 'downloads')
+    const section = page.locator('.downloadSection')
+    const row = title => section.locator('.downloadRow').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    const toolbar = section.getByRole('toolbar')
+    await section.getByRole('button', { name: 'Select downloads', exact: true }).click()
+    await expect(toolbar.getByRole('button', { name: 'Remove Files', exact: true })).toBeDisabled()
+    await expect(row('Morning walk').getByRole('button')).toHaveCount(0)
+
+    // The list is newest first, so the range reaches from the evening walk to the second row
+    await row('Evening walk').locator('h3').click()
+    await row('Morning song').locator('h3').click({ modifiers: ['Shift'] })
+    await expect(toolbar.locator('.selectedCount')).toHaveText('3 selected')
+    await toolbar.getByRole('button', { name: 'Add to playlist', exact: true }).click()
+    await page.getByRole('dialog').last().getByText('Favorites', { exact: true }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => [1, 2, 3, 4].map(id => window.$store.getters.getPlaylistVideoCounts.has(`select0000${id}`)))).toEqual([false, true, true, true])
+
+    // What the search hides is not removed, although it is selected
+    await section.getByRole('button', { name: 'Search Filters' }).click()
+    await page.getByRole('searchbox', { name: 'Search completed downloads by title or channel' }).fill('morning')
+    await expect(toolbar.locator('.selectedCount')).toHaveText('2 selected')
+    await toolbar.getByRole('button', { name: 'Remove Files', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Remove the files of 2 downloads?' })).toBeVisible()
+    await page.getByRole('button', { name: 'Delete Permanently', exact: true }).click()
+    await expect(section.locator('.downloadRow h3')).toHaveText(['Morning walk'])
+    expect([1, 2, 3, 4].filter(id => existsSync(filePath(testInfo, id)))).toEqual([1, 4])
+
+    // Escape ends the selection before it closes the window
+    await expect(toolbar).toBeVisible()
+    await row('Morning walk').getByRole('checkbox').press('Escape')
+    await expect(toolbar).toHaveCount(0)
+    await expect(row('Morning walk').getByRole('button', { name: 'Play download' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(section).toHaveCount(0)
   })
 })

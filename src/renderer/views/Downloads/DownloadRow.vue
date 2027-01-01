@@ -31,11 +31,23 @@
     >
       <FtIcon :icon="thumbnailSwipe.action.icon" />
     </div>
+    <!-- The checkbox takes the keyboard -->
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
     <article
       v-if="contentShown"
       class="downloadRow"
-      :class="{ compact: COMPACT }"
+      :class="{ compact: COMPACT, selecting, selected }"
+      @click="selecting && toggleFromRow($event)"
     >
+      <FtCheckboxList
+        v-if="selecting"
+        class="selectionCheckbox"
+        hide-labels
+        :model-value="selected ? [download.id] : []"
+        :labels="[download.title || t('Downloads.Downloading')]"
+        :values="[download.id]"
+        @update:model-value="emit('toggle')"
+      />
       <div class="downloadMain">
         <FtRetryImage
           :src="download.thumbnail || thumbnailPlaceholder"
@@ -185,7 +197,7 @@
         </div>
       </div>
       <div
-        v-if="COMPACT"
+        v-if="COMPACT && !selecting"
         class="downloadActions"
       >
         <FtIconButton
@@ -227,7 +239,7 @@
         />
       </div>
       <div
-        v-else
+        v-else-if="!selecting"
         class="downloadActions"
       >
         <template v-if="controllable">
@@ -311,6 +323,13 @@
             :icon="['fas', 'add-to-queue']"
             theme="secondary"
             @click="emit('queue')"
+          />
+          <FtIconButton
+            v-if="canSaveInPlaylist"
+            :title="t('User Playlists.Add to Playlist')"
+            :icon="['fac', 'playlist-add']"
+            theme="secondary"
+            @click="addToPlaylist"
           />
           <FtIconButton
             v-if="canAccessFiles"
@@ -429,6 +448,7 @@
 <script setup>
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
 import FtLinearProgress from '../../components/FtLinearProgress/FtLinearProgress.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import { downloadFormats } from '../../helpers/downloadFilters'
@@ -442,7 +462,7 @@ import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from 
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
-import { downloadLinkSwipeAction } from '../../helpers/downloadLinkSwipes'
+import { canSaveDownloadInPlaylist, downloadLinkSwipeAction } from '../../helpers/downloadLinkSwipes'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { removeWatchedVideoNotifications } from '../../helpers/notificationHistory'
@@ -454,7 +474,7 @@ import DownloadLogPrompt from '../../components/DownloadLogPrompt/DownloadLogPro
 import DownloadStatusText from '../../components/DownloadStatusText/DownloadStatusText.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
+import { canRemoveDownloadFiles, hasDownloadFiles, UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
@@ -473,12 +493,15 @@ const props = defineProps({
   queuePosition: { type: Number, default: 0 },
   canMoveEarlier: { type: Boolean, default: false },
   canMoveLater: { type: Boolean, default: false },
+  /** Whether the row is checked instead of offering its actions */
+  selecting: { type: Boolean, default: false },
+  selected: { type: Boolean, default: false },
   /** Far from the viewport, the row keeps only its height, for long lists */
   windowed: { type: Boolean, default: false },
   /** Whether a windowed row can be on screen right away, so it renders with the list */
   firstScreen: { type: Boolean, default: true }
 })
-const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'play-from-here', 'queue', 'queue-next', 'remove', 'resume', 'retry', 'share', 'stop'])
+const emit = defineEmits(['clear', 'move', 'open', 'pause', 'play', 'play-from-here', 'queue', 'queue-next', 'remove', 'resume', 'retry', 'share', 'stop', 'toggle'])
 const IS_IOS = !!process.env.IS_IOS
 // desktop keeps the full rows; phones get compact rows with an actions menu
 const COMPACT = !!process.env.IS_CAPACITOR
@@ -506,6 +529,7 @@ const menuItems = computed(() => {
         { label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'], run: () => emit('queue') }
       )
     }
+    if (canSaveInPlaylist.value) items.push({ label: t('User Playlists.Add to Playlist'), icon: ['fac', 'playlist-add'], run: addToPlaylist })
     if (canAccessFiles.value) {
       items.push({ label: t('Downloads.Share'), icon: ['fas', 'share-nodes'], run: () => emit('share') })
       // Android hands the file to another app instead of revealing its folder;
@@ -528,6 +552,16 @@ useSettingsOverlay(closeMenu)
 onBeforeUnmount(closeMenu)
 const store = useStore()
 
+/** The checkbox and links handle their own clicks. @param {MouseEvent} event */
+function toggleFromRow(event) {
+  if (!event.target.closest('.selectionCheckbox, a, button')) emit('toggle')
+}
+
+const openPlaylistPrompt = videos => store.dispatch('showAddToPlaylistPromptForManyVideos', { videos })
+function addToPlaylist() {
+  return downloadLinkSwipeAction('addToPlaylist', props.download, t, openPlaylistPrompt)?.run()
+}
+
 function getThumbnailSwipeAction(direction) {
   const actionId = direction === 'left' ? store.getters.getThumbnailLeftSwipeAction : store.getters.getThumbnailRightSwipeAction
   if (actionId === 'download') {
@@ -536,8 +570,7 @@ function getThumbnailSwipeAction(direction) {
       t, cancel: cancelDownload, remove: () => emit('remove'),
     })
   }
-  const linkAction = downloadLinkSwipeAction(actionId, props.download, t,
-    videos => store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }))
+  const linkAction = downloadLinkSwipeAction(actionId, props.download, t, openPlaylistPrompt)
   if (linkAction || !canPlay.value) return linkAction
   const videos = downloadQueueVideos(props.download)
   if (['addToQueue', 'playNext'].includes(actionId) && !IS_IOS) {
@@ -615,8 +648,8 @@ const {
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
   // Like video cards, long lists only resolve the action once a swipe starts.
-  isEnabled: () => store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
-    store.getters.getThumbnailRightSwipeAction !== 'disabled',
+  isEnabled: () => !props.selecting && (store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
+    store.getters.getThumbnailRightSwipeAction !== 'disabled'),
   cancelHold: () => {},
   suppressClick: () => {},
 })
@@ -649,7 +682,7 @@ if (windowed) {
   }, { flush: 'post' })
   // Availability and size changes change the height of a row that keeps only its old one.
   watch(() => props.download, () => windowItem?.refresh(), { flush: 'post' })
-  watch([() => store.getters.getFontSize, () => store.getters.getAppFont], () => windowItem?.remeasure(), { flush: 'post' })
+  watch([() => store.getters.getFontSize, () => store.getters.getAppFont, () => props.selecting], () => windowItem?.remeasure(), { flush: 'post' })
   onBeforeUnmount(() => {
     windowItem?.dispose()
     stopNeighborFocus?.()
@@ -686,13 +719,9 @@ const canRetry = computed(() => (
   ['failed', 'cancelled'].includes(props.download.status) &&
   (props.download.retryPayload || props.download.videoId || props.download.playlistId)
 ))
-const canAccessFiles = computed(() => (
-  (props.download.status === 'completed' || (process.env.IS_CAPACITOR && props.download.status === 'failed')) &&
-  props.download.destination &&
-  props.download.availability !== 'missing'
-))
-// Files that the app didn't download are the user's own, so the list only forgets them
-const canRemoveFiles = computed(() => canAccessFiles.value && props.download.imported !== true)
+const canAccessFiles = computed(() => hasDownloadFiles(props.download))
+const canRemoveFiles = computed(() => canRemoveDownloadFiles(props.download))
+const canSaveInPlaylist = computed(() => canSaveDownloadInPlaylist(props.download))
 const chatMissing = computed(() => props.download.status === 'completed' && props.download.availability !== 'missing' &&
   !props.download.chatFile && savesTwitchChat(props.download.retryPayload))
 const canPlay = computed(() => canPlayDownload(props.download))

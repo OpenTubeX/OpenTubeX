@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { findPlatformChannel } from '../../platforms/index.js'
 import { parsePlatformChannelKey } from '../../platforms/routes.js'
+import { waitForRequest } from './api/requestWait.js'
 import { externalMediaPlaylistEntry, getExternalMediaHistoryId } from './externalMediaHistory'
 import { ytDlp } from './ytDlp'
 
@@ -69,8 +70,8 @@ export async function loadSharedMediaEntry(url, signal, { feedPages = false } = 
     })
   }
 
-  const info = await ytDlp.ytDlpGetPlaybackInfo(url, false, false)
-  signal.throwIfAborted()
+  // Reading the media can't be canceled, but nothing waits for it then
+  const info = await waitForRequest(ytDlp.ytDlpGetPlaybackInfo(url, false, false), signal)
   if (info === null) throw new Error('yt-dlp is not available')
   if ('error' in info) throw new Error(info.error)
   const channel = findPlatformChannel(webUrl(info.channel ? info.channelUrl : info.uploaderUrl))

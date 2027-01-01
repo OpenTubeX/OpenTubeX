@@ -3631,6 +3631,14 @@ Downloads:
     Subtitles Format: 字幕 - {format}
   Waiting for Unmetered Network: "従量制ではないネットワークを待機中"
   Waiting for Charging: "充電器の接続を待機中"
+  Select Downloads: 'ダウンロードを選択'
+  Remove Files: 'ファイルを削除'
+  Remove Files Confirmation: '{count} 件のダウンロードのファイルを削除しますか？'
+  Remove Files Choice: '復元可能なデバイスのごみ箱へ移動するか、完全に削除します。'
+  Remove Files Permanently Warning: 'ダウンロード済みのファイルは完全に削除されます。'
+  Downloads Without Removable Files Stay: 'アプリが削除できるファイルのない選択済みのダウンロードは、一覧に残ります。'
+  Remove Files Failed: '一部のファイルを削除できませんでした。'
+  Cleared Files Stay: 'ダウンロード済みのファイルはデバイスに残ります。'
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
   Removed Listened Episode: 聴き終えた「{title}」のダウンロードを削除しました
   Removed Watched Video: 視聴した「{title}」のダウンロードを削除しました

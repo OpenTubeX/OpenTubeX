@@ -3631,6 +3631,14 @@ Downloads:
     Subtitles Format: Alt Yazılar - {format}
   Waiting for Unmetered Network: "Sınırsız bir ağ bekleniyor"
   Waiting for Charging: "Şarj cihazı bekleniyor"
+  Select Downloads: 'İndirmeleri seç'
+  Remove Files: 'Dosyaları Kaldır'
+  Remove Files Confirmation: '{count} indirmenin dosyaları kaldırılsın mı? | {count} indirmenin dosyaları kaldırılsın mı?'
+  Remove Files Choice: 'Onları geri yükleyebileceğiniz cihaz çöp kutusuna taşıyın veya kalıcı olarak silin.'
+  Remove Files Permanently Warning: 'İndirilen dosyalar kalıcı olarak silinecek.'
+  Downloads Without Removable Files Stay: 'Uygulamanın kaldırabileceği dosyası olmayan seçili indirmeler listede kalır.'
+  Remove Files Failed: 'Dosyaların tümü kaldırılamadı.'
+  Cleared Files Stay: 'İndirilen dosyalar cihazınızda kalır.'
   Remove File Failed: İndirilen dosya kaldırılamadı.
   Removed Listened Episode: '"{title}" dinlendikten sonra indirmesi kaldırıldı'
   Removed Watched Video: '"{title}" izlendikten sonra indirmesi kaldırıldı'

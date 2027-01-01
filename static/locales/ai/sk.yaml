@@ -3631,6 +3631,14 @@ Downloads:
     Subtitles Format: Titulky – {format}
   Waiting for Unmetered Network: "Čaká sa na nemeranú sieť"
   Waiting for Charging: "Čaká sa na nabíjačku"
+  Select Downloads: 'Vybrať stiahnuté položky'
+  Remove Files: 'Odstrániť súbory'
+  Remove Files Confirmation: 'Odstrániť súbory {count} stiahnutej položky? | Odstrániť súbory {count} stiahnutých položiek? | Odstrániť súbory {count} stiahnutých položiek?'
+  Remove Files Choice: 'Presuňte ich do koša zariadenia, odkiaľ ich môžete obnoviť, alebo ich natrvalo odstráňte.'
+  Remove Files Permanently Warning: 'Stiahnuté súbory sa natrvalo odstránia.'
+  Downloads Without Removable Files Stay: 'Vybrané položky bez súborov, ktoré môže aplikácia odstrániť, zostanú v zozname.'
+  Remove Files Failed: 'Nepodarilo sa odstrániť všetky súbory.'
+  Cleared Files Stay: 'Stiahnuté súbory zostanú vo vašom zariadení.'
   Remove File Failed: Stiahnutý súbor sa nepodarilo odstrániť.
   Removed Listened Episode: Stiahnutie „{title}“ bolo po vypočutí odstránené
   Removed Watched Video: Stiahnutie „{title}“ bolo po pozretí odstránené

@@ -3655,6 +3655,14 @@ Downloads:
     Subtitles Format: Субтитри - {format}
   Waiting for Unmetered Network: "Изчакване на нетаксувана мрежа"
   Waiting for Charging: "Изчакване на зарядно устройство"
+  Select Downloads: 'Избиране на изтегляния'
+  Remove Files: 'Премахване на файловете'
+  Remove Files Confirmation: 'Да се премахнат ли файловете на {count} изтегляне? | Да се премахнат ли файловете на {count} изтегляния?'
+  Remove Files Choice: 'Преместете ги в кошчето на устройството, откъдето можете да ги възстановите, или ги изтрийте окончателно.'
+  Remove Files Permanently Warning: 'Изтеглените файлове ще бъдат изтрити окончателно.'
+  Downloads Without Removable Files Stay: 'Избраните изтегляния без файлове, които приложението може да премахне, остават в списъка.'
+  Remove Files Failed: 'Не всички файлове можаха да бъдат премахнати.'
+  Cleared Files Stay: 'Изтеглените файлове остават на устройството ви.'
   Remove File Failed: Изтегленият файл не може да бъде премахнат.
   Removed Listened Episode: Изтеглянето на „{title}“ е премахнато, след като го изслушахте
   Removed Watched Video: Изтеглянето на „{title}“ е премахнато, след като го изгледахте

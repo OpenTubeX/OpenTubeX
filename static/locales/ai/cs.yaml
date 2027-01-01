@@ -3631,6 +3631,14 @@ Downloads:
     Subtitles Format: Titulky – {format}
   Waiting for Unmetered Network: "Čeká se na neměřenou síť"
   Waiting for Charging: "Čeká se na nabíječku"
+  Select Downloads: 'Vybrat stažené položky'
+  Remove Files: 'Odebrat soubory'
+  Remove Files Confirmation: 'Odebrat soubory {count} stažené položky? | Odebrat soubory {count} stažených položek? | Odebrat soubory {count} stažených položek?'
+  Remove Files Choice: 'Přesuňte je do koše v zařízení, odkud je můžete obnovit, nebo je trvale smažte.'
+  Remove Files Permanently Warning: 'Stažené soubory budou trvale smazány.'
+  Downloads Without Removable Files Stay: 'Vybrané položky bez souborů, které může aplikace odebrat, zůstanou v seznamu.'
+  Remove Files Failed: 'Nepodařilo se odebrat všechny soubory.'
+  Cleared Files Stay: 'Stažené soubory zůstanou ve vašem zařízení.'
   Remove File Failed: Stažený soubor se nepodařilo odstranit.
   Removed Listened Episode: Stažení „{title}“ bylo po poslechu odebráno
   Removed Watched Video: Stažení „{title}“ bylo po zhlédnutí odebráno

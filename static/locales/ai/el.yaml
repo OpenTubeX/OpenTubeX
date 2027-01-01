@@ -3648,6 +3648,14 @@ Downloads:
     Subtitles Format: Υπότιτλοι - {format}
   Waiting for Unmetered Network: "Αναμονή για δίκτυο χωρίς χρέωση δεδομένων"
   Waiting for Charging: "Αναμονή για φορτιστή"
+  Select Downloads: 'Επιλογή λήψεων'
+  Remove Files: 'Αφαίρεση αρχείων'
+  Remove Files Confirmation: 'Αφαίρεση των αρχείων {count} λήψης; | Αφαίρεση των αρχείων {count} λήψεων;'
+  Remove Files Choice: 'Μετακινήστε τα στον κάδο απορριμμάτων της συσκευής σας, από όπου μπορείτε να τα επαναφέρετε, ή διαγράψτε τα οριστικά.'
+  Remove Files Permanently Warning: 'Τα ληφθέντα αρχεία θα διαγραφούν οριστικά.'
+  Downloads Without Removable Files Stay: 'Οι επιλεγμένες λήψεις χωρίς αρχεία που μπορεί να αφαιρέσει η εφαρμογή παραμένουν στη λίστα.'
+  Remove Files Failed: 'Δεν ήταν δυνατή η αφαίρεση όλων των αρχείων.'
+  Cleared Files Stay: 'Τα ληφθέντα αρχεία παραμένουν στη συσκευή σας.'
   Remove File Failed: Δεν ήταν δυνατή η αφαίρεση του ληφθέντος αρχείου.
   Removed Listened Episode: Η λήψη του «{title}» αφαιρέθηκε αφού το ακούσατε
   Removed Watched Video: Η λήψη του «{title}» αφαιρέθηκε αφού το παρακολουθήσατε

@@ -3641,6 +3641,14 @@ Downloads:
     Subtitles Format: Azpitituluak - {format}
   Waiting for Unmetered Network: "Neurtu gabeko sare baten zain"
   Waiting for Charging: "Kargagailu baten zain"
+  Select Downloads: 'Hautatu deskargak'
+  Remove Files: 'Kendu fitxategiak'
+  Remove Files Confirmation: 'Deskarga {count}en fitxategiak kendu? | {count} deskargaren fitxategiak kendu?'
+  Remove Files Choice: 'Eraman gailuko zakarrontzira, han leheneratu ahal izateko, edo ezabatu betiko.'
+  Remove Files Permanently Warning: 'Deskargatutako fitxategiak betiko ezabatuko dira.'
+  Downloads Without Removable Files Stay: 'Aplikazioak ken dezakeen fitxategirik ez duten hautatutako deskargak zerrendan geratzen dira.'
+  Remove Files Failed: 'Ezin izan dira fitxategi guztiak kendu.'
+  Cleared Files Stay: 'Deskargatutako fitxategiak gailuan geratzen dira.'
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
   Removed Listened Episode: '"{title}" atalaren deskarga kendu da entzun ondoren'
   Removed Watched Video: '"{title}" ikusi ondoren, haren deskarga kendu da'

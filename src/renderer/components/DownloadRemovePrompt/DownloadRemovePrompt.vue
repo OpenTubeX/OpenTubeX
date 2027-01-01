@@ -3,9 +3,9 @@
     v-if="IS_CAPACITOR"
     autosize
     is-first-option-destructive
-    :label="t('Downloads.Remove File Confirmation')"
-    :extra-labels="[t('Downloads.Remove File Permanently Warning', { title: download.title })]"
-    :option-names="[t('Downloads.Remove File'), t('Cancel')]"
+    :label="question.title"
+    :extra-labels="question.messages"
+    :option-names="[question.action, t('Cancel')]"
     :option-values="['permanent', 'cancel']"
     :option-icons="[['fas', 'trash'], ['fas', 'xmark']]"
     @click="remove"
@@ -15,8 +15,8 @@
     v-else
     autosize
     :destructive-option-count="2"
-    :label="t('Downloads.Remove File Confirmation')"
-    :extra-labels="[t('Downloads.Remove File Choice', { title: download.title })]"
+    :label="question.title"
+    :extra-labels="question.messages"
     :option-names="[t('Downloads.Move to Trash'), t('Downloads.Delete Permanently'), t('Cancel')]"
     :option-values="['trash', 'permanent', 'cancel']"
     :option-icons="[['fas', 'trash'], ['fas', 'delete-forever'], ['fas', 'xmark']]"
@@ -25,17 +25,16 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
-import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { downloadRemovalQuestion, removeDownloads } from '../../helpers/downloadRemoval'
 import { showToast } from '../../helpers/utils'
-import { ytDlp } from '../../helpers/ytDlp'
-import store from '../../store/index'
 
 const props = defineProps({
-  download: {
-    type: Object,
+  downloads: {
+    type: Array,
     required: true
   }
 })
@@ -44,22 +43,18 @@ const emit = defineEmits(['close'])
 
 const { t } = useI18n()
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+const question = computed(() => downloadRemovalQuestion(props.downloads, !IS_CAPACITOR, t))
 
 /**
  * @param {'trash' | 'permanent' | 'cancel' | null} option
  */
 async function remove(option) {
-  const id = props.download.id
+  const { ids } = question.value
   emit('close')
   if (option !== 'trash' && option !== 'permanent') return
 
   // Android and iOS have no trash and always delete permanently.
-  if (await ytDlp.ytDlpRemoveDownload(id, option === 'permanent')) {
-    store.commit('removeYtDlpDownload', id)
-  } else {
-    const refreshed = (await refreshDownloadRecords(ytDlp, store, [id])).find(record => record.id === id)
-    const filesRemain = ['available', 'partial'].includes(refreshed?.availability)
-    showToast({ message: filesRemain ? t('Downloads.Remove File Failed') : t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
-  }
+  const error = await removeDownloads(ids, option === 'permanent', t)
+  if (error !== null) showToast({ message: error, icon: ['fas', 'circle-exclamation'] })
 }
 </script>

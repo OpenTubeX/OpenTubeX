@@ -3663,6 +3663,14 @@ Downloads:
     Subtitles Format: Titrlər - {format}
   Waiting for Unmetered Network: "Limitsiz şəbəkə gözlənilir"
   Waiting for Charging: "Şarj cihazı gözlənilir"
+  Select Downloads: 'Endirmələri seç'
+  Remove Files: 'Faylları sil'
+  Remove Files Confirmation: '{count} endirmənin faylları silinsin? | {count} endirmənin faylları silinsin?'
+  Remove Files Choice: 'Onları bərpa edə biləcəyiniz cihaz zibil qutusuna köçürün və ya həmişəlik silin.'
+  Remove Files Permanently Warning: 'Endirilmiş fayllar həmişəlik silinəcək.'
+  Downloads Without Removable Files Stay: 'Tətbiqin silə biləcəyi faylı olmayan seçilmiş endirmələr siyahıda qalır.'
+  Remove Files Failed: 'Bütün faylları silmək mümkün olmadı.'
+  Cleared Files Stay: 'Endirilmiş fayllar cihazınızda qalır.'
   Remove File Failed: Endirilmiş fayl silinə bilmədi.
   Removed Listened Episode: '"{title}" dinlənildikdən sonra yükləməsi silindi'
   Removed Watched Video: '"{title}" baxıldıqdan sonra yükləməsi silindi'

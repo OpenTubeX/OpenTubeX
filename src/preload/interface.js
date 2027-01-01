@@ -841,11 +841,12 @@ export default {
   },
 
   /**
-   * @param {number} id
+   * @param {number[]} ids
    * @param {boolean} [permanent] Deletes the files instead of moving them to the trash
+   * @returns {Promise<number[]>} those that were removed
    */
-  ytDlpRemoveDownload: (id, permanent = false) => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOAD, id, permanent)
+  ytDlpRemoveDownloads: (ids, permanent = false) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_REMOVE_DOWNLOADS, ids, permanent)
   },
 
   /**

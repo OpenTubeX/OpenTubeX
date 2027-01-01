@@ -89,7 +89,7 @@ public class YtDlpDownloadsTest {
             YtDlpDownloads persisted = new YtDlpDownloads(context, state, () -> {});
             assertEquals("available", persisted.list().getJSONObject(0).getString("availability"));
             assertEquals(2, folder.listFiles().length);
-            assertTrue(persisted.remove(id));
+            assertEquals(1, persisted.remove(new JSONArray().put(id)).length());
             assertEquals(0, folder.listFiles().length);
             assertEquals(1, persisted.list().length());
         } finally {
@@ -185,7 +185,7 @@ public class YtDlpDownloadsTest {
             assertEquals(1, replaced.getJSONArray("files").length());
             assertEquals("Replacement must not double-count bytes", size, replaced.getLong("sizeBytes"));
             assertNotNull(queue.firstFile(id));
-            assertTrue(queue.remove(id));
+            assertEquals(1, queue.remove(new JSONArray().put(id)).length());
             assertEquals(0, folder.listFiles().length);
         } finally { queue.cancelAll(); }
     }
@@ -223,7 +223,7 @@ public class YtDlpDownloadsTest {
             expected.put("001.webm", "missing");
             expected.put("002.webm", "demo");
             assertEquals("The first video must not take the second one's file name", expected, names);
-            assertTrue(queue.remove(id));
+            assertEquals(1, queue.remove(new JSONArray().put(id)).length());
         } finally { queue.cancelAll(); }
     }
 
@@ -270,7 +270,7 @@ public class YtDlpDownloadsTest {
             assertTrue(error, error.startsWith("ERROR:") && error.contains("404"));
             assertFalse("Progress lines must not hide the skipped entries", error.contains("[download]"));
             assertFalse("Completed playlists must not keep staging data", new File(new File(state, "yt-dlp-downloads"), Long.toString(id)).exists());
-            assertTrue(queue.remove(id));
+            assertEquals(1, queue.remove(new JSONArray().put(id)).length());
         } finally { queue.cancelAll(); }
     }
 
@@ -393,7 +393,7 @@ public class YtDlpDownloadsTest {
         assertEquals(30, file.getInt("duration"));
         assertFalse(file.has("width"));
 
-        assertFalse(persisted.remove(id));
+        assertEquals(0, persisted.remove(new JSONArray().put(id)).length());
         allowSaving(state, false);
         assertThrows(IllegalStateException.class, () -> persisted.clear(new JSONArray().put(id)));
         assertEquals(1, persisted.list().length());
@@ -437,7 +437,7 @@ public class YtDlpDownloadsTest {
         assertEquals(5, found.getInt("sizeBytes"));
         assertEquals("m4a", found.getJSONArray("files").getJSONObject(0).getString("extension"));
         assertEquals("cancelled", list.getJSONObject(1).getString("status"));
-        assertFalse(downloads.remove(ids.getLong(0)));
+        assertEquals(0, downloads.remove(new JSONArray().put(ids.getLong(0))).length());
 
         allowSaving(state, false);
         assertThrows(IllegalStateException.class, () -> downloads.importDownloads(new JSONArray().put(song), files, new JSONArray().put(ids.getLong(0))));
@@ -563,7 +563,7 @@ public class YtDlpDownloadsTest {
         try {
             // The last one was only started, so it still downloads
             UploadNotifications.suppress(context, null, 0, new JSONArray().put(ids[3]).put(ids[4]), new JSONArray().put(ids[3]));
-            assertTrue(new YtDlpDownloads(context, state, () -> {}).remove(1));
+            assertEquals(1, new YtDlpDownloads(context, state, () -> {}).remove(new JSONArray().put(1)).length());
             // The background refresh usually runs in a new process
             YtDlpDownloads restarted = new YtDlpDownloads(context, state, () -> {});
             restarted.discover("channel", "videos", new JSONObject().put("videos", videos));

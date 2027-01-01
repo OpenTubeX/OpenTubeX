@@ -3633,6 +3633,14 @@ Downloads:
     Subtitles Format: Legendas - {format}
   Waiting for Unmetered Network: "A aguardar uma rede não limitada"
   Waiting for Charging: "A aguardar um carregador"
+  Select Downloads: 'Selecionar transferências'
+  Remove Files: 'Remover ficheiros'
+  Remove Files Confirmation: 'Remover os ficheiros de {count} transferência? | Remover os ficheiros de {count} de transferências? | Remover os ficheiros de {count} transferências?'
+  Remove Files Choice: 'Mova-os para o Lixo do dispositivo, onde os pode restaurar, ou elimine-os permanentemente.'
+  Remove Files Permanently Warning: 'Os ficheiros descarregados serão eliminados permanentemente.'
+  Downloads Without Removable Files Stay: 'As transferências selecionadas sem ficheiros que a aplicação possa remover permanecem na lista.'
+  Remove Files Failed: 'Não foi possível remover todos os ficheiros.'
+  Cleared Files Stay: 'Os ficheiros descarregados permanecem no seu dispositivo.'
   Remove File Failed: Não foi possível remover o ficheiro transferido.
   Removed Listened Episode: A transferência de "{title}" foi removida depois de a ouvir
   Removed Watched Video: A transferência de "{title}" foi removida depois de o ver

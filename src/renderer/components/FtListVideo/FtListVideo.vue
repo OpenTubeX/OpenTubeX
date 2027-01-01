@@ -545,7 +545,7 @@
     />
     <DownloadRemovePrompt
       v-if="pendingSwipeRemoval"
-      :download="pendingSwipeRemoval"
+      :downloads="[pendingSwipeRemoval]"
       @close="pendingSwipeRemoval = null"
     />
     <WatchVideoDownloadPrompt

@@ -3637,6 +3637,14 @@ Downloads:
     Subtitles Format: Subtitrări - {format}
   Waiting for Unmetered Network: "Se așteaptă o rețea necontorizată"
   Waiting for Charging: "Se așteaptă un încărcător"
+  Select Downloads: 'Selectează descărcări'
+  Remove Files: 'Elimină fișierele'
+  Remove Files Confirmation: 'Eliminați fișierele pentru {count} descărcare? | Eliminați fișierele pentru {count} descărcări? | Eliminați fișierele pentru {count} de descărcări?'
+  Remove Files Choice: 'Mutați-le în coșul de gunoi al dispozitivului, de unde le puteți restaura, sau ștergeți-le definitiv.'
+  Remove Files Permanently Warning: 'Fișierele descărcate vor fi șterse definitiv.'
+  Downloads Without Removable Files Stay: 'Descărcările selectate fără fișiere pe care aplicația le poate elimina rămân în listă.'
+  Remove Files Failed: 'Nu s-au putut elimina toate fișierele.'
+  Cleared Files Stay: 'Fișierele descărcate rămân pe dispozitiv.'
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
   Removed Listened Episode: Descărcarea „{title}” a fost eliminată după ce l-ai ascultat
   Removed Watched Video: Descărcarea „{title}” a fost eliminată după ce l-ai vizionat

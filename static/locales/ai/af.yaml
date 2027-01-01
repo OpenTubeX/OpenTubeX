@@ -3965,6 +3965,14 @@ Downloads:
     Audio Best: Oudio - Beste kwaliteit
     Audio Format: Oudio - {format}
     Subtitles Format: Onderskrifte - {format}
+  Select Downloads: 'Kies aflaaie'
+  Remove Files: 'Verwyder lêers'
+  Remove Files Confirmation: 'Verwyder die lêers van {count} aflaai? | Verwyder die lêers van {count} aflaaie?'
+  Remove Files Choice: 'Skuif hulle na u toestel se asblik, waar u hulle kan herstel, of skrap hulle permanent.'
+  Remove Files Permanently Warning: 'Dit sal die afgelaaide lêers permanent skrap.'
+  Downloads Without Removable Files Stay: 'Gekose aflaaie sonder lêers wat die toep kan verwyder, bly in die lys.'
+  Remove Files Failed: 'Kon nie al die lêers verwyder nie.'
+  Cleared Files Stay: 'Afgelaaide lêers bly op u toestel.'
   Remove File Failed: Kon nie die afgelaaide lêer verwyder nie.
   Removed Listened Episode: Aflaai van "{title}" verwyder nadat jy daarna geluister het
   Removed Watched Video: Aflaai van "{title}" verwyder nadat jy dit gekyk het

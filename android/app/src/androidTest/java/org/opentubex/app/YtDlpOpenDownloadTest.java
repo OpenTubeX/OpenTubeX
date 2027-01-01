@@ -91,7 +91,8 @@ public class YtDlpOpenDownloadTest {
                 new JSObject().put("id", id).put("action", "pause")).getBoolean("ok"));
             assertTrue("Cancel must find the download", call(plugin::control,
                 new JSObject().put("id", id).put("action", "cancel")).getBoolean("ok"));
-            assertTrue("Remove must find the download", call(plugin::remove, new JSObject().put("id", id)).getBoolean("ok"));
+            assertEquals("Remove must find the download", id, call(plugin::remove,
+                new JSObject().put("ids", new JSONArray().put(id))).getJSONArray("ids").getLong(0));
             assertEquals(0, downloads.list().length());
         } finally {
             ((ExecutorService) executor.get(plugin)).shutdownNow();

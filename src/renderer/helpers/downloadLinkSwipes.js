@@ -95,32 +95,74 @@ async function completeEntry(download, entry, t) {
 }
 
 /**
- * The entries of a playlist download, with the details it lacks, such as the lengths of videos it only saved sections of.
- * Videos whose details don't load keep what the download knows, so that the playlist is still saved as a whole.
- * @param {any} download
- * @param {any[]} entries
- * @returns {Promise<object[] | null>} null when the profile changed meanwhile
+ * The entries of downloads, with the details they lack, such as the lengths of videos they only saved sections of.
+ * Videos whose details don't load keep what the download knows, so that they are all still saved.
+ * @param {{ download: any, entry: any }[]} items
+ * @param {AbortSignal} [cancelSignal]
+ * @returns {Promise<object[] | null>} null when it was canceled or the profile changed meanwhile
  */
-async function completeEntries(download, entries) {
-  const incomplete = entries.filter(entry => !isCompleteEntry(download, entry))
-  if (incomplete.length === 0) return entries
+async function completeEntries(items, cancelSignal) {
+  const incomplete = items.filter(({ download, entry }) => !isCompleteEntry(download, entry))
+  if (incomplete.length === 0) return items.map(({ entry }) => entry)
   const scope = getDataScope()
-  const [{ loadLinks }, { fillHistoryEntry, loadVideoDetails }] = await Promise.all([import('./linkBatch'), import('./videoDetails')])
+  const [{ loadLinks }, { fillHistoryEntry, loadVideoDetails }, { loadSharedMediaEntry }] = await Promise.all([
+    import('./linkBatch'), import('./videoDetails'), import('./sharedMediaEntry'),
+  ])
   // Another profile's history must not reach this one's playlists, also when this one is shown again meanwhile
-  let scopeChanged = false
-  const { loaded } = await loadLinks(incomplete, async ({ videoId }, signal) => {
-    scopeChanged ||= scope !== getDataScope()
-    if (scopeChanged) return null
-    const video = await loadVideoDetails(videoId, false, signal)
-    scopeChanged ||= scope !== getDataScope()
-    return video
+  let stopped = false
+  const checkStopped = () => {
+    stopped ||= cancelSignal?.aborted === true || scope !== getDataScope()
+    return stopped
+  }
+  const details = new Map()
+  await loadLinks(incomplete, async ({ download, entry: { videoId } }, timeout) => {
+    if (checkStopped()) return
+    const signal = cancelSignal ? AbortSignal.any([timeout, cancelSignal]) : timeout
+    const video = isExternalMediaDownload(download)
+      ? await loadSharedMediaEntry(videoId, signal, { feedPages: true })
+      : await loadVideoDetails(videoId, false, signal)
+    if (!checkStopped() && video) details.set(videoId, video)
   })
-  if (scopeChanged || scope !== getDataScope()) return null
-  const details = new Map(loaded.map(video => [video.videoId, video]))
-  return entries.map(entry => {
+  if (checkStopped()) return null
+  return items.map(({ entry }) => {
     const video = details.get(entry.videoId)
     return video ? { ...fillHistoryEntry(entry, video), lengthSeconds: entry.lengthSeconds || video.lengthSeconds } : entry
   })
+}
+
+/** Whether playlists can save what the download is of. @param {any} download */
+export function canSaveDownloadInPlaylist(download) {
+  if (store.getters.getHidePlaylists) return false
+  if (!isExternalMediaDownload(download)) return downloadVideoIds(download).length > 0
+  const historyId = getExternalMediaHistoryId(download.retryPayload.externalUrl)
+  return historyId !== null && !isLiveChannelHistoryId(historyId)
+}
+
+/**
+ * Lets the user choose the playlists that save the videos of several downloads, each video once.
+ * @param {any[]} downloads
+ */
+export function addDownloadsToPlaylist(downloads) {
+  const items = new Map()
+  for (const download of downloads) {
+    for (const entry of downloadPlaylistEntries(download)) {
+      if (!items.has(entry.videoId)) items.set(entry.videoId, { download, entry })
+    }
+  }
+  if (items.size === 0) return
+  // The prompt opens right away, while the details that the downloads lack load
+  const controller = new AbortController()
+  const entries = [...items.values()]
+  return store.dispatch('showAddToPlaylistPromptForManyVideos', entries.every(({ download, entry }) => isCompleteEntry(download, entry))
+    ? { videos: entries.map(({ entry }) => entry) }
+    : {
+        pendingVideos: {
+          promise: completeEntries(entries, controller.signal),
+          cancel: () => controller.abort(),
+          videoCount: entries.length,
+          previewVideos: entries.slice(0, 3).map(({ entry }) => entry),
+        }
+      })
 }
 
 /**
@@ -144,7 +186,7 @@ async function toggleBookmarkedVideos(download, entries, playlist, saved, t) {
       })
       return
     }
-    const videos = await completeEntries(download, entries)
+    const videos = await completeEntries(entries.map(entry => ({ download, entry })))
     if (videos === null) return
     if (!await store.dispatch('addVideos', { _id, videos, deduplicate: true })) throw new Error('The videos were not saved')
     showToast({
@@ -213,7 +255,7 @@ export function downloadLinkSwipeAction(actionId, download, t, pickPlaylists) {
       label: t('User Playlists.Add to Playlist'),
       icon: ['fac', isSaved ? 'playlist-check' : 'playlist-add'],
       run: async () => {
-        const videos = entries.length > 1 ? await completeEntries(download, entries) : [await completeEntry(download, entry, t)]
+        const videos = entries.length > 1 ? await completeEntries(entries.map(entry => ({ download, entry }))) : [await completeEntry(download, entry, t)]
         return videos?.[0] ? await pickPlaylists(videos) : null
       },
     }

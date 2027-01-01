@@ -6,6 +6,8 @@ const { Capacitor } = globalThis
 const { nativePromise } = Capacitor
 /** What the plugin removes from its list. @type {(ids: number[]) => void} */
 let clear = () => {}
+/** Which downloads the plugin deletes with their files. @type {(ids: number[]) => number[]} */
+let remove = ids => ids
 /** Answers a request to download. @type {(payload: any) => object} */
 let download = () => ({})
 /** What yt-dlp prints for a video. @type {object} */
@@ -14,12 +16,13 @@ let extracted = {}
 let extractionError = null
 /** Its warnings when it succeeds. */
 let warnings = ''
-Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
+Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'remove', 'list', 'info', 'configure', 'download', 'extract'].map(name => ({ name, rtype: 'promise' })) })
 Capacitor.PluginHeaders.push({ name: 'LocalNotifications', methods: [{ name: 'checkPermissions', rtype: 'promise' }] })
 Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin === 'LocalNotifications') return { display: 'granted' }
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
+  if (method === 'remove') return { ids: remove(options.ids) }
   if (method === 'download') return download(options.payload)
   if (method === 'extract' && extractionError !== null) throw new Error(extractionError)
   if (method === 'extract') return { stdout: JSON.stringify(extracted), stderr: warnings }
@@ -313,4 +316,40 @@ test('plays the list as it is filtered and sorted, all of it or from one downloa
   assert.match((await core.call('menu.run', { menu: menu.id, item: item.id })).route, /^\/watch\/orderly101\?/)
   assert.deepEqual(queued(), ['Song C'])
   ytDlp.ytDlpListDownloads = listDownloads
+})
+
+test('removes only the files of selected downloads that the filters show and the app saved', async () => {
+  for (const id of Object.keys(store.getters.getYtDlpDownloads)) store.commit('removeYtDlpDownload', Number(id))
+  const saved = { status: 'completed', mode: 'video', destination: '/file.mp4', availability: 'available', files: [] }
+  for (const download of [
+    { id: 1, title: 'Birds one' },
+    { id: 2, title: 'Birds two' },
+    { id: 3, title: 'Birds of the user', imported: true },
+    { id: 4, title: 'Birds without a file', availability: 'missing' },
+    { id: 5, title: 'Birds not selected' },
+    { id: 6, title: 'Hidden by the search' },
+  ]) store.commit('upsertYtDlpDownload', { ...saved, ...download })
+  const input = { page: 'selection' }
+  const page = downloadSlices['downloads.page'].open(input)
+  await core.call('downloads.setSelecting', { ...input, selecting: true })
+  await core.call('downloads.toggleAllSelected', input)
+  await core.call('downloads.toggleSelected', { ...input, id: 5 })
+  await core.call('downloads.setFilter', { ...input, query: 'birds' })
+  assert.equal(page.read().selection.all, 'mixed')
+
+  const question = await core.call('downloads.runSelected', { ...input, action: 'remove' })
+  assert.deepEqual(question.input.ids.toSorted(), [1, 2])
+  const requests = []
+  remove = ids => {
+    requests.push(ids.toSorted())
+    return [2]
+  }
+  await core.call(question.method, question.input)
+  assert.deepEqual(requests, [[1, 2]])
+  // The one that could not be removed stays, and doesn't keep the other
+  assert.deepEqual(Object.keys(store.getters.getYtDlpDownloads), ['1', '3', '4', '5', '6'])
+  assert.notEqual(page.read().selection, null)
+
+  const clearing = await core.call('downloads.runSelected', { ...input, action: 'clear' })
+  assert.deepEqual(clearing.input.ids.toSorted(), [1, 3, 4])
 })

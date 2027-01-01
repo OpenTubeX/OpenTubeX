@@ -74,7 +74,7 @@ const { downloads } = await loadDownloads(userData, {
 })
 
 test('keeps a download whose files could not all be moved to the trash', async () => {
-  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 403), false)
+  assert.deepEqual(await downloads.handleYtDlpRemoveDownloads(appEvent, [403]), [])
 
   assert.equal(existsSync(trashableFile), false)
   assert.equal(existsSync(lockedFile), true)
@@ -86,7 +86,7 @@ test('keeps a download whose files could not all be moved to the trash', async (
 
 test('deletes a download permanently without moving it to the trash', async () => {
   trashedPaths.length = 0
-  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 404, true), true)
+  assert.deepEqual(await downloads.handleYtDlpRemoveDownloads(appEvent, [404], true), [404])
 
   assert.deepEqual(trashedPaths, [])
   assert.equal(existsSync(permanentFile), false)
@@ -96,7 +96,7 @@ test('deletes a download permanently without moving it to the trash', async () =
 
 test('moves files and links to the trash, but not a folder at a recorded path', async () => {
   trashedPaths.length = 0
-  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, 405), true)
+  assert.deepEqual(await downloads.handleYtDlpRemoveDownloads(appEvent, [405]), [405])
 
   assert.deepEqual(trashedPaths, [replacedVideo, linkedVideo])
   assert.equal(existsSync(linkTarget), true)
@@ -122,7 +122,7 @@ test('a Twitch VOD the user added stays on the disk, and its chat is served by t
   assert.equal(await downloads.getYtDlpDownloadChatFile(id), chatFile)
   assert.equal(await downloads.getYtDlpDownloadChatFile(403), null)
 
-  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, id, true), false)
+  assert.deepEqual(await downloads.handleYtDlpRemoveDownloads(appEvent, [id], true), [])
   await downloads.handleYtDlpClearDownloads(appEvent, [id])
   assert.equal(existsSync(path) && existsSync(chatFile), true)
 })
@@ -162,7 +162,7 @@ test('lists the downloads of another app, keeps their files, and saves all entri
   const replacement = await downloads.addImportedDownloads(found, [ids[1]])
   assert.deepEqual(await listed(), [...ids.toSpliced(1, 1), ...replacement.ids])
 
-  assert.equal(await downloads.handleYtDlpRemoveDownload(appEvent, ids[0], true), false)
+  assert.deepEqual(await downloads.handleYtDlpRemoveDownloads(appEvent, [ids[0]], true), [])
   await downloads.handleYtDlpClearDownloads(appEvent, [...ids, ...replacement.ids])
   assert.equal(existsSync(path), true)
 })

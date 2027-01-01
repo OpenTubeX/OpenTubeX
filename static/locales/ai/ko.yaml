@@ -4083,6 +4083,14 @@ Downloads:
     Subtitles Format: 자막 - {format}
   Waiting for Unmetered Network: "종량제가 아닌 네트워크를 기다리는 중"
   Waiting for Charging: "충전기를 기다리는 중"
+  Select Downloads: '다운로드 선택'
+  Remove Files: '파일 제거'
+  Remove Files Confirmation: '다운로드 {count}개의 파일을 제거하시겠습니까?'
+  Remove Files Choice: '복원할 수 있는 기기의 휴지통으로 이동하거나 영구적으로 삭제합니다.'
+  Remove Files Permanently Warning: '다운로드한 파일이 영구적으로 삭제됩니다.'
+  Downloads Without Removable Files Stay: '선택한 다운로드 중 앱이 제거할 수 있는 파일이 없는 항목은 목록에 남습니다.'
+  Remove Files Failed: '일부 파일을 제거할 수 없습니다.'
+  Cleared Files Stay: '다운로드한 파일은 기기에 남아 있습니다.'
   Remove File Failed: 다운로드한 파일을 제거할 수 없습니다.
   Removed Listened Episode: '"{title}"을(를) 들은 후 다운로드를 삭제했습니다'
   Removed Watched Video: '"{title}"을(를) 시청한 후 다운로드를 삭제했습니다'

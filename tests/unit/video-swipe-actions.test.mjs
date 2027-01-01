@@ -49,6 +49,8 @@ test('download swipes cancel active work and remove completed files', () => {
   assert.deepEqual(calls.at(-1), ['remove', 2])
   assert.equal(calls.filter(([type]) => type === 'cancel').length, 6)
   assert.equal(downloadSwipeAction({ status: 'completed', destination: '/video.mp4', availability: 'missing' }, options), null)
+  // The desktop app only removes the files of completed downloads
+  assert.equal(downloadSwipeAction({ status: 'failed', destination: '/video.mp4' }, options), null)
   assert.equal(downloadSwipeAction(null, options), null)
 })
 

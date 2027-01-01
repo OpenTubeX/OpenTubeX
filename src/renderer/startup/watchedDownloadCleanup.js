@@ -76,8 +76,8 @@ export function startWatchedDownloadCleanup(store, i18n) {
         return
       }
       // Desktop systems move the file to their trash, from where it can come back
-      const removed = await ytDlp.ytDlpRemoveDownload(id, false)
-      if (!removed) {
+      const [removed] = await ytDlp.ytDlpRemoveDownloads([id], false)
+      if (removed === undefined) {
         // Tried again on a later start, unless its files are gone already
         if (download.availability === 'missing') setPending(id, false)
         console.warn(`Could not remove the watched download ${id}`)

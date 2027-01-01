@@ -4882,6 +4882,14 @@ Downloads:
   Move to Trash: Move to Trash
   Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
+  Select Downloads: 'Select downloads'
+  Remove Files: 'Remove Files'
+  Remove Files Confirmation: 'Remove the files of {count} download? | Remove the files of {count} downloads?'
+  Remove Files Choice: 'Move them to your device trash, where you can restore them, or delete them permanently.'
+  Remove Files Permanently Warning: 'This will permanently delete the downloaded files.'
+  Downloads Without Removable Files Stay: 'Selected downloads without files that the app can remove stay in the list.'
+  Remove Files Failed: 'Could not remove all of the files.'
+  Cleared Files Stay: 'Downloaded files stay on your device.'
   Remove File Failed: Could not remove the downloaded file.
   Removed Listened Episode: 'Removed the download of "{title}" after you listened to it'
   Removed Watched Video: 'Removed the download of "{title}" after you watched it'
