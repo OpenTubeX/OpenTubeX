@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, sel, readDatastore, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -30,6 +30,42 @@ test.use({
 })
 
 const suggestions = (page) => page.locator('.topNav .searchContainer .options .list li')
+
+test('Paste and Search replaces the text and searches, but offers the actions for several links', async ({ app, page }) => {
+  const input = page.locator(sel.searchInput)
+  const pasteAndSearch = async text => {
+    await app.electronApp.evaluate(({ clipboard }, value) => clipboard.writeText(value), text)
+    await input.click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Paste and Search' }).click()
+  }
+
+  await input.fill('old text')
+  await pasteAndSearch('first\nquery')
+  await expect(page).toHaveURL(/#\/search\/first%20query/)
+  await expect(input).toHaveValue('first query')
+  await expect(suggestions(page)).toHaveCount(0)
+
+  // Text that matches the suggestion selected with the arrow keys
+  await input.fill('andr')
+  await input.press('ArrowDown')
+  await expect(input).toHaveValue('android tutorial')
+  await pasteAndSearch('android tutorial')
+  await expect(page).toHaveURL(/#\/search\/android%20tutorial/)
+
+  const links = 'https://youtu.be/jNQXAC9IVRw https://youtu.be/aaaaaaaaaaa'
+  await pasteAndSearch(links)
+  await expect(page.locator('.linkBatch')).toBeVisible()
+  await expect(input).toHaveValue(links)
+  await expect(page).toHaveURL(/#\/search\/android%20tutorial/)
+
+  // In narrow windows, a press outside the search closes it, but its menu is not outside
+  await input.press('Escape')
+  await setWindowSize(app, page, { width: 500, height: 700 })
+  await page.locator('.topNav').getByRole('button', { name: /^Search \/ Go to URL/ }).click()
+  await expect(input).toBeFocused()
+  await pasteAndSearch('narrow query')
+  await expect(page).toHaveURL(/#\/search\/narrow%20query/)
+})
 
 test.describe('search history suggestions', () => {
   test('focusing the empty search bar lists recent searches, newest first', async ({ page }) => {

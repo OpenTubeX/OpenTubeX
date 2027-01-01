@@ -852,6 +852,9 @@ function insertText(text, asWord = false) {
   }
   if (input.maxLength >= 0 && input.value.length - (end - start) + insertion.length > input.maxLength) return false
   input.setRangeText(insertion, start, end, 'end')
+  // A selected suggestion with the same text would keep the change from being emitted
+  searchState.selectedOption = -1
+  searchState.keyboardSelectedOptionIndex = -1
   handleInput()
   return true
 }

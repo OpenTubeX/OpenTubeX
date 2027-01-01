@@ -395,10 +395,11 @@ import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
 import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { clipboard } from '../../platform/clipboard'
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
-import { CHANNEL_HANDLE_REGEX, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
+import { CHANNEL_HANDLE_REGEX, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast, showToast } from '../../helpers/utils'
 import { getActiveSearchFilters, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
 import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { translateWindowTitle } from '../../helpers/strings'
@@ -1310,6 +1311,41 @@ async function goToSearch(queryText, { event, dataListProperty }) {
   })
 }
 
+/** Replaces the search text with the clipboard's and submits it, like an address bar's "Paste and Go". */
+async function pasteAndSearch() {
+  let text
+  try {
+    // Line breaks become spaces, as when pasting into the field
+    text = (await clipboard.readText()).replaceAll(/[\r\n]+/g, ' ').trim()
+  } catch (error) {
+    console.error('Unable to read the clipboard', error)
+    showToast(t('Color Picker.Clipboard Unavailable'))
+    return
+  }
+  if (text === '') return
+
+  searchInput.value?.focus()
+  searchInput.value?.select()
+  searchInput.value?.insertText(text)
+  const sourceTabId = navigation.getPresentedTabId()
+
+  // Several links show actions for all of them below the field instead
+  if (mayContainLinkBatch(text) && (await findPastedLinks(text)).length >= 2) return
+  // The viewer can edit the text or switch tabs while the links resolve
+  if (currentSearchText.value !== text || navigation.getPresentedTabId() !== sourceTabId) return
+  await goToSearch(text, {})
+}
+
+/** @param {string} text */
+async function findPastedLinks(text) {
+  const { extractPastedLinks } = await import('../../helpers/pastedLinks')
+  return extractPastedLinks(
+    text,
+    url => store.dispatch('getYoutubeUrlInfo', url),
+    store.getters.getCurrentInvidiousInstanceUrl
+  )
+}
+
 function cancelSearchSuggestions() {
   clearTimeout(suggestionTimeout)
   suggestionController?.abort()
@@ -1468,13 +1504,7 @@ async function loadLinkPreview(queryText, signal) {
   if (signal.aborted) return
 
   if (mayContainLinkBatch(queryText)) {
-    const { extractPastedLinks } = await import('../../helpers/pastedLinks')
-    if (signal.aborted) return
-    const links = await extractPastedLinks(
-      queryText,
-      url => store.dispatch('getYoutubeUrlInfo', url),
-      store.getters.getCurrentInvidiousInstanceUrl
-    )
+    const links = await findPastedLinks(queryText)
     if (signal.aborted) return
     if (links.length >= 2) {
       linkBatch = await import('../../helpers/linkBatch')
@@ -1736,14 +1766,16 @@ let swallowOutsidePress = false
 
 /**
  * Like a modal, the focused phone search closes on the first press outside it
- * and keeps that press from reaching the page underneath.
+ * and keeps that press from reaching the page underneath. The search field's
+ * own context menu is not outside it.
  * @param {PointerEvent} event
  */
 function handleOutsidePointerDown(event) {
   swallowOutsidePress = false
   const container = searchContainer.value
   if (!phoneLayout.value || !showSearchContainer.value || container == null ||
-    !container.contains(document.activeElement) || container.contains(event.target)) return
+    !container.contains(document.activeElement) || container.contains(event.target) ||
+    event.target.closest('.contextMenu') !== null) return
   swallowOutsidePress = true
   event.preventDefault()
   event.stopImmediatePropagation()
@@ -1819,6 +1851,7 @@ onMounted(() => {
 
   if (process.env.IS_ELECTRON) {
     window.addEventListener('keydown', handleKeyboardShortcuts)
+    window.addEventListener('opentubex:paste-and-search', pasteAndSearch)
 
     window.ftElectron.handleUpdateSearchInputText((searchQueryText) => {
       if (searchQueryText) {
@@ -1837,6 +1870,7 @@ onBeforeUnmount(() => {
 
   if (process.env.IS_ELECTRON) {
     window.removeEventListener('keydown', handleKeyboardShortcuts)
+    window.removeEventListener('opentubex:paste-and-search', pasteAndSearch)
 
     window.ftElectron.handleUpdateSearchInputText(null)
   }
