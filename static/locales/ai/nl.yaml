@@ -1327,6 +1327,8 @@ Settings:
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
       Show Notes: 'Notities tonen'
+    Fast-Forward Interval: "Interval voor vooruitspoelen"
+    Rewind Interval: "Interval voor terugspoelen"
     Double-Tap the Sides to Skip: "Dubbeltik op de zijkanten van de video om te spoelen"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers om hoofdstukken over te slaan"
     Player Controls:

@@ -424,7 +424,7 @@ class PlayerGestures internal constructor(
             apply(shows)
             return
         }
-        if (side == 0 || !Settings.get("enableDoubleTapSeek", true) || Settings.get("defaultSkipInterval", 5.0) <= 0) {
+        if (side == 0 || !Settings.get("enableDoubleTapSeek", true)) {
             lastTap = null
             apply(shows)
             return

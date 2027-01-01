@@ -1482,19 +1482,8 @@ const secondaryCaptions = useSecondaryCaptions({
 })
 const { secondaryCaptionsBox, secondaryCaptionText } = secondaryCaptions
 
-/** @type {import('vue').ComputedRef<number>} */
-const defaultSkipInterval = computed(() => {
-  return store.getters.getDefaultSkipInterval
-})
-
 const showPlaybackRateAdjustedTimestamp = computed(() => {
   return store.getters.getShowPlaybackRateAdjustedTimestamp
-})
-
-watch(defaultSkipInterval, (newValue) => {
-  uiConfiguration.configurePlayerControls(() => ui.configure({
-    tapSeekDistance: newValue
-  }))
 })
 
 watch(showPlaybackRateAdjustedTimestamp, () => {
@@ -1731,6 +1720,7 @@ const containerClicks = useControlsContainerClicks({
   getFullscreenTitleOverlay: () => fullscreenTitle.getFullscreenTitleOverlay(),
   getResetPlaybackRate: () => playbackSpeed.getResetPlaybackRate(),
   getMobileTapDirection: (...args) => gestures.getMobileTapDirection(...args),
+  getSkipDistance: (...args) => seeking.getSkipDistance(...args),
   setPlaybackRate: (...args) => playbackSpeed.setPlaybackRate(...args),
 })
 const { handlePlayerControlDoubleClick } = containerClicks
@@ -1740,6 +1730,7 @@ const seeking = useSeeking({
   playbackState,
   abRepeat,
   valueChangePopup,
+  getCurrentPlaybackRate: () => playbackSpeed.getCurrentPlaybackRate(),
   noteSeekHistoryJump: (...args) => seekHistoryNavigation.noteSeekHistoryJump(...args),
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })

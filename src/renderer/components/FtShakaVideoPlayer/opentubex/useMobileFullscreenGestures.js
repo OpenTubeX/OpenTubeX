@@ -880,8 +880,7 @@ export function useMobileFullscreenGestures({
       return
     }
 
-    const seekDistance = controls?.getConfig().tapSeekDistance ?? 0
-    if (!direction || seekDistance <= 0 || !isDoubleTapSeekEnabled()) {
+    if (!direction || !isDoubleTapSeekEnabled()) {
       lastMobileSurfaceTap = null
       applyMobilePlayerSurfaceTap(showControls)
       return
@@ -895,7 +894,7 @@ export function useMobileFullscreenGestures({
     if (doubleTap) {
       const seekState = getSeekState()
       // Only previews the seek, until the run ends.
-      const seconds = seekState ? seekOnDoubleTap(direction * seekDistance) : 0
+      const seconds = seekState ? seekOnDoubleTap(direction) : 0
       if (!seconds) return
       if (getSeekState()?.time !== seekState.time) lightHaptic()
       showMobileSeekFeedback(seconds, seekState)

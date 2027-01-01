@@ -1277,6 +1277,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ativar notas com marcação de tempo"
       Show Notes: 'Mostrar notas'
+    Fast-Forward Interval: "Intervalo para avançar"
+    Rewind Interval: "Intervalo para retroceder"
     Double-Tap the Sides to Skip: "Tocar duas vezes nas laterais do vídeo para pular"
     Double-Tap With Two Fingers to Skip Chapters: "Tocar duas vezes com dois dedos para pular capítulos"
     Player Controls:

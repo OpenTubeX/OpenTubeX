@@ -148,10 +148,9 @@ export function useMobileGestures({
     isScrollMiniPlayerActive: () => scrollMiniPlayer.scrollMiniPlayerActive.value,
     isShortsPlayer: () => props.shortsPlayer,
     togglePlayback: playbackIntent.togglePlayback,
-    seekOnDoubleTap: seconds => {
+    seekOnDoubleTap: direction => {
       if (!seeking.canSeek()) return 0
-      const multiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
-      const distance = seconds * multiplier
+      const distance = seeking.getSkipDistance(direction)
       seeking.seekBySeconds(distance, true, false, false, 'touch')
       return distance
     },

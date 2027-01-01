@@ -1194,6 +1194,8 @@ Settings:
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
+    Fast-Forward Interval: "Edasikerimise välp"
+    Rewind Interval: "Tagasikerimise välp"
     Double-Tap the Sides to Skip: "Kerimiseks topeltpuuduta video külgi"
     Double-Tap With Two Fingers to Skip Chapters: "Peatükkide vahetamiseks topeltpuuduta kahe sõrmega"
     Player Controls:

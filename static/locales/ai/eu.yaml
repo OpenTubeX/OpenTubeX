@@ -1324,6 +1324,8 @@ Settings:
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
+    Fast-Forward Interval: "Aurrera egiteko tartea"
+    Rewind Interval: "Atzera egiteko tartea"
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren alboak saltatzeko"
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin kapituluak saltatzeko"
     Player Controls:

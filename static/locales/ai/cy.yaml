@@ -1328,6 +1328,8 @@ Settings:
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
       Show Notes: "Dangos nodiadau"
+    Fast-Forward Interval: "Ysbaid mynd ymlaen"
+    Rewind Interval: "Ysbaid mynd nôl"
     Double-Tap the Sides to Skip: "Tapio ddwywaith ar ochrau'r fideo i neidio"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:

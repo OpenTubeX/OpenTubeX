@@ -488,7 +488,6 @@ export function usePlayerUiConfiguration({
         playbackRateSliderMin: PLAYBACK_RATE_SLIDER_MIN,
         playbackRateSliderStep: PLAYBACK_RATE_SLIDER_STEP,
         playbackRates: getPlaybackRatePresets(playbackSpeed.maxVideoPlaybackRate.value),
-        tapSeekDistance: store.getters.getDefaultSkipInterval,
 
         // we have our own ones (shaka-player's ones are quite limited)
         enableKeyboardPlaybackControls: false,

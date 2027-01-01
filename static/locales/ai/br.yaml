@@ -1323,6 +1323,8 @@ Settings:
     Timestamp Notes:
       Enable: "Gweredekaat an notennoù gant merk-amzer"
       Show Notes: "Diskouez an notennoù"
+    Fast-Forward Interval: "Esaouenn evit mont war-raok"
+    Rewind Interval: "Esaouenn evit mont war-gil"
     Double-Tap the Sides to Skip: "Daou-stokañ war kostezioù ar video evit lammat"
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokañ gant daou viz evit tremen ar chabistroù"
     Player Controls:

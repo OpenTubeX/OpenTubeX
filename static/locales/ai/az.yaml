@@ -1346,6 +1346,8 @@ Settings:
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
       Show Notes: "Qeydləri göstər"
+    Fast-Forward Interval: "İrəli çəkmə intervalı"
+    Rewind Interval: "Geri çəkmə intervalı"
     Double-Tap the Sides to Skip: "Keçmək üçün videonun kənarlarına iki dəfə toxunun"
     Double-Tap With Two Fingers to Skip Chapters: "Fəsilləri keçmək üçün iki barmaqla iki dəfə toxunun"
     Player Controls:

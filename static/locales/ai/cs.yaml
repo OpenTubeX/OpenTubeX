@@ -1324,6 +1324,8 @@ Settings:
     Timestamp Notes:
       Enable: "Povolit poznámky s časovými značkami"
       Show Notes: "Zobrazit poznámky"
+    Fast-Forward Interval: "Interval přetáčení vpřed"
+    Rewind Interval: "Interval přetáčení zpět"
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na strany videa přetáčet"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty přeskakovat kapitoly"
     Player Controls:

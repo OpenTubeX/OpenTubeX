@@ -97,7 +97,7 @@ export function useMediaSession({
       ...(seekingIsPossible.value
         ? {
             seekbackward: (details = {}) => {
-              seeking.seekBySeconds(-(details.seekOffset ?? store.getters.getDefaultSkipInterval), false, true)
+              seeking.seekBySeconds(-(details.seekOffset ?? store.getters.getDefaultRewindInterval), false, true)
             },
             seekforward: (details = {}) => {
               seeking.seekBySeconds(details.seekOffset ?? store.getters.getDefaultSkipInterval, false, true)

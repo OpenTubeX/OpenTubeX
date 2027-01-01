@@ -1325,6 +1325,8 @@ Settings:
     Timestamp Notes:
       Enable: "Увімкнути нотатки з позначками часу"
       Show Notes: 'Показати нотатки'
+    Fast-Forward Interval: "Інтервал перемотування вперед"
+    Rewind Interval: "Інтервал перемотування назад"
     Double-Tap the Sides to Skip: "Подвійний дотик по краях відео для перемотування"
     Double-Tap With Two Fingers to Skip Chapters: "Подвійний дотик двома пальцями для переходу між розділами"
     Player Controls:

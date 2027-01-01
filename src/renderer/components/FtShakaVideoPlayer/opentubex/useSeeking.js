@@ -1,5 +1,6 @@
 import { shallowRef } from 'vue'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
+import store from '../../../store/index'
 
 /**
  * @param {number} seconds
@@ -19,6 +20,7 @@ function formatSeekOffset(seconds, signed) {
  *   playbackState: import('./playbackState').PlaybackState,
  *   abRepeat: ReturnType<typeof import('./useAbRepeat').useAbRepeat>,
  *   valueChangePopup: import('./useValueChangePopup').ValueChangePopup,
+ *   getCurrentPlaybackRate: () => number,
  *   noteSeekHistoryJump: (target: number) => void,
  *   showOverlayControls: () => void,
  * }} options
@@ -37,6 +39,7 @@ export function useSeeking({
   playbackState,
   abRepeat,
   valueChangePopup,
+  getCurrentPlaybackRate,
   noteSeekHistoryJump,
   showOverlayControls,
 }) {
@@ -63,6 +66,16 @@ export function useSeeking({
     }
 
     return true
+  }
+
+  /**
+   * How far one skip of a key, the mouse wheel or a double tap goes.
+   * @param {-1 | 1} direction
+   * @returns {number} seconds, negative when rewinding
+   */
+  function getSkipDistance(direction) {
+    const interval = direction < 0 ? store.getters.getDefaultRewindInterval : store.getters.getDefaultSkipInterval
+    return direction * interval * (store.getters.getSeekIntervalMultiplyByPlaybackRate ? getCurrentPlaybackRate() : 1)
   }
 
   /**
@@ -191,6 +204,7 @@ export function useSeeking({
     getHeldSeekKey: () => heldSeekKey,
     setHeldSeekKey: value => { heldSeekKey = value },
     canSeek,
+    getSkipDistance,
     seekBySeconds,
     commitPendingSeek,
     setCurrentTime,

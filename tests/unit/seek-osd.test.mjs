@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-async function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
+async function fixture(t, { time = 50, live = false, capacitor = false, ...settings } = {}) {
   const writes = []
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const state = await runPlayerComposables(['useValueChangePopup', 'useSeeking', 'useMiniPlayerButtons'], {
@@ -22,6 +22,7 @@ async function fixture(t, { time = 50, live = false, capacitor = false } = {}) {
     mobileMiniBar: { value: true },
     phoneMiniPlayerControls: { value: ['playPause'] },
     usesMobilePlayer: capacitor,
+    ...settings,
   })
   const { seekBySeconds, commitPendingSeek, handleMobileMiniBarSeekInput } = state
   return { state, writes, seekBySeconds, commitPendingSeek, handleMobileMiniBarSeekInput }
@@ -38,6 +39,19 @@ test('repeated 5s seeks happen immediately and accumulate in the OSD', async t =
     assert.equal(state.invertValueChangeContentOrder.value, true)
   }
   assert.equal(writes.length, 3)
+})
+
+test('skips go as far as the interval of their direction, farther at higher speeds if enabled', async t => {
+  const multiplies = { value: false }
+  const { state } = await fixture(t, {
+    defaultSkipInterval: { value: 60 },
+    defaultRewindInterval: { value: 20 },
+    seekIntervalMultiplyByPlaybackRate: multiplies,
+    getCurrentPlaybackRate: () => 1.5,
+  })
+  assert.deepEqual([state.getSkipDistance(1), state.getSkipDistance(-1)], [60, -20])
+  multiplies.value = true
+  assert.deepEqual([state.getSkipDistance(1), state.getSkipDistance(-1)], [90, -30])
 })
 
 test('phones show the signed seek offset without an icon', async t => {

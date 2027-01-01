@@ -137,7 +137,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
     roamingQualityLimit: 'none',
+    // Seconds the skip controls move forward and back
     defaultSkipInterval: 5,
+    defaultRewindInterval: 5,
     // Percentage points the volume shortcuts and scrolling over the player change the volume by
     videoVolumeInterval: 5,
     // Seconds to rewind when playback resumes after a pause, 0 turns it off

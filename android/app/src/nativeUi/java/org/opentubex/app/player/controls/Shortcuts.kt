@@ -54,10 +54,10 @@ internal object Shortcuts {
         Shortcut("GENERAL", "TOGGLE_LIGHTS_OFF", "") { if (Settings.get("showLightsOffToggle", false)) toggle("lightsOff", !model.options.lightsOff, "moon") },
         Shortcut("PLAYBACK", "PLAY", "k") { player.togglePlay() },
         Shortcut("PLAYBACK", "PLAY_ALT", "space") { player.togglePlay() },
-        Shortcut("PLAYBACK", "LARGE_REWIND", "j", repeats = true) { skip(-2) },
-        Shortcut("PLAYBACK", "LARGE_FAST_FORWARD", "l", repeats = true) { skip(2) },
-        Shortcut("PLAYBACK", "SMALL_REWIND", "arrowleft", repeats = true) { skip(-1) },
-        Shortcut("PLAYBACK", "SMALL_FAST_FORWARD", "arrowright", repeats = true) { skip(1) },
+        Shortcut("PLAYBACK", "LARGE_REWIND", "j", repeats = true) { skip(forward = false, intervals = 2) },
+        Shortcut("PLAYBACK", "LARGE_FAST_FORWARD", "l", repeats = true) { skip(forward = true, intervals = 2) },
+        Shortcut("PLAYBACK", "SMALL_REWIND", "arrowleft", repeats = true) { skip(forward = false) },
+        Shortcut("PLAYBACK", "SMALL_FAST_FORWARD", "arrowright", repeats = true) { skip(forward = true) },
         Shortcut("PLAYBACK", "DECREASE_VIDEO_SPEED", "o", repeats = true) { changeSpeed(-1) },
         Shortcut("PLAYBACK", "DECREASE_VIDEO_SPEED_ALT", "<", repeats = true) { changeSpeed(-1) },
         Shortcut("PLAYBACK", "INCREASE_VIDEO_SPEED", "p", repeats = true) { changeSpeed(1) },
@@ -100,8 +100,8 @@ internal object Shortcuts {
         val canSeek get() = model.seeking.canSeek(state)
         val isAudioOnly get() = model.isAudioOnly(state)
 
-        fun skip(steps: Int) {
-            val seconds = model.seeking.skipByKey(model.seeking.skipSeconds * steps, isHeld) ?: return
+        fun skip(forward: Boolean, intervals: Int = 1) {
+            val seconds = model.seeking.skipByKey(model.seeking.skipSeconds(forward) * intervals, isHeld) ?: return
             model.popup.show("${if (seconds > 0) "+" else if (seconds < 0) "-" else ""}${formatSeconds(kotlin.math.abs(seconds))}s")
         }
 
@@ -263,7 +263,7 @@ internal object Shortcuts {
         val target = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                 if (event.action == KeyEvent.ACTION_DOWN) {
-                    Actions(model, isHeld = event.repeatCount > 0).skip(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
+                    Actions(model, isHeld = event.repeatCount > 0).skip(forward = event.keyCode != KeyEvent.KEYCODE_DPAD_LEFT)
                     seeksOnRelease(model, event)
                 }
                 controls.touch()

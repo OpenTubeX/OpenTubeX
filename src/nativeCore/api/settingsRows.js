@@ -773,9 +773,8 @@ export const settingRowsApi = {
    */
   'settings.setSynced': async ({ settings, synced }) => {
     const keys = settings.filter(isSettingSyncable)
-    const excluded = Array.isArray(setting('syncServerSettingsExcluded')) ? setting('syncServerSettingsExcluded') : []
-    await update('syncServerSettingsExcluded', synced
-      ? excluded.filter((/** @type {string} */ key) => !keys.includes(key))
+    await update('syncServerSettingsExcluded', (/** @type {string[]} */ excluded) => synced
+      ? excluded.filter(key => !keys.includes(key))
       : [...new Set([...excluded, ...keys])])
     if (synced) for (const reason of new Set(keys.map(settingSyncReason))) store.dispatch('scheduleSyncServer', reason)
   },

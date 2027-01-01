@@ -1325,6 +1325,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ενεργοποίηση σημειώσεων χρονικής σήμανσης"
       Show Notes: "Εμφάνιση σημειώσεων"
+    Fast-Forward Interval: "Διάστημα γρήγορης προώθησης"
+    Rewind Interval: "Διάστημα επανατύλιξης"
     Double-Tap the Sides to Skip: "Διπλό πάτημα στις πλευρές του βίντεο για παράλειψη"
     Double-Tap With Two Fingers to Skip Chapters: "Διπλό πάτημα με δύο δάχτυλα για παράλειψη κεφαλαίων"
     Player Controls:

@@ -518,7 +518,7 @@ test('rebuilding the controls mid-drag ends the drag so play and pause keep work
   await expect.poll(isSeeking).toBe(true)
 
   // A setting change rebuilds every control, including the seek bar under the finger.
-  await page.evaluate(() => window.$store.dispatch('updateDefaultSkipInterval', 7))
+  await page.evaluate(() => window.$store.dispatch('updateMaxVideoPlaybackRate', 4))
   await expect.poll(isSeeking).toBe(false)
   await sendTouch(touch, 'touchEnd')
 

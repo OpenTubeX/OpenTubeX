@@ -35,7 +35,7 @@ internal fun Modifier.mouseInput(model: PlayerModel): Modifier = pointerInput(mo
                         model.isVr(model.controller.state.value) -> continue
                         changesSpeed && Settings.get("videoPlaybackRateMouseScroll", false) -> ({ Shortcuts.stepSpeed(model, up) })
                         changesSpeed -> continue
-                        Settings.get("videoSkipMouseScroll", false) && model.seeking.canSeek() -> ({ model.seeking.skip(if (up) model.seeking.skipSeconds else -model.seeking.skipSeconds) })
+                        Settings.get("videoSkipMouseScroll", false) && model.seeking.canSeek() -> ({ model.seeking.skip(model.seeking.skipSeconds(forward = up)) })
                         else -> continue
                     }
                     change.consume()

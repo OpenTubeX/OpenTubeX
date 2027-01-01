@@ -1323,6 +1323,8 @@ Settings:
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
+    Fast-Forward Interval: "Előretekerés időköze"
+    Rewind Interval: "Visszatekerés időköze"
     Double-Tap the Sides to Skip: "Tekerés dupla koppintással a videó szélein"
     Double-Tap With Two Fingers to Skip Chapters: "Fejezetek léptetése két ujjal való dupla koppintással"
     Player Controls:

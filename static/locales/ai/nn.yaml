@@ -1420,6 +1420,8 @@ Settings:
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotat"
       Show Notes: 'Vis notat'
+    Fast-Forward Interval: "Intervall for framoverspoling"
+    Rewind Interval: "Intervall for bakoverspoling"
     Double-Tap the Sides to Skip: "Dobbelttrykk på sidene av videoen for å spola"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar for å hoppe mellom kapittel"
     Player Controls:

@@ -1325,6 +1325,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
       Show Notes: "Näytä muistiinpanot"
+    Fast-Forward Interval: "Eteenpäin kelauksen intervalli"
+    Rewind Interval: "Taaksepäin kelauksen intervalli"
     Double-Tap the Sides to Skip: "Kelaa kaksoisnapauttamalla videon reunoja"
     Double-Tap With Two Fingers to Skip Chapters: "Siirry lukuihin kaksoisnapauttamalla kahdella sormella"
     Player Controls:

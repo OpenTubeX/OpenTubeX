@@ -1535,6 +1535,8 @@ Settings:
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
       Show Notes: 'Pokaži opombe'
+    Fast-Forward Interval: "Interval previjanja naprej"
+    Rewind Interval: "Interval previjanja nazaj"
     Double-Tap the Sides to Skip: "Dvojni dotik ob straneh videoposnetka za previjanje"
     Double-Tap With Two Fingers to Skip Chapters: "Dvojni dotik z dvema prstoma za preskakovanje poglavij"
     Player Controls:

@@ -1324,6 +1324,8 @@ Settings:
     Timestamp Notes:
       Enable: "Attiva le note con indicazione temporale"
       Show Notes: 'Mostra note'
+    Fast-Forward Interval: "Intervallo di avanzamento veloce"
+    Rewind Interval: "Intervallo di riavvolgimento"
     Double-Tap the Sides to Skip: "Tocca due volte i lati del video per saltare"
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita per saltare i capitoli"
     Player Controls:

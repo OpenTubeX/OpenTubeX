@@ -1325,6 +1325,8 @@ Settings:
     Timestamp Notes:
       Enable: "Bật ghi chú theo mốc thời gian"
       Show Notes: 'Hiện ghi chú'
+    Fast-Forward Interval: "Khoảng thời gian tua đi"
+    Rewind Interval: "Khoảng thời gian tua lại"
     Double-Tap the Sides to Skip: "Nhấn đúp vào hai bên video để tua"
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay để chuyển chương"
     Player Controls:

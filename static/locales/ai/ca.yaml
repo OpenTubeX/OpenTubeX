@@ -1603,6 +1603,8 @@ Settings:
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
+    Fast-Forward Interval: "Interval d'avançament"
+    Rewind Interval: "Interval de retrocés"
     Double-Tap the Sides to Skip: "Toc doble als costats del vídeo per saltar"
     Double-Tap With Two Fingers to Skip Chapters: "Toc doble amb dos dits per saltar capítols"
     Player Controls:

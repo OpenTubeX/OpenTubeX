@@ -1428,6 +1428,8 @@ Settings:
     Timestamp Notes:
       Enable: "Ŝalti tempomarkajn notojn"
       Show Notes: "Montri notojn"
+    Fast-Forward Interval: "Rapidpluiga intervalo"
+    Rewind Interval: "Revolva intervalo"
     Double-Tap the Sides to Skip: "Duoble tuŝeti la flankojn de la video por salti"
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝeti per du fingroj por salti ĉapitrojn"
     Player Controls:

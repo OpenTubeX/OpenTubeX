@@ -56,7 +56,7 @@ import { SEEN_POST_MARKS } from '../../../subscriptionSeenPosts.js'
 import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
 import { normalizeNavigationItems } from '../../../navigationItems.js'
-import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
+import { splitOutSettingValues, withSplitOutProfileSettings } from '../../../datastores/settingsMigrations.js'
 import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setShowDaysInDurations } from '../../helpers/durationFormat.js'
@@ -626,22 +626,30 @@ function updateSettingSyncTimestamp(commit, settingIds, update) {
 function saveSettingEdit(commit, settingId, save, editedAt = Date.now(), editedParts = []) {
   if (!isSettingSyncable(settingId) && settingId !== CUSTOM_THEMES_SYNC_KEY && !isProfileSettingsId(settingId)) return save()
 
-  return withLock(`opentubex-setting-edit-${settingId}`, async () => {
-    const ids = [settingId, ...editedParts]
-    const previous = new Map()
-    const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
-      previous.set(id, saved)
-      return editedAt
-    })
-    if (!recorded) throw new Error(`Failed to save when ${settingId} was edited`)
-    try {
-      return await save()
-    } catch (error) {
-      // Keep an edit time that something else saved meanwhile.
-      await updateSettingSyncTimestamp(commit, ids, (saved, id) => saved === editedAt ? previous.get(id) : saved)
-      throw error
-    }
+  return withSettingEditLock(settingId, () => saveWithEditTime(commit, settingId, save, editedAt, editedParts))
+}
+
+/** Edits of a setting take turns in all windows. */
+function withSettingEditLock(settingId, edit) {
+  return withLock(`opentubex-setting-edit-${settingId}`, edit)
+}
+
+/** The part of `saveSettingEdit` that needs `withSettingEditLock`. */
+async function saveWithEditTime(commit, settingId, save, editedAt, editedParts = []) {
+  const ids = [settingId, ...editedParts]
+  const previous = new Map()
+  const recorded = await updateSettingSyncTimestamp(commit, ids, (saved, id) => {
+    previous.set(id, saved)
+    return editedAt
   })
+  if (!recorded) throw new Error(`Failed to save when ${settingId} was edited`)
+  try {
+    return await save()
+  } catch (error) {
+    // Keep an edit time that something else saved meanwhile.
+    await updateSettingSyncTimestamp(commit, ids, (saved, id) => saved === editedAt ? previous.get(id) : saved)
+    throw error
+  }
 }
 
 const settingWrites = createSettingWriteTracker(settingId => DBSettingHandlers.findValue(settingId))
@@ -1493,7 +1501,7 @@ const SHARED_LIST_SETTINGS = [
   'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
   'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
-  'channelVolumeBoosts', 'seenNewSettings',
+  'channelVolumeBoosts', 'seenNewSettings', 'syncServerSettingsExcluded',
 ]
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()
@@ -2079,13 +2087,50 @@ const customActions = {
       // copied. For sync, the copy keeps the edit time of that setting instead
       // of counting as a new edit, so a newer choice from another device wins.
       const savedEditTimes = settingsById.get('syncServerSettingUpdatedAt')?.value
-      for (const { setting, value, from } of splitOutSettingValues(new Map(userSettings.map(({ _id, value }) => [_id, value])))) {
-        const editedAt = Math.max(...from.map(id => savedEditTimes?.[id]).filter(time => typeof time === 'number'))
-        const save = () => DBSettingHandlers.upsert(setting, value)
+      const lastEditOf = names => Math.max(...names.map(name => savedEditTimes?.[name]).filter(time => typeof time === 'number'))
+      const savedValues = new Map(userSettings.map(({ _id, value }) => [_id, value]))
+      for (const { setting, value, from } of splitOutSettingValues(savedValues)) {
         commit(defaultMutationId(setting), value)
         try {
-          // A failed save of the value or its edit time saves neither, so the next start retries.
-          await (Number.isFinite(editedAt) ? saveSettingEdit(commit, setting, save, editedAt) : save())
+          // Profiles with their own value of that setting keep it too.
+          for (const [profileId, own] of Object.entries(profileSettings)) {
+            const split = withSplitOutProfileSettings(own, Object.fromEntries(savedValues))
+            if (Object.hasOwn(own, setting) || !Object.hasOwn(split, setting)) continue
+            own[setting] = split[setting]
+            const id = profileSettingsId(profileId)
+            await withProfileSettingsLock(profileId, async () => {
+              const name = profileSettingEditTimeId(id, setting)
+              const editedAt = lastEditOf(from.map(key => profileSettingEditTimeId(id, key)))
+              const saved = await DBSettingHandlers.findValue(id)
+              // Another window may have saved a choice since, also to use the
+              // shared value, which only leaves its edit time.
+              if (!isPlainObject(saved)) {
+                delete profileSettings[profileId]
+              } else if (Object.hasOwn(saved, setting) || (await readSavedSettingEditTimes())[name] > editedAt) {
+                profileSettings[profileId] = saved
+              } else {
+                const save = () => DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
+                await (Number.isFinite(editedAt) ? saveSettingEdit(commit, name, save, editedAt) : save())
+              }
+            })
+          }
+          await withSettingEditLock(setting, async () => {
+            const saved = await DBSettingHandlers.findValue(setting)
+            // Another window finished this since, and may have saved newer choices.
+            if (saved !== undefined) {
+              commit(defaultMutationId(setting), saved)
+              const excluded = await DBSettingHandlers.findValue('syncServerSettingsExcluded')
+              if (excluded !== undefined) commit('setSyncServerSettingsExcluded', excluded)
+              return
+            }
+            const isExcluded = await dispatch('updateSyncServerSettingsExcluded', excluded =>
+              from.some(id => excluded.includes(id)) && !excluded.includes(setting) ? [...excluded, setting] : excluded)
+            if (!isExcluded) throw new Error('The settings excluded from sync were not saved')
+            // Saved last, so the next start retries all of it after a failure.
+            const editedAt = lastEditOf(from)
+            const save = () => DBSettingHandlers.upsert(setting, value)
+            await (Number.isFinite(editedAt) ? saveWithEditTime(commit, setting, save, editedAt) : save())
+          })
         } catch (error) {
           console.error(`Failed to save ${setting}`, error)
         }
@@ -2153,13 +2198,10 @@ const customActions = {
       if (!settingsById.has(CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING)) {
         try {
           if (legacyPlaybackSpeedSyncEntry?.value === false) {
-            const excluded = Array.isArray(state.syncServerSettingsExcluded)
-              ? state.syncServerSettingsExcluded
-              : []
-            await dispatch('updateSyncServerSettingsExcluded', Array.from(new Set([
-              ...excluded,
-              'channelPlaybackSpeeds',
-            ])))
+            // A failed save leaves the marker unset, so the next launch retries.
+            const saved = await dispatch('updateSyncServerSettingsExcluded', excluded =>
+              Array.from(new Set([...excluded, 'channelPlaybackSpeeds'])))
+            if (!saved) throw new Error('The settings excluded from sync were not saved')
           }
           await DBSettingHandlers.upsert(CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING, true)
         } catch (error) {

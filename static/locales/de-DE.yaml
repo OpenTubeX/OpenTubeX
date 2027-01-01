@@ -1584,6 +1584,8 @@ Settings:
     Display Play Button In Video Player: Wiedergabetaste im Video-Player anzeigen
     Scroll Volume Over Video Player: Lautstärke durch Scrollen ändern
     Fast-Forward / Rewind Interval: Intervall für Vor-/Zurückspulen
+    Fast-Forward Interval: Vorspulintervall
+    Rewind Interval: Rückspulintervall
     Scroll Playback Rate Over Video Player: Abspielgeschwindigkeit durch Scrollen ändern
     Video Playback Rate Interval: "Schritte der Wiedergabegeschwindigkeit"
     Video Volume Interval: "Lautstärkeschritte"
