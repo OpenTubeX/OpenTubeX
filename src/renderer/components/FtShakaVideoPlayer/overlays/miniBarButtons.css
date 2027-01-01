@@ -37,7 +37,7 @@
       var(--mini-start),
       min(
         var(--mini-beside) - var(--mini-before) * (var(--mini-button) + var(--mini-gap)),
-        100cqi - var(--mini-end) - var(--mini-play) - var(--mini-after) * (var(--mini-button) + var(--mini-gap))
+        100cqi - var(--mini-end) - var(--mini-play) - (var(--mini-before) + var(--mini-after)) * (var(--mini-button) + var(--mini-gap))
       )
     );
 }
