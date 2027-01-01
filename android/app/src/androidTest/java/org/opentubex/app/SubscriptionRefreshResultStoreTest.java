@@ -31,9 +31,18 @@ public class SubscriptionRefreshResultStoreTest {
     private final File resultFile = new File(directory, slotName + ".json");
 
     @After
-    public void deleteSlot() {
+    public void deleteSlot() throws Exception {
         resultFile.delete();
         new File(directory, slotName + ".fingerprint").delete();
+        // It would still list the deleted file for the next test
+        forgetIndex();
+    }
+
+    /** The index is built once per process; the next use rebuilds it as a fresh process would. */
+    private static void forgetIndex() throws Exception {
+        Field index = SubscriptionRefreshResultStore.class.getDeclaredField("index");
+        index.setAccessible(true);
+        synchronized (SubscriptionRefreshResultStore.class) { index.set(null, null); }
     }
 
     private static JSONObject payload(String title, String tracking) throws Exception {
@@ -157,10 +166,7 @@ public class SubscriptionRefreshResultStoreTest {
         File fingerprint = new File(directory, slotName + ".fingerprint");
         Files.write(resultFile.toPath(), "{\"partial\":".getBytes(StandardCharsets.UTF_8));
         Files.write(fingerprint.toPath(), "UCchannel\nfingerprint".getBytes(StandardCharsets.UTF_8));
-        // The index is built once per process; rebuild it as a fresh process would.
-        Field index = SubscriptionRefreshResultStore.class.getDeclaredField("index");
-        index.setAccessible(true);
-        synchronized (SubscriptionRefreshResultStore.class) { index.set(null, null); }
+        forgetIndex();
 
         SubscriptionRefreshResultStore.readNext(context, null, 1);
         assertFalse(interrupted.exists());
