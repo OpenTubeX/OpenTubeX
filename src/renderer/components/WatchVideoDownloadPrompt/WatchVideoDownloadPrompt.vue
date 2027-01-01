@@ -652,8 +652,9 @@ async function deleteTemplate() {
 const selectableVideos = computed(() => props.isPlaylist
   ? props.videos.map((video, index) => {
       const position = props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-      // Positions change with the user's own playlists, whose entries have an ID
-      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+      // Positions change with the user's own playlists, whose entries have an ID, and with the
+      // order of a mix, whose videos have an index
+      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? video.index ?? position }
     })
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])

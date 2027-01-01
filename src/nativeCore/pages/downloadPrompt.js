@@ -272,8 +272,8 @@ export function createDownloadPrompt(target, page, playlist) {
   // playlists keep theirs, which counts entries that the page leaves out.
   const videos = computed(() => (playlist?.videos() ?? []).map((video, index) => {
     const position = playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-    // Positions change with the user's own playlists, whose entries have an ID.
-    return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+    // Positions change with the user's own playlists, whose entries have an ID, and with the order of a mix, whose videos have an index.
+    return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? video.index ?? position }
   }).filter(video => typeof video.videoId === 'string' && video.videoId !== ''))
   // Further pages load as selected, so the prompt remembers the others.
   const deselected = shallowRef(/** @type {Set<string | number>} */ (new Set()))
