@@ -2094,16 +2094,20 @@ const customActions = {
             if (Object.hasOwn(own, setting) || !Object.hasOwn(split, setting)) continue
             own[setting] = split[setting]
             const id = profileSettingsId(profileId)
-            await saveSplitOut(profileSettingEditTimeId(id, setting), from.map(key => profileSettingEditTimeId(id, key)), () => (
-              withProfileSettingsLock(profileId, async () => {
-                const saved = await DBSettingHandlers.findValue(id)
-                if (isPlainObject(saved) && !Object.hasOwn(saved, setting)) await DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
-              })
-            ))
+            await withProfileSettingsLock(profileId, async () => {
+              // Another window may have saved a choice since, which keeps its edit time.
+              const saved = await DBSettingHandlers.findValue(id)
+              if (!isPlainObject(saved) || Object.hasOwn(saved, setting)) return
+              await saveSplitOut(profileSettingEditTimeId(id, setting), from.map(key => profileSettingEditTimeId(id, key)), () => (
+                DBSettingHandlers.upsert(id, { ...saved, [setting]: own[setting] })
+              ))
+            })
           }
           const excluded = state.syncServerSettingsExcluded
           if (Array.isArray(excluded) && from.some(id => excluded.includes(id)) && !excluded.includes(setting)) {
-            await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])
+            if (!await dispatch('updateSyncServerSettingsExcluded', [...excluded, setting])) {
+              throw new Error('The settings excluded from sync were not saved')
+            }
           }
           // Saved last, so the next start retries all of it after a failure.
           await saveSplitOut(setting, from, () => DBSettingHandlers.upsert(setting, value))

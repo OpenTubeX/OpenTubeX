@@ -546,7 +546,26 @@ test('startup keeps how far profiles rewind, and what syncs, when rewinding gets
       [profileSettingEditTimeId(own, 'defaultRewindInterval')]: 20,
     },
   }
-  // While the profile can't be saved, the shared interval isn't either, so the next start retries.
+  // Another window can pick an interval for the profile after this one read the settings.
+  const edited = structuredClone(stored)
+  const rewind = profileSettingEditTimeId(own, 'defaultRewindInterval')
+  await startUp(edited, {
+    findValue(key) {
+      if (key === own || key === 'syncServerSettingUpdatedAt') {
+        edited[own] = { defaultSkipInterval: 30, defaultRewindInterval: 60 }
+        edited.syncServerSettingUpdatedAt = { [rewind]: 100, ...edited.syncServerSettingUpdatedAt }
+      }
+      return edited[key]
+    },
+  })
+  assert.equal(edited[own].defaultRewindInterval, 60)
+  assert.equal(edited.syncServerSettingUpdatedAt[rewind], 100)
+
+  // While the exclusion or the profile can't be saved, the shared interval isn't either, so the next start retries.
+  await startUp(stored, { fails: key => key === 'syncServerSettingsExcluded' })
+  assert.equal(Object.hasOwn(stored, 'defaultRewindInterval'), false)
+  delete stored[own].defaultRewindInterval
+  delete stored.syncServerSettingUpdatedAt[rewind]
   const { shown } = await startUp(stored, { fails: key => key === own })
   assert.equal(Object.hasOwn(stored, 'defaultRewindInterval'), false)
   assert.equal(shown.defaultRewindInterval, 20)
