@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.core.content.FileProvider;
@@ -34,6 +35,7 @@ public final class YouTubeBridgeActivity extends Activity {
     private static final String EXTRA_ENABLED = "enabled";
     private static final int UNINSTALL = 1;
     private static final int INSTALL = 2;
+    private static final int PERMISSION = 3;
 
     static boolean isInstalled(Context context) {
         try {
@@ -85,18 +87,33 @@ public final class YouTubeBridgeActivity extends Activity {
         // Recreated under a dialog, whose result still arrives
         if (savedInstanceState != null) return;
         boolean enabled = getIntent().getBooleanExtra(EXTRA_ENABLED, false);
-        // Copied first, so that a failure leaves the YouTube app installed
+        // Copied and permitted first, so that a failure or refusal leaves the YouTube app installed
         if (enabled == isInstalled(this) || (enabled && !copyApk())) finish();
-        else if (findYouTubePackage(this) == null) install();
-        else show(new Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:" + YOUTUBE_PACKAGE)), UNINSTALL);
+        else if (enabled && !getPackageManager().canRequestPackageInstalls()) requestPermission();
+        else uninstallOrInstall();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         boolean enabled = getIntent().getBooleanExtra(EXTRA_ENABLED, false);
-        if (requestCode == UNINSTALL && enabled && findYouTubePackage(this) == null) install();
+        if (requestCode == PERMISSION && getPackageManager().canRequestPackageInstalls()) uninstallOrInstall();
+        else if (requestCode == UNINSTALL && enabled && findYouTubePackage(this) == null) install();
         else finish();
+    }
+
+    private void requestPermission() {
+        try {
+            startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())), PERMISSION);
+        } catch (ActivityNotFoundException error) {
+            // Some TV boxes lack the screen. Android asks while confirming the installation instead.
+            uninstallOrInstall();
+        }
+    }
+
+    private void uninstallOrInstall() {
+        if (findYouTubePackage(this) == null) install();
+        else show(new Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:" + YOUTUBE_PACKAGE)), UNINSTALL);
     }
 
     private File apk() {
