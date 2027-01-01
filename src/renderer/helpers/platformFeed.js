@@ -1084,12 +1084,13 @@ export async function unfollowPlatformChannel(channel) {
 const timesForgotten = new Map()
 
 /**
- * Removes the cached items of channels and their history, so that following
+ * Removes the cached items of channels, their history and errors, so that following
  * them again starts over. Together, as each removal goes through the whole feed.
  * @param {string[]} keys
  */
 async function forgetChannels(keys) {
   for (const key of keys) timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
+  feedErrors.set(new Map([...platformFeedErrors.value].filter(([key]) => !keys.includes(key))))
   await loadPlatformFeedCache()
   const history = { ...channelHistory }
   for (const key of keys) delete history[key]

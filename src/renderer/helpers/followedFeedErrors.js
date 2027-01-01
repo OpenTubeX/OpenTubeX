@@ -31,8 +31,7 @@ export function createFollowedFeedErrors() {
     dismissed,
     /** @param {ReadonlyMap<string, FollowedFeedError>} next */
     set(next) {
-      const previous = errors.value
-      if (next.size !== previous.size || [...next.keys()].some(key => !previous.has(key))) dismissed.value = false
+      if ([...next.keys()].some(key => !errors.value.has(key))) dismissed.value = false
       errors.value = next
     }
   }

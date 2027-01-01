@@ -6,6 +6,7 @@ import { startProgressBarOperation } from './progressBar'
 import { shouldShowProgressStartToast } from './progressPresentation'
 import { showToastOnAllTabs } from './utils'
 import { appFetch, appFetchAllowingHttp } from './appFetch'
+import { sanitizeRequestErrorMessage } from './api/requestDiagnostics.js'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import {
   applySeenMarks,
@@ -639,13 +640,13 @@ export async function addLoadedRssFeed(feed, result) {
 }
 
 /**
- * Feed addresses can hold access tokens, so the details for bug reports only have their server.
+ * Feed addresses, which titles can repeat, can hold access tokens, so the details for bug reports only have their server.
  * @param {RssFeed} feed
  * @param {unknown} error
  */
 function toFeedError(feed, error) {
   const server = feedServer(feed)
-  return toFollowedFeedError(error, feed.title ? `${feed.title} (${server})` : server, { category: 'RSS feed', backend: 'RSS' })
+  return toFollowedFeedError(error, feed.title ? `${sanitizeRequestErrorMessage(feed.title)} (${server})` : server, { category: 'RSS feed', backend: 'RSS' })
 }
 
 /**
@@ -673,12 +674,13 @@ function feedServer(feed) {
 
 /**
  * @param {RssFeed[]} feeds
- * @param {{ automatic?: boolean, cachedUrls?: Set<string> }} [options] `cachedUrls`
+ * @param {{ automatic?: boolean, cachedUrls?: Set<string>, retry?: boolean }} [options] `cachedUrls`
  * are feeds that keep their cached items instead of loading, such as the
  * feeds that loaded in an earlier session. The refresh then only loads the
- * others, and doesn't count as a refresh of all feeds.
+ * others, and doesn't count as a refresh of all feeds. Neither does a `retry`
+ * of failed feeds, even of all of them.
  */
-export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set() } = {}) {
+export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set(), retry = false } = {}) {
   const refresh = crossWindowRefresh.start()
   const { signal } = refresh
   loadedDuringRefresh = new Set()
@@ -696,7 +698,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
   try {
     const cachedFeedUrls = new Set(feeds.filter(feed => cachedUrls.has(feed.url)).map(feed => feed.url))
     const fetchedFeeds = feeds.filter(feed => !cachedFeedUrls.has(feed.url))
-    if (cachedFeedUrls.size === 0) startupRefreshStarted = true
+    const refreshesAll = cachedFeedUrls.size === 0 && !retry
+    if (refreshesAll) startupRefreshStarted = true
     refresh.attempt(fetchedFeeds.map(feed => feed.url))
     let settledCount = 0
     const settle = () => {
@@ -764,7 +767,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
       ...[...rssFeedErrors.value].filter(([url]) => cachedFeedUrls.has(url)),
       ...[...failures].filter(([url]) => unloadedUrls.has(url))
     ]))
-    if (cachedFeedUrls.size === 0) {
+    if (refreshesAll) {
       refreshedAllHere = true
       // Not when every feed failed
       if (unloadedUrls.size < fetchedFeeds.length || unloadedUrls.size === removedUrls.size) lastRefresh.set(Date.now())

@@ -1,3 +1,5 @@
+import { watch } from 'vue'
+
 import i18n from '../i18n/index'
 import store from '../store/index'
 import { PlatformBrowserCheckError } from '../../platforms/browserCheck'
@@ -99,6 +101,10 @@ export async function retryPlatformChannels(rows) {
   if (check instanceof PlatformBrowserCheckError) {
     // Also loads after the user closed the check, as the channel may load without it
     await passBrowserCheck(check).catch(error => console.error('Failed to open the browser check', error))
+    // A refresh that started meanwhile may have loaded the channels before the user passed the check
+    if (platformFeedRefreshing.value) await new Promise(resolve => watch(platformFeedRefreshing, resolve, { once: true }))
+    for (const key of keys) if (!platformFeedErrors.value.has(key)) keys.delete(key)
+    if (keys.size === 0) return
   }
   // Starting another refresh would abort the running one
   if (!platformFeedRefreshing.value) await refreshPlatformFeed({ onlyKeys: keys })
@@ -113,7 +119,7 @@ export async function retryRssFeeds(rows) {
   const urls = new Set(rows.map(row => row.id))
   /** @type {import('./rssFeeds').RssFeed[]} */
   const feeds = store.getters.getFollowedRssFeeds
-  await refreshRssFeeds(feeds, { cachedUrls: new Set(feeds.map(feed => feed.url).filter(url => !urls.has(url))) })
+  await refreshRssFeeds(feeds, { cachedUrls: new Set(feeds.map(feed => feed.url).filter(url => !urls.has(url))), retry: true })
 }
 
 /**
