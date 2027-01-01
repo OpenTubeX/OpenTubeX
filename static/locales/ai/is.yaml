@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Spila myndskeið í slembiröð sjálfgefið"
   Remove videos once watched: "Fjarlægja myndskeið eftir áhorf"
   Remove videos once watched Tooltip: "Þegar þú spilar þennan spilunarlista er hvert myndskeið fjarlægt af honum um leið og það nær mörkum fyrir fjarlægingu."
+  Also remove videos watched elsewhere: "Fjarlægja líka við spilun utan þessa spilunarlista"
+  Also remove videos watched elsewhere Tooltip: "Fjarlægir myndskeið af þessum spilunarlista jafnvel þegar þú spilar það annars staðar frá, svo sem úr ferlinum, leitinni eða öðrum spilunarlista."
   Use global watched threshold: "Nota almenn prósentumörk fyrir áhorf"
   Use global watched threshold Tooltip: "Fjarlægir myndskeið um leið og þau ná prósentumörkum fyrir áhorf sem stillt eru í persónuverndarstillingum."
   Removal threshold: "Mörk fyrir fjarlægingu"

@@ -425,6 +425,8 @@ User Playlists:
   Shuffle videos by default: "Pagal numatytuosius nustatymus maišyti vaizdo įrašus"
   Remove videos once watched: "Šalinti vaizdo įrašus po peržiūros"
   Remove videos once watched Tooltip: "Kai leidžiate šį grojaraštį, kiekvienas vaizdo įrašas iš jo pašalinamas, kai tik pasiekia šalinimo slenkstį."
+  Also remove videos watched elsewhere: "Šalinti ir leidžiant ne iš šio grojaraščio"
+  Also remove videos watched elsewhere Tooltip: "Pašalina vaizdo įrašą iš šio grojaraščio net tada, kai leidžiate jį iš kitur, pavyzdžiui, iš istorijos, paieškos ar kito grojaraščio."
   Use global watched threshold: "Naudoti bendrą peržiūrėjimo procento slenkstį"
   Use global watched threshold Tooltip: "Šalina vaizdo įrašus, kai tik jie pasiekia privatumo nustatymuose nustatytą peržiūrėjimo procento slenkstį."
   Removal threshold: "Šalinimo slenkstis"

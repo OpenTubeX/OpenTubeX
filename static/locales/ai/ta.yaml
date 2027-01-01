@@ -405,6 +405,8 @@ User Playlists:
   Shuffle videos by default: "இயல்பாகக் காணொளிகளைக் கலந்து இயக்கு"
   Remove videos once watched: "பார்த்த பிறகு வீடியோக்களை அகற்று"
   Remove videos once watched Tooltip: "இந்த பிளேலிஸ்ட்டை இயக்கும்போது, ஒவ்வொரு வீடியோவும் அகற்றும் வரம்பை அடைந்தவுடன் அதிலிருந்து அகற்றப்படும்."
+  Also remove videos watched elsewhere: "இந்த பிளேலிஸ்ட்டுக்கு வெளியே இயக்கும்போதும் அகற்று"
+  Also remove videos watched elsewhere Tooltip: "வரலாறு, தேடல் அல்லது வேறொரு பிளேலிஸ்ட் போன்ற வேறு இடத்திலிருந்து வீடியோவை இயக்கினாலும், அதை இந்த பிளேலிஸ்ட்டிலிருந்து அகற்றும்."
   Use global watched threshold: "பொதுவான பார்த்ததாகக் குறிக்கும் சதவீத வரம்பைப் பயன்படுத்து"
   Use global watched threshold Tooltip: "தனியுரிமை அமைப்புகளில் அமைக்கப்பட்ட பார்த்ததாகக் குறிக்கும் சதவீத வரம்பை அடைந்தவுடன் வீடியோக்களை அகற்றும்."
   Removal threshold: "அகற்றும் வரம்பு"

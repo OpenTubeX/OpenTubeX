@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Videók alapértelmezetten véletlenszerű sorrendben"
   Remove videos once watched: "Videók eltávolítása megnézés után"
   Remove videos once watched Tooltip: "Amikor lejátssza ezt a lejátszási listát, minden videó lekerül róla, amint eléri az eltávolítási küszöböt."
+  Also remove videos watched elsewhere: "Eltávolítás a listán kívüli lejátszáskor is"
+  Also remove videos watched elsewhere Tooltip: "Akkor is eltávolítja a videót erről a lejátszási listáról, ha máshonnan játssza le, például az előzményekből, a keresésből vagy egy másik lejátszási listából."
   Use global watched threshold: "A globális megtekintési százalékküszöb használata"
   Use global watched threshold Tooltip: "Eltávolítja a videókat, amint elérik az adatvédelmi beállításokban megadott megtekintési százalékküszöböt."
   Removal threshold: "Eltávolítási küszöb"

@@ -2122,9 +2122,14 @@ function saveWatchedMark(watchProgress) {
 function markAsWatchedIfFinished(seconds, isFinished = false) {
   markWatchTimeCompleted(seconds, isFinished)
   // Until both tracks' lengths are known, the threshold would use the shorter video.
-  if (source.value && !source.value.isLive &&
+  // The end of a section isn't the end of the media.
+  if (source.value && !source.value.isLive && !playsSection.value &&
     (isFinished || !source.value.separateAudioUrl || hasCompanionMetadata())) {
-    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), { finished: isFinished, playing: player.value?.isPaused() === false })
+    mediaPlaylist.removeIfWatched(seconds, getMediaDuration(), {
+      finished: isFinished,
+      playing: player.value?.isPaused() === false,
+      engaged: historyEngaged || (isFinished && historyPlaybackSeconds > 0),
+    })
   }
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
@@ -2149,7 +2154,7 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
  * @param {boolean} isFinished
  */
 function markWatchTimeCompleted(seconds, isFinished) {
-  if (!source.value || source.value.isLive) return
+  if (!source.value || source.value.isLive || playsSection.value) return
   if (!isFinished && (player.value?.isPaused() !== false ||
     (source.value.separateAudioUrl && !hasCompanionMetadata()) ||
     !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold))) return

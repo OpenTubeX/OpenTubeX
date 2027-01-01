@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "Spela upp videor i slumpad ordning som standard"
   Remove videos once watched: "Ta bort videor när de har setts"
   Remove videos once watched Tooltip: "När du spelar upp den här spellistan tas varje video bort från den så snart den når gränsen för borttagning."
+  Also remove videos watched elsewhere: "Ta även bort vid uppspelning utanför spellistan"
+  Also remove videos watched elsewhere Tooltip: "Tar bort en video från den här spellistan även när du spelar upp den från en annan plats, till exempel historiken, sökningen eller en annan spellista."
   Use global watched threshold: "Använd den globala procentgränsen för sedd video"
   Use global watched threshold Tooltip: "Tar bort videor så snart de når procentgränsen för sedd video som anges i integritetsinställningarna."
   Removal threshold: "Gräns för borttagning"

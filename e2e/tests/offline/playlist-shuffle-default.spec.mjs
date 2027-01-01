@@ -124,20 +124,20 @@ test('playlist import restores the saved preferences and source playlist without
   await openPlaylist(page)
   await page.evaluate(async id => {
     const store = window.$store
-    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true, sourcePlaylistId: 'source-order', shuffleByDefault: true, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
+    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true, sourcePlaylistId: 'source-order', shuffleByDefault: true, removeWatchedVideos: true, removeWatchedVideosElsewhere: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
     const playlist = store.getters.getPlaylist(id)
     const contents = JSON.stringify(playlist) + '\n' + JSON.stringify({ ...playlist, _id: 'imported-shuffle-default', playlistName: 'Imported mix' })
     window.showOpenFilePicker = async () => [{ getFile: async () => new File([contents], 'playlists.db', { type: 'application/x-freetube-db' }) }]
-    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: false, sourcePlaylistId: undefined, shuffleByDefault: false, removeWatchedVideos: false, removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false })
+    await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: false, sourcePlaylistId: undefined, shuffleByDefault: false, removeWatchedVideos: false, removeWatchedVideosElsewhere: false, removeWatchedVideosThreshold: null, audioOnly: false, musicMode: false })
   }, playlistId)
   const section = await goToSettingsSection(page, 'data')
   await section.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(id => {
     return [id, 'imported-shuffle-default'].map(id => {
-      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = window.$store.getters.getPlaylist(id) ?? {}
+      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosElsewhere, removeWatchedVideosThreshold, audioOnly, musicMode } = window.$store.getters.getPlaylist(id) ?? {}
       // Sync keeps imported options over the server's copy only with their edit time.
       const hasEditTime = Number.isSafeInteger(preferencesUpdatedAt)
-      return { addVideosToTop, sourcePlaylistId, hasEditTime, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode }
+      return { addVideosToTop, sourcePlaylistId, hasEditTime, shuffleByDefault, removeWatchedVideos, removeWatchedVideosElsewhere, removeWatchedVideosThreshold, audioOnly, musicMode }
     })
   }, playlistId)).toEqual(Array(2).fill({
     addVideosToTop: true,
@@ -145,6 +145,7 @@ test('playlist import restores the saved preferences and source playlist without
     hasEditTime: true,
     shuffleByDefault: true,
     removeWatchedVideos: true,
+    removeWatchedVideosElsewhere: true,
     removeWatchedVideosThreshold: 100,
     audioOnly: true,
     musicMode: true,

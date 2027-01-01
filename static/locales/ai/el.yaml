@@ -384,6 +384,8 @@ User Playlists:
   Shuffle videos by default: "Τυχαία σειρά βίντεο από προεπιλογή"
   Remove videos once watched: "Αφαίρεση βίντεο μόλις τα δείτε"
   Remove videos once watched Tooltip: "Όταν αναπαράγετε αυτή τη λίστα αναπαραγωγής, κάθε βίντεο αφαιρείται από αυτή μόλις φτάσει το όριο αφαίρεσης."
+  Also remove videos watched elsewhere: "Αφαίρεση και κατά την αναπαραγωγή εκτός αυτής της λίστας"
+  Also remove videos watched elsewhere Tooltip: "Αφαιρεί ένα βίντεο από αυτή τη λίστα αναπαραγωγής ακόμη και όταν το αναπαράγετε από αλλού, όπως από το ιστορικό, την αναζήτηση ή άλλη λίστα αναπαραγωγής."
   Use global watched threshold: "Χρήση του γενικού ορίου ποσοστού παρακολούθησης"
   Use global watched threshold Tooltip: "Αφαιρεί τα βίντεο μόλις φτάσουν το όριο ποσοστού παρακολούθησης που ορίζεται στις ρυθμίσεις απορρήτου."
   Removal threshold: "Όριο αφαίρεσης"

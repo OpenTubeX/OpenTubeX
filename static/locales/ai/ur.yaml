@@ -494,6 +494,8 @@ User Playlists:
   Shuffle videos by default: ڈیفالٹ کے طور پر ویڈیوز شفل کریں
   Remove videos once watched: "دیکھنے کے بعد ویڈیوز ہٹائیں"
   Remove videos once watched Tooltip: "جب آپ یہ پلے لسٹ چلاتے ہیں تو ہر ویڈیو ہٹانے کی حد تک پہنچتے ہی اس سے ہٹا دی جاتی ہے۔"
+  Also remove videos watched elsewhere: "اس پلے لسٹ سے باہر چلانے پر بھی ہٹائیں"
+  Also remove videos watched elsewhere Tooltip: "ویڈیو کو اس پلے لسٹ سے ہٹا دیتا ہے چاہے آپ اسے کہیں اور سے چلائیں، جیسے سرگزشت، تلاش یا کوئی دوسری پلے لسٹ۔"
   Use global watched threshold: "عمومی دیکھی گئی فیصد کی حد استعمال کریں"
   Use global watched threshold Tooltip: "رازداری کی ترتیبات میں مقرر کردہ دیکھی گئی فیصد کی حد تک پہنچتے ہی ویڈیوز ہٹا دیتا ہے۔"
   Removal threshold: "ہٹانے کی حد"

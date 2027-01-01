@@ -484,6 +484,8 @@ User Playlists:
   Shuffle videos by default: Defaŭlte miksi videaĵojn
   Remove videos once watched: "Forigi videojn post spektado"
   Remove videos once watched Tooltip: "Kiam vi ludas ĉi tiun ludliston, ĉiu video estas forigita el ĝi tuj kiam ĝi atingas la sojlon de forigo."
+  Also remove videos watched elsewhere: "Forigi ankaŭ ĉe ludado ekster ĉi tiu ludlisto"
+  Also remove videos watched elsewhere Tooltip: "Forigas videon el ĉi tiu ludlisto eĉ kiam vi ludas ĝin de aliloke, ekzemple el la historio, la serĉo aŭ alia ludlisto."
   Use global watched threshold: "Uzi la ĝeneralan procentan sojlon de spektado"
   Use global watched threshold Tooltip: "Forigas videojn tuj kiam ili atingas la procentan sojlon de spektado agorditan en la privatecaj agordoj."
   Removal threshold: "Sojlo de forigo"

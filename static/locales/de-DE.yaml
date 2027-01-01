@@ -346,6 +346,8 @@ User Playlists:
   Shuffle videos by default: "Videos standardmäßig zufällig abspielen"
   Remove videos once watched: "Videos nach dem Ansehen entfernen"
   Remove videos once watched Tooltip: "Wenn du diese Playlist abspielst, wird jedes Video daraus entfernt, sobald es die Schwelle zum Entfernen erreicht."
+  Also remove videos watched elsewhere: "Auch bei Wiedergabe außerhalb dieser Playlist entfernen"
+  Also remove videos watched elsewhere Tooltip: "Entfernt ein Video auch dann aus dieser Playlist, wenn du es von woanders abspielst, zum Beispiel aus dem Verlauf, der Suche oder einer anderen Playlist."
   Use global watched threshold: "Globale Prozentschwelle für angesehene Videos verwenden"
   Use global watched threshold Tooltip: "Entfernt Videos, sobald sie die in den Datenschutzeinstellungen festgelegte Prozentschwelle für angesehene Videos erreichen."
   Removal threshold: "Schwelle zum Entfernen"

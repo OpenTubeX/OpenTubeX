@@ -385,6 +385,8 @@ User Playlists:
   Shuffle videos by default: "Spel av videoar i tilfeldig rekkjefølgje som standard"
   Remove videos once watched: "Fjern videoar når dei er sette"
   Remove videos once watched Tooltip: "Når du spelar av denne spelelista, vert kvar video fjerna frå ho så snart han når terskelen for fjerning."
+  Also remove videos watched elsewhere: "Fjern òg ved avspeling utanfor denne spelelista"
+  Also remove videos watched elsewhere Tooltip: "Fjernar ein video frå denne spelelista sjølv når du spelar han av frå ein annan stad, til dømes loggen, søket eller ei anna speleliste."
   Use global watched threshold: "Bruk den globale terskelen for sett prosentdel"
   Use global watched threshold Tooltip: "Fjernar videoar så snart dei når terskelen for sett prosentdel som er sett i personverninnstillingane."
   Removal threshold: "Terskel for fjerning"

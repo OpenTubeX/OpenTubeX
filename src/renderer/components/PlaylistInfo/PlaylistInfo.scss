@@ -127,12 +127,12 @@
     margin-inline: 0;
   }
 
-  // The threshold options belong to their switch, so they take a row of their own
-  .removeWatchedOptions:has(.removalThresholdOptions) {
+  // The nested options belong to their switch, so they take a row of their own
+  .removeWatchedOptions:has(.removalOptions) {
     flex-basis: 100%;
   }
 
-  .removalThresholdOptions {
+  .removalOptions {
     padding-inline-start: 24px;
   }
 

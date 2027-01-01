@@ -387,6 +387,8 @@ User Playlists:
   Shuffle videos by default: "ערבוב סרטונים כברירת מחדל"
   Remove videos once watched: "הסרת סרטונים לאחר צפייה"
   Remove videos once watched Tooltip: "כשמפעילים את הפלייליסט הזה, כל סרטון מוסר ממנו ברגע שהוא מגיע לסף ההסרה."
+  Also remove videos watched elsewhere: "הסרה גם בהפעלה מחוץ לפלייליסט הזה"
+  Also remove videos watched elsewhere Tooltip: "מסיר סרטון מהפלייליסט הזה גם כשמפעילים אותו ממקום אחר, כמו ההיסטוריה, החיפוש או פלייליסט אחר."
   Use global watched threshold: "שימוש בסף אחוזי הצפייה הכללי"
   Use global watched threshold Tooltip: "מסיר סרטונים ברגע שהם מגיעים לסף אחוזי הצפייה שהוגדר בהגדרות הפרטיות."
   Removal threshold: "סף הסרה"

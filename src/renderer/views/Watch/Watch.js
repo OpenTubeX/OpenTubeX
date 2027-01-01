@@ -92,7 +92,7 @@ import {
   getShortThumbnailUrl,
   showToast,
 } from '../../helpers/utils'
-import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
+import { createWatchedElsewhereRemovals, removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
@@ -580,6 +580,7 @@ export default defineComponent({
       watchedMarkScopes: new Set(),
       /** @type {{ playlistId: string, videoId: string, playlistItemId: string | null } | null} the playlist entry removed once watched */
       watchedPlaylistVideoRemoval: null,
+      takeWatchedElsewhereRemovals: createWatchedElsewhereRemovals(),
     }
   },
   computed: {
@@ -1605,6 +1606,7 @@ export default defineComponent({
         if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
           this.watchedPlaylistVideoRemoval = null
+          this.takeWatchedElsewhereRemovals = createWatchedElsewhereRemovals()
           this.watchedMarkScopes = new Set()
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null

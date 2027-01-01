@@ -345,6 +345,8 @@ User Playlists:
   Shuffle videos by default: "Перемешивать видео по умолчанию"
   Remove videos once watched: "Удалять видео после просмотра"
   Remove videos once watched Tooltip: "Когда вы воспроизводите этот плейлист, каждое видео удаляется из него, как только достигает порога удаления."
+  Also remove videos watched elsewhere: "Удалять и при воспроизведении вне этого плейлиста"
+  Also remove videos watched elsewhere Tooltip: "Удаляет видео из этого плейлиста, даже если вы воспроизводите его из другого места, например из истории, поиска или другого плейлиста."
   Use global watched threshold: "Использовать общий порог просмотра в процентах"
   Use global watched threshold Tooltip: "Удаляет видео, как только они достигают порога просмотра в процентах, заданного в настройках конфиденциальности."
   Removal threshold: "Порог удаления"

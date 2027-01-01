@@ -404,6 +404,8 @@ User Playlists:
   Shuffle videos by default: "Перамешваць відэа па змаўчанні"
   Remove videos once watched: "Выдаляць відэа пасля прагляду"
   Remove videos once watched Tooltip: "Калі вы прайграваеце гэты плэйліст, кожнае відэа выдаляецца з яго, як толькі дасягне парога выдалення."
+  Also remove videos watched elsewhere: "Выдаляць і пры прайграванні па-за гэтым плэйлістам"
+  Also remove videos watched elsewhere Tooltip: "Выдаляе відэа з гэтага плэйліста, нават калі вы прайграеце яго з іншага месца, напрыклад з гісторыі, пошуку або іншага плэйліста."
   Use global watched threshold: "Выкарыстоўваць глабальны парог прагледжанага ў працэнтах"
   Use global watched threshold Tooltip: "Выдаляе відэа, як толькі яны дасягаюць парога прагледжанага ў працэнтах, зададзенага ў наладах прыватнасці."
   Removal threshold: "Парог выдалення"

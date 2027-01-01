@@ -300,6 +300,8 @@ User Playlists:
   Shuffle videos by default: "تشغيل الفيديوهات بترتيب عشوائي افتراضيًا"
   Remove videos once watched: "إزالة مقاطع الفيديو بعد مشاهدتها"
   Remove videos once watched Tooltip: "عند تشغيل قائمة التشغيل هذه، تتم إزالة كل فيديو منها بمجرد وصوله إلى عتبة الإزالة."
+  Also remove videos watched elsewhere: "الإزالة أيضًا عند التشغيل خارج قائمة التشغيل هذه"
+  Also remove videos watched elsewhere Tooltip: "يزيل الفيديو من قائمة التشغيل هذه حتى عند تشغيله من مكان آخر، مثل السجل أو البحث أو قائمة تشغيل أخرى."
   Use global watched threshold: "استخدام عتبة النسبة المئوية المشاهدة العامة"
   Use global watched threshold Tooltip: "تتم إزالة مقاطع الفيديو بمجرد وصولها إلى عتبة النسبة المئوية المشاهدة المحددة في إعدادات الخصوصية."
   Removal threshold: "عتبة الإزالة"

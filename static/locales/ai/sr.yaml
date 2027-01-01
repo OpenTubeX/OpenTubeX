@@ -393,6 +393,8 @@ User Playlists:
   Shuffle videos by default: "Подразумевано пуштај видео-снимке насумично"
   Remove videos once watched: "Уклони видео снимке након гледања"
   Remove videos once watched Tooltip: "Када пуштате ову плејлисту, сваки видео снимак се уклања са ње чим достигне праг за уклањање."
+  Also remove videos watched elsewhere: "Уклони и при пуштању ван ове плејлисте"
+  Also remove videos watched elsewhere Tooltip: "Уклања видео снимак са ове плејлисте чак и када га пуштате са другог места, на пример из историје, претраге или друге плејлисте."
   Use global watched threshold: "Користи глобални праг процента одгледаног садржаја"
   Use global watched threshold Tooltip: "Уклања видео снимке чим достигну праг процента одгледаног садржаја подешен у подешавањима приватности."
   Removal threshold: "Праг за уклањање"

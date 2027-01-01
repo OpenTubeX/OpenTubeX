@@ -16,6 +16,7 @@ import {
   externalResumePosition as savedExternalPosition,
   saveExternalHistoryEntry,
 } from '../../helpers/external-media-history.mjs'
+import { finishedDownload } from '../../helpers/downloads.mjs'
 import { installFakeYtDlp, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
 
 const TWITCH_VOD_URL = 'https://www.twitch.tv/videos/123456789'
@@ -3601,6 +3602,47 @@ test.describe('with a playlist that removes watched entries', () => {
     expect(await audio.evaluate(element => Number.isFinite(element.duration))).toBe(false)
     expect(await page.evaluate(() => window.$store.getters.getPlaylist('watch-later').videos.map(video => video.playlistItemId))).toEqual(['item-1'])
     releaseAudio()
+  })
+})
+
+test.describe('downloaded section of media in a playlist that removes watched videos', () => {
+  const MEDIA_URL = 'https://clips.example.test/clip'
+  const sectionPath = path.join(repoRoot, 'e2e/fixtures/media/short-demo.webm')
+  test.use({
+    seed: {
+      settings: { enableDownloads: true },
+      playlists: [{
+        _id: 'watch-later',
+        playlistName: 'Watch later',
+        protected: false,
+        removeWatchedVideos: true,
+        removeWatchedVideosElsewhere: true,
+        videos: [{ videoId: MEDIA_URL, title: 'Clip', author: 'Example', authorId: '', lengthSeconds: 0, published: 1, timeAdded: 1, playlistItemId: 'item-1', type: 'video' }],
+      }],
+      downloads: [{
+        ...finishedDownload(1, 'clip', 'Clip section', sectionPath),
+        files: [{ videoId: 'clip', path: sectionPath, extension: 'webm', duration: 4 }],
+        retryPayload: { externalUrl: MEDIA_URL, startTime: '10:00', endTime: '10:04' },
+      }],
+    },
+  })
+
+  test('the end of the section keeps the media in the playlist', async ({ page }) => {
+    await page.evaluate(() => {
+      window.removedFrom = []
+      window.$store.subscribeAction(({ type, payload }) => {
+        if (type === 'removeVideo') window.removedFrom.push(payload._id)
+      })
+    })
+    await goTo(page, 'downloads')
+    await page.locator('.downloadRow').getByRole('button', { name: 'Play download', exact: true }).click()
+    const video = page.locator(`${activeTab} video`)
+    await expect.poll(() => video.evaluate(element => element.currentSrc).catch(() => '')).toMatch(/^downloadmedia:\/\/file\/1\//)
+    await playWhenLoaded(video)
+    await expect.poll(() => video.evaluate(element => element.ended), { timeout: 20_000 }).toBe(true)
+    await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    expect(await page.evaluate(() => window.removedFrom)).toEqual([])
   })
 })
 

@@ -388,6 +388,8 @@ User Playlists:
   Shuffle videos by default: "Predvolene prehrávať videá náhodne"
   Remove videos once watched: "Odstraňovať videá po pozretí"
   Remove videos once watched Tooltip: "Keď prehrávate tento zoznam skladieb, každé video sa z neho odstráni, hneď ako dosiahne prah na odstránenie."
+  Also remove videos watched elsewhere: "Odstrániť aj pri prehraní mimo tohto zoznamu"
+  Also remove videos watched elsewhere Tooltip: "Odstráni video z tohto zoznamu skladieb, aj keď ho prehráte odinakiaľ, napríklad z histórie, vyhľadávania alebo iného zoznamu skladieb."
   Use global watched threshold: "Použiť globálnu percentuálnu hranicu pozretia"
   Use global watched threshold Tooltip: "Odstraňuje videá, hneď ako dosiahnu percentuálnu hranicu pozretia nastavenú v nastaveniach súkromia."
   Removal threshold: "Prah na odstránenie"

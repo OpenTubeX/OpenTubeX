@@ -226,6 +226,8 @@ User Playlists:
   Shuffle videos by default: "Domyślnie odtwarzaj filmy losowo"
   Remove videos once watched: "Usuwaj filmy po obejrzeniu"
   Remove videos once watched Tooltip: "Gdy odtwarzasz tę playlistę, każdy film jest z niej usuwany, gdy tylko osiągnie próg usunięcia."
+  Also remove videos watched elsewhere: "Usuwaj także przy odtwarzaniu poza tą playlistą"
+  Also remove videos watched elsewhere Tooltip: "Usuwa film z tej playlisty nawet wtedy, gdy odtwarzasz go z innego miejsca, na przykład z historii, wyszukiwania lub innej playlisty."
   Use global watched threshold: "Użyj globalnego progu oznaczenia jako „obejrzany”"
   Use global watched threshold Tooltip: "Usuwa filmy, gdy tylko osiągną próg oznaczenia jako „obejrzany” ustawiony w ustawieniach prywatności."
   Removal threshold: "Próg usunięcia"

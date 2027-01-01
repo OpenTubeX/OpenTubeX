@@ -546,6 +546,7 @@ export function createPlaylistPage(input, page) {
       audioOnly: current.audioOnly === true,
       musicMode: current.musicMode === true,
       removeWatchedVideos: current.removeWatchedVideos === true,
+      removeWatchedVideosElsewhere: current.removeWatchedVideosElsewhere === true,
       removeWatchedVideosThreshold: typeof current.removeWatchedVideosThreshold === 'number' ? current.removeWatchedVideosThreshold : null,
       globalThreshold: Math.min(100, Math.max(0, Math.round(store.getters.getWatchedPercentageThreshold))),
       quickBookmarkIcon: getQuickBookmarkIconValue(current),
