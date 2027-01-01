@@ -408,7 +408,7 @@ import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { canChooseLocalFiles } from '../../platform/localFiles'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
-import { canPlayDownload, downloadQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { canPlayDownload, playableQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
 import { addDownloadsToPlaylist, canSaveDownloadInPlaylist } from '../../helpers/downloadLinkSwipes'
@@ -717,8 +717,7 @@ async function shareDownload(id) {
 }
 /** @param {object[]} downloads @param {boolean} [playNext] */
 async function queueDownloads(downloads, playNext = false) {
-  const records = new Map((await refreshDownloads(downloads.map(({ id }) => id))).map(record => [record.id, record]))
-  const videos = downloads.flatMap(({ id }) => records.has(id) ? downloadQueueVideos(records.get(id)) : [])
+  const videos = await playableQueueVideos(downloads.map(({ id }) => id), refreshDownloads)
   if (videos.length === 0) {
     showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] })
     return

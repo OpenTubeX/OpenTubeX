@@ -6,7 +6,7 @@ import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '.
 import { addDownloadsToPlaylist, canSaveDownloadInPlaylist, downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
 import { canRemoveDownloadFiles, hasDownloadFiles } from '../../renderer/helpers/downloadRemoval'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
-import { canPlayDownload, downloadQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
+import { canPlayDownload, downloadQueueVideos, playableQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
 import { useRowSelection } from '../../renderer/composables/useRowSelection'
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history'
@@ -109,9 +109,7 @@ async function playDownloads(downloads) {
 
 /** @param {any[]} downloads @param {boolean} [playNext] */
 async function queueDownloads(downloads, playNext = false) {
-  const records = new Map((await refreshDownloads(downloads.map(({ id }) => id))).map((/** @type {any} */ record) => [record.id, record]))
-  /** @type {any[]} */
-  const videos = downloads.flatMap(({ id }) => records.has(id) ? downloadQueueVideos(records.get(id)) : [])
+  const videos = await playableQueueVideos(downloads.map(({ id }) => id), refreshDownloads)
   if (videos.length === 0) {
     fileNotFound()
     return

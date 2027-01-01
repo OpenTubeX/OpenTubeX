@@ -275,6 +275,20 @@ export function canPlayDownload(download) {
     download.files.some(file => playsDownloadFile(download, file))
 }
 
+/**
+ * The queue entries of the downloads that still play, in the order of the IDs.
+ * @param {number[]} downloadIds
+ * @param {(ids: number[]) => Promise<any[]>} refreshDownloads
+ * @returns {Promise<any[]>}
+ */
+export async function playableQueueVideos(downloadIds, refreshDownloads) {
+  const records = new Map((await refreshDownloads(downloadIds)).map(record => [record.id, record]))
+  return downloadIds.flatMap(id => {
+    const download = records.get(id)
+    return download && canPlayDownload(download) ? downloadQueueVideos(download) : []
+  })
+}
+
 /** Names the file that a queued video plays, null when it isn't one of a download. */
 function queuedFileKey({ route }) {
   const { downloadId, downloadFilePath } = route?.query ?? {}
@@ -293,11 +307,7 @@ function queuedFileKey({ route }) {
  * @param {() => void} options.fileNotFound
  */
 export async function playDownloadsInOrder(downloadIds, { store, refreshDownloads, toFullPath, navigate, fileNotFound }) {
-  const records = new Map((await refreshDownloads(downloadIds)).map(record => [record.id, record]))
-  const videos = downloadIds.flatMap(id => {
-    const download = records.get(id)
-    return download && canPlayDownload(download) ? downloadQueueVideos(download) : []
-  }).map(({ route, ...video }) => {
+  const videos = (await playableQueueVideos(downloadIds, refreshDownloads)).map(({ route, ...video }) => {
     // The list decides what plays next, not the playlist that a video was downloaded from
     const { playlistId, playlistType, ...query } = route.query
     return { ...video, route: { ...route, query } }

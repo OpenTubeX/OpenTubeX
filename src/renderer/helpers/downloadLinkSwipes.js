@@ -115,8 +115,9 @@ async function completeEntries(items, cancelSignal) {
     return stopped
   }
   const details = new Map()
-  await loadLinks(incomplete, async ({ download, entry: { videoId } }, signal) => {
+  await loadLinks(incomplete, async ({ download, entry: { videoId } }, timeout) => {
     if (checkStopped()) return
+    const signal = cancelSignal ? AbortSignal.any([timeout, cancelSignal]) : timeout
     const video = isExternalMediaDownload(download)
       ? await loadSharedMediaEntry(videoId, signal, { feedPages: true })
       : await loadVideoDetails(videoId, false, signal)
