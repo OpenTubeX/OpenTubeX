@@ -35,15 +35,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import org.opentubex.app.browse.HeaderTabs
 import org.opentubex.app.core.rememberSetting
@@ -55,6 +57,7 @@ import org.opentubex.app.design.lineWidth
 import org.opentubex.app.model.Tab as PageTab
 import org.opentubex.app.player.engine.session.MediaAction
 import org.opentubex.app.player.engine.session.MediaButtons
+import org.opentubex.app.player.stage.CenteredBarButtons
 
 // Drawings of the parts of the app that the customizers change, in the colors
 // of the theme. They say nothing to screen readers, which read the lists.
@@ -228,12 +231,18 @@ internal fun MiniPlayerPreview(buttons: List<OrderedItem>, shownParts: Set<Strin
     val title = t("Settings.Interface Customizer.Example Video Title").takeIf { "title" in shownParts }
     if (!floating) return Box(modifier.clearAndSetSemantics { }, Alignment.TopCenter) {
         val frame = Otx.shapes.extraLarge
-        // A low preview cuts off the navigation, so that some of the page shows above the player.
+        // A low preview leaves out the navigation, and the top of a player that is still too high, so that the buttons always show.
         BoxWithConstraints(Modifier.widthIn(max = 320.dp).fillMaxSize().clip(frame).background(Otx.colors.background).border(6.dp, Otx.colors.divider, frame).padding(6.dp).clipToBounds()) {
-            Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).height(max(maxHeight, 200.dp))) {
+            val showsNavigation = maxHeight >= 200.dp
+            Column(Modifier.fillMaxSize()) {
                 PreviewPage(columns = 1, Modifier.weight(1f))
-                PreviewMiniBar(buttons, title)
-                Row(Modifier.fillMaxWidth().height(60.dp).background(Otx.colors.navigation), Arrangement.SpaceAround, Alignment.CenterVertically) {
+                // As on a phone of this width, so that the buttons fit around play/pause like they do there. The bar keeps its direction.
+                val scale = minOf(1f, this@BoxWithConstraints.maxWidth / 360.dp)
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale), LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Box(Modifier.wrapContentHeight(Alignment.Bottom, unbounded = true)) { PreviewMiniBar(buttons, title) }
+                }
+                if (showsNavigation) Row(Modifier.fillMaxWidth().height(60.dp).background(Otx.colors.navigation), Arrangement.SpaceAround, Alignment.CenterVertically) {
                     repeat(4) { Box(Modifier.size(24.dp).background(Otx.colors.text.copy(alpha = 0.15f), CircleShape)) }
                 }
             }
@@ -287,22 +296,26 @@ private fun PreviewMiniBar(buttons: List<OrderedItem>, title: String?) {
     val controls = @Composable {
         for (button in buttons) {
             val isPlay = button.id == "playPause"
-            Box(Modifier.size(48.dp).background(if (isPlay) colors.text.copy(alpha = 0.08f) else Color.Transparent, Otx.shapes.corner(24.dp)), Alignment.Center) {
+            Box(Modifier.layoutId(button.id).size(48.dp).background(if (isPlay) colors.text.copy(alpha = 0.08f) else Color.Transparent, Otx.shapes.corner(24.dp)), Alignment.Center) {
                 (if (isPlay) "pause" else button.icon)?.let { FtIcon(it, null, Modifier.size(28.8.dp)) }
             }
         }
     }
     Box(Modifier.fillMaxWidth().height(if (inOneRow) 64.dp else 108.dp).background(colors.card)) {
-        if (inOneRow) Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        if (title == null) {
+            Box(Modifier.align(Alignment.CenterStart).padding(start = 8.dp)) { video(64.dp) }
+            // Ends where the real bar has its hide button.
+            CenteredBarButtons(Modifier.align(Alignment.Center), start = 72.dp, end = 52.dp, content = controls)
+        } else if (inOneRow) Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             video(64.dp)
             text(Modifier.weight(1f))
-            Row(if (title == null) Modifier.weight(1f) else Modifier, Arrangement.Center) { controls() }
+            Row { controls() }
         } else Column(Modifier.fillMaxSize().padding(bottom = 4.dp)) {
             Row(Modifier.fillMaxWidth().weight(1f).padding(start = 10.dp, end = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                 video(80.dp)
                 text(Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.Center) { controls() }
+            CenteredBarButtons(Modifier, gap = 8.dp, content = controls)
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(colors.text.copy(alpha = 0.2f))) { Box(Modifier.fillMaxWidth(0.35f).height(2.dp).background(colors.primary)) }
     }

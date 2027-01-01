@@ -2,6 +2,10 @@
 .mobileMiniBarOverlay {
   position: absolute;
   inset: 0;
+
+  /* A size container is a stacking context in older WebViews, which would put the buttons below the posters. */
+  z-index: 1;
+  container-type: inline-size;
   pointer-events: none;
 }
 
@@ -212,10 +216,8 @@
 .mobileMiniBarPlayback {
   position: absolute;
   z-index: 2;
-  inset: auto 0 4px;
+  bottom: 4px;
   display: flex;
-  justify-content: center;
-  gap: clamp(0px, calc((100% - 240px) / 4), 8px);
   block-size: 48px;
   direction: ltr;
 }
@@ -223,7 +225,6 @@
 .mobileMiniBarPlayback > button {
   display: grid;
   place-items: center;
-  flex: 0 1 48px;
   inline-size: 48px;
   block-size: 48px;
   padding: 0;
@@ -250,7 +251,8 @@
 }
 
 /* One row: the thumbnail, the title, the buttons in the order they were
-   picked, and the hide button. --mobile-mini-buttons counts the buttons. */
+   picked, and the hide button. --mobile-mini-buttons counts the buttons.
+   Centered buttons would leave the title too little space, so they follow it. */
 .mobileMiniBarSingleRow > .mobileMiniBarDismiss {
   inset-block: 8px;
 }
@@ -266,18 +268,28 @@
 }
 
 .mobileMiniBarSingleRow .mobileMiniBarPlayback {
-  inset: 8px 4px auto auto;
-  gap: 0;
+  inset-block: 8px auto;
+  right: 4px;
 }
 
 .mobileMiniBarSingleRow.mobileMiniBarDismissible .mobileMiniBarPlayback {
   right: 52px;
 }
 
-/* Without the title, the buttons take its space. */
+/* Without the title, the buttons take its space. They stay clear of the
+   thumbnail and the hide button. */
 .mobileMiniBarSingleRow.mobileMiniBarUntitled .mobileMiniBarPlayback {
-  left: 80px;
-  justify-content: center;
+  right: 0;
+
+  --mini-start: 72px;
+  --mini-end: 4px;
+
+  /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+  --mini-gap: 0px;
+}
+
+.mobileMiniBarSingleRow.mobileMiniBarUntitled.mobileMiniBarDismissible .mobileMiniBarPlayback {
+  --mini-end: 52px;
 }
 
 .mobileMiniBarMorphOverlay > .mobileMiniBarReturn,

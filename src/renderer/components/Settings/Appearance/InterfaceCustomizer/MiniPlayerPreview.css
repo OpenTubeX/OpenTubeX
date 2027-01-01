@@ -30,6 +30,7 @@
 
 .mobile .previewWindow {
   block-size: 100%;
+  container-type: inline-size;
   border-radius: var(--shape-corner-extra-large);
   border-width: 6px;
   inline-size: min(100%, 320px);
@@ -164,17 +165,20 @@
   position: absolute;
 }
 
-/* The bar above the navigation of the mobile apps, at its real size. */
+/* The bar above the navigation of the mobile apps. --u is one pixel of a 360px
+   wide phone, so that the buttons fit around play/pause like they do there. */
 .previewBar {
+  --u: calc(min(100cqi, 360px) / 360);
+
   background-color: var(--card-bg-color);
-  block-size: 108px;
+  block-size: calc(108 * var(--u));
   box-shadow: 0 -4px 18px rgb(0 0 0 / 20%);
   flex-shrink: 0;
   position: relative;
 }
 
 .previewBar.singleRow {
-  block-size: 64px;
+  block-size: calc(64 * var(--u));
 }
 
 .previewBarProgress {
@@ -188,41 +192,41 @@
 /* Like the real bar, its layout keeps its direction in RTL. */
 /* stylelint-disable liberty/use-logical-spec */
 .previewBarThumbnail {
-  block-size: 45px;
-  border-radius: calc(4px * var(--ui-roundness));
-  inline-size: 80px;
-  left: 10px;
-  top: 7.5px;
+  block-size: calc(45 * var(--u));
+  border-radius: calc(4 * var(--u) * var(--ui-roundness));
+  inline-size: calc(80 * var(--u));
+  left: calc(10 * var(--u));
+  top: calc(7.5 * var(--u));
   translate: none;
 }
 
 .singleRow .previewBarThumbnail {
-  block-size: 36px;
-  inline-size: 64px;
-  left: 8px;
-  top: 14px;
+  block-size: calc(36 * var(--u));
+  inline-size: calc(64 * var(--u));
+  left: calc(8 * var(--u));
+  top: calc(14 * var(--u));
 }
 
 .previewBarDetails {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  inset-block: 0 48px;
+  gap: calc(6 * var(--u));
+  inset-block: 0 calc(48 * var(--u));
   justify-content: center;
-  left: 100px;
+  left: calc(100 * var(--u));
   min-inline-size: 0;
   position: absolute;
-  right: 8px;
+  right: calc(8 * var(--u));
 }
 
 .singleRow .previewBarDetails {
   inset-block: 0;
-  left: 80px;
-  right: calc(var(--preview-buttons) * 48px + 8px);
+  left: calc(80 * var(--u));
+  right: calc((var(--preview-buttons) * 48 + 8) * var(--u));
 }
 
 .previewBarTitle {
-  font-size: 14px;
+  font-size: calc(14 * var(--u));
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -230,34 +234,38 @@
 }
 
 .previewBarButtons {
-  block-size: 48px;
-  bottom: 4px;
-  direction: ltr;
+  block-size: calc(48 * var(--u));
+  bottom: calc(4 * var(--u));
   display: flex;
-  justify-content: center;
-  left: 0;
+  direction: ltr;
   position: absolute;
-  right: 0;
 }
 
 .singleRow .previewBarButtons {
-  inset: 8px 4px auto auto;
+  inset-block: calc(8 * var(--u)) auto;
+  right: calc(4 * var(--u));
 }
 
 .singleRow.untitled .previewBarButtons {
-  left: 80px;
-  justify-content: center;
+  right: 0;
+
+  --mini-start: calc(72 * var(--u));
+
+  /* Where the real bar has its hide button */
+  --mini-end: calc(52 * var(--u));
+
+  /* stylelint-disable-next-line length-zero-no-unit -- added to lengths inside calc() */
+  --mini-gap: 0px;
 }
 /* stylelint-enable liberty/use-logical-spec */
 
 .previewBarButtons > span {
   align-items: center;
-  block-size: 48px;
-  border-radius: calc(24px * var(--ui-roundness));
+  block-size: calc(48 * var(--u));
+  border-radius: calc(24 * var(--u) * var(--ui-roundness));
   display: flex;
-  flex: 0 1 48px;
-  font-size: 24px;
-  inline-size: 48px;
+  font-size: calc(24 * var(--u));
+  inline-size: calc(48 * var(--u));
   justify-content: center;
 }
 

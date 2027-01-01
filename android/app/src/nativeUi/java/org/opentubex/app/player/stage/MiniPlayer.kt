@@ -42,7 +42,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -52,12 +54,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -366,23 +370,57 @@ private fun BoxScope.Content(handle: WatchHandle, state: PlayerState, look: BarL
         }
     }
     val close = @Composable { BarButton("xmark", t("Video.Player.Scroll Mini Player.Hide"), onClick = onClose) }
-    if (look.isSingleRow) Row(Modifier.fillMaxSize().padding(start = 80.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (look.hasTitle) title(Modifier.weight(1f).padding(end = 8.dp)) else Box(Modifier.weight(1f))
+    // Centered buttons would leave the title too little space here, so they follow it.
+    if (look.isSingleRow && look.hasTitle) Row(Modifier.fillMaxSize().padding(start = 80.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        title(Modifier.weight(1f).padding(end = 8.dp))
         buttons()
-        if (!look.hasTitle) Box(Modifier.weight(1f))
         close()
+    } else if (look.isSingleRow) {
+        CenteredBarButtons(Modifier.align(Alignment.Center), start = 72.dp, end = 52.dp, content = buttons)
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) { close() }
     } else {
         Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 100.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             title(Modifier.weight(1f).padding(end = 8.dp))
             close()
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 4.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) { buttons() }
+        CenteredBarButtons(Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp), gap = 8.dp, content = buttons)
     }
 }
 
+/**
+ * The buttons of the bar between [start] and [end], with play/pause in the middle of the bar whatever is beside it.
+ * Where the others do not fit around it, they get narrower first, and play/pause gives way when that is not enough.
+ */
+@Composable
+internal fun CenteredBarButtons(modifier: Modifier, start: Dp = 0.dp, end: Dp = 0.dp, gap: Dp = 0.dp, content: @Composable () -> Unit) = Layout(content, modifier.fillMaxWidth()) { buttons, constraints ->
+    val width = constraints.maxWidth
+    val main = 48.dp.roundToPx()
+    val from = start.roundToPx()
+    val to = width - end.roundToPx()
+    val space = gap.roundToPx()
+    val before = buttons.indexOfFirst { it.layoutId == MAIN_BUTTON }
+    val after = buttons.size - before - 1
+    val centered = (width - main) / 2
+    val fitsCentered = min((centered - from) / max(1, before), (to - centered - main) / max(1, after)) - space
+    val fits = (to - from - main) / max(1, before + after) - space
+    val other = minOf(main, fits, max(40.dp.roundToPx(), fitsCentered)).coerceAtLeast(0)
+    val left = max(from, min(centered, to - main - after * (other + space)) - before * (other + space))
+    val placeables = buttons.mapIndexed { index, button -> button.measure(Constraints.fixed(if (index == before) main else other, main)) }
+    layout(width, main) {
+        var x = left
+        for (button in placeables) {
+            button.place(x, 0)
+            x += button.width + space
+        }
+    }
+}
+
+/** The layout id of play/pause in [CenteredBarButtons]. */
+internal const val MAIN_BUTTON = "playPause"
+
 @Composable
 private fun BarButton(icon: String, label: String, enabled: Boolean = true, isMain: Boolean = false, onClick: () -> Unit) = Box(
-    Modifier.size(48.dp).then(if (isMain) Modifier.background(Otx.colors.text.copy(alpha = 0.08f), Otx.shapes.corner(24.dp)) else Modifier), Alignment.Center,
+    Modifier.then(if (isMain) Modifier.layoutId(MAIN_BUTTON) else Modifier).size(48.dp).then(if (isMain) Modifier.background(Otx.colors.text.copy(alpha = 0.08f), Otx.shapes.corner(24.dp)) else Modifier), Alignment.Center,
 ) { FtIconButton(icon, label, onClick, size = 48.dp, iconSize = iconSizeFor(24.sp), enabled = enabled) }
 
 /** A line along the top edge, which a finger can take to seek, and which ignores it when [isLocked]. */
