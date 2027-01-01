@@ -70,7 +70,11 @@
         v-else
         class="previewBar"
         :class="{ singleRow, untitled: !controls.includes('title') }"
-        :style="{ '--preview-buttons': buttons.length }"
+        :style="{
+          '--preview-buttons': buttons.length,
+          '--mini-before': buttonsBeforePlay,
+          '--mini-after': buttons.length - buttonsBeforePlay - 1
+        }"
       >
         <span class="previewBarProgress" />
         <PreviewVideo class="previewBarThumbnail" />
@@ -82,11 +86,14 @@
           <span class="previewBarTitle">{{ t('Settings.Interface Customizer.Example Video Title') }}</span>
           <span class="previewLine short" />
         </div>
-        <div class="previewBarButtons">
+        <div
+          class="previewBarButtons"
+          :class="{ miniBarButtons: !singleRow || !controls.includes('title') }"
+        >
           <span
             v-for="button in buttons"
             :key="button.id"
-            :class="{ previewPlay: button.id === 'playPause' }"
+            :class="{ 'previewPlay miniBarPlay': button.id === 'playPause' }"
             :title="button.label"
             :data-preview-mini-player-control="button.id"
           >
@@ -138,9 +145,10 @@ const buttons = computed(() => getMiniPlayerButtons(controls.value).map(id => {
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   return { id, icon, label: t(labelKey) }
 }))
-// Like the floating mini player, play/pause stays between the buttons before and after it.
+// Like in the mini players, play/pause stays between the buttons before and after it.
+const buttonsBeforePlay = computed(() => buttons.value.findIndex(button => button.id === 'playPause'))
 const floatingGroups = computed(() => {
-  const center = buttons.value.findIndex(button => button.id === 'playPause')
+  const center = buttonsBeforePlay.value
   return [
     { id: 'start', buttons: buttons.value.slice(0, center) },
     { id: 'center', buttons: buttons.value.slice(center, center + 1) },
@@ -152,3 +160,4 @@ const singleRow = computed(() => phoneMiniPlayerFitsOneRow(controls.value))
 
 <style scoped src="./previewCards.css" />
 <style scoped src="./MiniPlayerPreview.css" />
+<style scoped src="../../../FtShakaVideoPlayer/overlays/miniBarButtons.css" />

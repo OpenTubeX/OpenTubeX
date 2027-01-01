@@ -1,0 +1,52 @@
+/* stylelint-disable liberty/use-logical-spec */
+
+/* Keeps play/pause in the middle of the mobile mini player bar, whatever is
+   beside it. Where the other buttons do not fit around it, they get narrower
+   first, and play/pause gives way when that is not enough. The bar is the size
+   container, --mini-before and --mini-after count the buttons on each side, and
+   the settings preview shrinks the bar with --u. */
+.miniBarButtons {
+  /* stylelint-disable length-zero-no-unit -- added to lengths inside calc() */
+  --mini-start: 0px;
+  --mini-end: 0px;
+  /* stylelint-enable length-zero-no-unit */
+  --mini-gap: calc(8 * var(--u, 1px));
+  --mini-play: calc(48 * var(--u, 1px));
+  --mini-beside: calc(50cqi - var(--mini-play) / 2);
+  --mini-button:
+    min(
+      var(--mini-play),
+      (100cqi - var(--mini-start) - var(--mini-end) - var(--mini-play)) / max(1, var(--mini-before) + var(--mini-after)) - var(--mini-gap),
+      max(
+        40 * var(--u, 1px),
+        min(
+          (var(--mini-beside) - var(--mini-start)) / max(1, var(--mini-before)),
+          (var(--mini-beside) - var(--mini-end)) / max(1, var(--mini-after))
+        ) - var(--mini-gap)
+      )
+    );
+
+  box-sizing: border-box;
+  display: flex;
+  direction: ltr;
+  gap: var(--mini-gap);
+  left: 0;
+  right: 0;
+  padding-left:
+    max(
+      var(--mini-start),
+      min(
+        var(--mini-beside) - var(--mini-before) * (var(--mini-button) + var(--mini-gap)),
+        100cqi - var(--mini-end) - var(--mini-play) - var(--mini-after) * (var(--mini-button) + var(--mini-gap))
+      )
+    );
+}
+
+.miniBarButtons > * {
+  flex: 0 0 var(--mini-button);
+  min-inline-size: 0;
+}
+
+.miniBarButtons > .miniBarPlay {
+  flex-basis: var(--mini-play);
+}

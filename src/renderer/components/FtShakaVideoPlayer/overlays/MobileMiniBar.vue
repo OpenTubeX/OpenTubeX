@@ -19,7 +19,11 @@
           ? scrollMiniPlayerActive
           : scrollMiniPlayerAnimating && !scrollMiniPlayerActive
       }"
-      :style="[mobileMiniBarOverlayStyle, { '--mobile-mini-buttons': phoneMiniPlayerButtons.length }]"
+      :style="[mobileMiniBarOverlayStyle, {
+        '--mobile-mini-buttons': phoneMiniPlayerButtons.length,
+        '--mini-before': buttonsBeforePlay,
+        '--mini-after': phoneMiniPlayerButtons.length - buttonsBeforePlay - 1
+      }]"
     >
       <div
         class="mobileMiniBarProgress"
@@ -89,6 +93,7 @@
       </button>
       <div
         class="mobileMiniBarPlayback"
+        :class="{ miniBarButtons: !mobileMiniBarSingleRow || !phoneMiniPlayerControls.includes('title') }"
         @pointerdown.stop
         @keydown="stopKeyExceptRemoteNavigation"
       >
@@ -99,7 +104,7 @@
           <button
             v-if="control === 'playPause'"
             type="button"
-            class="mobileMiniBarPlayPause"
+            class="mobileMiniBarPlayPause miniBarPlay"
             :disabled="mobileMiniBarControlsDisabled"
             :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
             @click.stop.prevent="scrollMiniTogglePlayPause"
@@ -127,6 +132,8 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+
 import { stopKeyExceptRemoteNavigation } from '../../../helpers/gamepadNavigation'
 import { MINI_PLAYER_BUTTONS, MINI_PLAYER_SEEK_BUTTONS } from '../opentubex/useMiniPlayerButtons'
 
@@ -183,6 +190,9 @@ const {
   scrollMiniTogglePlayPause,
   mobileMiniBarOverlay,
 } = props.scrollMiniPlayer
+
+const buttonsBeforePlay = computed(() => phoneMiniPlayerButtons.value.indexOf('playPause'))
 </script>
 
 <style scoped src="./MobileMiniBar.css" />
+<style scoped src="./miniBarButtons.css" />
