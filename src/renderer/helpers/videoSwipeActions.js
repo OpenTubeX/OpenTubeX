@@ -1,4 +1,4 @@
-import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
+import { canRemoveDownloadFiles, UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
 
 /** Resolve queue shortcuts against current state without changing menu/button behavior. */
 export function queueSwipeAction(actionId, videos, queue, { t, commit, add }) {
@@ -55,8 +55,7 @@ export function findSwipeDownload(downloads, videoId, externalUrl) {
 export function downloadSwipeAction(download, { t, cancel, remove }) {
   if (!download) return null
   const active = UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
-  // Files that the app didn't download can't be removed here
-  if (!active && (download.imported === true || !download.destination || download.availability === 'missing')) return null
+  if (!active && !canRemoveDownloadFiles(download)) return null
   return {
     label: active ? t('Downloads.Cancel Download') : t('Downloads.Remove File'),
     icon: ['fas', active ? 'xmark' : 'trash'],

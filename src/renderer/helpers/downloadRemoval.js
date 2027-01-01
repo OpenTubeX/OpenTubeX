@@ -1,15 +1,7 @@
 import store from '../store/index'
 import { refreshDownloadRecords } from './downloadPlayback'
+import { canRemoveDownloadFiles } from './downloadStatuses'
 import { ytDlp } from './ytDlp'
-
-/** Whether files of the download can be shared, opened or removed. @param {any} download */
-export function hasDownloadFiles(download) {
-  return (download.status === 'completed' || (Boolean(process.env.IS_CAPACITOR) && download.status === 'failed')) &&
-    Boolean(download.destination) && download.availability !== 'missing'
-}
-
-/** Files that the app didn't download are the user's own, so the list only forgets them. @param {any} download */
-export const canRemoveDownloadFiles = download => hasDownloadFiles(download) && download.imported !== true
 
 /**
  * What to ask before removing the files of downloads. Those without files that can be removed stay.
@@ -53,8 +45,12 @@ export async function removeDownloads(ids, permanent, t) {
     else failed.push(id)
   }
   if (failed.length === 0) return null
-  const filesRemain = (await refreshDownloadRecords(ytDlp, store, failed))
-    .some(record => failed.includes(record.id) && ['available', 'partial'].includes(record.availability))
-  if (!filesRemain) return t('Downloads.File Not Found')
+  try {
+    const filesRemain = (await refreshDownloadRecords(ytDlp, store, failed))
+      .some(record => failed.includes(record.id) && ['available', 'partial'].includes(record.availability))
+    if (!filesRemain) return t('Downloads.File Not Found')
+  } catch (error) {
+    console.error('Could not check the files of downloads', error)
+  }
   return ids.length > 1 ? t('Downloads.Remove Files Failed') : t('Downloads.Remove File Failed')
 }

@@ -4,7 +4,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { downloadFormats, downloadSortOrders, filterCompletedDownloads } from '../../renderer/helpers/downloadFilters'
 import { addDownloadsToPlaylist, canSaveDownloadInPlaylist, downloadLinkSwipeAction } from '../../renderer/helpers/downloadLinkSwipes'
-import { canRemoveDownloadFiles, hasDownloadFiles } from '../../renderer/helpers/downloadRemoval'
+import { canRemoveDownloadFiles, hasDownloadFiles } from '../../renderer/helpers/downloadStatuses'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { canPlayDownload, downloadQueueVideos, playableQueueVideos, playDownloadedFile, playDownloadsInOrder, refreshDownloadRecords } from '../../renderer/helpers/downloadPlayback'
 import { useRowSelection } from '../../renderer/composables/useRowSelection'
@@ -228,7 +228,6 @@ function swipeItem(download, direction) {
   const { getters } = store
   const action = direction === 'left' ? getters.getThumbnailLeftSwipeAction : getters.getThumbnailRightSwipeAction
   if (action === 'download') {
-    if (!isUnfinished(download) && !hasDownloadFiles(download)) return null
     return downloadSwipeAction(download, {
       t: /** @type {any} */ (t),
       cancel: () => ytDlp.ytDlpCancelDownload(download.id),
