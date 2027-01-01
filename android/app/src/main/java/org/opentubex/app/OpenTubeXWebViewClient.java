@@ -25,7 +25,7 @@ import okhttp3.Response;
 public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/", Pattern.CASE_INSENSITIVE);
     /** The only form that media elements request */
-    private static final Pattern OPEN_RANGE = Pattern.compile("bytes=([0-9]+)-");
+    private static final Pattern FILE_RANGE = Pattern.compile("bytes=([0-9]{1,18})-([0-9]{0,18})");
     /** Read by SabrSchemePlugin.js */
     static final String SABR_CONNECTION_FAILED_HEADER = "X-OpenTubeX-Connection-Failed";
     private final SabrRequestRegistry sabrRequests;
@@ -73,7 +73,7 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
         boolean googleVideo = "https".equals(url.getProtocol()) &&
             ("googlevideo.com".equals(host) || host.endsWith(".googlevideo.com"));
         if (!googleVideo && streamHeaders == null) {
-            return withLargeFileRange(url, request, super.shouldInterceptRequest(view, request));
+            return withFileRange(url, request, super.shouldInterceptRequest(view, request));
         }
 
         if ("OPTIONS".equals(request.getMethod())) {
@@ -99,19 +99,23 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     }
 
     /**
-     * Capacitor takes a file's size from available(), which overflows past 2 GB, so
-     * larger files would neither play nor seek. It has checked the access already.
+     * Capacitor answers a range with everything from its start, and takes a file's
+     * size from available(), which overflows past 2 GB, so larger files would neither
+     * play nor seek. It has checked the access already.
      */
-    private WebResourceResponse withLargeFileRange(URL url, WebResourceRequest request, WebResourceResponse response) {
+    private WebResourceResponse withFileRange(URL url, WebResourceRequest request, WebResourceResponse response) {
         try {
             if (response == null || response.getStatusCode() != HttpURLConnection.HTTP_PARTIAL) return response;
             long size = localFileSize(url);
-            Matcher range = OPEN_RANGE.matcher(String.valueOf(headerValue(request.getRequestHeaders(), "Range")));
-            if (size <= Integer.MAX_VALUE || !range.matches()) return response;
+            Matcher range = FILE_RANGE.matcher(String.valueOf(headerValue(request.getRequestHeaders(), "Range")));
+            if (size <= 0 || !range.matches()) return response;
+            boolean open = range.group(2).isEmpty();
+            if (open && size <= Integer.MAX_VALUE) return response;
+            long end = open ? size : Math.min(size, Long.parseLong(range.group(2)) + 1);
             Map<String, String> headers = new HashMap<>(response.getResponseHeaders());
-            headers.put("Content-Range", "bytes " + range.group(1) + "-" + (size - 1) + "/" + size);
+            headers.put("Content-Range", "bytes " + range.group(1) + "-" + (end - 1) + "/" + size);
             response.setResponseHeaders(headers);
-            response.setData(AndroidHttpUtils.largeFileStream(response.getData()));
+            response.setData(AndroidHttpUtils.fileStreamUntil(response.getData(), end));
         } catch (IOException | RuntimeException error) {
             android.util.Log.w("OpenTubeX", "Unable to read the size of a local file", error);
         }

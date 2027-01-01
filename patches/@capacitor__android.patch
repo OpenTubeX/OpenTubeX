@@ -725,6 +725,22 @@ index 7387d69b91983c6718b6e3332bf919511b1751bc..4a3444d854354be096f46c99c85dafc9
 +        this.requiresEagerLoad = eager;
      }
  }
+diff --git a/capacitor/src/main/java/com/getcapacitor/WebViewLocalServer.java b/capacitor/src/main/java/com/getcapacitor/WebViewLocalServer.java
+index a843f2b9b9ab989a060c63b237a49d39fe04207c..371a9d3bc015460cec4ea7642d2e3699ca89aa56 100755
+--- a/capacitor/src/main/java/com/getcapacitor/WebViewLocalServer.java
++++ b/capacitor/src/main/java/com/getcapacitor/WebViewLocalServer.java
+@@ -439,9 +439,9 @@ public class WebViewLocalServer {
+                     String[] parts = rangeString.split("=");
+                     String[] streamParts = parts[1].split("-");
+                     String fromRange = streamParts[0];
+-                    int range = totalRange - 1;
++                    long range = totalRange - 1;
+                     if (streamParts.length > 1) {
+-                        range = Integer.parseInt(streamParts[1]);
++                        range = Long.parseLong(streamParts[1]);
+                     }
+                     tempResponseHeaders.put("Accept-Ranges", "bytes");
+                     tempResponseHeaders.put("Content-Range", "bytes " + fromRange + "-" + range + "/" + totalRange);
 diff --git a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java b/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
 index fec91275ebd31c46f29657dbf66e62fab157695a..79027c6b9cc41cca2bcdc2bd5d4ae9256d4b2a33 100644
 --- a/capacitor/src/main/java/com/getcapacitor/plugin/SystemBars.java
