@@ -1,7 +1,7 @@
 name: Android Tests
 
 on:
-  # Each run takes five shards of up to an hour, so pull requests don't run
+  # Each run takes six shards of up to an hour, so pull requests don't run
   # it. Each push to development that changes native code runs it, and the
   # nightly run covers renderer changes.
   push:
@@ -53,8 +53,9 @@ jobs:
         - { interface: webview, shard: 0, shards: 3 }
         - { interface: webview, shard: 1, shards: 3 }
         - { interface: webview, shard: 2, shards: 3, unitTests: true }
-        - { interface: native, shard: 0, shards: 2 }
-        - { interface: native, shard: 1, shards: 2, unitTests: true }
+        - { interface: native, shard: 0, shards: 3 }
+        - { interface: native, shard: 1, shards: 3, unitTests: true }
+        - { interface: native, shard: 2, shards: 3 }
 
     env:
       NATIVE_UI: ${{ matrix.interface == 'native' && 'true' || '' }}
