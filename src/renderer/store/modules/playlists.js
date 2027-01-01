@@ -244,6 +244,9 @@ const getters = {
     for (const playlist of state.playlists) map.set(playlist._id, playlist)
     return map
   },
+  /** The playlists that also lose videos played outside them. Cached, as every time update of a player reads it. */
+  getPlaylistsRemovingWatchedElsewhere: (state) => state.playlists.filter(playlist =>
+    playlist.removeWatchedVideos === true && playlist.removeWatchedVideosElsewhere === true),
   getPlaylist: (_state, getters) => (playlistId) => {
     return getters.getPlaylistsById.get(playlistId)
   },

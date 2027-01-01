@@ -8,10 +8,11 @@ const VIDEO = 'aaaaaaaaaaa'
 
 /** @param {object[]} playlists */
 async function createView(playlists, view = {}) {
+  const { default: { getters } } = await loadModule('src/renderer/store/modules/playlists.js')
   const removed = []
   const toasts = []
   const store = {
-    getters: { getPlaylistsReady: true, getAllPlaylists: playlists },
+    getters: { getPlaylistsReady: true, getPlaylistsRemovingWatchedElsewhere: getters.getPlaylistsRemovingWatchedElsewhere({ playlists }) },
     dispatch: async (_action, { _id, videoId, playlistItemId }) => {
       removed.push([_id, playlistItemId ?? 'all'])
       const playlist = playlists.find(entry => entry._id === _id)

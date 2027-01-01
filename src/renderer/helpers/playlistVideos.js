@@ -84,8 +84,8 @@ export async function removeVideoFromPlaylists(removals, image) {
 export function takeWatchedElsewhereRemovals(videoId, playingPlaylistId, handled, hasWatchedEnough) {
   if (!store.getters.getPlaylistsReady) return []
   const removals = []
-  for (const playlist of store.getters.getAllPlaylists) {
-    if (playlist.removeWatchedVideos !== true || playlist.removeWatchedVideosElsewhere !== true || playlist._id === playingPlaylistId) continue
+  for (const playlist of store.getters.getPlaylistsRemovingWatchedElsewhere) {
+    if (playlist._id === playingPlaylistId) continue
     // Separate profiles can have playlists with the same ID
     const key = `${getDataScope() ?? ''}\n${playlist._id}`
     if (handled.has(key) || !hasWatchedEnough(normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) ?? undefined)) continue
