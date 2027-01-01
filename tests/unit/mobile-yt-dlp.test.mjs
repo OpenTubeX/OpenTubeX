@@ -289,3 +289,52 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
   assert.equal(result.rateLimitFallback, undefined)
   assert.equal(extractions.length, 1)
 })
+
+test('mobile apps ask Bilibili for the other server of each stream, and register its headers', async () => {
+  const AKAMAI = 'https://upos-hz-mirrorakam.akamaized.net/upgcxcode/89/45/123'
+  const MIRROR = 'https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/89/45/123'
+  const headers = { Referer: 'https://www.bilibili.com/' }
+  const info = {
+    webpage_url: 'https://www.bilibili.com/video/BV1aaaaaaaaa?p=2',
+    formats: [
+      { format_id: '30080', url: `${AKAMAI}/123-30080.m4s?upsig=a`, vcodec: 'avc1.640032', acodec: 'none' },
+      { format_id: '30280', url: `${MIRROR}/123-30280.m4s?upsig=b`, vcodec: 'none', acodec: 'mp4a.40.2' },
+      // Only signed-in users get this one
+      { format_id: '30120', url: `${MIRROR}/123-30120.m4s?upsig=c`, vcodec: 'avc1.640034', acodec: 'none' },
+    ].map(format => ({ ...format, protocol: 'https', ext: 'mp4', http_headers: headers })),
+  }
+  const stream = id => ({ baseUrl: `${MIRROR}/123-${id}.m4s?upsig=d`, backupUrl: [`${AKAMAI}/123-${id}.m4s?upsig=e`] })
+  const mirrors = [`${MIRROR}/123-30080.m4s?upsig=d`, `${AKAMAI}/123-30280.m4s?upsig=e`, undefined]
+  const requests = []
+  const appFetch = async url => {
+    requests.push(new URL(url))
+    return Response.json({ code: 0, data: { dash: { video: [stream(30080)], audio: [stream(30280)] } } })
+  }
+
+  const registered = []
+  const android = await loadBridge({
+    extract: async () => ({ stdout: JSON.stringify(info), streamCookies: false }),
+    registerStreamRequests: async ({ requests }) => registered.push(...requests),
+  }, { platform: 'IS_ANDROID', globals: { appFetch } })
+  const androidInfo = await android.ytDlpGetPlaybackInfo(info.webpage_url)
+  assert.equal(androidInfo.error, undefined, androidInfo.error)
+  assert.deepEqual([requests[0].searchParams.get('bvid'), requests[0].searchParams.get('cid')], ['BV1aaaaaaaaa', '123'])
+  assert.deepEqual(androidInfo.formats.map(format => format.mirrorUrl), mirrors)
+  assert.deepEqual(registered.find(request => request.url === mirrors[0]).http_headers, headers)
+  // A later session registers them again from the cached metadata
+  assert.ok(androidInfo.streamRequests.some(request => request.url === mirrors[1]))
+
+  const iosRegistered = []
+  const ios = await loadBridge(playbackPlugin(info, iosRegistered), { globals: { appFetch } })
+  const iosInfo = await ios.ytDlpGetPlaybackInfo(info.webpage_url)
+  assert.equal(iosInfo.error, undefined, iosInfo.error)
+  const index = iosRegistered.findIndex(request => request.url === mirrors[0])
+  assert.deepEqual(iosRegistered[index].http_headers, headers)
+  assert.equal(iosInfo.formats[0].mirrorUrl, `capacitor://localhost/_opentubex_media/${index}`)
+
+  // The assigned servers still play the video when Bilibili rejects the request
+  const rejected = await loadBridge(playbackPlugin(info), { globals: { appFetch: async () => new Response('', { status: 412 }) } })
+  const rejectedInfo = await rejected.ytDlpGetPlaybackInfo(info.webpage_url)
+  assert.equal(rejectedInfo.error, undefined, rejectedInfo.error)
+  assert.equal(rejectedInfo.formats.length, 3)
+})

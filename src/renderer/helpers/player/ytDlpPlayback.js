@@ -15,6 +15,7 @@ import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
 import { parseTwitchChannelLogin, parseTwitchVodId } from '../../../twitchUrls'
 import { getTwitchAccessToken } from '../twitchAccount'
 import { appFetch } from '../appFetch'
+import { escapeHTML } from '../feed-metadata'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
@@ -1081,13 +1082,15 @@ async function convertLegacyFormats(formats, onTimeout, endlessUrls) {
 
 /**
  * Reads the byte ranges of every adaptive format in parallel and drops the ones
- * that the byte ranges couldn't be determined for.
+ * that the byte ranges couldn't be determined for. Formats that are available on
+ * two servers get the second one as `mirror_url`.
  * @param {YtDlpPlaybackFormat[]} formats
  * @param {number | null} duration
  * @param {() => void} [onTimeout]
  */
 async function convertAdaptiveFormats(formats, duration, onTimeout) {
-  const results = await Promise.all(formats.map(async (format) => {
+  /** @param {YtDlpPlaybackFormat} format */
+  const convert = async format => {
     try {
       if (!await waitForYtDlpFormatAvailability(format)) {
         return null
@@ -1101,7 +1104,32 @@ async function convertAdaptiveFormats(formats, duration, onTimeout) {
       console.error(`Failed to read the byte ranges of yt-dlp format ${format.formatId}`, error)
       return null
     }
+  }
+
+  /** How often each server answered first. @type {Record<'url' | 'mirrorUrl', number>} */
+  const wins = { url: 0, mirrorUrl: 0 }
+  const failed = new Set()
+  const results = await Promise.all(formats.map(async format => {
+    if (!format.mirrorUrl) return await convert(format)
+    // The file is the same on both servers, so the slower one doesn't hold up playback
+    const probe = async (/** @type {'url' | 'mirrorUrl'} */ server) => {
+      const localFormat = await convert({ ...format, url: format[server] })
+      if (localFormat !== null) return { server, localFormat }
+      failed.add(server)
+      throw new Error(`No byte ranges from ${server}`)
+    }
+    const first = await Promise.any([probe('url'), probe('mirrorUrl')]).catch(() => null)
+    if (first === null) return null
+    wins[first.server]++
+    return first.localFormat
   }))
+  // The player switches between the servers by their order, so it is the same for every format
+  const servers = Object.keys(wins).filter(server => !failed.has(server)).toSorted((a, b) => wins[b] - wins[a])
+  results.forEach((localFormat, index) => {
+    if (localFormat === null || !formats[index].mirrorUrl || servers.length === 0) return
+    localFormat.url = formats[index][servers[0]]
+    localFormat.mirror_url = formats[index][servers[1]]
+  })
 
   return addAudioTrackFields(results.filter(format => format !== null))
 }
@@ -1595,15 +1623,16 @@ async function registerCachedSourceMedia(source) {
  * youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects.
  * It also adds YouTube's cpn parameter to every stream URL and encodes their queries again.
  * The streams of other platforms keep the URLs that yt-dlp returned, which their headers are registered for.
- * @param {{ url?: string }[]} localFormats
+ * @param {{ url?: string, mirror_url?: string }[]} localFormats
  * @param {object} [postLiveDvrActions]
  */
 async function createDashManifest(localFormats, postLiveDvrActions) {
   /** @type {Map<string, string>} */
   const externalUrls = new Map()
-  for (const { url } of localFormats) {
-    // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries
-    if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue
+  for (const { url, mirror_url: mirrorUrl } of localFormats) {
+    // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries,
+    // but the mirror is added next to the exact URL below
+    if (typeof url !== 'string' || (!mirrorUrl && !/^https?:\/\//.test(url))) continue
     const withCpn = new URL(url)
     if (withCpn.hostname.endsWith('.googlevideo.com')) continue
     withCpn.searchParams.set('cpn', '')
@@ -1618,5 +1647,9 @@ async function createDashManifest(localFormats, postLiveDvrActions) {
     undefined,
     postLiveDvrActions
   )
-  return manifest.replaceAll(' audioSamplingRate="NaN"', '')
+  return localFormats.reduce((mpd, { url, mirror_url: mirrorUrl }) => {
+    if (!mirrorUrl) return mpd
+    const baseUrl = `<BaseURL>${escapeHTML(url)}</BaseURL>`
+    return mpd.replace(baseUrl, () => `${baseUrl}<BaseURL>${escapeHTML(mirrorUrl)}</BaseURL>`)
+  }, manifest.replaceAll(' audioSamplingRate="NaN"', ''))
 }

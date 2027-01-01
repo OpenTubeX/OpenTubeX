@@ -185,7 +185,7 @@ export const EXTERNAL_STREAM_HEADER_NAMES = new Set([
 
 /**
  * The requests of external media whose headers and cookies the app adds to
- * the player's requests: its formats, storyboard and subtitles.
+ * the player's requests: its formats with their mirrors, storyboard and subtitles.
  * @param {Record<string, any>} info yt-dlp's playback metadata
  * @returns {Record<string, any>[]}
  */
@@ -193,7 +193,8 @@ export function getExternalStreamRequests(info) {
   const storyboard = info.storyboard?.protocol === 'mhtml'
     ? [{ ...info.storyboard, url: info.storyboard.fragments?.[0]?.url }]
     : []
-  const formats = Array.isArray(info.formats) ? info.formats : []
+  const formats = (Array.isArray(info.formats) ? info.formats : []).flatMap(format =>
+    format.mirror_url ? [format, { ...format, url: format.mirror_url }] : [format])
   const subtitles = info.requested_subtitles && typeof info.requested_subtitles === 'object'
     ? Object.values(info.requested_subtitles).filter(subtitle => subtitle && typeof subtitle === 'object')
     : []
@@ -261,6 +262,7 @@ export function mapPlaybackFormat(format) {
   return {
     formatId: String(format.format_id),
     url: toNonEmptyString(format.url),
+    ...(format.mirror_url ? { mirrorUrl: format.mirror_url } : {}),
     manifestUrl: toNonEmptyString(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
     ext: getPlaybackFormatExtension(format),

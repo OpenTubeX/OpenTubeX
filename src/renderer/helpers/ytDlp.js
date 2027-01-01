@@ -7,6 +7,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
+import { addBilibiliStreamMirrors } from '../../bilibiliStreamMirrors'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
@@ -324,6 +325,7 @@ const capacitor = {
       const [extraction, binaries] = await Promise.all([extractPlaybackInfo(), native.info()])
       let info = extraction.result
       rateLimitFallback = extraction.rateLimitFallback
+      if (!isYouTubeVideo && !forDownload) info = await addBilibiliStreamMirrors(info, appFetch)
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
       let mediaRequests
@@ -346,14 +348,19 @@ const capacitor = {
           .map(caption => requestedSubtitles.get(caption.url) ?? { url: caption.url })
         // Cached sources register these again, see registerCachedSourceMedia. Leave out cookies,
         // which the native side ignores and the disk cache must not store.
-        mediaRequests = [...httpFormats, ...subtitles].map(({ url, http_headers: headers }) => ({
+        const mirrors = httpFormats.filter(format => format.mirror_url).map(format => ({ ...format, url: format.mirror_url }))
+        mediaRequests = [...httpFormats, ...mirrors, ...subtitles].map(({ url, http_headers: headers }) => ({
           url,
           http_headers: Object.fromEntries(Object.entries(headers ?? {}).filter(([name]) => name.toLowerCase() !== 'cookie'))
         }))
         const { urls } = await native.registerMedia({ formats: mediaRequests })
         const registeredUrls = new Map(mediaRequests.map((entry, index) => [new URL(entry.url).toString(), urls[index]]))
         formats = formats.map(format => format.protocol === 'https' && format.url
-          ? { ...format, url: registeredUrls.get(new URL(format.url).toString()) ?? format.url }
+          ? {
+              ...format,
+              url: registeredUrls.get(new URL(format.url).toString()) ?? format.url,
+              mirror_url: format.mirror_url && registeredUrls.get(new URL(format.mirror_url).toString())
+            }
           : format)
         for (const caption of [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]) {
           caption.url = registeredUrls.get(caption.url) ?? caption.url
@@ -369,6 +376,10 @@ const capacitor = {
       const streamRequests = isYouTubeVideo || process.env.IS_IOS || info.streamCookies
         ? null
         : toReusableStreamRequests(getExternalStreamRequests(info))
+      if (!process.env.IS_IOS && !isYouTubeVideo && !forDownload && formats.some(format => format.mirror_url)) {
+        // The native side registered the URLs that yt-dlp printed, which the mirrors aren't among
+        await native.registerStreamRequests({ requests: toReusableStreamRequests(getExternalStreamRequests({ formats })) })
+      }
       // Like on desktop, creators of other sites get their profile link and
       // avatar, which load the modules of the platforms that look them up.
       // YouTube's metadata links its channels already.
