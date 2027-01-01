@@ -51,10 +51,7 @@ export async function downloadVerifiedFile(url, filePath, { digest, size, signal
       if (done) break
       stallTimeout.refresh()
       downloaded += value.byteLength
-      if (downloaded > size) {
-        await reader.cancel()
-        break
-      }
+      if (downloaded > size) break
       hash.update(value)
       await file.writeFile(value)
       onProgress(Math.floor(downloaded / size * 100))
@@ -64,6 +61,8 @@ export async function downloadVerifiedFile(url, filePath, { digest, size, signal
     }
   } finally {
     clearTimeout(stallTimeout)
+    // Ends the request when the file cannot be written or is too large.
+    stall.abort()
     await file.close()
   }
 }

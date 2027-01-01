@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 // In the folder of the portable app, as renaming only works within one drive
 export const UPDATE_DIRECTORY_NAME = 'OpenTubeX-update'
 export const NEW_APP_DIRECTORY_NAME = 'app'
-const PREVIOUS_APP_DIRECTORY_NAME = 'previous'
+export const PREVIOUS_APP_DIRECTORY_NAME = 'previous'
 const DATA_DIRECTORY_NAME = 'OpenTubeX-data'
 // Only the x64 package has the interposer, whose DLL the Arm64 app cannot load.
 const INTERPOSER_FILES = ['version.dll', '.interposer', 'LANCommander.Interposer.LICENSE.txt']
@@ -63,9 +63,12 @@ export async function replacePortableApp(appDirectory, lockedFileTimeout = LOCKE
       await move(path.join(newDirectory, name), path.join(appDirectory, name))
     }
   } catch (error) {
+    const errors = [error]
+    const restoreDeadline = Date.now() + lockedFileTimeout
     for (const [from, to] of renamed.reverse()) {
-      await renameUnlocked(to, from, Date.now() + lockedFileTimeout)
+      // One file that stays locked must not keep the others from being put back.
+      await renameUnlocked(to, from, restoreDeadline).catch(error => errors.push(error))
     }
-    throw error
+    throw errors.length === 1 ? error : new AggregateError(errors, 'Could not put back every file of the app')
   }
 }

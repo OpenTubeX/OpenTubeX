@@ -12,7 +12,7 @@ import { IpcChannels } from '../constants'
 import { isOlderRelease } from '../renderer/helpers/releaseUpdates.js'
 import { isPortableBuild } from './applicationDataPaths'
 import { handleTrusted, onTrusted, sendToAppWindows } from './ipc'
-import { NEW_APP_DIRECTORY_NAME, UPDATE_DIRECTORY_NAME } from './portableUpdate'
+import { NEW_APP_DIRECTORY_NAME, PREVIOUS_APP_DIRECTORY_NAME, UPDATE_DIRECTORY_NAME } from './portableUpdate'
 import { downloadVerifiedFile, updateError } from './verifiedDownload'
 
 const execFileAsync = promisify(execFile)
@@ -65,8 +65,13 @@ function removeDirectory(directory) {
  */
 async function finishPreviousUpdate(updateDirectory) {
   const pendingTag = await readFile(path.join(updateDirectory, PENDING_UPDATE_FILE_NAME), 'utf8').catch(() => '')
-  await removeDirectory(updateDirectory).catch(error => console.warn('Could not remove the files of the last update', error))
-  return isOlderRelease(packageDetails.version, pendingTag)
+  const failed = isOlderRelease(packageDetails.version, pendingTag)
+  // Files of the app that the helper could not put back stay until another update replaces them.
+  const unrestored = failed ? await readdir(path.join(updateDirectory, PREVIOUS_APP_DIRECTORY_NAME)).catch(() => []) : []
+  if (unrestored.length === 0) {
+    await removeDirectory(updateDirectory).catch(error => console.warn('Could not remove the files of the last update', error))
+  }
+  return failed
 }
 
 /** @param {unknown} error @returns {AppUpdateResult} */
@@ -132,6 +137,7 @@ export function setupAppUpdateIpc({ restart }) {
   let attempt = null
   const previousUpdate = finishPreviousUpdate(updateDirectory)
   let reportedFailure = false
+  let installing = false
 
   /** @param {AppUpdateStatus | null} newStatus */
   function setStatus(newStatus) {
@@ -207,6 +213,8 @@ export function setupAppUpdateIpc({ restart }) {
     ) {
       throw new TypeError('Invalid app update')
     }
+    // Another window may not show this update, and its download would remove the files being installed.
+    if (installing) return { error: 'canceled', message: '' }
     // Windows that ask for the same update share its download.
     if (attempt?.tagName === update.tagName && !attempt.controller.signal.aborted) return attempt.result
     attempt?.controller.abort()
@@ -227,18 +235,24 @@ export function setupAppUpdateIpc({ restart }) {
   handleTrusted(IpcChannels.INSTALL_APP_UPDATE, async () => {
     if (status?.state !== 'ready') throw new Error('No app update is ready')
     const { tagName } = status
-    await writeFile(path.join(updateDirectory, PENDING_UPDATE_FILE_NAME), tagName)
-    await restart(() => {
-      if (portable) {
-        app.once('quit', startPortableHelper)
-        return
-      }
-      const scheduled = /** @type {unknown} */ (app.relaunch({
-        execPath: path.join(updateDirectory, getAssetName(tagName)),
-        // The installer expects the folder last, see installer.nsh.
-        args: ['--updated', `/D=${appDirectory}`]
-      }))
-      if (scheduled === false) throw new Error('Could not start the installer')
-    })
+    installing = true
+    try {
+      await writeFile(path.join(updateDirectory, PENDING_UPDATE_FILE_NAME), tagName)
+      await restart(() => {
+        if (portable) {
+          app.once('quit', startPortableHelper)
+          return
+        }
+        const scheduled = /** @type {unknown} */ (app.relaunch({
+          execPath: path.join(updateDirectory, getAssetName(tagName)),
+          // The installer expects the folder last, see installer.nsh.
+          args: ['--updated', `/D=${appDirectory}`]
+        }))
+        if (scheduled === false) throw new Error('Could not start the installer')
+      })
+    } catch (error) {
+      installing = false
+      throw error
+    }
   })
 }

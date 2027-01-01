@@ -167,7 +167,6 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
   async function findWindowsUpdate(release) {
     const update = await window.ftElectron?.appUpdate.get()
     if (!update) return null
-    if (update.failed) showUpdateFailure(t('App Update.Not Installed'))
     windowsUpdateStatus = update.status
     const file = findUpdateFile(release, `opentubex-${release.tag_name.replace(/^v/, '')}-${update.assetSuffix}`)
     return file && { updater: null, file }
@@ -413,8 +412,15 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     handleExternalLink('https://opentubex.org/donate/')
   }
 
+  /** Also works offline and with update checks off, as the app forgets the failure after this start. */
+  async function reportFailedUpdate() {
+    const update = await window.ftElectron?.appUpdate.get()
+    if (update?.failed) showUpdateFailure(t('App Update.Not Installed'))
+  }
+
   /** Checks for updates periodically, see scheduleUpdateChecks. */
   function startUpdateChecks() {
+    reportFailedUpdate().catch(error => console.error('could not read the result of the last update', error))
     stopUpdateChecks = scheduleUpdateChecks(checkForNewUpdates, UPDATE_CHECK_INTERVAL, document)
   }
 

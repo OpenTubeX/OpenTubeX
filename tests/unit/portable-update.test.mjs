@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -54,6 +56,31 @@ test('a portable update replaces the app and keeps the files of the user', async
   })
 })
 
+test('a portable update that cannot put back one file still puts back the others', async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'opentubex-portable-update-'))
+  t.after(() => rm(directory, { recursive: true }))
+  await writeFiles(directory, INSTALLED)
+  await writeFiles(path.join(directory, 'OpenTubeX-update'), {
+    'app/OpenTubeX.exe': 'new',
+    'app/locales/de.pak': 'new',
+    'app/resources/app.asar': 'new',
+    'previous/resources/app.asar': 'left over'
+  })
+  const { rename } = fs.promises
+  t.mock.method(fs.promises, 'rename', (from, to) => {
+    if (to === path.join(directory, 'OpenTubeX.exe')) throw Object.assign(new Error('locked'), { code: 'EBUSY' })
+    return rename(from, to)
+  })
+  syncBuiltinESMExports()
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports() })
+  await writeFiles(directory, { 'locales/de.pak': 'old' })
+
+  await assert.rejects(replacePortableApp(directory, 0), AggregateError)
+  const { 'OpenTubeX.exe': _, ...others } = INSTALLED
+  assert.deepEqual(await readFiles(directory), { ...others, 'locales/de.pak': 'old' })
+  assert.equal(await readFile(path.join(directory, 'OpenTubeX-update/previous/OpenTubeX.exe'), 'utf8'), 'old')
+})
+
 test('a portable update that cannot replace a file restores the app', async (t) => {
   const directory = await mkdtemp(path.join(tmpdir(), 'opentubex-portable-update-'))
   t.after(() => rm(directory, { recursive: true }))
@@ -65,6 +92,6 @@ test('a portable update that cannot replace a file restores the app', async (t) 
     'previous/resources/app.asar': 'left over'
   })
 
-  await assert.rejects(replacePortableApp(directory, 0))
+  await assert.rejects(replacePortableApp(directory, 0), { syscall: 'rename' })
   assert.deepEqual(await readFiles(directory), INSTALLED)
 })
