@@ -64,7 +64,8 @@ public final class YouTubeBridgeActivity extends Activity {
         // Recreated under a dialog, whose result still arrives
         if (savedInstanceState != null) return;
         boolean enabled = getIntent().getBooleanExtra(EXTRA_ENABLED, false);
-        if (enabled == isInstalled(this)) finish();
+        // Copied first, so that a failure leaves the YouTube app installed
+        if (enabled == isInstalled(this) || (enabled && !copyApk())) finish();
         else if (findYouTubePackage(this) == null) install();
         else show(new Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:" + YOUTUBE_PACKAGE)), UNINSTALL);
     }
@@ -77,16 +78,23 @@ public final class YouTubeBridgeActivity extends Activity {
         else finish();
     }
 
-    private void install() {
-        File apk = new File(getCacheDir(), APK);
+    private File apk() {
+        return new File(getCacheDir(), APK);
+    }
+
+    /** Android's installer can't read the app's assets. */
+    private boolean copyApk() {
         try (InputStream input = getAssets().open(APK)) {
-            Files.copy(input, apk.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(input, apk().toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException error) {
             Log.w("YouTubeBridge", "Could not copy the bridge app", error);
-            finish();
-            return;
+            return false;
         }
-        show(new Intent(Intent.ACTION_INSTALL_PACKAGE, FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apk))
+    }
+
+    private void install() {
+        show(new Intent(Intent.ACTION_INSTALL_PACKAGE, FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apk()))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), INSTALL);
     }
 
