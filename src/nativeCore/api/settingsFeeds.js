@@ -74,7 +74,6 @@ export const settingFeedSlices = {
     const lastItems = getRssFeedLastItems()
     const order = sortOrder()
     const shown = filterBySearch(sortFeeds(order, lastItems), query, FEED_SEARCH_FIELDS, { locale: locale() })
-    const failed = new Set(rssFeedErrors.value)
     return {
       count: followedFeeds().length,
       /** Those that match the search, of which `feeds` holds the first ones. */
@@ -92,7 +91,7 @@ export const settingFeedSlices = {
           lastItem: lastItem === undefined
             ? null
             : t('Subscriptions.RSS Feeds.Latest Item', { time: getRelativeTimeFromDate(lastItem, true) }),
-          failed: failed.has(feed.url),
+          failed: rssFeedErrors.value.has(feed.url),
           reloading: reloading.value.has(feed.url),
         }
       }),

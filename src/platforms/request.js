@@ -61,6 +61,15 @@ export async function platformRequest(fetch, url, { platform, init, signal, as, 
   return readPlatformResponse(await platformFetch(fetch, url, init, signal), platform, { as, nullOn404 })
 }
 
+/** Thrown when a platform answers that a followed channel doesn't exist, such as after it was renamed or deleted */
+export class PlatformChannelNotFoundError extends Error {
+  /** @param {string} platform the platform's name */
+  constructor(platform) {
+    super(`${platform} returned no channel`)
+    this.name = 'PlatformChannelNotFoundError'
+  }
+}
+
 /** Thrown for responses larger than their reader takes */
 export class ResponseTooLargeError extends Error {
   constructor() {

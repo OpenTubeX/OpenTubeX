@@ -1592,6 +1592,71 @@ test.describe('Channels on other platforms', () => {
     })
   })
 
+  test.describe('with followed channels that fail to refresh', () => {
+    const peertubeChannel = name => ({ platform: 'peertube', id: `${name.toLowerCase()}@peertube.example.test`, name, url: `https://peertube.example.test/video-channels/${name.toLowerCase()}` })
+    test.use({
+      seed: {
+        settings: {
+          ...SETTINGS,
+          followedChannels: [peertubeChannel('Makers'), peertubeChannel('Bakers'), { platform: 'kick', id: 'renamed', name: 'Renamed', url: 'https://kick.com/renamed' }]
+        }
+      }
+    })
+
+    test('lists them with their reasons, and retries, hides, and unfollows them on their own', async ({ app, page }) => {
+      const failing = new Set(['makers', 'bakers'])
+      const requests = []
+      await page.route('https://kick.com/**', route => route.fulfill({ status: 404, json: {} }))
+      await page.route('https://peertube.example.test/**', (route) => {
+        const name = new URL(route.request().url()).pathname.split('/')[4]
+        requests.push(name)
+        return failing.has(name) ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: { total: 0, data: [] } })
+      })
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+
+      const box = page.locator('.channelErrors.hasErrors')
+      const rows = box.getByRole('listitem')
+      await expect(box.getByRole('status')).toHaveText('3 channels could not be refreshed.')
+      // The channel that is gone needs a decision instead of a retry
+      await expect(rows.locator('.channelName')).toHaveText(['Renamed', 'Bakers', 'Makers'])
+      await expect(rows.nth(0)).toContainText('This channel does not exist')
+      await expect(rows.nth(0).getByRole('button', { name: /^Retry/ })).toHaveCount(0)
+      await expect(rows.nth(1)).toContainText('HTTP 503')
+      await expect(rows.nth(1).getByRole('link')).toHaveAttribute('href', /external-channel\?platform=peertube/)
+      await box.getByRole('button', { name: 'Copy technical details' }).click()
+      await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toContain('Makers (peertube:makers@peertube.example.test): request=platform feed; backend=PeerTube')
+
+      // Only the retried channel loads, and the others keep their errors
+      const lastRefresh = () => page.evaluate(() => localStorage.getItem('platformFeedLastRefresh'))
+      const refreshedAt = await lastRefresh()
+      failing.delete('bakers')
+      requests.length = 0
+      await box.getByRole('button', { name: 'Retry Bakers', exact: true }).click()
+      await expect(rows.locator('.channelName')).toHaveText(['Renamed', 'Makers'])
+      expect(new Set(requests)).toEqual(new Set(['bakers']))
+      expect(await lastRefresh()).toBe(refreshedAt)
+
+      requests.length = 0
+      const hiddenSetting = () => page.evaluate(() => window.$store.getters.getFollowedChannels.find(channel => channel.name === 'Makers').showRefreshErrors)
+      await box.getByRole('button', { name: 'Hide errors Makers', exact: true }).click()
+      await expect(rows.locator('.channelName')).toHaveText(['Renamed'])
+      expect(await hiddenSetting()).toBe(false)
+      await page.locator('.toast', { hasText: 'Errors from Makers are hidden' }).click()
+      await expect(rows.locator('.channelName')).toHaveText(['Renamed', 'Makers'])
+      expect(await hiddenSetting()).toBeUndefined()
+      // Changing what the box lists doesn't refresh the feed
+      expect(requests).toEqual([])
+
+      await rows.nth(0).getByRole('button', { name: 'Unfollow' }).click()
+      await expect(rows.locator('.channelName')).toHaveText(['Makers'])
+
+      await box.getByRole('button', { name: 'Close' }).click()
+      await expect(box).toHaveCount(0)
+      await expect(page.locator('#subscriptionsPanel')).toContainText('There is nothing here yet.')
+    })
+  })
+
   test.describe('with a followed channel and an auto refresh interval', () => {
     test.use({ seed: { settings: { ...SETTINGS, followedChannels: [followed(CHANNEL)], platformFeedAutoRefreshInterval: '1800000' } } })
 

@@ -387,6 +387,7 @@ function subscriptionPreferences(channel) {
       platform: platformOf(channel.id),
       notifications: followNotifications([channel.followed]),
       limit: limitOf(channel.followed.dailyVideoLimit),
+      hidesRefreshErrors: channel.followed.showRefreshErrors === false,
     }
   }
   const settings = subscriptionSettings(channel)

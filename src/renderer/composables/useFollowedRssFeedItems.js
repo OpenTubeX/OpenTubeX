@@ -27,5 +27,5 @@ export function useFollowedRssFeedItems(enabled = () => true) {
     if (value.length > 0) refreshRssFeedsIfNeeded()
   }, { immediate: true })
 
-  return { feeds, shownFeeds, feedUrls, feedAvatars, items, cacheLoading }
+  return { feeds, shownFeeds, feedAvatars, items, cacheLoading }
 }

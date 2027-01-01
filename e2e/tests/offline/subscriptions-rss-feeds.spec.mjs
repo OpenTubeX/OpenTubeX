@@ -457,39 +457,47 @@ test.describe('with followed feeds', () => {
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeHidden()
   })
 
-  test('dismisses the refresh error banner until the failed feeds change', async ({ page }) => {
-    await mockFeeds(page)
+  test('lists why feeds failed, retries them on their own, and stays closed until other feeds fail', async ({ app, page }) => {
+    const mock = await mockFeeds(page)
+    const requests = []
+    page.on('request', request => requests.push(request.url()))
     await openRssTab(page)
     const panel = page.locator('#subscriptionsPanel')
-    // The status region stays mounted so that screen readers announce the banner
-    const status = panel.getByRole('status').filter({ has: page.locator('.errorBanner') })
-    const banner = status.locator('.errorBanner')
+    const errors = panel.locator('.channelErrors')
+    const banner = errors.locator('.channelErrorsSummary')
+    const row = errors.getByRole('listitem')
     await expect(banner).toHaveText('1 feed could not be refreshed.')
+    await expect(row.getByRole('link', { name: 'Broken feed' })).toBeVisible()
+    await expect(row).toContainText('HTTP 500')
+    await errors.getByRole('button', { name: 'Copy technical details' }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toContain('Broken feed (https://rss.example.test): request=RSS feed')
 
-    // A refresh hides the banner, so it takes the focus off its button
-    const { promise: shortcutRefreshHeld, resolve: releaseShortcutRefresh } = Promise.withResolvers()
-    await page.route(RSS_URL, async route => {
-      await shortcutRefreshHeld
+    // The retry only loads the failed feed, and the box stays while it runs
+    const { promise: retryHeld, resolve: releaseRetry } = Promise.withResolvers()
+    await page.route(BROKEN_URL, async route => {
+      await retryHeld
       await route.fallback()
     })
-    await banner.getByRole('button', { name: 'Close' }).focus()
-    await page.keyboard.press('r')
-    await expect(banner).toHaveCount(0)
-    await expect(panel).toBeFocused()
-    releaseShortcutRefresh()
+    requests.length = 0
+    const retry = errors.getByRole('button', { name: 'Retry Broken feed', exact: true })
+    await retry.click()
+    await expect(retry).toBeDisabled()
     await expect(banner).toHaveText('1 feed could not be refreshed.')
-    await page.unroute(RSS_URL)
+    releaseRetry()
+    await expect(retry).toBeEnabled()
+    expect(requests.filter(url => url.startsWith('https://rss.example.test/'))).toEqual([BROKEN_URL])
+    await page.unroute(BROKEN_URL)
 
-    await banner.getByRole('button', { name: 'Close' }).click()
-    await expect(banner).toHaveCount(0)
-    await expect(panel).toBeFocused()
-    await expect(panel.locator('.errorStatus')).toBeEmpty()
+    await errors.getByRole('button', { name: 'Close' }).click()
+    await expect(row).toHaveCount(0)
+    await expect(errors).toBeFocused()
+    await expect(banner).toBeEmpty()
 
     // Leaving the page keeps the banner dismissed
     await goTo(page, 'history')
     await openRssTab(page)
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
-    await expect(banner).toHaveCount(0)
+    await expect(row).toHaveCount(0)
 
     // The same feed failing again keeps the banner dismissed
     const { promise: held, resolve: release } = Promise.withResolvers()
@@ -504,7 +512,7 @@ test.describe('with followed feeds', () => {
     release()
     await expect(refreshing).toHaveCount(0)
     await expect(panel.locator('.ft-list-item .h3Title')).toHaveText(['Newest VOD', 'Older VOD'])
-    await expect(banner).toHaveCount(0)
+    await expect(row).toHaveCount(0)
 
     await page.unroute(RSS_URL)
     await page.route(RSS_URL, route => route.fulfill({ status: 500, body: 'Server error' }))
@@ -516,6 +524,11 @@ test.describe('with followed feeds', () => {
     await page.unroute(RSS_URL)
     await header.getByRole('button', { name: /^Refresh RSS/ }).click()
     await expect(banner).toHaveText('1 feed could not be refreshed.')
+
+    mock.brokenFeedWorks = true
+    await errors.getByRole('button', { name: 'Retry Broken feed', exact: true }).click()
+    await expect(row).toHaveCount(0)
+    await expect(panel.locator('.ft-list-item .h3Title')).toContainText(['Repaired item'])
   })
 
   test('opens the feed manager from the RSS tab after settings were opened before', async ({ page }) => {

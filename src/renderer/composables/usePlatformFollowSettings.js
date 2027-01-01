@@ -7,7 +7,8 @@ import {
   getPlatformChannelNotifications,
   PLATFORM_NOTIFICATION_TYPES,
   updatePlatformChannelDailyLimit,
-  updatePlatformChannelNotifications
+  updatePlatformChannelNotifications,
+  updatePlatformChannelRefreshErrors
 } from '../helpers/platformFeed'
 import { getSelectedState, parseSubscriptionDailyVideoLimit } from '../helpers/subscription-channels'
 import { showToast } from '../helpers/utils'
@@ -73,6 +74,9 @@ export function usePlatformFollowSettings(selected) {
     return others.every(limit => limit === first) ? first : 'mixed'
   })
 
+  /** Only errors hidden from the feed can be shown again here */
+  const refreshErrorsHidden = computed(() => toValue(selected).some(channel => channel.showRefreshErrors === false))
+
   const autoplayChannelIds = computed(() => toValue(selected).filter(({ platform }) => offersLiveAutoplay(platform)).map(({ id }) => id))
   /** `null` without a channel whose live streams can play on their own */
   const autoplayState = computed(() => {
@@ -100,6 +104,10 @@ export function usePlatformFollowSettings(selected) {
     reportSaved(await updatePlatformChannelDailyLimit(toValue(selected), parseSubscriptionDailyVideoLimit(value)))
   }
 
+  async function showRefreshErrors() {
+    reportSaved(await updatePlatformChannelRefreshErrors(toValue(selected), true))
+  }
+
   /** @param {boolean} enabled */
   async function updateAutoplay(enabled) {
     const changed = new Set(autoplayChannelIds.value)
@@ -109,5 +117,5 @@ export function usePlatformFollowSettings(selected) {
     }))
   }
 
-  return { notificationTypes, dailyLimit, autoplayState, toggleNotification, updateDailyLimit, updateAutoplay }
+  return { notificationTypes, dailyLimit, refreshErrorsHidden, autoplayState, toggleNotification, updateDailyLimit, showRefreshErrors, updateAutoplay }
 }

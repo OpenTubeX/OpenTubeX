@@ -5,11 +5,13 @@ import store from '../../renderer/store/index'
 import { useVisibleSubscriptionTabs } from '../../renderer/composables/useVisibleSubscriptionTabs'
 import { readStored, writeStored } from '../../renderer/helpers/deviceStorage'
 import { cancelFeedRefreshes, feedRefreshesTogether, refreshFeedTogether, refreshSubscriptionFeedTogether } from '../../renderer/helpers/feedsRefreshedTogether'
+import { retryPlatformChannels, retryRssFeeds, setPlatformErrorsShown } from '../../renderer/helpers/followedFeedErrorRows'
 import { isNewSubscriptionFeedContentType } from '../../renderer/helpers/newSubscriptionFeed'
 import {
   activePlatformFeedFilter,
   platformFeed,
   platformFeedCategories,
+  platformFeedErrorsDismissed,
   platformFeedRefreshing,
   refreshPlatformFeed,
   setPlatformFeedFilter,
@@ -17,11 +19,12 @@ import {
   shownFollowedChannels,
   shownPlatforms,
 } from '../../renderer/helpers/platformFeed'
-import { getPlatformName, getPlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
+import { getPlatformName, getPlatformChannelKey, parsePlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
 import {
   activeRssFeedFilter,
   getRssFeedKey,
   refreshRssFeeds,
+  rssFeedErrorsDismissed,
   rssFeedItems,
   rssFeedsRefreshing,
   setRssFeedFilter,
@@ -40,7 +43,7 @@ import { copyToClipboard, ERROR_TOAST_ICON, showError, showToast } from '../acti
 import { iconName } from '../format/icons.js'
 import { locale, t } from '../format/text.js'
 import { createNewFeed, newFeedSection } from '../pages/newFeed.js'
-import { createPlatformsFeed, createRssFeed, itemChannelKey, platformSectionTitle } from '../pages/followedFeeds.js'
+import { createPlatformsFeed, createRssFeed, followedFeedErrors, itemChannelKey, platformSectionTitle } from '../pages/followedFeeds.js'
 import { definePage } from '../pages/registry.js'
 import { channelErrors, createSubscriptionFeed, followsAnything, isFeedRefreshing } from '../pages/subscriptionFeed.js'
 import { groupTabs } from './playlists.js'
@@ -304,6 +307,12 @@ async function openGroup({ id, tab = null, newFeedTab = null }) {
   return { tab: shown, newFeedTab: leavesNewFeedTab ? groupedNewFeedTab ?? newFeedTab : newFeedTab }
 }
 
+/** What the error box above a feed lists. @param {readonly (FeedCategory | 'platforms' | 'feeds')[]} feeds */
+function listedErrors(feeds) {
+  const [feed] = feeds
+  return feed === 'platforms' || feed === 'feeds' ? followedFeedErrors(feed) : channelErrors(/** @type {FeedCategory[]} */ (feeds))
+}
+
 /** @param {{ id: string, name: string }} channel @param {boolean} show */
 async function setErrorsShown({ id, name }, show) {
   const saved = await store.dispatch('updateChannelSettings', { channelId: id, settings: { showRefreshErrors: show } })
@@ -360,22 +369,27 @@ export const feedsApi = {
     setRssFeedFilter(url)
   },
   'feeds.openGroup': openGroup,
-  /** @param {{ feed: 'platforms' | 'feeds' }} input */
-  'feeds.dismissErrors': ({ feed }) => feed === 'platforms' ? platformFeeds.get({ page: 'feed/platforms' }).dismissErrors() : rssFeeds.get({ page: 'feed/rss' }).dismissErrors(),
   /** @param {{ id: string, pinned: boolean }} input */
   'feeds.pinGroup': ({ id, pinned }) => store.dispatch('updatePinnedSubscriptionGroupIds', (/** @type {string[]} */ ids) => [...ids.filter(other => other !== id), ...(pinned ? [id] : [])]),
 
-  /** Loads channels again that failed. Without IDs, all that still exist. @param {{ feeds: FeedCategory[], channelIds?: string[] }} input */
+  /** Loads channels again that failed. Without IDs, all that still exist. @param {{ feeds: (FeedCategory | 'platforms' | 'feeds')[], channelIds?: string[] }} input */
   'feeds.errors.retry': ({ feeds, channelIds }) => {
-    const rows = channelErrors(feeds).filter(row => channelIds ? channelIds.includes(row.id) : !row.missing)
+    const rows = listedErrors(feeds).filter(row => channelIds ? channelIds.includes(row.id) : !row.missing)
+    if (feeds[0] === 'platforms') return retryPlatformChannels(rows)
+    if (feeds[0] === 'feeds') return retryRssFeeds(rows)
     return retrySubscriptionChannels(rows.map(({ id, feeds: failed }) => ({ id, feeds: failed })), t)
   },
-  /** @param {{ feeds: FeedCategory[] }} input */
-  'feeds.errors.copy': ({ feeds }) => copyToClipboard(channelErrors(feeds).map(row => row.details).join('\n')),
-  /** @param {{ feeds: FeedCategory[] }} input */
+  /** @param {{ feeds: (FeedCategory | 'platforms' | 'feeds')[] }} input */
+  'feeds.errors.copy': ({ feeds }) => copyToClipboard(listedErrors(feeds).map(row => row.details).join('\n')),
+  /** @param {{ feeds: (FeedCategory | 'platforms' | 'feeds')[] }} input */
   'feeds.errors.dismiss': ({ feeds }) => {
-    for (const row of channelErrors(feeds)) clearSubscriptionChannelErrors(row.id, feeds)
+    if (feeds[0] === 'platforms') platformFeedErrorsDismissed.value = true
+    else if (feeds[0] === 'feeds') rssFeedErrorsDismissed.value = true
+    else for (const row of listedErrors(feeds)) clearSubscriptionChannelErrors(row.id, /** @type {FeedCategory[]} */ (feeds))
   },
-  /** No longer reports a channel's errors, with undo. @param {{ id: string, name: string }} channel */
-  'feeds.errors.hide': channel => setErrorsShown(channel, false),
+  /** No longer reports a channel's errors, with undo. @param {{ id: string, name: string }} channel with its key as the ID on other platforms */
+  'feeds.errors.hide': channel => {
+    const followed = parsePlatformChannelKey(channel.id)
+    return followed ? setPlatformErrorsShown({ ...followed, name: channel.name }, false) : setErrorsShown(channel, false)
+  },
 }

@@ -153,6 +153,7 @@ function subscriptionOptions({ ids }) {
           platforms: PLATFORM_METADATA.filter(platform => followedPlatforms.has(platform.id)).map(platform => ({ name: platform.name, icon: iconName(PLATFORM_ICONS[platform.id]) })),
           notifications: followNotifications(followed),
           dailyLimit: dailyLimit(usePlatformFollowSettings(followed).dailyLimit.value),
+          hidesRefreshErrors: usePlatformFollowSettings(followed).refreshErrorsHidden.value,
         }
       : null,
     profiles: single && profiles.length > 1
@@ -272,6 +273,8 @@ export const subscriptionApi = {
   },
   /** @param {{ ids: string[], limit: 'global' | 'unlimited' | number }} input */
   'follow.setDailyLimit': ({ ids, limit }) => usePlatformFollowSettings(followedChannelsOf(ids)).updateDailyLimit(String(limit)),
+  /** Lists the errors of channels again that the user hid. @param {{ ids: string[] }} input */
+  'follow.showRefreshErrors': ({ ids }) => usePlatformFollowSettings(followedChannelsOf(ids)).showRefreshErrors(),
 }
 
 /** Follows that are being saved, whose buttons wait. */

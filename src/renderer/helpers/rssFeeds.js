@@ -6,6 +6,7 @@ import { startProgressBarOperation } from './progressBar'
 import { shouldShowProgressStartToast } from './progressPresentation'
 import { showToastOnAllTabs } from './utils'
 import { appFetch, appFetchAllowingHttp } from './appFetch'
+import { sanitizeRequestErrorMessage } from './api/requestDiagnostics.js'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import {
   applySeenMarks,
@@ -22,6 +23,7 @@ import { compareFeedItems, decodeRssFeed, parseRssFeed } from './rssFeedParser.j
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
+import { createFollowedFeedErrors, toFollowedFeedError } from './followedFeedErrors.js'
 import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { normalizeHttpUrl, withRequestTimeout } from '../../sharedUtils.js'
@@ -268,10 +270,11 @@ export function getRssFeedsAutoRefreshInterval() {
 
 /** @type {import('vue').ShallowRef<RssFeedItem[]>} */
 export const rssFeedItems = shallowRef([])
-/** URLs of the feeds that failed in the last refresh */
-export const rssFeedErrors = shallowRef(/** @type {string[]} */ ([]))
-/** Whether the user closed the banner for the current failed feeds */
-export const rssFeedErrorsDismissed = shallowRef(false)
+const feedErrors = createFollowedFeedErrors()
+/** The errors of the feeds that failed in their last refresh, by URL */
+export const rssFeedErrors = feedErrors.errors
+/** Whether the user closed the box that lists them */
+export const rssFeedErrorsDismissed = feedErrors.dismissed
 /** When any window last refreshed every feed, kept across restarts like the items */
 export const rssFeedsLastRefresh = lastRefresh.ref
 /** Whether this window refreshed every feed */
@@ -631,21 +634,19 @@ export async function addLoadedRssFeed(feed, result) {
   const saved = setSeenHistory(history)
   refreshedFeedUrls.add(feed.url)
   loadedDuringRefresh.add(feed.url)
-  setRssFeedErrors(rssFeedErrors.value.filter(url => url !== feed.url))
+  feedErrors.set(new Map([...rssFeedErrors.value].filter(([url]) => url !== feed.url)))
   await saved
   announce(announcements)
 }
 
 /**
- * A closed banner stays closed until the set of failed feeds changes.
- * @param {string[]} urls
+ * Feed addresses, which titles can repeat, can hold access tokens, so the details for bug reports only have their server.
+ * @param {RssFeed} feed
+ * @param {unknown} error
  */
-function setRssFeedErrors(urls) {
-  const previous = new Set(rssFeedErrors.value)
-  if (urls.length !== previous.size || urls.some(url => !previous.has(url))) {
-    rssFeedErrorsDismissed.value = false
-  }
-  rssFeedErrors.value = urls
+function toFeedError(feed, error) {
+  const server = feedServer(feed)
+  return toFollowedFeedError(error, feed.title ? `${sanitizeRequestErrorMessage(feed.title)} (${server})` : server, { category: 'RSS feed', backend: 'RSS' })
 }
 
 /**
@@ -673,12 +674,13 @@ function feedServer(feed) {
 
 /**
  * @param {RssFeed[]} feeds
- * @param {{ automatic?: boolean, cachedUrls?: Set<string> }} [options] `cachedUrls`
+ * @param {{ automatic?: boolean, cachedUrls?: Set<string>, retry?: boolean }} [options] `cachedUrls`
  * are feeds that keep their cached items instead of loading, such as the
  * feeds that loaded in an earlier session. The refresh then only loads the
- * others, and doesn't count as a refresh of all feeds.
+ * others, and doesn't count as a refresh of all feeds. Neither does a `retry`
+ * of failed feeds, even of all of them.
  */
-export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set() } = {}) {
+export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = new Set(), retry = false } = {}) {
   const refresh = crossWindowRefresh.start()
   const { signal } = refresh
   loadedDuringRefresh = new Set()
@@ -696,7 +698,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
   try {
     const cachedFeedUrls = new Set(feeds.filter(feed => cachedUrls.has(feed.url)).map(feed => feed.url))
     const fetchedFeeds = feeds.filter(feed => !cachedFeedUrls.has(feed.url))
-    if (cachedFeedUrls.size === 0) startupRefreshStarted = true
+    const refreshesAll = cachedFeedUrls.size === 0 && !retry
+    if (refreshesAll) startupRefreshStarted = true
     refresh.attempt(fetchedFeeds.map(feed => feed.url))
     let settledCount = 0
     const settle = () => {
@@ -704,12 +707,15 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     }
     /** @type {Map<string, Awaited<ReturnType<typeof fetchRssFeed>>>} the feeds that loaded, by URL */
     const results = new Map()
+    /** @type {Map<string, import('./followedFeedErrors').FollowedFeedError>} the errors of the others, by URL */
+    const failures = new Map()
     const slowServers = new Set()
     const load = async (/** @type {RssFeed} */ feed) => {
       try {
         results.set(feed.url, await fetchRssFeed(feed.url, signal))
       } catch (error) {
-        // The feeds without a result are shown as failed. Chromium can report a timeout as an abort.
+        failures.set(feed.url, toFeedError(feed, error))
+        // Chromium can report a timeout as an abort
         if (['TimeoutError', 'AbortError'].includes(error?.name)) slowServers.add(feedServer(feed))
       }
       settle()
@@ -757,8 +763,11 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
       ...rssFeedItems.value.filter(item => cachedFeedUrls.has(item.feedUrl) || loadedUrls.has(item.feedUrl) || unloadedUrls.has(item.feedUrl)),
       ...[...refreshedItems.values()].flat()
     ].sort(compareFeedItems))
-    setRssFeedErrors([...rssFeedErrors.value.filter(url => cachedFeedUrls.has(url)), ...[...unloadedUrls].filter(url => !removedUrls.has(url))])
-    if (cachedFeedUrls.size === 0) {
+    feedErrors.set(new Map([
+      ...[...rssFeedErrors.value].filter(([url]) => cachedFeedUrls.has(url)),
+      ...[...failures].filter(([url]) => unloadedUrls.has(url))
+    ]))
+    if (refreshesAll) {
       refreshedAllHere = true
       // Not when every feed failed
       if (unloadedUrls.size < fetchedFeeds.length || unloadedUrls.size === removedUrls.size) lastRefresh.set(Date.now())

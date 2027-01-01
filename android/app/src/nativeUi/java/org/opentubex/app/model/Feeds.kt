@@ -82,11 +82,18 @@ data class ChannelRefreshError(
     val id: String,
     val name: String,
     val thumbnail: String? = null,
+    val route: String? = null,
+    /** The feeds that failed: YouTube's, or only `platforms` or `feeds` for channels of other sites and RSS feeds. */
     val feeds: List<String> = emptyList(),
     val reasons: List<String> = emptyList(),
     val details: String = "",
     /** The channel is gone, so the user should unsubscribe. */
     val missing: Boolean = false,
+    /** Retrying first asks the user to pass a browser check. */
+    val needsCheck: Boolean = false,
+    val hideable: Boolean = true,
+    /** Null for YouTube channels and RSS feeds. */
+    val channel: PlatformChannelId? = null,
 )
 
 /** The slice `feeds.new`. */
@@ -133,7 +140,8 @@ data class FollowedFeed(
     val neverRefreshed: String? = null,
     val nextRefresh: NextRefresh? = null,
     val refreshInterval: Long? = null,
-    val error: String? = null,
+    val errorSummary: String = "",
+    val errors: List<ChannelRefreshError> = emptyList(),
     val hasNew: Boolean = false,
     val sections: List<FeedSection> = emptyList(),
     val empty: EmptyState? = null,

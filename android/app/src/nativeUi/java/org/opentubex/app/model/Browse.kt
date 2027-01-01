@@ -465,6 +465,7 @@ data class FollowPreferences(
     val platforms: List<ChannelPlatform> = emptyList(),
     val notifications: List<FollowNotification> = emptyList(),
     val dailyLimit: DailyLimit = DailyLimit(),
+    val hidesRefreshErrors: Boolean = false,
 )
 
 @Immutable

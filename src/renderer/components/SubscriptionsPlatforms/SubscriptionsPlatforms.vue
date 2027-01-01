@@ -1,10 +1,24 @@
 <template>
   <div tabindex="-1">
-    <RefreshErrorBanner
-      :message="t('Subscriptions.Platforms.Refresh Errors', { count: failedChannels.length }, failedChannels.length)"
-      :shown="isBannerShown"
-      @dismiss="errorDismissed = true"
-    />
+    <RefreshErrors
+      :rows="errorRows"
+      :summary="t('Subscriptions.Platforms.Refresh Errors', { count: errorRows.length }, errorRows.length)"
+      :refreshing="isLoading"
+      hideable
+      @retry="retryPlatformChannels"
+      @hide="row => setPlatformErrorsShown(row.channel, false)"
+      @dismiss="platformFeedErrorsDismissed = true"
+    >
+      <template #unavailable="{ row }">
+        <FtButton
+          :label="t('Subscriptions.Platforms.Unfollow')"
+          :icon="['fas', 'user-minus']"
+          theme="primary"
+          variant="tonal"
+          @click="unfollow(row.channel)"
+        />
+      </template>
+    </RefreshErrors>
     <FtStatusMessage
       v-if="channels.length > 0 && shownFollowedChannels.length === 0"
       tone="neutral"
@@ -13,7 +27,7 @@
     <FtSkeletonGrid v-else-if="isLoading && !hasItems" />
     <!-- Generic, as the tabbed view shows it for each kind of item -->
     <FtStatusMessage
-      v-else-if="!isLoading && !hasItems && !isBannerShown"
+      v-else-if="!isLoading && !hasItems && errorRows.length === 0"
       tone="neutral"
       :icon="['fas', 'box-archive']"
       :message="t('Platforms.Empty Tab')"
@@ -51,14 +65,15 @@
 </template>
 
 <script setup>
-import { computed, onActivated, ref, watch } from 'vue'
+import { computed, onActivated, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
+import FtButton from '../FtButton/FtButton.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
-import RefreshErrorBanner from '../RefreshErrorBanner/RefreshErrorBanner.vue'
+import RefreshErrors from '../RefreshErrors/RefreshErrors.vue'
 
 import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
@@ -68,18 +83,22 @@ import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatu
 import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
+  followedChannelsIdentity,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
   platformFeed,
+  platformFeedErrorsDismissed,
   platformFeedNextAutoRefresh,
-  platformFeedFailedChannels,
   platformFeedLastRefresh,
   platformFeedLoading,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded,
   setPlatformItemsSeen,
-  shownFollowedChannels
+  shownFollowedChannels,
+  unfollowPlatformChannel
 } from '../../helpers/platformFeed'
+import { confirmUnsubscription } from '../../helpers/contextMenuPrompts'
+import { getPlatformErrorRows, retryPlatformChannels, setPlatformErrorsShown } from '../../helpers/followedFeedErrorRows'
 import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
@@ -137,18 +156,12 @@ const shownNewItems = computed(() => sections.value.flatMap(section => section.i
 const hasNewContent = computed(() => shownNewItems.value.length > 0)
 const isLoading = platformFeedLoading
 
-const failedChannels = computed(() => {
-  const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
-  return platformFeedFailedChannels.value.filter(key => keys.has(key))
-})
-const errorDismissed = ref(false)
-const isBannerShown = computed(() => !isLoading.value && failedChannels.value.length > 0 && !errorDismissed.value)
+const errorRows = computed(() => platformFeedErrorsDismissed.value ? [] : getPlatformErrorRows(shownFollowedChannels.value))
 
-// A closed banner stays closed until the set of failed channels changes
-watch(platformFeedFailedChannels, (value, previous) => {
-  const before = new Set(previous)
-  if (value.length !== before.size || value.some(key => !before.has(key))) errorDismissed.value = false
-})
+/** @param {import('../../helpers/platformFeed').FollowedChannel} channel */
+async function unfollow(channel) {
+  if (await confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: channel.name }))) await unfollowPlatformChannel(channel)
+}
 
 const { layout, getFirstScreenItemCount } = useFeedItemLayout()
 
@@ -163,7 +176,7 @@ function refresh() {
 }
 
 // Also for channels followed on another device
-watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
+watch(followedChannelsIdentity, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
 useFeedRefreshShortcut(() => shownFollowedChannels.value.length > 0 && !isLoading.value, refresh)
