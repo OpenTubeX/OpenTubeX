@@ -205,7 +205,7 @@ internal fun PlayerView(
     SideEffect { model.controller.setVideoHidden(isHidden || model.page.isMusicTrack) }
     // The mini player can have the video while the page still has this.
     val isSeen = hasPicture && !isCovered
-    AutoHide(controls, state, hasEnded)
+    AutoHide(controls, state, hasEnded, model.seeking.isHoldingSpeed)
     FollowPosition(model, isSmooth = isSeen && (controls.isShown || controls.showsOnlySeekBar || model.isShorts), state.isPlaying)
 
     val look = rememberLook(model, state, gestures, covers = model.isShorts && !isFullscreen)
@@ -358,15 +358,17 @@ private fun nextKey(model: PlayerModel): String? = model.page.upNext?.let { "${m
 
 /** Hides the controls once nobody uses them. */
 @Composable
-private fun AutoHide(controls: ControlsState, state: PlayerState, hasEnded: Boolean) {
+private fun AutoHide(controls: ControlsState, state: PlayerState, hasEnded: Boolean, isHoldingSpeed: Boolean) {
     val playingDelay by rememberSetting("playingInterfaceHideDelay", 2.5f)
     val pausedDelay by rememberSetting("pausedInterfaceHideDelay", 2.5f)
     val isPlaying = state.isPlaybackIntended && !hasEnded
     LaunchedEffect(isPlaying, hasEnded) { if (!isPlaying || hasEnded) controls.show() }
-    val isHeld = controls.isHeld || controls.isMenuOpen || controls.tv.isOnControl && !NavigationKeys.isFocusPressed && usesKeys()
+    // A finger that speeds up the video is there to watch it, so the controls hide as usual.
+    val isTouched = controls.isTouched && !isHoldingSpeed
+    val isHeld = controls.isHeld || isTouched || controls.isMenuOpen || controls.tv.isOnControl && !NavigationKeys.isFocusPressed && usesKeys()
     LaunchedEffect(controls.activity, isPlaying, isHeld, state.isPlaying) {
         if (isHeld || hasEnded) return@LaunchedEffect
-        val usage = { Triple(controls.activity, controls.isHeld, controls.isMenuOpen) }
+        val usage = { listOf(controls.activity, controls.isHeld, controls.isTouched, controls.isMenuOpen) }
         if (isPlaying) {
             // The picture has to be there before its controls go.
             if (!state.isPlaying) return@LaunchedEffect

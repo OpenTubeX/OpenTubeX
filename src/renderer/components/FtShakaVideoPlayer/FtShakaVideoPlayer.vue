@@ -146,6 +146,7 @@
       @pointerleave="handleVideoZoomPointerLeave"
       @pointermove.passive="trackVideoZoomHover"
       @pointerdown.capture="handleVideoZoomPointerDown"
+      @touchstart.capture.passive="handlePlayerTouchStart"
       @touchend.capture="handlePlayerTouchEnd"
       @focusin="handlePlayerFocusIn"
       @focusout="handlePlayerFocusOut"
@@ -573,6 +574,7 @@ import { useAutoplay } from './opentubex/useAutoplay'
 import { useMobileGestures } from './opentubex/useMobileGestures'
 import { useMiniPlayerPresentation } from './opentubex/useMiniPlayerPresentation'
 import { usePlayerInterface } from './opentubex/usePlayerInterface'
+import { usePlayerTouch } from './opentubex/usePlayerTouch'
 import { useFullscreenPanels } from './opentubex/useFullscreenPanels'
 import { usePlayerPictureInPicture } from './opentubex/usePlayerPictureInPicture'
 import { useControlBarWidth } from './opentubex/useControlBarWidth'
@@ -1801,9 +1803,13 @@ watch(() => props.isLive, (newValue) => {
 
 const overflowMenuLayout = useOverflowMenuLayout({ ...playerContext })
 
+const playerTouch = usePlayerTouch(playerContext)
+const { handlePlayerTouchStart } = playerTouch
+
 const playerInterface = usePlayerInterface({
   ...playerContext,
   fullscreenActions,
+  playerTouch,
   presentation,
   getControlsKeptForNavigation: () => keptControls.getControlsKeptForNavigation(),
   showAllControls: (...args) => gestures.showAllControls(...args),
@@ -1862,6 +1868,7 @@ const scrollMiniPlayer = useScrollMiniPlayer({
   isPlayerSuspended: shortsNavigationSuspended,
   miniPlayerStartPending,
   pictureInPictureActive,
+  playerTouched: playerTouch.playerTouched,
   props,
   tabId,
   toggleMuted: () => playerVolume.toggleMuted(),
@@ -1968,6 +1975,7 @@ const gestures = useMobileGestures({
   playbackIntent,
   playbackSpeed,
   playerInterface,
+  playerTouch,
   presentation,
   rotationFullscreen,
   scrollMiniPlayer,
@@ -2146,6 +2154,7 @@ const pointerGestures = useVideoPointerGestures({
   gestures,
   playbackSpeed,
   playerConfig,
+  playerTouch,
   presentation,
   scrollMiniPlayer,
   shortsControls,

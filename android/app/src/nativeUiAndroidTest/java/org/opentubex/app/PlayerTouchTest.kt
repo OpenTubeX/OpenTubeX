@@ -89,6 +89,43 @@ class PlayerTouchTest {
         }
     }
 
+    @Test fun theControlsStayUnderAFinger() {
+        val route = app.player.addDownload()
+        app.launch()
+        app.set("defaultPlayback", 0.25)
+        app.set("playingInterfaceHideDelay", HIDE_DELAY_SECONDS)
+        app.set("useQuickPlaybackSpeedBar", true)
+        app.set("fullscreenLandscapeRotation", "never")
+        app.open(route)
+        app.player.awaitPlaying()
+        // Lifting the finger from a speed picks it, and the video would soon end.
+        onMain { WatchSessions.player.setLooping(true) }
+        app.player.click(label("Settings.Interface Customizer.Fullscreen"))
+        app.player.awaitPlace(Place.Fullscreen)
+
+        val speed = label("Video.Player.Normal")
+        for (scrolls in listOf(true, false)) {
+            app.player.withControls {
+                val at = app.screen.waitFor(speed).center
+                app.screen.hold(at) {
+                    onMain { controls.isHeld = false }
+                    if (scrolls) moveTo(Point(at.x - 60.dp, at.y))
+                    SystemClock.sleep(HIDE_DELAY_SECONDS * 2500L)
+                    assertTrue("The controls stay under the finger", onMain { controls.isShown })
+                }
+            }
+            awaitControls(false)
+            // Touches go through the controls while they fade out.
+            app.screen.waitUntilGone(speed)
+        }
+
+        onMain { controls.show() }
+        app.screen.hold(place(0.5f, 0.3f)) {
+            waitUntil("The video plays faster") { seeking.isHoldingSpeed }
+            awaitControls(false)
+        }
+    }
+
     @Test fun swipesSeekInFullscreenOnly() {
         val route = app.player.addDownload()
         app.launch()
@@ -178,5 +215,6 @@ class PlayerTouchTest {
     private companion object {
         /** Longer than the time for a double tap. */
         const val DOUBLE_TAP_MS = 500L
+        const val HIDE_DELAY_SECONDS = 1
     }
 }

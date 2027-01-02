@@ -97,6 +97,15 @@ class PlayerGestures internal constructor(
     private fun side(x: Float, width: Float): Int = if (x <= width * SIDE) -1 else if (x >= width * (1 - SIDE)) 1 else 0
 
     val modifier: Modifier = Modifier.pointerInput(this) {
+        // Before the controls see and consume it, as it counts for them as well.
+        awaitPointerEventScope {
+            try {
+                while (true) controls.isTouched = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed && it.type != PointerType.Mouse }
+            } finally {
+                controls.isTouched = false
+            }
+        }
+    }.pointerInput(this) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             if (controls.isLocked || down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture

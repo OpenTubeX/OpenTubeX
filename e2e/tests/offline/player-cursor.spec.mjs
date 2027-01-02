@@ -97,6 +97,75 @@ test('a finger on the seek bar lets the controls hide again before anything else
   await expect(controls).not.toHaveAttribute('shown')
 })
 
+test('the controls stay while a finger rests on them or scrolls the speeds', async ({ app, page }) => {
+  const touch = await page.context().newCDPSession(page)
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await mockPlayableWatchPage(app, page)
+  await mockCapacitorPhoneLayout(page)
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateUseQuickPlaybackSpeedBar', true)
+    await window.$store.dispatch('updateQuickPlaybackSpeedBarOptions', JSON.stringify(
+      Array.from({ length: 20 }, (_, index) => ({ speed: 0.5 + index * 0.1, name: '' }))
+    ))
+  })
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => { element.loop = true })
+  const player = page.locator('.ftVideoPlayer')
+  const controls = player.locator('.shaka-controls-container')
+  const speeds = player.locator('.ft-quick-playback-rate-bar')
+  await expect(controls).not.toHaveAttribute('shown')
+  await page.clock.install()
+  // The clock goes on, and a busy machine needs seconds between two steps.
+  await page.evaluate(() => window.$store.dispatch('updatePlayingInterfaceHideDelay', 10))
+  await expect(player).toHaveAttribute('data-playing-interface-hide-delay', '10')
+
+  const bounds = await player.boundingBox()
+  const surface = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height * 0.2 }
+  const showControls = async () => {
+    await expect(player).not.toHaveAttribute('data-center-tap-pending')
+    await sendTouch(touch, 'touchStart', surface)
+    await sendTouch(touch, 'touchEnd')
+    await expect(controls).toHaveAttribute('shown', 'true')
+  }
+  const expectHiddenAfterRelease = async () => {
+    await page.clock.fastForward(5000)
+    await expect(controls).toHaveAttribute('shown', 'true')
+    await page.clock.fastForward(6000)
+    await expect(controls).not.toHaveAttribute('shown')
+  }
+
+  await showControls()
+  const bar = await speeds.boundingBox()
+  const start = { x: bar.x + bar.width * 0.75, y: bar.y + bar.height / 2 }
+  // The browser takes the finger over to scroll, which cancels its pointer.
+  await page.evaluate(() => window.addEventListener('pointercancel', () => { window.__pointerCanceled = true }, { once: true, capture: true }))
+  await sendTouch(touch, 'touchStart', start)
+  for (const distance of [20, 40, 60, 80]) await sendTouch(touch, 'touchMove', { ...start, x: start.x - distance })
+  await expect.poll(() => speeds.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+  await expect.poll(() => page.evaluate(() => window.__pointerCanceled)).toBe(true)
+  await page.clock.fastForward(12_000)
+  await expect(controls).toHaveAttribute('shown', 'true')
+  await sendTouch(touch, 'touchEnd')
+  await expectHiddenAfterRelease()
+
+  await showControls()
+  await sendTouch(touch, 'touchStart', start)
+  await page.clock.fastForward(12_000)
+  await expect(controls).toHaveAttribute('shown', 'true')
+  await sendTouch(touch, 'touchEnd')
+  await expectHiddenAfterRelease()
+
+  // A finger that speeds up the video is there to watch it.
+  await showControls()
+  const rate = await video.evaluate(element => element.playbackRate)
+  await sendTouch(touch, 'touchStart', surface)
+  await page.clock.fastForward(700)
+  await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(rate * 2)
+  await expectHiddenAfterRelease()
+  await sendTouch(touch, 'touchEnd')
+  await expect(controls).not.toHaveAttribute('shown')
+})
+
 test('Tab reaches the hidden controls from the video and from the page below it', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)

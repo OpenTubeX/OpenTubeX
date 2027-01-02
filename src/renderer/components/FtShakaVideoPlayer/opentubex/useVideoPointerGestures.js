@@ -1,4 +1,4 @@
-import { onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
@@ -10,6 +10,7 @@ const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
  *   gestures: import('./useMobileGestures').MobileGestures,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerConfig: import('./usePlayerConfig').PlayerConfig,
+ *   playerTouch: import('./usePlayerTouch').PlayerTouch,
  *   presentation: ReturnType<typeof import('./usePlayerPresentation').usePlayerPresentation>,
  *   scrollMiniPlayer: ReturnType<typeof import('./useScrollMiniPlayer').useScrollMiniPlayer>,
  *   shortsControls: import('./useShortsControls').ShortsControls,
@@ -27,6 +28,7 @@ export function useVideoPointerGestures({
   gestures,
   playbackSpeed,
   playerConfig,
+  playerTouch,
   presentation,
   scrollMiniPlayer,
   shortsControls,
@@ -138,6 +140,11 @@ export function useVideoPointerGestures({
   let temporaryPlaybackRatePointerStart = { x: 0, y: 0 }
   let temporaryPlaybackRatePointerCancelled = false
   let suppressTemporaryPlaybackRateClick = false
+
+  // A finger that speeds up the video is there to watch it, so the controls hide as usual.
+  watch(playbackSpeed.showTemporaryPlaybackRateIndicator, active => {
+    if (active) playerTouch.endPlayerTouch()
+  })
 
   /**
    * @param {PointerEvent} event

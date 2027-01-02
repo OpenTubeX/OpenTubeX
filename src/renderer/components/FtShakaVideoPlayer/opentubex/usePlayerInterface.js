@@ -1,10 +1,11 @@
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import store from '../../../store/index'
 
 /**
  * Whether the controls, the title and the actions show over the video, also while it is paused.
  * @param {import('./playerContext').PlayerContext & {
  *   fullscreenActions: import('./useFullscreenActions').FullscreenActions,
+ *   playerTouch: import('./usePlayerTouch').PlayerTouch,
  *   presentation: ReturnType<typeof import('./usePlayerPresentation').usePlayerPresentation>,
  *   getControlsKeptForNavigation: () => boolean,
  *   showAllControls: () => void,
@@ -15,6 +16,7 @@ export function usePlayerInterface({
   playerPaused,
   getUi,
   fullscreenActions,
+  playerTouch,
   presentation,
   getControlsKeptForNavigation,
   showAllControls,
@@ -69,11 +71,25 @@ export function usePlayerInterface({
     pausedInterfaceRevealTimeout = window.setTimeout(() => {
       pausedInterfaceRevealTimeout = null
       // A control with a visible focus keeps the interface until the focus
-      // leaves, see releaseControlsKeptForNavigation().
-      if (getControlsKeptForNavigation()) return
+      // leaves, and a finger on the player until it is lifted.
+      if (getControlsKeptForNavigation() || playerTouch.playerTouched.value) return
       pausedInterfaceRevealed.value = false
     }, store.getters.getPausedInterfaceHideDelay * 1000)
   }
+
+  /**
+   * Lets the paused interface hide after its whole delay once a focus or a
+   * finger no longer holds it, or right away when nothing reveals it anymore.
+   */
+  function releasePausedInterface() {
+    if (!pausedInterfaceRevealed.value) return
+    pausedInterfaceRevealed.value = false
+    revealPausedInterface()
+  }
+
+  watch(playerTouch.playerTouched, touched => {
+    if (!touched) releasePausedInterface()
+  })
 
   onUnmounted(clearPausedInterfaceReveal)
 
@@ -101,7 +117,6 @@ export function usePlayerInterface({
     shakaControlsShown,
     isSubMenuOpened,
     actionDockFocused,
-    getPausedInterfaceRevealTimeout: () => pausedInterfaceRevealTimeout,
     showPlayerControlsWhenPaused,
     showFullscreenActionsWhenPaused,
     playingInterfaceHideDelay,
@@ -109,6 +124,7 @@ export function usePlayerInterface({
     actionDockVisible,
     clearPausedInterfaceReveal,
     revealPausedInterface,
+    releasePausedInterface,
     setShowUiOnPaused,
     showOverlayControls,
   }

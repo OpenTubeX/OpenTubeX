@@ -78,12 +78,7 @@ export function useControlsKeptForNavigation({
       controlsContainer.classList.remove('shaka-keyboard-navigation')
       playerInterface.showOverlayControls()
     }
-    // The paused interface's timeout passed while the focus held it, so it
-    // starts again, or the interface hides when nothing reveals it anymore.
-    if (playerInterface.pausedInterfaceRevealed.value && playerInterface.getPausedInterfaceRevealTimeout() === null) {
-      playerInterface.pausedInterfaceRevealed.value = false
-      playerInterface.revealPausedInterface()
-    }
+    playerInterface.releasePausedInterface()
   }
 
   // Closing a dock hides its focused element, so Shaka and FtMobileSheet move the

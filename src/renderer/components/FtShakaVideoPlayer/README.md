@@ -22,6 +22,8 @@ Custom overflow-menu controls must hide while a submenu is open: override `check
 
 Shaka keeps state that depends on `isOpaque()` in sync only through `showingui` and `hidingui`, which it dispatches only when the `shown` or `casting` attribute changes. Its range inputs (seek and volume bars) stay disabled after the controls were not opaque until the next `showingui`. When our code changes opacity any other way, such as `ui.setEnabled()` or setting or removing `shown` directly, dispatch the matching event once `isOpaque()` has changed. Test such changes from a paused player too: its controls stay shown throughout, so no transition announces them.
 
+Shaka hides the controls on its own timer, which it stops only while a finger moves. `usePlayerTouch.js` keeps them while a finger is on the player at all. Code that hides the controls for a touch that has not ended has to call `endPlayerTouch()` first. Hold anything else with `keepControlsShown()`, and restart the timer with `showUI()` afterwards.
+
 ## Input
 
 Shaka handles pointer events and the `click` of a tap, not mouse or touch events (since 5.4). Canceling `pointerdown`, as its range inputs do, also keeps the browser from sending `mousedown`, `mousemove`, and `mouseup`. They don't cancel it while they are disabled, so after a tap on the hidden controls those events can reach a slider that the tap has just enabled, see `keepBrowserFromMovingSlider()`. Our patch adds hooks that the player sets on the controls: `ftIgnoresPointer` keeps a pointer from showing the controls, without stopping an event that other code needs, `ftAllowsTapWhileHidden` lets a control take a tap while the controls are hidden, and `ftHandlesMenuKey` moves the focus through menus by position.
