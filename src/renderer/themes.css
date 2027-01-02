@@ -70,6 +70,20 @@
   inherits: false;
 }
 
+/* How much of the left and right of a growing item in the Subscriptions header
+   is still covered. Negative lengths keep its focus ring and shadow. */
+@property --header-item-covered-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -8px;
+}
+
+@property --header-item-covered-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -8px;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
