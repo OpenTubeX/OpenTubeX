@@ -1982,14 +1982,16 @@ function headerLayoutOffset(element) {
  */
 function headerLayoutCovered(element) {
   if (!headerLayoutAnimations.has(element)) return { left: 0, right: 0 }
-  const [top = 0, right = top, , left = right] = (getComputedStyle(element).clipPath.match(/-?[\d.]+(?=px)/g) ?? []).map(Number)
-  return { left: Math.max(left, 0), right: Math.max(right, 0) }
+  const style = getComputedStyle(element)
+  const covered = (/** @type {string} */ side) => Math.max(Number.parseFloat(style.getPropertyValue(`--header-item-covered-${side}`)) || 0, 0)
+  return { left: covered('left'), right: covered('right') }
 }
 
 /** @param {Element} element */
 function cancelHeaderLayoutAnimation(element) {
   headerLayoutAnimations.get(element)?.cancel()
   headerLayoutAnimations.delete(element)
+  element.removeAttribute('data-header-item-growing')
 }
 
 /** @param {number} progress */
@@ -2035,10 +2037,10 @@ function headerLayoutMoveKeyframes(x, y) {
 function headerLayoutGrowKeyframes(x, left, right) {
   const [start, end] = headerLayoutMoveKeyframes(x, 0)
   // Keeps focus rings and shadows outside the element
-  const inset = (/** @type {number} */ grown) => `${grown >= 1 ? grown : -8}px`
+  const covered = (/** @type {number} */ grown) => `${grown >= 1 ? grown : -8}px`
   return [
-    { ...start, clipPath: `inset(-8px ${inset(right)} -8px ${inset(left)})` },
-    { ...end, clipPath: 'inset(-8px)' }
+    { ...start, '--header-item-covered-left': covered(left), '--header-item-covered-right': covered(right) },
+    { ...end, '--header-item-covered-left': '-8px', '--header-item-covered-right': '-8px' }
   ]
 }
 
@@ -2052,7 +2054,7 @@ function startHeaderLayoutAnimation(element, keyframes, duration = HEADER_LAYOUT
   const animation = applyAnimationSpeed(element.animate(keyframes, { duration }))
   headerLayoutAnimations.set(element, animation)
   animation.finished.then(() => {
-    if (headerLayoutAnimations.get(element) === animation) headerLayoutAnimations.delete(element)
+    if (headerLayoutAnimations.get(element) === animation) cancelHeaderLayoutAnimation(element)
   }, () => {})
 }
 
@@ -2131,6 +2133,7 @@ function animateHeaderLayout() {
       if (grew && Math.abs(y) < 1) {
         const covered = headerLayoutCovered(element)
         startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved + covered.left, moved - movedRight + covered.right))
+        element.setAttribute('data-header-item-growing', '')
       } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5 ||
         // The clip of an item that was still growing would hide too much of it now
         (before.width - position.width >= 1 && headerLayoutAnimations.has(element))) {

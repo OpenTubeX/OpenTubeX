@@ -130,6 +130,12 @@
   inline-size: auto;
 }
 
+/* An animation of clip-path itself leaves a state behind with which Chromium
+   crashes once the page is hidden and updated, such as behind a video. */
+.subscriptionsHeader :deep([data-header-item-growing]) {
+  clip-path: inset(-8px var(--header-item-covered-right) -8px var(--header-item-covered-left));
+}
+
 .headerControls .headerSortSelect {
   flex: 1 1 220px;
   min-inline-size: 0;
