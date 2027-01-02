@@ -55,7 +55,8 @@ gradle.beforeProject { app ->
                 for (name in ['release', 'nightly']) {
                     def buildType = app.android.buildTypes.getByName(name)
                     assert buildType.minifyEnabled : "${name} must shrink unused bytecode"
-                    assert !buildType.shrinkResources : "${name} must preserve runtime-discovered resources"
+                    // src/nativeUi/res/raw/keep.xml lists the runtime-discovered resources of the Compose interface.
+                    assert buildType.shrinkResources == nativeUi : "${name} must preserve runtime-discovered resources"
                 }
             }
         }

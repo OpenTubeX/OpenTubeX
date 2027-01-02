@@ -218,6 +218,12 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!__pycache__:!*.pyc' + (nativeUi ? ':!<dir>public' : '')
         }
     }
+    // Compose and other libraries bring strings in languages that the app does not have.
+    // _scripts/android/prepare.mjs writes a folder for each one it has.
+    if (nativeUi) {
+        androidResources.localeFilters.addAll(['en'] + file('src/main/res').list()
+            .findResults { (it =~ /^values-([a-z]{2}(?:-r[A-Z]{2})?)$/).with { matches() ? group(1) : null } })
+    }
     // CI publishes a standalone APK for each CPU plus a universal fallback.
     // Keep local debug/instrumentation builds as one APK.
     splits {
@@ -315,11 +321,12 @@ android {
             signingConfig signingConfigs.nightly
         }
         release {
-            // Shrink unused bytecode, but preserve runtime-discovered code and
-            // resources. The keep rules avoid renaming, and for the WebView
-            // interface also R8 optimizations.
+            // Shrink unused bytecode, but preserve runtime-discovered code. The keep
+            // rules avoid renaming, and for the WebView interface also R8
+            // optimizations. Only the libraries of the Compose interface bring many
+            // unused resources.
             minifyEnabled true
-            shrinkResources false
+            shrinkResources nativeUi
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro',
                 nativeUi ? 'proguard-native-ui.pro' : 'proguard-webview.pro'
             if (liteBuild) {
@@ -376,7 +383,6 @@ dependencies {
         implementation "androidx.media3:media3-exoplayer-hls:1.11.2"
         implementation "androidx.media3:media3-datasource-okhttp:1.11.2"
         implementation "androidx.media3:media3-session:1.11.2"
-        implementation "androidx.media3:media3-ui:1.11.2"
         implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
         implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
         implementation "io.coil-kt.coil3:coil-compose:3.7.0"
