@@ -1,4 +1,5 @@
 import { get, withExistingDatabase } from '../../datastores/androidRecordStorage'
+import { AI_SLOP_LIST_DATABASE } from './aiSlopList'
 import { registerPluginOnce } from './capacitorPlugins'
 import { blobToDataUrl } from './fileData'
 
@@ -202,11 +203,14 @@ async function indexedDbSubscriptionCacheUsage() {
     const { usageDetails } = await navigator.storage.estimate()
     if (!usageDetails) return null
     const databases = await indexedDB.databases()
-    if (databases.some(({ name }) => !['opentubex-subscription-cache', 'youtubei.js'].includes(name))) return null
+    if (databases.some(({ name }) => !['opentubex-subscription-cache', 'youtubei.js', AI_SLOP_LIST_DATABASE].includes(name))) return null
     // YouTube.js keeps the script of every player version it has used.
     const playerScripts = await withExistingDatabase(indexedDB, 'youtubei.js', database => get(database, 'kv-store')) ?? []
+    const aiSlopLists = await withExistingDatabase(indexedDB, AI_SLOP_LIST_DATABASE, database => get(database, 'lists')) ?? []
+    const otherBytes = playerScripts.reduce((bytes, { v }) => bytes + v.byteLength, 0) +
+      aiSlopLists.reduce((bytes, { blocked, warned }) => bytes + blocked.length + warned.length, 0)
     // The browser leaves out storage that is empty.
-    return Math.max(0, playerScripts.reduce((bytes, { v }) => bytes - v.byteLength, usageDetails.indexedDB ?? 0))
+    return Math.max(0, (usageDetails.indexedDB ?? 0) - otherBytes)
   } catch (error) {
     console.warn('Could not measure the subscription cache', error)
     return null

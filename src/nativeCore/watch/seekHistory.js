@@ -9,6 +9,9 @@ export function forgetSeekHistories(videoIds) {
   if (ids.length > 0) emit('seekHistory.forget', { videoIds: ids })
 }
 
+/** The app knows its tabs. */
+export function forgetClosedIncognitoSeekHistories() {}
+
 export function clearSeekHistories() {
   emit('seekHistory.clear')
 }

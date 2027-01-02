@@ -2551,6 +2551,7 @@ export class TabManager {
         color: TabManager.normalizeTabColor(tab.color),
         groupId: tab.groupId ?? null
       })),
+      hiddenIncognitoTabIds: Array.from(this._hiddenTabs?.tabs.values() ?? []).filter(tab => tab.isIncognito).map(tab => tab.id),
       activeTabId: this.activeTabId,
       presentedTabId: this.presentedTabId,
       selectionRevision: this.selectionRevision,

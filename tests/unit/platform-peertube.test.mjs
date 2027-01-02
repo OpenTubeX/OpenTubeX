@@ -185,7 +185,7 @@ test('pages through channel videos and lists remote, live and private ones corre
         author: 'My Channel',
         channelId: 'my_channel@video.example.org',
         thumbnail: 'https://video.example.org/thumbnails/850.jpg',
-        published: Date.parse('2020-01-01T00:00:00Z'),
+        published: Date.parse('2026-03-02T10:00:00Z'),
         duration: 125,
         viewCount: 42
       }

@@ -1,10 +1,12 @@
 import { computed, watch } from 'vue'
 import store from '../../../store/index'
+import { useIncognitoTab } from '../../../tabs/TabContext'
 import { getExternalMediaHistoryId } from '../../../helpers/externalMediaHistory'
 import { formatDurationAsTimestamp } from '../../../helpers/utils'
 import {
   SEEK_HISTORY_MIN_JUMP_SECONDS,
   forgetSeekHistories,
+  getIncognitoSeekHistoryKey,
   getSeekHistory,
   recordSeekHistoryJump,
   setSeekHistory,
@@ -29,6 +31,7 @@ export function useSeekHistory({
   props,
   emit,
   t,
+  tabId,
   mediaKey,
   video,
   isLive,
@@ -40,8 +43,13 @@ export function useSeekHistory({
 }) {
   const seekHistoryEnabled = computed(() => store.getters.getEnableSeekHistory)
   const seekHistoryAvailable = computed(() => seekHistoryEnabled.value && seekingIsPossible.value && !isLive.value && !props.shortsPlayer)
+  const isIncognitoTab = useIncognitoTab()
   // The video's ID in the watch history, whose removals forget its seek history too.
-  const historyKey = computed(() => getExternalMediaHistoryId(mediaKey.value) ?? mediaKey.value)
+  // That of an incognito tab, which adds nothing to the watch history, ends with the tab.
+  const historyKey = computed(() => {
+    const id = getExternalMediaHistoryId(mediaKey.value) ?? mediaKey.value
+    return id && isIncognitoTab.value ? getIncognitoSeekHistoryKey(tabId, id) : id
+  })
   // Players showing the same video share its history.
   const seekHistory = computed(() => getSeekHistory(historyKey.value))
   const seekHistoryChapters = computed(() => props.chapters)

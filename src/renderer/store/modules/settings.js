@@ -327,8 +327,8 @@ const sideEffectHandlers = {
       return
     }
 
-    // Defer parsing the cached list from localStorage until the startup splash
-    // has revealed the app; cards reactively apply it once loaded.
+    // Defer parsing the cached list until the startup splash has revealed the
+    // app; cards reactively apply it once loaded.
     // Side effects run before the setting is committed, so read it after that.
     whenStartupSplashHidden(() => queueMicrotask(() => {
       if (getters.getUseAiSlopList) dispatch('loadAiSlopList')

@@ -2537,13 +2537,12 @@ function runApp() {
         uploadNotifier.settle(),
         twitchLiveAutoplay.stop(),
         session.defaultSession.clearCache(),
-        // The app's own file system keeps the translation models it downloaded.
-        session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),
+        // The app's own file system keeps the translation models it downloaded, and its IndexedDB the AiSList lists.
+        session.defaultSession.clearData({ dataTypes: ['fileSystems', 'indexedDB'], excludeOrigins: [ROOT_APP_ORIGIN] }),
         session.defaultSession.clearStorageData({
           storages: [
             'appcache',
             'cookies',
-            'indexdb',
             'shadercache',
             'websql',
             'serviceworkers',

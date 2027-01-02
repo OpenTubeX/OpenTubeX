@@ -75,7 +75,7 @@ test('media updates skip steady position ticks and retry rejected requests', asy
   console.error = () => {}
   globalThis.performance = { now: () => time }
   try {
-    const { setAndroidPictureInPictureButtons, updateAndroidMediaSession } = await import('../../src/renderer/helpers/androidMediaSession.js?retry-test')
+    const { setAndroidPictureInPictureButtons, setIosSeekIntervals, updateAndroidMediaSession } = await import('../../src/renderer/helpers/androidMediaSession.js?retry-test')
     const state = {
       playbackState: 'playing',
       positionState: { duration: 120, position: 10, playbackRate: 1 }
@@ -115,10 +115,16 @@ test('media updates skip steady position ticks and retry rejected requests', asy
     assert.equal(calls.length, 5)
     assert.equal(calls[4].options.state.pictureInPictureSeek, true)
 
+    // So do the intervals, which iOS shows on its buttons.
+    setIosSeekIntervals([5, 30])
+    await setImmediate()
+    assert.equal(calls.length, 6)
+    assert.deepEqual([calls[5].options.state.rewindInterval, calls[5].options.state.skipInterval], [5, 30])
+
     time = 11400
     updateAndroidMediaSession({ ...state, playbackState: 'none' })
     await setImmediate()
-    assert.deepEqual(calls.map(call => call.method), ['update', 'update', 'update', 'update', 'update', 'clear'])
+    assert.deepEqual(calls.map(call => call.method), ['update', 'update', 'update', 'update', 'update', 'update', 'clear'])
   } finally {
     capacitor.PluginHeaders = previousHeaders
     capacitor.nativePromise = previousNativePromise

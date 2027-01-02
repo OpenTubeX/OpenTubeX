@@ -9,6 +9,7 @@ import org.opentubex.app.player.engine.tracks.TrackPolicy
 internal class LoadedVideo(val request: PlaybackRequest, val policy: TrackPolicy) {
     val key get() = request.key
     val videoId get() = request.videoId
+    val seekHistoryKey get() = request.seekHistoryKey
 
     var info = request.info
     var source = request.source

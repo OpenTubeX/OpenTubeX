@@ -140,6 +140,10 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
             center.nowPlayingInfo = info
             let actions = state["actions"] as? [String] ?? []
             for handler in self.handlers { handler.command.isEnabled = actions.contains(handler.action) }
+            // The buttons show these and hand them to the action.
+            let commands = MPRemoteCommandCenter.shared()
+            if let interval = state["rewindInterval"] as? NSNumber { commands.skipBackwardCommand.preferredIntervals = [interval] }
+            if let interval = state["skipInterval"] as? NSNumber { commands.skipForwardCommand.preferredIntervals = [interval] }
             let artwork = state["artwork"] as? String ?? ""
             if artwork != self.artworkURL {
                 self.artworkTask?.cancel()

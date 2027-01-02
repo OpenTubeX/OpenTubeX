@@ -13,7 +13,16 @@ import {
   toRuntimeTabState,
   unloadCapacitorTab
 } from '../../src/renderer/tabs/capacitorTabState.js'
+import {
+  EMPTY_SEEK_HISTORY,
+  forgetClosedIncognitoSeekHistories,
+  getIncognitoSeekHistoryKey,
+  getSeekHistory,
+  recordSeekHistoryJump,
+  setSeekHistory
+} from '../../src/renderer/helpers/player/seekHistory.js'
 import { stubGlobals } from '../helpers/globals.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 globalThis.window = {
   crypto: webcrypto,
@@ -417,6 +426,34 @@ test('mobile incognito tabs stay out of saved, synced and closed tabs', async t 
 
   assert.equal(await service.closeTab(incognitoId), true)
   assert.deepEqual(store.getters.getClosedTabs, [])
+})
+
+test('incognito seek histories survive hidden tabs and end with a tab whose ID goes to the next one', async t => {
+  const { default: tabs } = await loadModule('src/renderer/store/modules/tabs.js', { forgetClosedIncognitoSeekHistories })
+  const store = createStore(createLoadedSession())
+  const { commit } = store
+  store.commit = (type, payload) => {
+    commit(type, payload)
+    if (type === 'setTabsState') tabs.mutations.setTabsState({ ...tabs.state, tabs: [] }, payload)
+  }
+  const service = new CapacitorTabService(createRouter(), store, createNavigation(store, true))
+  t.after(() => service.dispose())
+  const incognitoId = await service.createTab('/watch/video', 'Private video', false, { incognito: true })
+  const key = getIncognitoSeekHistoryKey(incognitoId, 'video')
+  const history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 100, true)
+  setSeekHistory(key, history)
+
+  await service.disableTabs()
+  assert.deepEqual(store.getters.getTabs.map(tab => tab.id), ['tab-a'])
+  assert.equal(getSeekHistory(key), history)
+  service.enableTabs()
+  assert.equal(getSeekHistory(key), history)
+
+  await service.closeTab('tab-a')
+  assert.equal(getSeekHistory(key), history)
+  await service.closeTab(incognitoId)
+  assert.deepEqual(store.getters.getTabs.map(tab => [tab.id, tab.isIncognito === true]), [[incognitoId, false]])
+  assert.equal(getSeekHistory(key), EMPTY_SEEK_HISTORY)
 })
 
 function createThreeTabSession() {

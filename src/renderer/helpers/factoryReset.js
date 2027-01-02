@@ -1,11 +1,12 @@
 import { factoryResetNativeApp } from './androidStorage'
+import { AI_SLOP_LIST_DATABASE } from './aiSlopList'
 import { readStored } from './deviceStorage.js'
 
 // Any tab finishes the reset, also after the one that started it closed.
 const PENDING_KEY = 'opentubex-factory-reset'
 
 // Where the web build keeps its data. Other apps on the same origin keep theirs.
-const DATABASES = ['opentubex-subscription-cache', 'opentubex-watch-queue', 'NeDB']
+const DATABASES = ['opentubex-subscription-cache', 'opentubex-watch-queue', AI_SLOP_LIST_DATABASE, 'NeDB']
 // The library and the language models in the origin private file system
 const DIRECTORIES = ['opentubex-library', 'translation']
 

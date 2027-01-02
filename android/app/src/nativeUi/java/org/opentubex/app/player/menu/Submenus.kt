@@ -115,7 +115,7 @@ internal object Submenus {
             action = if (state.seekHistory.listed.isEmpty()) null else ({
                 HeaderButton("trash", t("Video.Player.Seek History.Forget")) {
                     model.controls.closeSubmenu()
-                    state.videoId?.let { model.controller.forgetSeekHistories(listOf(it)) }
+                    model.controller.forgetSeekHistory()
                 }
             }),
             isActionWide = true, startsAtTop = true,

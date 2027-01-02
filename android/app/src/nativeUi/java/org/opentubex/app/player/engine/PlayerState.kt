@@ -43,6 +43,8 @@ class PlaybackRequest(
     val volume: Float? = null,
     /** Mints another PO token for a SABR session that YouTube distrusts, see `playback.sabrToken`. */
     val mintPoToken: PoTokenMinter? = null,
+    /** Whose seek history it has: that of the video, or in an incognito tab one of its own. */
+    val seekHistoryKey: String = videoId,
 )
 
 typealias PoTokenMinter = suspend () -> String?
