@@ -47,7 +47,8 @@ internal class TestTelevision(name: String) : Closeable {
     @Volatile private var media = ""
 
     private val address = DeviceTestHelper.wifiAddress()
-    private val server = ServerSocket(0, 8, address)
+    /** Not bound to [address]: Android ends such a socket when an emulator loses Wi-Fi for a moment. */
+    private val server = ServerSocket(0)
     private val discovery = MulticastSocket(SSDP_PORT).apply { joinGroup(InetSocketAddress(SSDP_ADDRESS, SSDP_PORT), NetworkInterface.getByInetAddress(address)) }
     private val replies = DatagramSocket(0, address)
     private val threads = Executors.newCachedThreadPool()

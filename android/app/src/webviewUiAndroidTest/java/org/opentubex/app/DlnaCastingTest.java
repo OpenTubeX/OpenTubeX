@@ -67,7 +67,8 @@ public class DlnaCastingTest {
         AtomicReference<Throwable> rendererError = new AtomicReference<>();
         CountDownLatch descriptionsStarted = new CountDownLatch(2);
         ExecutorService clients = Executors.newCachedThreadPool();
-        try (ServerSocket fixture = new ServerSocket(0, 8, local);
+        // Not bound to the address: Android ends such a socket when an emulator loses Wi-Fi for a moment.
+        try (ServerSocket fixture = new ServerSocket(0);
              MulticastSocket ssdp = new MulticastSocket(1900);
              DatagramSocket replies = new DatagramSocket(0, local);
              ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
