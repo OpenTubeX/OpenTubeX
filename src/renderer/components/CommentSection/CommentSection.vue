@@ -29,7 +29,7 @@
         <div
           class="fullscreenCommentActions"
           @focusout="handleFullscreenActionsFocusout"
-          @keydown.esc.stop.prevent="closeCommentMenus"
+          @keydown.esc="handleHeaderEscape"
         >
           <CommentFilterMenu
             v-if="canUseCommentTools"
@@ -1327,6 +1327,14 @@ function setCommentFilterMenuOpen(open) {
 function closeCommentMenus() {
   commentFilterMenuOpen.value = false
   sortMenuOpen.value = false
+}
+
+/** @param {KeyboardEvent} event */
+function handleHeaderEscape(event) {
+  if (!commentFilterMenuOpen.value && !sortMenuOpen.value) return
+  event.stopPropagation()
+  event.preventDefault()
+  closeCommentMenus()
 }
 
 function closeSortSheet() {

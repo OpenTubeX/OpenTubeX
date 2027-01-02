@@ -14,6 +14,7 @@
       class="addToPlaylistDropdown"
       :class="{ phonePlaylistPicker: phoneLayout }"
       :style="searchSize && !phoneLayout && { minInlineSize: searchSize.inlineSize }"
+      @keydown.esc.stop.prevent="handleSheetClose"
     >
       <p class="dropdownHeader">
         {{ t('User Playlists.Save to') }}
@@ -142,7 +143,7 @@ function closeDropdown() {
   emit('closed')
 }
 const sheetOpen = ref(true)
-// Outside phones the sheet only wraps the dropdown, but it still takes Escape.
+// Outside phones the sheet only wraps the dropdown, which closes on its own.
 function handleSheetClose() {
   if (phoneLayout.value) {
     sheetOpen.value = false

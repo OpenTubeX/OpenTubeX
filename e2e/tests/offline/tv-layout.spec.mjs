@@ -201,7 +201,8 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   const comments = player.locator('.fullscreenCommentsOverlay')
   await expect(comments).toHaveClass(/\bopen\b/)
   await expect(upNext).toHaveCount(0)
-  await page.keyboard.press('Escape')
+  await comments.getByRole('button', { name: 'Hide Comments' }).focus()
+  await page.keyboard.press('Backspace')
   await expect(comments).not.toHaveClass(/\bopen\b/)
   await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
   await expect(player).toHaveClass(/\bfullWindow\b/)
@@ -257,7 +258,19 @@ test('Backspace goes back for remotes that work as a keyboard, except in text fi
   await expect(page.locator('.topNav .navFilterButton')).toBeFocused()
   await page.keyboard.press('Backspace')
   await expect(page.locator('.topNav')).toBeHidden()
+  await expect(search).toBeFocused()
   await expect(page).toHaveURL(/#\/home/)
+
+  // The find bar keeps other keys to itself, but Back closes it before it leaves the page.
+  await card.focus()
+  await page.keyboard.press('ControlOrMeta+f')
+  const findBar = page.locator('.findbar')
+  await expect(findBar.locator('input')).toBeFocused()
+  await findBar.getByRole('button', { name: 'Next match' }).focus()
+  await page.keyboard.press('Backspace')
+  await expect(findBar).toBeHidden()
+  await expect(page).toHaveURL(/#\/home/)
+  await expect(card).toBeFocused()
 
   // Holding the key goes back once.
   await goTo(page, 'subscriptions')
