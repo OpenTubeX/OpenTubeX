@@ -10,6 +10,7 @@ const { rspack } = require('@rspack/core')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 const [config, botGuardConfig] = require('./capacitor.config')
 const { MIN_CHROME_VERSION } = require('./minimizers')
+const PackLocalesPlugin = require('./PackLocalesPlugin')
 
 const stubs = path.join(__dirname, '../../src/tvos/stubs')
 const nativeCore = path.join(__dirname, '../../src/nativeCore')
@@ -46,7 +47,7 @@ config.module.rules.push(
 config.plugins = config.plugins.filter(plugin => !['HtmlWebpackPlugin', 'CssExtractRspackPlugin', 'VueLoaderPlugin'].includes(plugin.constructor.name))
 config.plugins.push(
   new HtmlWebpackPlugin({ filename: 'index.html', template: path.join(__dirname, '../../src/nativeCore/index.ejs') }),
-  new rspack.DefinePlugin({ 'process.env.IS_NATIVE_CORE': true }),
+  new PackLocalesPlugin(),
   // Shared helpers import the router for browser tabs, which the core never opens.
   new rspack.NormalModuleReplacementPlugin(/[\\/]renderer[\\/]router[\\/]index(\.js)?$/, path.join(stubs, 'component.js')),
   // The app owns its tabs, the media session, the browser and the share sheet, so these ask it.

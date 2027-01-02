@@ -6,6 +6,7 @@ import { composeLocaleMessages, resolveMessagesWithFallback } from '../../locale
 // List of locales approved for use
 import activeLocales from '../../../static/locales/activeLocales.json'
 import { readStored, writeStored } from '../helpers/deviceStorage'
+import { isRecord } from '../../sharedUtils'
 
 export const localeTranslationPercentages = ref(process.env.LOCALE_TRANSLATION_PERCENTAGES)
 
@@ -41,6 +42,19 @@ const i18n = createI18n({
 })
 
 /**
+ * Restores the keys that _scripts/rspack/PackLocalesPlugin.js left out.
+ * @param {any[]} values
+ * @param {Record<string, any>} source the en-US messages at the same path
+ */
+function unpackMessages(values, source) {
+  return Object.fromEntries(Object.entries(source).flatMap(([key, sourceValue], index) => {
+    const value = values[index]
+    if (!value) return []
+    return [[key, isRecord(sourceValue) ? unpackMessages(value, sourceValue) : value]]
+  }))
+}
+
+/**
  * @param {string} locale
  * @param {'human' | 'ai'} source
  */
@@ -55,7 +69,10 @@ async function fetchLocaleMessages(locale, source) {
     throw new Error(`Unable to load ${source} locale "${locale}": ${response.status}`)
   }
 
-  return await response.json()
+  const messages = await response.json()
+  if (!process.env.IS_NATIVE_CORE || locale === 'en-US') return messages
+  await loadMessages('en-US', 'human')
+  return unpackMessages(messages, humanMessages.get('en-US'))
 }
 
 /**

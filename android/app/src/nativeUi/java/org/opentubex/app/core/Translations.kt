@@ -14,11 +14,11 @@ import java.util.concurrent.FutureTask
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 
 /** The messages of static/locales, chosen and combined like src/renderer/i18n. */
 object Translations {
@@ -112,28 +112,30 @@ object Translations {
         // From the last to the first choice, so better ones replace the others. What people translated
         // comes first, also in the base language.
         val files = (if (completions) choices.map { "ai/$it" } else emptyList()) + choices
-        val messages = messagesOf(files.distinct() - ENGLISH)
-        return Catalog(locale, completions, messages, Catalog(ENGLISH, completions, messagesOf(listOf(ENGLISH)) - messages.keys))
+        val english = parse(ENGLISH) as JsonObject
+        val messages = HashMap<String, String>(8192)
+        for (file in files.distinct() - ENGLISH) parse(file)?.let { flatten(messages, "", it as JsonArray, english) }
+        val fallback = HashMap<String, String>(8192).also { flatten(it, "", english.values, english) }
+        return Catalog(locale, completions, messages, Catalog(ENGLISH, completions, fallback - messages.keys))
     }
 
-    private fun messagesOf(files: List<String>): Map<String, String> = HashMap<String, String>(8192).also { for (file in files) merge(it, "$file.json") }
-
-    private fun merge(target: MutableMap<String, String>, file: String) {
-        val text = try {
-            application.assets.open("$ROOT/$file").bufferedReader().use { it.readText() }
-        } catch (missing: FileNotFoundException) {
-            return
-        }
-        flatten(target, "", Json.parseToJsonElement(text) as JsonObject)
+    private fun parse(file: String): JsonElement? = try {
+        Json.parseToJsonElement(application.assets.open("$ROOT/$file.json").bufferedReader().use { it.readText() })
+    } catch (missing: FileNotFoundException) {
+        null
     }
 
-    private fun flatten(target: MutableMap<String, String>, prefix: String, values: JsonObject) {
-        for ((name, value) in values) {
-            val key = if (prefix.isEmpty()) name else "$prefix.$name"
-            when (value) {
-                is JsonObject -> flatten(target, key, value)
-                is JsonPrimitive -> value.contentOrNull?.takeIf(String::isNotEmpty)?.let { target[key] = it }
-                else -> {}
+    /**
+     * Only the English file has keys. _scripts/rspack/PackLocalesPlugin.js writes the values of the others
+     * in its order, with 0 for missing ones and without those at the end.
+     */
+    private fun flatten(target: MutableMap<String, String>, prefix: String, values: Collection<JsonElement>, english: JsonObject) {
+        for ((entry, value) in english.entries.zip(values)) {
+            val key = if (prefix.isEmpty()) entry.key else "$prefix.${entry.key}"
+            val group = entry.value as? JsonObject
+            when {
+                value is JsonPrimitive -> if (value.isString && value.content.isNotEmpty()) target[key] = value.content
+                group != null -> flatten(target, key, if (value is JsonObject) value.values else value as JsonArray, group)
             }
         }
     }

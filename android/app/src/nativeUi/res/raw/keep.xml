@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What capacitor.config.json and src/renderer/helpers/appShortcuts.js name, which the plugins look up while the app runs. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_opentubex,@drawable/ic_shortcut_*" />

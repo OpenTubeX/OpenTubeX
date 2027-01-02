@@ -4,7 +4,6 @@
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 -keep @interface com.getcapacitor.annotation.** { *; }
 -keep class com.getcapacitor.** { *; }
--keep class org.opentubex.app.** { *; }
 -keep class ** extends com.getcapacitor.Plugin { *; }
 -keep class com.capacitorjs.plugins.** { *; }
 -keep class io.capawesome.** { *; }

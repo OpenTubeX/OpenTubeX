@@ -20,6 +20,7 @@ on:
       # The JavaScript core of the native interface
       - 'src/nativeCore/**'
       - '_scripts/rspack/nativeCore.config.js'
+      - '_scripts/rspack/PackLocalesPlugin.js'
       - '_scripts/rspack/headlessVueLoader.js'
       # Agent instructions don't change what the tests run
       - '!**/AGENTS.md'
