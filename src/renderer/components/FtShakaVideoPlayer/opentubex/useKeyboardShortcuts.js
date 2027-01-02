@@ -398,8 +398,9 @@ export function useKeyboardShortcuts({
     if (!getUi() || !getPlayer()) {
       return
     }
-    // An open menu moved its focus with the key
-    if (event.defaultPrevented && isMenuTarget(event.target)) {
+    // An open menu moved its focus with the key, or Escape closed something
+    // above the video, such as the find bar
+    if (event.defaultPrevented && (isMenuTarget(event.target) || event.key === 'Escape')) {
       return
     }
     // Playing, pausing or seeking from the video puts the controls that Back showed away again.

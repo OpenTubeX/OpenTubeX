@@ -233,10 +233,24 @@ test('Backspace goes back for remotes that work as a keyboard, except in text fi
   await waitForPlayback(page)
   await expect(player).toBeFocused()
 
+  // Back only closes the find bar over the video, from its buttons and from the video.
+  const findBar = page.locator('.findbar')
+  const upNext = player.locator('.tvUpNext')
+  for (const target of [findBar.getByRole('button', { name: 'Next match' }), player]) {
+    await page.keyboard.press('ControlOrMeta+f')
+    await expect(findBar.locator('input')).toBeFocused()
+    await target.focus()
+    await expect(player).toHaveAttribute('data-shaka-controls-shown', 'false', { timeout: 15_000 })
+    await page.keyboard.press('Backspace')
+    await expect(findBar).toBeHidden()
+    await expect(upNext).not.toHaveClass(/\btvUpNextVisible\b/)
+  }
+
   // The first press shows the controls and the second one leaves the video.
+  await player.focus()
   await expect(player).toHaveAttribute('data-shaka-controls-shown', 'false', { timeout: 15_000 })
   await page.keyboard.press('Backspace')
-  await expect(player.locator('.tvUpNext')).toHaveClass(/\btvUpNextVisible\b/)
+  await expect(upNext).toHaveClass(/\btvUpNextVisible\b/)
   await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
   await page.keyboard.press('Backspace')
   await expect(page).toHaveURL(/#\/home/)
@@ -264,7 +278,6 @@ test('Backspace goes back for remotes that work as a keyboard, except in text fi
   // The find bar keeps other keys to itself, but Back closes it before it leaves the page.
   await card.focus()
   await page.keyboard.press('ControlOrMeta+f')
-  const findBar = page.locator('.findbar')
   await expect(findBar.locator('input')).toBeFocused()
   await findBar.getByRole('button', { name: 'Next match' }).focus()
   await page.keyboard.press('Backspace')
