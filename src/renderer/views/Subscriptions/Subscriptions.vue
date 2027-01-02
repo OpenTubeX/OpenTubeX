@@ -2015,6 +2015,24 @@ function headerLayoutMoveKeyframes(x, y) {
 }
 
 /**
+ * Keyframes that move an element that grew back into place, and uncover its new
+ * part as the items beside it move out of the way, which would pass over it otherwise.
+ * @param {number} x
+ * @param {number} left how far its left edge moved outwards
+ * @param {number} right how far its right edge moved outwards
+ * @returns {Keyframe[]}
+ */
+function headerLayoutGrowKeyframes(x, left, right) {
+  const [start, end] = headerLayoutMoveKeyframes(x, 0)
+  // Keeps focus rings and shadows outside the element
+  const inset = (/** @type {number} */ grown) => `${grown >= 1 ? grown : -8}px`
+  return [
+    { ...start, clipPath: `inset(-8px ${inset(right)} -8px ${inset(left)})` },
+    { ...end, clipPath: 'inset(-8px)' }
+  ]
+}
+
+/**
  * @param {Element} element
  * @param {Keyframe[]} keyframes
  * @param {number} [duration]
@@ -2099,7 +2117,10 @@ function animateHeaderLayout() {
       const offset = headerLayoutOffset(element)
       const x = moved + offset.x
       const y = before.y + offset.y - position.y
-      if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
+      const grew = element !== panel && position.width - before.width >= 1
+      if (grew && Math.abs(y) < 1) {
+        startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved, moved - movedRight))
+      } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
         startHeaderLayoutAnimation(element, headerLayoutMoveKeyframes(x, y),
           Math.abs(y) < 1 || Math.abs(x) < 1 ? HEADER_LAYOUT_DURATION : HEADER_ROW_CHANGE_DURATION)
       }
