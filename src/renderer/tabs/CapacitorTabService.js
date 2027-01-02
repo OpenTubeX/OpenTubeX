@@ -612,7 +612,11 @@ export class CapacitorTabService {
       .filter((id, index, ids) => liveIds.has(id) && ids.indexOf(id) === index)
     // Together with its tabs, as they may be saved at any time
     this.syncSessionId = session.syncSessionId ?? this.syncSessionId
-    this.store.commit('setTabsState', toRuntimeTabState(session, presentedTabId))
+    this.store.commit('setTabsState', {
+      ...toRuntimeTabState(session, presentedTabId),
+      hiddenIncognitoTabIds: this.disabledSession?.tabs
+        .filter(tab => tab.isIncognito && !liveIds.has(tab.id)).map(tab => tab.id)
+    })
     this.sessionGeneration += 1
     return this.sessionGeneration
   }

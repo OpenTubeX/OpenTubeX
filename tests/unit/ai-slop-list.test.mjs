@@ -189,3 +189,29 @@ test('coming back online during a failing download retries once it settles', asy
   assert.equal(store.getters.getAiSlopListLoadFailed, false)
   assert.equal(store.state.aiSlopBlockedChannels.has(CHANNEL_ID), true)
 })
+
+test('a cache read that outlasts turning the lists off and on again downloads them', async () => {
+  const { promise: cached, resolve: finishRead } = Promise.withResolvers()
+  const eventTarget = { addEventListener() {} }
+  const saved = []
+  const { default: module } = await loadModule('src/renderer/store/modules/ai-slop-list.js', {
+    loadCachedAiSlopList: () => cached,
+    saveCachedAiSlopList: async lists => { saved.push(lists.blocked) },
+    removeCachedAiSlopList() {},
+    fetchWithTimeout: async () => ({ ok: true, text: async () => CHANNEL_ID }),
+    window: eventTarget,
+    document: eventTarget,
+    isAppHidden: () => false,
+  })
+  module.getters.getUseAiSlopList = () => true
+  const store = createStore(module)
+
+  const load = store.dispatch('loadAiSlopList')
+  store.dispatch('clearAiSlopList')
+  store.dispatch('loadAiSlopList')
+  finishRead({ fetchedAt: Date.now(), blocked: ['UC---VSS6clgbT9mXRPqzzZA'], warned: [] })
+  await load
+
+  assert.deepEqual([...store.state.aiSlopBlockedChannels], [CHANNEL_ID])
+  assert.deepEqual(saved, [[CHANNEL_ID]])
+})

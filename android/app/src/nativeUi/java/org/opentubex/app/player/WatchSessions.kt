@@ -342,7 +342,8 @@ object WatchSessions {
             }
             setTabPresented(handle, session.activeTabId == handle.tabId)
         }
-        for (tabId in incognitoTabs.filter { session.tab(it) == null }) {
+        // A regular tab that replaces the last one takes over its ID, and a hidden tab is still open.
+        for (tabId in incognitoTabs.filterNot { session.tab(it)?.isIncognito ?: (it in TabStore.hiddenTabIds) }) {
             incognitoTabs.remove(tabId)
             controller.forgetIncognitoSeekHistories(tabId)
         }

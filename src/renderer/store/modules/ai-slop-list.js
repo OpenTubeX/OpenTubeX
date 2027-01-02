@@ -18,6 +18,8 @@ const EMPTY_SET = markRaw(new Set())
 let pendingLoad = null
 let refreshListenersAdded = false
 let refreshAfterPendingLoad = false
+// Counts how often the lists were cleared, so that a read from before that is dropped
+let clears = 0
 
 const state = {
   aiSlopBlockedChannels: EMPTY_SET,
@@ -107,10 +109,11 @@ const actions = {
     pendingLoad = (async () => {
       try {
         if (state.aiSlopListFetchedAt === null) {
+          const clearsBefore = clears
           const cached = await loadCachedAiSlopList()
           // The list may have been disabled while it was read
           if (!rootGetters.getUseAiSlopList) return
-          if (cached) commit('setAiSlopListEntries', cached)
+          if (cached && clears === clearsBefore) commit('setAiSlopListEntries', cached)
           if (isFresh()) return
         }
 
@@ -144,6 +147,7 @@ const actions = {
   },
 
   clearAiSlopList({ commit }) {
+    clears++
     removeCachedAiSlopList()
     commit('setAiSlopListEntries', { fetchedAt: null, blocked: [], warned: [] })
   },

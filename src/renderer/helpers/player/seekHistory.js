@@ -82,7 +82,7 @@ export function getIncognitoSeekHistoryKey(tabId, key) {
   return `${INCOGNITO_KEY_PREFIX}${tabId} ${key}`
 }
 
-/** @param {ReadonlySet<string>} openTabIds */
+/** @param {ReadonlySet<string>} openTabIds the incognito tabs that are still open, also while hidden */
 export function forgetClosedIncognitoSeekHistories(openTabIds) {
   for (const key of histories.keys()) {
     if (key.startsWith(INCOGNITO_KEY_PREFIX) && !openTabIds.has(key.split(' ')[1])) histories.delete(key)

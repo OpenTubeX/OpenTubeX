@@ -214,7 +214,11 @@ const mutations = {
         delete watchTimestampsByTabId[tabId]
       }
     }
-    forgetClosedIncognitoSeekHistories(incomingIds)
+    // A regular tab that replaces the last one takes over its ID
+    forgetClosedIncognitoSeekHistories(new Set([
+      ...incomingTabs.filter(tab => tab.isIncognito).map(tab => tab.id),
+      ...payload.hiddenIncognitoTabIds ?? []
+    ]))
     for (const key of Object.keys(state).filter(key => key.endsWith('ByTabId'))) {
       for (const tabId of Object.keys(state[key])) {
         if (tabId !== 'web' && !incomingIds.has(tabId)) delete state[key][tabId]
