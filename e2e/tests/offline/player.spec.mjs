@@ -685,6 +685,8 @@ test('mobile speed holds pass through hidden center buttons and restore playback
     await video.evaluate(element => { element.loop = true; element.playbackRate = 1.25; return element.play() })
     await controls.evaluate(element => element.removeAttribute('shown'))
     await expect(playButton).toHaveCSS('opacity', '0')
+    // It takes touches for 0.3s longer, and is already transparent when the loading spinner just left.
+    await expect(playButton).toHaveCSS('pointer-events', 'none')
     const bounds = await playButton.boundingBox()
     const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
     await sendTouch(session, 'touchStart', center)
