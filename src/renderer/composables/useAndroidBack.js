@@ -9,13 +9,15 @@ import {
 } from '../helpers/androidBackGesture'
 import { createAndroidBackDialogPreview } from '../helpers/androidBackDialog'
 import { exitAndroidApp } from '../helpers/androidUi'
+import { leaveWebosApp } from '../helpers/webosRemote'
 import { getSettingsWindowIconButton, getUtilityWindowCloseKeyframes } from '../helpers/utilityWindowMorph'
 
 const ANDROID_EXIT_PROMPT_VALUES = ['quit', 'cancel', 'neverAskAgain']
 
 /**
- * Android's Back button and predictive Back gesture: they close the topmost
- * layer, go back in the presented tab, or ask to exit the app on its root.
+ * Android's Back button and predictive Back gesture, and Back on webOS' remotes:
+ * they close the topmost layer, go back in the presented tab, or ask to exit
+ * the app on its root.
  * @param {object} options
  * @param {import('vuex').Store} options.store
  * @param {(key: string) => string} options.t
@@ -58,6 +60,11 @@ export function useAndroidBack({
   ])
 
   async function requestAndroidAppExit() {
+    // Back leads from any webOS app to the TV's home screen without asking.
+    if (process.env.IS_WEBOS) {
+      await leaveWebosApp()
+      return
+    }
     if (!store.getters.getConfirmCloseApp) {
       await exitAndroidApp()
       return

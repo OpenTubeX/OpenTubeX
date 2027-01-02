@@ -250,6 +250,7 @@ const state = createDefaultSettings({
   supportsLocalApi: process.env.SUPPORTS_LOCAL_API,
   isElectron: process.env.IS_ELECTRON,
   isTelevision: startsOnTelevision,
+  isWebos: process.env.IS_WEBOS,
 })
 
 // Keep a snapshot separate from Vuex's reactive state so settings can reliably

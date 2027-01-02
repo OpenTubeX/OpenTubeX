@@ -176,8 +176,8 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     // An announced update is over once it is installed, also with update checks off.
     removeOverNotifications(entry => entry.kind === 'app-update' &&
       !isOlderRelease(packageDetails.version, entry.query?.version ?? ''))
-    // Self-hosted servers are updated by their admin
-    if (!checkForUpdates.value || process.env.IS_SELF_HOSTED) {
+    // Self-hosted servers are updated by their admin, and a TV can't open the download
+    if (!checkForUpdates.value || process.env.IS_SELF_HOSTED || process.env.IS_WEBOS) {
       return
     }
 
