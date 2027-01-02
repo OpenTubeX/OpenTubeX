@@ -1976,6 +1976,16 @@ function headerLayoutOffset(element) {
   return { x, y }
 }
 
+/**
+ * How much of an element's left and right a layout animation still covers.
+ * @param {Element} element
+ */
+function headerLayoutCovered(element) {
+  if (!headerLayoutAnimations.has(element)) return { left: 0, right: 0 }
+  const [top = 0, right = top, , left = right] = (getComputedStyle(element).clipPath.match(/-?[\d.]+(?=px)/g) ?? []).map(Number)
+  return { left: Math.max(left, 0), right: Math.max(right, 0) }
+}
+
 /** @param {Element} element */
 function cancelHeaderLayoutAnimation(element) {
   headerLayoutAnimations.get(element)?.cancel()
@@ -2018,8 +2028,8 @@ function headerLayoutMoveKeyframes(x, y) {
  * Keyframes that move an element that grew back into place, and uncover its new
  * part as the items beside it move out of the way, which would pass over it otherwise.
  * @param {number} x
- * @param {number} left how far its left edge moved outwards
- * @param {number} right how far its right edge moved outwards
+ * @param {number} left how much of its left to uncover
+ * @param {number} right how much of its right to uncover
  * @returns {Keyframe[]}
  */
 function headerLayoutGrowKeyframes(x, left, right) {
@@ -2119,7 +2129,8 @@ function animateHeaderLayout() {
       const y = before.y + offset.y - position.y
       const grew = element !== panel && position.width - before.width >= 1
       if (grew && Math.abs(y) < 1) {
-        startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved, moved - movedRight))
+        const covered = headerLayoutCovered(element)
+        startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved + covered.left, moved - movedRight + covered.right))
       } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5 ||
         // The clip of an item that was still growing would hide too much of it now
         (before.width - position.width >= 1 && headerLayoutAnimations.has(element))) {
