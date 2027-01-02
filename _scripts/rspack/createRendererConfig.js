@@ -201,6 +201,7 @@ module.exports = function createRendererConfig({
       new rspack.DefinePlugin({
         ...define,
         'process.env.IS_ELECTRON_MAIN': false,
+        'process.env.IS_NATIVE_CORE': process.env.IS_NATIVE_CORE === 'true',
         'process.env.BUILD_COMMIT': JSON.stringify(getBuildCommit()),
         'process.env.MIN_CHROME_VERSION': getMinimizers.MIN_CHROME_VERSION,
         __VUE_OPTIONS_API__: 'true',

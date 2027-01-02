@@ -47,7 +47,6 @@ config.module.rules.push(
 config.plugins = config.plugins.filter(plugin => !['HtmlWebpackPlugin', 'CssExtractRspackPlugin', 'VueLoaderPlugin'].includes(plugin.constructor.name))
 config.plugins.push(
   new HtmlWebpackPlugin({ filename: 'index.html', template: path.join(__dirname, '../../src/nativeCore/index.ejs') }),
-  new rspack.DefinePlugin({ 'process.env.IS_NATIVE_CORE': true }),
   new PackLocalesPlugin(),
   // Shared helpers import the router for browser tabs, which the core never opens.
   new rspack.NormalModuleReplacementPlugin(/[\\/]renderer[\\/]router[\\/]index(\.js)?$/, path.join(stubs, 'component.js')),
