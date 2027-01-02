@@ -1948,7 +1948,7 @@ const HEADER_ROW_CHANGE_DURATION = 300
 /**
  * The layout positions of the header's items, relative to the header, and of
  * the panel below it, from the last layout of the header.
- * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number }> } | null}
+ * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number, width: number }> } | null}
  */
 let headerLayoutSnapshot = null
 /** @type {Map<Element, Animation>} */
@@ -1974,6 +1974,16 @@ function headerLayoutOffset(element) {
   if (!headerLayoutAnimations.has(element)) return { x: 0, y: 0 }
   const [x = 0, y = 0] = getComputedStyle(element).translate.split(' ').map(value => Number.parseFloat(value) || 0)
   return { x, y }
+}
+
+/**
+ * How much of an element's left and right a layout animation still covers.
+ * @param {Element} element
+ */
+function headerLayoutCovered(element) {
+  if (!headerLayoutAnimations.has(element)) return { left: 0, right: 0 }
+  const [top = 0, right = top, , left = right] = (getComputedStyle(element).clipPath.match(/-?[\d.]+(?=px)/g) ?? []).map(Number)
+  return { left: Math.max(left, 0), right: Math.max(right, 0) }
 }
 
 /** @param {Element} element */
@@ -2012,6 +2022,24 @@ function headerLayoutMoveKeyframes(x, y) {
     const [xProgress, yProgress] = y > 0 ? [first, second] : [second, first]
     return { translate: `${x * (1 - xProgress)}px ${y * (1 - yProgress)}px` }
   })
+}
+
+/**
+ * Keyframes that move an element that grew back into place, and uncover its new
+ * part as the items beside it move out of the way, which would pass over it otherwise.
+ * @param {number} x
+ * @param {number} left how much of its left to uncover
+ * @param {number} right how much of its right to uncover
+ * @returns {Keyframe[]}
+ */
+function headerLayoutGrowKeyframes(x, left, right) {
+  const [start, end] = headerLayoutMoveKeyframes(x, 0)
+  // Keeps focus rings and shadows outside the element
+  const inset = (/** @type {number} */ grown) => `${grown >= 1 ? grown : -8}px`
+  return [
+    { ...start, clipPath: `inset(-8px ${inset(right)} -8px ${inset(left)})` },
+    { ...end, clipPath: 'inset(-8px)' }
+  ]
 }
 
 /**
@@ -2059,17 +2087,17 @@ function animateHeaderLayout() {
     ? headerLayoutSnapshot.positions
     : null
   const panel = header.parentElement?.querySelector(':scope > [role="tabpanel"]')
-  /** @type {Map<Element, { x: number, y: number }>} */
+  /** @type {Map<Element, { x: number, y: number, width: number }>} */
   const positions = new Map()
 
   for (const item of headerLayoutItems(header)) {
     const rect = item.getBoundingClientRect()
     const offset = headerLayoutOffset(item)
-    positions.set(item, { x: rect.left - offset.x - headerRect.left, y: rect.top - offset.y - headerRect.top })
+    positions.set(item, { x: rect.left - offset.x - headerRect.left, y: rect.top - offset.y - headerRect.top, width: rect.width })
   }
   // The panel's own position, as the header stays at the top while scrolling
   if (panel instanceof HTMLElement) {
-    positions.set(panel, { x: 0, y: panel.offsetTop })
+    positions.set(panel, { x: 0, y: panel.offsetTop, width: 0 })
   }
 
   for (const element of headerLayoutAnimations.keys()) {
@@ -2090,10 +2118,22 @@ function animateHeaderLayout() {
         continue
       }
 
+      // An item that grows from its right edge, such as the refresh status at the
+      // end of the row, would otherwise slide in from outside the page
+      const movedLeft = before.x - position.x
+      const movedRight = movedLeft + before.width - position.width
+      const moved = Math.abs(movedRight) < Math.abs(movedLeft) ? movedRight : movedLeft
+
       const offset = headerLayoutOffset(element)
-      const x = before.x + offset.x - position.x
+      const x = moved + offset.x
       const y = before.y + offset.y - position.y
-      if (Math.abs(before.x - position.x) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
+      const grew = element !== panel && position.width - before.width >= 1
+      if (grew && Math.abs(y) < 1) {
+        const covered = headerLayoutCovered(element)
+        startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved + covered.left, moved - movedRight + covered.right))
+      } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5 ||
+        // The clip of an item that was still growing would hide too much of it now
+        (before.width - position.width >= 1 && headerLayoutAnimations.has(element))) {
         startHeaderLayoutAnimation(element, headerLayoutMoveKeyframes(x, y),
           Math.abs(y) < 1 || Math.abs(x) < 1 ? HEADER_LAYOUT_DURATION : HEADER_ROW_CHANGE_DURATION)
       }
