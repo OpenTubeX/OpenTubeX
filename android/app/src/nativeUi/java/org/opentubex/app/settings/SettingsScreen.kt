@@ -3,6 +3,7 @@ package org.opentubex.app.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,6 +45,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -223,7 +225,9 @@ private fun PathContent(path: SettingsPath, vertical: Boolean, modifier: Modifie
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     val shift = with(LocalDensity.current) { 28.dp.roundToPx() }
     rememberTransition(shown).AnimatedContent(modifier, transitionSpec = { pathMotion(vertical, shift, direction) }, contentKey = { it }) {
-        Box(Modifier.fillMaxSize().keyFocusArea(it)) { content(it) }
+        val isLeaving = transition.targetState == EnterExitState.PostExit
+        // What starts to use keys would otherwise lose its focus to the page that is still on its way out.
+        Box(Modifier.fillMaxSize().focusProperties { onEnter = { if (isLeaving) cancelFocusChange() } }.keyFocusArea(it)) { content(it) }
     }
 }
 
