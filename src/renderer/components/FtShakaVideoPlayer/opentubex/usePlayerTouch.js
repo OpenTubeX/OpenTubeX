@@ -14,8 +14,8 @@ export function usePlayerTouch({ container, getUi }) {
   /** @param {TouchEvent} event */
   function handlePlayerTouchStart(event) {
     const controls = getUi()?.getControls()
-    // The side docks and the notices have nothing to do with the controls.
-    if (!controls || (event.target instanceof Element && event.target.closest('.fullscreenDockSheet, .skippedSegmentsWrapper'))) return
+    // The side docks have nothing to do with the controls.
+    if (!controls || (event.target instanceof Element && event.target.closest('.fullscreenDockSheet'))) return
     playerTouched.value = true
     keepControlsShown(controls, 'touch', true)
   }

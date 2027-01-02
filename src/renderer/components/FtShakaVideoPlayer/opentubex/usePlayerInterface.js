@@ -78,11 +78,11 @@ export function usePlayerInterface({
   }
 
   /**
-   * Once nothing holds the paused interface anymore: if its timeout has passed
-   * meanwhile, it starts again, or the interface hides when nothing reveals it.
+   * Lets the paused interface hide after its whole delay once a focus or a
+   * finger no longer holds it, or right away when nothing reveals it anymore.
    */
   function releasePausedInterface() {
-    if (!pausedInterfaceRevealed.value || pausedInterfaceRevealTimeout !== null) return
+    if (!pausedInterfaceRevealed.value) return
     pausedInterfaceRevealed.value = false
     revealPausedInterface()
   }
