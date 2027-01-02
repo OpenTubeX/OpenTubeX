@@ -2120,7 +2120,9 @@ function animateHeaderLayout() {
       const grew = element !== panel && position.width - before.width >= 1
       if (grew && Math.abs(y) < 1) {
         startHeaderLayoutAnimation(element, headerLayoutGrowKeyframes(x, movedLeft - moved, moved - movedRight))
-      } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
+      } else if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5 ||
+        // The clip of an item that was still growing would hide too much of it now
+        (before.width - position.width >= 1 && headerLayoutAnimations.has(element))) {
         startHeaderLayoutAnimation(element, headerLayoutMoveKeyframes(x, y),
           Math.abs(y) < 1 || Math.abs(x) < 1 ? HEADER_LAYOUT_DURATION : HEADER_ROW_CHANGE_DURATION)
       }
