@@ -21,7 +21,7 @@
       :aria-label="enabled ? title : null"
       v-on="enabled && headerSelector ? { pointerdownCapture: startContentHeaderDrag, clickCapture: filterContentHeaderClick } : {}"
       @cancel.prevent="dismiss"
-      @keydown.esc.prevent.stop="dismiss"
+      @keydown.esc="handleEscape"
       @pointerdown.stop
       @click="handleClick"
       @leave-sheet="handoff(() => emit('close'))"
@@ -718,6 +718,18 @@ function handleHeaderClick(event) {
   suppressDragClick = false
   event.preventDefault()
   event.stopPropagation()
+}
+
+/**
+ * While it is off, the sheet only wraps its content in the page or a dock,
+ * which handle the key themselves.
+ * @param {KeyboardEvent} event
+ */
+function handleEscape(event) {
+  if (!props.enabled) return
+  event.preventDefault()
+  event.stopPropagation()
+  dismiss()
 }
 
 function dismiss() {

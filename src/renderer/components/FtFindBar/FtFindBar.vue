@@ -3,7 +3,7 @@
     v-if="findbarVisible"
     class="findbar"
     role="search"
-    @keydown.stop="handleFindbarNavigationShortcut"
+    @keydown="handleKeydown"
   >
     <FtIcon
       :icon="['fas', 'magnifying-glass']"
@@ -163,6 +163,19 @@ function handleFindbarNavigationShortcut(event) {
   event.preventDefault()
   findInPage(isPreviousShortcut)
   return true
+}
+
+/**
+ * Keeps keys from the page's shortcuts, except Escape and a remote's Back,
+ * with which App.vue closes the bar from its buttons too, and a remote's arrow
+ * keys, which move the focus out of it.
+ * @param {KeyboardEvent} event
+ */
+function handleKeydown(event) {
+  handleFindbarNavigationShortcut(event)
+  const leavesBar = ['Escape', 'Backspace', 'BrowserBack'].includes(event.key) ||
+    (store.getters.getTelevision && event.key.startsWith('Arrow'))
+  if (event.defaultPrevented || !leavesBar) event.stopPropagation()
 }
 
 function openFindbar() {

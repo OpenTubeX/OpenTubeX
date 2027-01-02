@@ -153,6 +153,7 @@
           @pointerdown="handleDropdownPointerDown"
           @mousedown="handleDropdownMouseDown"
           @focusout="handleFocusOut"
+          @keydown.esc.stop.prevent="closeDropdown"
         >
           <div
             v-if="showSearch"

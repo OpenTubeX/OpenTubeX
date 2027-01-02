@@ -78,6 +78,8 @@ const ARROW_KEY_DIRECTIONS = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
 }
+// Remotes that work as a keyboard send either one for their Back button.
+const REMOTE_BACK_KEYS = new Set(['Backspace', 'BrowserBack'])
 // Controls that Enter activates by itself
 const PRESSABLE_SELECTOR = 'a[href], button, summary, input:is([type="button"], [type="image"], [type="reset"], [type="submit"])'
 const FOCUSABLE_SELECTOR = [
@@ -106,6 +108,8 @@ const PAGE_ROOT_SELECTOR = `${PAGE_SELECTOR} > .routerView`
 
 let remoteNavigationActive = false
 let gamepadNavigationActive = false
+// Until when Back returns the focus to the page, see restorePageFocusAfterBack()
+let restoreFocusUntil = 0
 /** The last focus of each page, to return to when it shows again. @type {WeakMap<Element, WeakRef<HTMLElement>>} */
 const pageFocus = new WeakMap()
 /** Where the focus left the page for the rail, to return to from there. @type {WeakRef<HTMLElement> | null} */
@@ -168,8 +172,6 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   HTMLElement.prototype.focus = function (options) {
     nativeFocus.call(this, gamepadInputLast.value && options?.focusVisible === undefined ? { ...options, focusVisible: true } : options)
   }
-  // Until when Back returns the focus to the page, see restorePageFocusAfterBack()
-  let restoreFocusUntil = 0
   /** @param {Event} event */
   const handleOtherInput = (event) => {
     if (!event.isTrusted) return
@@ -179,19 +181,6 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   // Its own listener, as the remote's stops with the remote.
   /** @param {FocusEvent} event */
   const rememberGamepadPageFocus = event => rememberPageFocus(event)
-
-  /**
-   * Closing a layer can leave the focus nowhere, such as settings opened from
-   * a menu that is gone by then, and going back shows another page. Either
-   * returns the focus to where it was in the page, once the layer has left.
-   */
-  function restorePageFocusAfterBack() {
-    restoreFocusUntil = performance.now() + 1000
-    const check = () => {
-      if (!stopped && performance.now() < restoreFocusUntil && !restorePageFocus()) requestAnimationFrame(check)
-    }
-    requestAnimationFrame(check)
-  }
 
   function startPolling() {
     if (animationFrame === null && !stopped) {
@@ -411,10 +400,11 @@ export function getStickScrollTarget() {
  * player keep the keys they use.
  *
  * @param {object} options
+ * @param {() => void} options.onBack
  * @param {() => void} options.onNavigate
  * @returns {() => void}
  */
-export function initializeRemoteNavigation({ onNavigate }) {
+export function initializeRemoteNavigation({ onBack, onNavigate }) {
   remoteNavigationActive = true
   /**
    * A press of the D-pad's center on a link or button, which its release
@@ -480,6 +470,19 @@ export function initializeRemoteNavigation({ onNavigate }) {
       return
     }
 
+    if (REMOTE_BACK_KEYS.has(event.key)) {
+      if (event.key === 'Backspace' && focused !== null && isTextField(focused)) return
+      event.preventDefault()
+      // Holding the button goes back once.
+      if (event.repeat) return
+      onNavigate()
+      if (!deactivateActiveRangeInput()) {
+        onBack()
+        restorePageFocusAfterBack()
+      }
+      return
+    }
+
     // An Enter that moved the focus, such as a search that hides the keyboard, is done.
     if (event.key !== 'Enter' || event.target !== focused) return
     if (isRemoteActivationTarget(focused)) {
@@ -507,6 +510,11 @@ export function initializeRemoteNavigation({ onNavigate }) {
     press = null
   }
 
+  /** @param {Event} event */
+  function cancelFocusRestoration(event) {
+    if (event.isTrusted) restoreFocusUntil = 0
+  }
+
   /**
    * Tabs switch with left and right, which would keep the TV layout's remote
    * from reaching the rail or anything else beside them. There the center
@@ -526,6 +534,8 @@ export function initializeRemoteNavigation({ onNavigate }) {
   }
 
   window.addEventListener('focusin', rememberPageFocus)
+  window.addEventListener('pointerdown', cancelFocusRestoration, true)
+  window.addEventListener('keydown', cancelFocusRestoration, true)
   window.addEventListener('keydown', handleTabKeydown, true)
   window.addEventListener('keydown', handleRepeatedEnter, true)
   window.addEventListener('keydown', handleKeydown)
@@ -536,6 +546,8 @@ export function initializeRemoteNavigation({ onNavigate }) {
     remoteNavigationActive = false
     press = null
     window.removeEventListener('focusin', rememberPageFocus)
+    window.removeEventListener('pointerdown', cancelFocusRestoration, true)
+    window.removeEventListener('keydown', cancelFocusRestoration, true)
     window.removeEventListener('keydown', handleTabKeydown, true)
     window.removeEventListener('keydown', handleRepeatedEnter, true)
     window.removeEventListener('keydown', handleKeydown)
@@ -574,6 +586,13 @@ function rememberPageFocus(event) {
   if (page !== null) pageFocus.set(page, new WeakRef(target))
 }
 
+/** @returns {boolean} whether the focus is on something that shows */
+function hasUsableFocus() {
+  const focused = document.activeElement
+  return focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
+    focused.closest('[aria-hidden="true"], [inert]') === null
+}
+
 /**
  * A remote has no pointer to pick up where it left a page, so a page that
  * shows again, such as after Back from a video, gets its last focus back.
@@ -581,12 +600,7 @@ function rememberPageFocus(event) {
  * @returns {boolean} whether the focus returned
  */
 export function restorePageFocus() {
-  if (!remoteNavigationActive && !gamepadNavigationActive) return false
-  const focused = document.activeElement
-  if (focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
-    focused.closest('[aria-hidden="true"], [inert]') === null) {
-    return false
-  }
+  if ((!remoteNavigationActive && !gamepadNavigationActive) || hasUsableFocus()) return false
   const page = Array.from(document.querySelectorAll(`${PAGE_ROOT_SELECTOR}[aria-hidden="false"]`)).find(isVisible)
   const target = page === undefined ? undefined : pageFocus.get(page)?.deref()
   if (target === undefined || !target.isConnected || !isVisible(target) ||
@@ -599,12 +613,34 @@ export function restorePageFocus() {
 }
 
 /**
+ * Closing a layer can leave the focus nowhere, such as settings opened from
+ * a menu that is gone by then, and going back shows another page. Either
+ * returns the focus to where it was in the page, once the layer has left. What
+ * opened the layer, such as the TV layout's rail, has a frame to take it first.
+ */
+function restorePageFocusAfterBack() {
+  restoreFocusUntil = performance.now() + 1000
+  let wasLost = false
+  const check = () => {
+    if (performance.now() >= restoreFocusUntil || (wasLost && restorePageFocus())) return
+    wasLost = !hasUsableFocus()
+    requestAnimationFrame(check)
+  }
+  requestAnimationFrame(check)
+}
+
+/**
  * For controls that keep their keys from the page's shortcuts. A TV remote's
- * D-pad still has to move the focus out of them.
+ * D-pad still has to move the focus out of them, and its Back button to leave
+ * the layer or page around them, as a gamepad's does. Both send an Escape that
+ * the app dispatches itself.
  * @param {KeyboardEvent} event
  */
 export function stopKeyExceptRemoteNavigation(event) {
-  if (!remoteNavigationActive || !Object.hasOwn(ARROW_KEY_DIRECTIONS, event.key)) {
+  const isRemoteKey = remoteNavigationActive &&
+    (Object.hasOwn(ARROW_KEY_DIRECTIONS, event.key) || REMOTE_BACK_KEYS.has(event.key))
+  const isBack = event.key === 'Escape' && !event.isTrusted
+  if (event.defaultPrevented || !(isRemoteKey || isBack)) {
     event.stopPropagation()
   }
 }
