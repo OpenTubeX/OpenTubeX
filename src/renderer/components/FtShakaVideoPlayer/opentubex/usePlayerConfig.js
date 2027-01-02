@@ -169,7 +169,8 @@ export function usePlayerConfig({
         ...getBandwidthEstimateConfig(),
 
         // These only affect the "auto" quality, users can still manually select whatever quality they want.
-        restrictToElementSize: true,
+        // On webOS, the scaled frame hides the screen's real resolution from the player (src/webos/frame.js).
+        restrictToElementSize: !process.env.IS_WEBOS,
         restrictions: {
           maxPixels: getAutoQualityMaxPixels(networkQuality.networkQualityLimit.value)
         }

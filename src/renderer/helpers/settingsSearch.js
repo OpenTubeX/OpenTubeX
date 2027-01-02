@@ -39,6 +39,8 @@ const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGr
 const unloadingShown = getters => getters.getAutoUnloadTabs
 const externalPlayerShown = getters => getters.getExternalPlayer !== ''
 const ambientModeShown = getters => getters.getAmbientMode
+// See checkForNewUpdates() in useAppUpdates.js
+const checksForUpdates = () => !process.env.IS_SELF_HOSTED && !process.env.IS_WEBOS
 
 /**
  * Settings that only show while the setting they depend on in the same
@@ -74,7 +76,8 @@ const DEPENDENT_SETTINGS = {
     (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
     getters.getShowFullscreenActionsWhenPaused
   ),
-  'Settings.General Settings.Check for Updates': () => !process.env.IS_SELF_HOSTED && !process.env.IS_WEBOS,
+  'Settings.General Settings.Check for Updates': checksForUpdates,
+  'Settings.General Settings.Sections.System': () => process.env.IS_ELECTRON || process.env.IS_CAPACITOR || checksForUpdates(),
   'Settings.General Settings.Fallback Video Codec': getters => getters.getPreferredVideoCodec !== 'auto',
   'Settings.General Settings.New Tab Position': tabsShown,
   'Settings.General Settings.Tab Close Focus': tabsShown,

@@ -1,3 +1,4 @@
+import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator.js'
 import { runAppExitTasks } from './appExit.js'
 
 // webOS reports its remotes' own keys only by these codes.
@@ -9,22 +10,17 @@ const PAUSE = 19
  * Listens to the keys of LG's remotes that browsers don't know.
  * @param {object} options
  * @param {() => void} options.onBack
- * @param {() => void} options.onPlayPause
  * @returns {() => void} stops listening
  */
-export function listenToWebosRemote({ onBack, onPlayPause }) {
+export function listenToWebosRemote({ onBack }) {
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     if (![BACK, PLAY, PAUSE].includes(event.keyCode)) return
     event.preventDefault()
     event.stopImmediatePropagation()
     if (event.repeat) return
-    if (event.keyCode === BACK) {
-      onBack()
-      return
-    }
-    const video = document.querySelector('.ftVideoPlayer video')
-    if (video !== null && video.paused === (event.keyCode === PLAY)) onPlayPause()
+    if (event.keyCode === BACK) onBack()
+    else tabMediaCoordinator.dispatchAction(event.keyCode === PLAY ? 'play' : 'pause')
   }
   window.addEventListener('keydown', handleKeydown, true)
   return () => window.removeEventListener('keydown', handleKeydown, true)

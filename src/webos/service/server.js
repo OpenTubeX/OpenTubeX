@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import http from 'node:http'
 import path from 'node:path'
+import { pipeline } from 'node:stream'
 
 import { YOUTUBE_PATH } from '../youtubeRoute.js'
 import { forwardToYouTube } from './youtube.js'
@@ -59,7 +60,7 @@ export function createAppServer(root) {
       'Content-Security-Policy': "frame-ancestors 'self'",
     })
     if (request.method === 'HEAD') response.end()
-    else createReadStream(file).on('error', () => response.destroy()).pipe(response)
+    else pipeline(createReadStream(file), response, () => {})
   })
   return server
 }

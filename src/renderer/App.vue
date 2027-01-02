@@ -2914,7 +2914,7 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
   : {}
 
 if (process.env.IS_WEBOS) {
-  onBeforeUnmount(listenToWebosRemote({ onBack: handleAndroidBack, onPlayPause: handleGamepadPlayPause }))
+  onBeforeUnmount(listenToWebosRemote({ onBack: handleAndroidBack }))
 }
 
 /** @type {import('vue').ComputedRef<string>} */
