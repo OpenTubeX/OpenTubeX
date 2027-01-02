@@ -39,6 +39,8 @@ class ControlsState {
     var isLocked: Boolean by mutableStateOf(false)
     /** A finger is on the seek bar, or a control has the focus of a remote. */
     var isHeld: Boolean by mutableStateOf(false)
+    /** A finger is anywhere on the player. */
+    internal var isTouched: Boolean by mutableStateOf(false)
 
     /** The time display counts down, after a tap on it. */
     var showsRemainingTime: Boolean by mutableStateOf(false)

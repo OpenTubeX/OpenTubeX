@@ -10,6 +10,7 @@ function setup() {
   const controls = useScrollMiniPlayerControls({
     scrollMiniPlayerActive: ref(true),
     video: ref({ paused: false }),
+    playerTouched: ref(false),
     getPlayingInterfaceHideDelay: () => 3,
   })
   // A mini player that docks during playback starts with hidden controls.

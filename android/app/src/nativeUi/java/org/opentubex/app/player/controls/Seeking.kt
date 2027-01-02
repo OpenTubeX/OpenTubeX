@@ -58,7 +58,7 @@ class Seeking internal constructor(private val model: PlayerModel) {
     private val isOnDraggedVideo get() = model.isCurrent && controller.state.value.videoId == draggedVideo
 
     /** The speed before a finger held the video to speed it up. */
-    private var heldSpeed: Float? = null
+    private var heldSpeed: Float? by mutableStateOf(null)
     val isHoldingSpeed get() = heldSpeed != null
 
     internal fun reset() {

@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const SCROLL_MINI_VOLUME_HIDE_MS = 250
 const SCROLL_MINI_POINTER_REVEAL_SUPPRESS_MS = 250
@@ -9,15 +9,16 @@ const SCROLL_MINI_POINTER_REVEAL_MIN_DISTANCE = 8
  * A mini player that appears during playback keeps its controls hidden. They
  * come back on hover or when the pointer moves over the player, and hide again
  * after the regular player's playing interface hide delay, but not while the
- * volume slider is open.
+ * volume slider is open or a finger is on the player.
  *
  * @param {{
  *   scrollMiniPlayerActive: import('vue').Ref<boolean>,
  *   video: import('vue').Ref<HTMLVideoElement | null>,
+ *   playerTouched: Readonly<import('vue').Ref<boolean>>,
  *   getPlayingInterfaceHideDelay: () => number
  * }} options
  */
-export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, getPlayingInterfaceHideDelay }) {
+export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, playerTouched, getPlayingInterfaceHideDelay }) {
   const scrollMiniPlayPauseVisible = ref(true)
   const scrollMiniVolumeExpanded = ref(false)
 
@@ -75,6 +76,7 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
 
     scrollMiniPlayPauseHideTimeout = window.setTimeout(() => {
       scrollMiniPlayPauseHideTimeout = null
+      if (playerTouched.value) return
 
       if (scrollMiniVolumeExpanded.value) {
         scheduleScrollMiniPlayPauseHide()
@@ -83,6 +85,10 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
       }
     }, (Number(getPlayingInterfaceHideDelay()) || 2.5) * 1000)
   }
+
+  watch(playerTouched, touched => {
+    if (!touched && isPlayingInMiniPlayer() && scrollMiniPlayPauseVisible.value) scheduleScrollMiniPlayPauseHide()
+  })
 
   /** @param {boolean} [autoHide] */
   function showScrollMiniPlayPause(autoHide = false) {

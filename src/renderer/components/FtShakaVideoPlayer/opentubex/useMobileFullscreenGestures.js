@@ -36,6 +36,8 @@ export function useMobileFullscreenGestures({
   // Seeks to the target that seekOnDoubleTap() previewed.
   commitPendingSeek = () => {},
   showAllControls = () => {},
+  // Lets the controls hide although the finger of a tap is still down.
+  endPlayerTouch = () => {},
   isFullscreenActive,
   isFullscreenMetadataShown,
   isFullscreenSwipeEnabled,
@@ -825,6 +827,7 @@ export function useMobileFullscreenGestures({
       controls.showUI()
     } else {
       setShowUiOnPaused(false)
+      endPlayerTouch()
       const config = controls.getConfig()
       const fadeDelay = config.fadeDelay
       config.fadeDelay = 0
