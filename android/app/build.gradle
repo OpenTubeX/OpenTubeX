@@ -222,7 +222,7 @@ android {
     // _scripts/android/prepare.mjs writes a folder for each one it has.
     if (nativeUi) {
         androidResources.localeFilters.addAll(['en'] + file('src/main/res').list()
-            .findResults { (it =~ /^values-([a-z]{2}(?:-r[A-Z]{2})?)$/).with { matches() ? group(1) : null } })
+            .findResults { (it =~ /^values-([a-z]{2,3}(?:-r[A-Z]{2})?)$/).with { matches() ? group(1) : null } })
     }
     // CI publishes a standalone APK for each CPU plus a universal fallback.
     // Keep local debug/instrumentation builds as one APK.
