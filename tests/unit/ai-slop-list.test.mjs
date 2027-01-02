@@ -152,6 +152,10 @@ test('restores cached lists and drops the earlier ones from localStorage', async
   await saveCachedAiSlopList({ fetchedAt: 123, blocked: [CHANNEL_ID, 'UC---VSS6clgbT9mXRPqzzZA'], warned: [] })
   assert.deepEqual(await loadCachedAiSlopList(), { fetchedAt: 123, blocked: [CHANNEL_ID, 'UC---VSS6clgbT9mXRPqzzZA'], warned: [] })
 
+  await saveCachedAiSlopList({ fetchedAt: 'tomorrow', blocked: [CHANNEL_ID], warned: [] })
+  assert.equal(await loadCachedAiSlopList(), null)
+
+  await saveCachedAiSlopList({ fetchedAt: 123, blocked: [CHANNEL_ID], warned: [] })
   removeCachedAiSlopList()
   assert.equal(await loadCachedAiSlopList(), null)
 })

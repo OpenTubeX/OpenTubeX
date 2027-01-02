@@ -84,13 +84,11 @@ export async function loadCachedAiSlopList() {
   try {
     removeLegacyCaches()
 
-    const cached = await accessCache('readonly', store => store.get(CACHE_KEY))
+    const { fetchedAt, blocked, warned } = await accessCache('readonly', store => store.get(CACHE_KEY)) ?? {}
 
-    if (!cached) {
+    if (typeof fetchedAt !== 'number' || typeof blocked !== 'string' || typeof warned !== 'string') {
       return null
     }
-
-    const { fetchedAt, blocked, warned } = cached
 
     return {
       fetchedAt,

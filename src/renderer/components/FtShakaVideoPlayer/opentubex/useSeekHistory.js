@@ -45,6 +45,7 @@ export function useSeekHistory({
   const seekHistoryAvailable = computed(() => seekHistoryEnabled.value && seekingIsPossible.value && !isLive.value && !props.shortsPlayer)
   const isIncognitoTab = useIncognitoTab()
   // The video's ID in the watch history, whose removals forget its seek history too.
+  // That of an incognito tab, which adds nothing to the watch history, ends with the tab.
   const historyKey = computed(() => {
     const id = getExternalMediaHistoryId(mediaKey.value) ?? mediaKey.value
     return id && isIncognitoTab.value ? getIncognitoSeekHistoryKey(tabId, id) : id
