@@ -46,6 +46,7 @@ import org.opentubex.app.player.engine.PlayerState.Phase
 import org.opentubex.app.player.engine.PoTokenMinter
 import org.opentubex.app.player.engine.SavedPlayback
 import org.opentubex.app.player.engine.cast.CastController
+import org.opentubex.app.player.engine.control.SeekHistories
 import org.opentubex.app.player.engine.source.PlaybackFormat
 import org.opentubex.app.player.engine.source.PlaybackSource
 import org.opentubex.app.player.engine.tracks.AudioChoice
@@ -81,6 +82,8 @@ object WatchSessions {
     private val handles = HashMap<String, WatchHandle>()
     /** The core's pages that the app has closed, which can still send what they sent before they heard of it. */
     private val closedSessions = HashSet<String>()
+    /** The incognito tabs that have played a video, whose seek histories end with them. */
+    private val incognitoTabs = HashSet<String>()
     private lateinit var application: Application
     private lateinit var controller: PlayerController
     private lateinit var reports: PlaybackReports
@@ -338,6 +341,10 @@ object WatchSessions {
                 if (goesOnWithoutPage(handle)) handle.isDetached = true else close(handle.tabId)
             }
             setTabPresented(handle, session.activeTabId == handle.tabId)
+        }
+        for (tabId in incognitoTabs.filter { session.tab(it) == null }) {
+            incognitoTabs.remove(tabId)
+            controller.forgetIncognitoSeekHistories(tabId)
         }
     }
 
@@ -672,6 +679,8 @@ object WatchSessions {
             controller.replaceSource(source, format, choice, mintPoToken)
             if (starts) controller.play()
         } else {
+            val isIncognito = TabStore.session?.tab(handle.tabId)?.isIncognito == true
+            if (isIncognito) incognitoTabs += handle.tabId
             controller.load(
                 PlaybackRequest(
                     key = key,
@@ -685,6 +694,7 @@ object WatchSessions {
                     quality = saved?.quality ?: command.text("videoQuality") ?: "1080",
                     audio = saved?.audio ?: choice,
                     mintPoToken = mintPoToken,
+                    seekHistoryKey = if (isIncognito) SeekHistories.incognitoKey(handle.tabId, videoId) else videoId,
                 ),
             )
             handle.model.onLoading(keepsSpeed = kept != null || (command["handoff"] as? JsonObject)?.number("playbackRate") != null)

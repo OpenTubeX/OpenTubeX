@@ -30,6 +30,8 @@ let lastSentAt = 0
 let lastState = null
 let notificationButtons = DEFAULT_MEDIA_NOTIFICATION_BUTTONS
 let pictureInPictureSeek = false
+/** @type {{ rewindInterval?: number, skipInterval?: number }} */
+let seekIntervals = {}
 
 function finiteOr(value, fallback) {
   const number = Number(value)
@@ -93,6 +95,8 @@ function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
     previous.duration !== next.duration ||
     previous.playbackRate !== next.playbackRate ||
     previous.pictureInPictureSeek !== next.pictureInPictureSeek ||
+    previous.rewindInterval !== next.rewindInterval ||
+    previous.skipInterval !== next.skipInterval ||
     !sameStringList(previous.actions, next.actions) ||
     !sameStringList(previous.notificationActions, next.notificationActions)
   ) return true
@@ -112,7 +116,7 @@ export function updateAndroidMediaSession(state, onRefused) {
   if (!AndroidMediaSession) return
 
   lastState = state
-  const payload = createAndroidMediaSessionState(state, notificationButtons, pictureInPictureSeek)
+  const payload = { ...createAndroidMediaSessionState(state, notificationButtons, pictureInPictureSeek), ...seekIntervals }
   const now = performance.now()
   if (!shouldSendAndroidMediaSessionState(lastSentPayload, payload, now - lastSentAt)) return
   lastSentPayload = payload
@@ -147,6 +151,16 @@ export function setAndroidPictureInPictureButtons(buttons) {
   const seek = buttons === 'seek'
   if (seek === pictureInPictureSeek) return
   pictureInPictureSeek = seek
+  if (lastState) updateAndroidMediaSession(lastState)
+}
+
+/**
+ * Sets the seconds that the system's rewind and fast forward buttons show and
+ * seek by. Only iOS needs them, as its buttons come with their own.
+ * @param {[rewindInterval: number, skipInterval: number]} intervals
+ */
+export function setIosSeekIntervals([rewindInterval, skipInterval]) {
+  seekIntervals = { rewindInterval, skipInterval }
   if (lastState) updateAndroidMediaSession(lastState)
 }
 

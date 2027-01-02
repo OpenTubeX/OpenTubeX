@@ -556,10 +556,12 @@ final class AppTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap((usage?["appDataBytes"] as? NSNumber)?.doubleValue), 0)
         let image = try await webView.callPageScript("return (await Capacitor.Plugins.Screenshot.take({ width: 320 })).dataUrl") as? String
         XCTAssertTrue(image?.hasPrefix("data:image/jpeg;base64,") == true)
-        _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.update({state: {title: 'Native media test', duration: 120, position: 12, playbackState: 'paused', actions: ['play', 'seekto']}})")
+        _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.update({state: {title: 'Native media test', duration: 120, position: 12, playbackState: 'paused', actions: ['play', 'seekto'], rewindInterval: 5, skipInterval: 30}})")
         XCTAssertEqual(MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyTitle] as? String, "Native media test")
         XCTAssertTrue(MPRemoteCommandCenter.shared().playCommand.isEnabled)
         XCTAssertFalse(MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled)
+        XCTAssertEqual(MPRemoteCommandCenter.shared().skipBackwardCommand.preferredIntervals, [5])
+        XCTAssertEqual(MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals, [30])
         _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.clear()")
         XCTAssertNil(MPNowPlayingInfoCenter.default().nowPlayingInfo)
         XCTAssertFalse(MPRemoteCommandCenter.shared().playCommand.isEnabled)

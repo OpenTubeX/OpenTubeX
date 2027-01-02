@@ -173,6 +173,19 @@ class PlayerControlsTest {
     }
 
     @Test
+    fun `an incognito tab keeps its seek history to itself until it closes`() {
+        val histories = SeekHistories()
+        val key = SeekHistories.incognitoKey("tab-1", "a")
+        histories.note(key, 100.0, 300.0, false, 0, 0)
+        histories.startJump()
+        histories.note(SeekHistories.incognitoKey("tab-10", "a"), 400.0, 600.0, false, 9000, 9000)
+        assertTrue(histories["a"].entries.isEmpty())
+        histories.forgetIncognito("tab-1")
+        assertTrue(histories[key].entries.isEmpty())
+        assertEquals(1, histories[SeekHistories.incognitoKey("tab-10", "a")].entries.size)
+    }
+
+    @Test
     fun `lists only the places the viewer stayed at and the one they left last`() {
         val histories = SeekHistories()
         var now = 0L

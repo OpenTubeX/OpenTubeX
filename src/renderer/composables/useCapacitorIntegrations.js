@@ -13,6 +13,7 @@ import {
   setAndroidMediaButtonsSeek,
   setAndroidMediaNotificationButtons,
   setAndroidPictureInPictureButtons,
+  setIosSeekIntervals,
   shouldPauseAndroidPlaybackOnAppStateChange,
 } from '../helpers/androidMediaSession'
 import { isAndroidLauncherReturnInProgress } from '../helpers/androidUi'
@@ -336,6 +337,9 @@ export function useCapacitorIntegrations({
       watch(() => store.getters.getSeekWithHeadphoneControls, setAndroidMediaButtonsSeek, { immediate: true })
       watch(() => store.getters.getMediaNotificationControls, setAndroidMediaNotificationButtons, { immediate: true })
       watch(() => store.getters.getPictureInPictureButtons, setAndroidPictureInPictureButtons, { immediate: true })
+      if (process.env.IS_IOS) {
+        watch(() => [store.getters.getDefaultRewindInterval, store.getters.getDefaultSkipInterval], setIosSeekIntervals, { immediate: true })
+      }
     })
     window.addEventListener('opentubex:android-task-removed', () => tabMediaCoordinator.pauseAll())
     if (appStateVersion === 0) {

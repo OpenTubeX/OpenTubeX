@@ -66,7 +66,7 @@ internal class PlayerStateReader(
             isLooping = repeat.isLooping,
             abRange = repeat.range,
             sleepTimer = sleep.state,
-            seekHistory = seekHistories[video.videoId],
+            seekHistory = seekHistories[video.seekHistoryKey],
             wait = progress.wait,
             error = progress.error,
             isWaitingForConnection = !isOnline && !video.isLocal && (progress.error != null || player.playbackState == Player.STATE_BUFFERING),

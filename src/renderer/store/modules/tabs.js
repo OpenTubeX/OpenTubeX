@@ -3,6 +3,7 @@ import { getTabPageIcon } from '../../tabs/tabPageIcon'
 import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { sanitizeVideoRotation } from '../../helpers/player/videoRotation'
 import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
+import { forgetClosedIncognitoSeekHistories } from '../../helpers/player/seekHistory'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
@@ -213,6 +214,7 @@ const mutations = {
         delete watchTimestampsByTabId[tabId]
       }
     }
+    forgetClosedIncognitoSeekHistories(incomingIds)
     for (const key of Object.keys(state).filter(key => key.endsWith('ByTabId'))) {
       for (const tabId of Object.keys(state[key])) {
         if (tabId !== 'web' && !incomingIds.has(tabId)) delete state[key][tabId]

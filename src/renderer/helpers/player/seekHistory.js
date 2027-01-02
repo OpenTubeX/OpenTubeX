@@ -13,6 +13,7 @@ export const SEEK_HISTORY_MIN_JUMP_SECONDS = 15
 const SEEK_HISTORY_SAME_PLACE_SECONDS = 5
 const SEEK_HISTORY_MAX_ENTRIES = 50
 const SEEK_HISTORY_MAX_VIDEOS = 50
+const INCOGNITO_KEY_PREFIX = 'incognito '
 
 /**
  * @typedef {object} SeekHistoryEntry
@@ -70,6 +71,22 @@ export function forgetSeekHistories(keys) {
 
 export function clearSeekHistories() {
   histories.clear()
+}
+
+/**
+ * Incognito tabs keep their histories to themselves, until they close.
+ * @param {string} tabId
+ * @param {string} key
+ */
+export function getIncognitoSeekHistoryKey(tabId, key) {
+  return `${INCOGNITO_KEY_PREFIX}${tabId} ${key}`
+}
+
+/** @param {ReadonlySet<string>} openTabIds */
+export function forgetClosedIncognitoSeekHistories(openTabIds) {
+  for (const key of histories.keys()) {
+    if (key.startsWith(INCOGNITO_KEY_PREFIX) && !openTabIds.has(key.split(' ')[1])) histories.delete(key)
+  }
 }
 
 /**

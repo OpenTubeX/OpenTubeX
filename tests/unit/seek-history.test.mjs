@@ -5,6 +5,8 @@ import { computed } from 'vue'
 import {
   EMPTY_SEEK_HISTORY,
   clearSeekHistories,
+  forgetClosedIncognitoSeekHistories,
+  getIncognitoSeekHistoryKey,
   getListedSeekHistoryEntries,
   getSeekHistory,
   recordSeekHistoryJump,
@@ -74,13 +76,15 @@ test('shares a video\'s history between the players showing it', () => {
 })
 
 let videos = 0
-async function recorder() {
+/** @param {Record<string, unknown> & { incognito?: boolean }} [scope] */
+async function recorder({ incognito = false, ...scope } = {}) {
   const state = { now: 0, dragging: false }
   const video = { value: { currentTime: 100 } }
   const player = await runPlayerComposables(['useSeekHistory'], {
     props: { chapters: [] },
     mediaKey: { value: `video-${videos++}` },
     enableSeekHistory: { value: true },
+    store: { getters: { getTabIncognito: () => incognito } },
     seekingIsPossible: { value: true },
     isLive: { value: false },
     mobileMiniBarSeeking: { value: false },
@@ -88,6 +92,7 @@ async function recorder() {
     ui: { getControls: () => ({ isSeeking: () => state.dragging }) },
     video,
     setCurrentTime: time => { video.value.currentTime = time },
+    ...scope,
   })
   const seek = (target, after = 0) => {
     state.now += after
@@ -177,4 +182,21 @@ test('SponsorBlock draft jumps are the viewer\'s own seeks', async () => {
     await previewSponsorBlockDraft('draft', mode)
     assert.deepEqual(seeks, [true], `${mode}${point ? ' point' : ''}`)
   }
+})
+
+test('an incognito tab keeps its seek history to itself until it closes', async () => {
+  const mediaKey = { value: 'incognito-video' }
+  const incognito = await recorder({ tabId: 'tab-1', mediaKey, incognito: true })
+  const regular = await recorder({ tabId: 'tab-2', mediaKey: { value: mediaKey.value } })
+
+  incognito.seek(600)
+  assert.deepEqual(incognito.positions(), [100])
+  assert.deepEqual(regular.positions(), [])
+
+  regular.seek(300)
+  forgetClosedIncognitoSeekHistories(new Set(['tab-1', 'tab-2']))
+  assert.deepEqual(incognito.positions(), [100])
+  forgetClosedIncognitoSeekHistories(new Set(['tab-2']))
+  assert.deepEqual(getSeekHistory(getIncognitoSeekHistoryKey('tab-1', mediaKey.value)), EMPTY_SEEK_HISTORY)
+  assert.deepEqual(regular.positions(), [100])
 })

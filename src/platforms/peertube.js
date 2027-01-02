@@ -216,7 +216,9 @@ function parseVideo(video, host) {
     author,
     channelId: apiChannelId(video.channel) ?? '',
     thumbnail: thumbnail(video, host),
-    published: dateTimestamp(video.originallyPublishedAt) ?? dateTimestamp(video.publishedAt)
+    // Not `originallyPublishedAt`, which re-uploads from other sites keep: lists
+    // come in upload order, and yt-dlp dates videos by their upload too.
+    published: dateTimestamp(video.publishedAt)
   }
   const authorAvatar = channelAvatar(video.channel, host)
   if (authorAvatar) item.authorAvatar = authorAvatar

@@ -98,20 +98,22 @@ const actions = {
       document.addEventListener('visibilitychange', refresh)
     }
 
-    if (state.aiSlopListFetchedAt === null) {
-      const cached = loadCachedAiSlopList()
+    const isFresh = () => state.aiSlopListFetchedAt !== null && Date.now() - state.aiSlopListFetchedAt < AI_SLOP_LIST_MAX_AGE_MS
 
-      if (cached) {
-        commit('setAiSlopListEntries', cached)
-      }
-    }
-
-    if (pendingLoad || (state.aiSlopListFetchedAt !== null && Date.now() - state.aiSlopListFetchedAt < AI_SLOP_LIST_MAX_AGE_MS)) {
+    if (pendingLoad || isFresh()) {
       return pendingLoad
     }
 
     pendingLoad = (async () => {
       try {
+        if (state.aiSlopListFetchedAt === null) {
+          const cached = await loadCachedAiSlopList()
+          // The list may have been disabled while it was read
+          if (!rootGetters.getUseAiSlopList) return
+          if (cached) commit('setAiSlopListEntries', cached)
+          if (isFresh()) return
+        }
+
         const [blocked, warned] = await Promise.all([
           fetchList(AI_SLOP_LIST_URLS.blocked),
           fetchList(AI_SLOP_LIST_URLS.warned),

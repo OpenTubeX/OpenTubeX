@@ -7,13 +7,19 @@ import {
   isOnAiSlopList,
   loadCachedAiSlopList,
   parseAiSlopList,
+  removeCachedAiSlopList,
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
+import { createNativeHost } from '../../_scripts/tvos/harness.mjs'
 import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const CHANNEL_ID = 'UCabcdefghijklmnopqrstuv'
+
+// Node.js has no IndexedDB, but the Apple TV app brings its own.
+globalThis.__opentubexNative = createNativeHost({ files: { read: () => null, write() {}, remove() {} } }).host
+globalThis.indexedDB = (await import('../../src/tvos/runtime/indexeddb.js')).indexedDB
 
 const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js', { isOnAiSlopList }, { shallow: true })
 const { parseLocalWatchNextVideo } = await loadLocalApi()
@@ -137,24 +143,17 @@ test('keeps collaborators on compact watch-next videos', () => {
   assert.equal(isOnAiSlopList(new Set([CHANNEL_ID]), parsed), true)
 })
 
-test('restores cached lists and ignores malformed caches', () => {
-  useLocalStorage()
-  saveCachedAiSlopList({ fetchedAt: 123, blocked: [CHANNEL_ID], warned: [] })
-  assert.deepEqual(loadCachedAiSlopList(), { fetchedAt: 123, blocked: [CHANNEL_ID], warned: [] })
+test('restores cached lists and drops the earlier ones from localStorage', async () => {
+  // Lists of earlier versions are dropped so that they no longer take up the quota
+  const storage = useLocalStorage({ aiSlopList: '{}', aiSlopChannelIds: '{}', other: 'kept' })
+  assert.equal(await loadCachedAiSlopList(), null)
+  assert.deepEqual([...storage.keys()], ['other'])
 
-  useLocalStorage({ aiSlopChannelIds: '{broken' })
-  assert.equal(loadCachedAiSlopList(), null)
+  await saveCachedAiSlopList({ fetchedAt: 123, blocked: [CHANNEL_ID, 'UC---VSS6clgbT9mXRPqzzZA'], warned: [] })
+  assert.deepEqual(await loadCachedAiSlopList(), { fetchedAt: 123, blocked: [CHANNEL_ID, 'UC---VSS6clgbT9mXRPqzzZA'], warned: [] })
 
-  useLocalStorage({ aiSlopChannelIds: JSON.stringify({ fetchedAt: 'yesterday', blocked: '', warned: '' }) })
-  assert.equal(loadCachedAiSlopList(), null)
-
-  // Lists of handles from earlier versions are dropped so the channel IDs download right away
-  const storage = useLocalStorage({ aiSlopList: JSON.stringify({ fetchedAt: Date.now(), blocked: '@slopchannel', warned: '' }) })
-  assert.equal(loadCachedAiSlopList(), null)
-  assert.equal(storage.has('aiSlopList'), false)
-
-  useLocalStorage()
-  assert.equal(loadCachedAiSlopList(), null)
+  removeCachedAiSlopList()
+  assert.equal(await loadCachedAiSlopList(), null)
 })
 
 test('coming back online during a failing download retries once it settles', async () => {
@@ -164,8 +163,8 @@ test('coming back online during a failing download retries once it settles', asy
   firstDownload.catch(() => {})
   let fetches = 0
   const { default: module } = await loadModule('src/renderer/store/modules/ai-slop-list.js', {
-    loadCachedAiSlopList: () => null,
-    saveCachedAiSlopList() {},
+    loadCachedAiSlopList: async () => null,
+    async saveCachedAiSlopList() {},
     fetchWithTimeout: () => ++fetches <= 2 ? firstDownload : Promise.resolve({ ok: true, text: async () => CHANNEL_ID }),
     window: eventTarget,
     document: eventTarget,

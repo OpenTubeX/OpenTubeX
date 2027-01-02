@@ -76,7 +76,10 @@ data class SeekHistory(
     }
 }
 
-/** Remembers where the viewer jumped from in each video of this session, so that accidental seeks can be undone. */
+/**
+ * Remembers where the viewer jumped from in each video of this session, so that
+ * accidental seeks can be undone. The keys are video IDs and [incognitoKey]s.
+ */
 internal class SeekHistories {
     private val histories = LinkedHashMap<String, SeekHistory>()
     /** Seeks in quick succession, and all of a drag, leave the starting position only once. */
@@ -84,14 +87,14 @@ internal class SeekHistories {
     /** When the last jump landed, null while the viewer is where the video opened. */
     private var arrivedAtMs: Long? = null
 
-    private class Jump(val videoId: String, val from: Double, var lastAtMs: Long, var isRecorded: Boolean = false, var landed: Double = from)
+    private class Jump(val key: String, val from: Double, var lastAtMs: Long, var isRecorded: Boolean = false, var landed: Double = from)
 
-    operator fun get(videoId: String): SeekHistory = histories[videoId] ?: SeekHistory()
+    operator fun get(key: String): SeekHistory = histories[key] ?: SeekHistory()
 
-    private operator fun set(videoId: String, history: SeekHistory) {
+    private operator fun set(key: String, history: SeekHistory) {
         // The least recently changed video is forgotten first.
-        histories.remove(videoId)
-        histories[videoId] = history
+        histories.remove(key)
+        histories[key] = history
         if (histories.size > MAX_VIDEOS) histories.remove(histories.keys.first())
     }
 
@@ -107,12 +110,12 @@ internal class SeekHistories {
     }
 
     /** Notes a seek of the viewer. [nowMs] is a clock that never goes back, [time] the one of the calendar. */
-    fun note(videoId: String, from: Double, to: Double, isScrubbing: Boolean, nowMs: Long, time: Long) {
-        val going = jump?.takeIf { isScrubbing || nowMs - it.lastAtMs <= JUMP_WINDOW_MS } ?: Jump(videoId, from, nowMs).also { jump = it }
+    fun note(key: String, from: Double, to: Double, isScrubbing: Boolean, nowMs: Long, time: Long) {
+        val going = jump?.takeIf { isScrubbing || nowMs - it.lastAtMs <= JUMP_WINDOW_MS } ?: Jump(key, from, nowMs).also { jump = it }
         going.lastAtMs = nowMs
         if (!going.isRecorded && abs(to - going.from) >= SeekHistory.MIN_JUMP_SECONDS) {
             going.isRecorded = true
-            this[videoId] = this[videoId].jump(going.from, hasStayed(nowMs), time)
+            this[key] = this[key].jump(going.from, hasStayed(nowMs), time)
         }
         // Shorter seeks only adjust the position, so the viewer is still at the same place.
         if (abs(to - going.landed) >= SeekHistory.MIN_JUMP_SECONDS) {
@@ -122,31 +125,37 @@ internal class SeekHistories {
     }
 
     /** Where to go to undo a jump, or with [forward] to do it again. */
-    fun step(videoId: String, position: Double, forward: Boolean, nowMs: Long, time: Long): Double? {
-        val history = this[videoId]
+    fun step(key: String, position: Double, forward: Boolean, nowMs: Long, time: Long): Double? {
+        val history = this[key]
         val step = (if (forward) history.forward(position, hasStayed(nowMs), time) else history.back(position, hasStayed(nowMs), time)) ?: return null
         jump = null
-        this[videoId] = step.history
+        this[key] = step.history
         if (abs(step.target - position) >= SeekHistory.MIN_JUMP_SECONDS) arrivedAtMs = nowMs
         return step.target
     }
 
     private fun hasStayed(nowMs: Long) = arrivedAtMs.let { it == null || nowMs - it >= MIN_STAY_MS }
 
-    fun forget(videoIds: Collection<String>) {
-        histories.keys.removeAll(videoIds.toSet())
-        if (jump?.videoId in videoIds) jump = null
+    fun forget(keys: Collection<String>) {
+        histories.keys.removeAll(keys.toSet())
+        if (jump?.key in keys) jump = null
     }
+
+    /** The incognito tab closed. */
+    fun forgetIncognito(tabId: String) = forget(histories.keys.filter { it.startsWith(incognitoKey(tabId, "")) })
 
     fun clear() {
         histories.clear()
         jump = null
     }
 
-    private companion object {
-        const val MAX_VIDEOS = 50
-        const val JUMP_WINDOW_MS = 1000L
+    companion object {
+        /** Incognito tabs keep their histories to themselves, until they close. */
+        fun incognitoKey(tabId: String, videoId: String) = "incognito $tabId $videoId"
+
+        private const val MAX_VIDEOS = 50
+        private const val JUMP_WINDOW_MS = 1000L
         /** Places left sooner than this were only passed while searching. */
-        const val MIN_STAY_MS = 5000L
+        private const val MIN_STAY_MS = 5000L
     }
 }

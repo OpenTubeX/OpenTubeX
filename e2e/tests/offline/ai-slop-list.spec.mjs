@@ -173,5 +173,5 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await expect(results.filter({ hasText: 'Cat saves the world' })).toBeVisible()
   await expect(results.filter({ hasText: 'Pottery meets slop' })).toBeVisible()
   await expect(page.locator('.aiSlopTag')).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('aiSlopChannelIds'))).toBeNull()
+  await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).map(({ name }) => name))).not.toContain('opentubex-ai-slop-list')
 })

@@ -477,7 +477,7 @@ class PlayerController private constructor(private val application: Application)
         if (!seconds.isFinite()) return
         if (byViewer) {
             if (settings.keepsSeekHistory && !state.value.isLive && player.isCurrentMediaItemSeekable) {
-                seekHistories.note(video.videoId, position, seconds, isScrubbing, SystemClock.elapsedRealtime(), System.currentTimeMillis())
+                seekHistories.note(video.seekHistoryKey, position, seconds, isScrubbing, SystemClock.elapsedRealtime(), System.currentTimeMillis())
             }
             emit { PlayerEvent.ViewerSeek(it, seconds) }
         }
@@ -549,7 +549,7 @@ class PlayerController private constructor(private val application: Application)
     /** Returns to the position before the last jump, or with [forward] undoes that. Null when there is none. */
     fun stepSeekHistory(forward: Boolean): Double? {
         val video = video ?: return null
-        val target = seekHistories.step(video.videoId, position, forward, SystemClock.elapsedRealtime(), System.currentTimeMillis()) ?: return null
+        val target = seekHistories.step(video.seekHistoryKey, position, forward, SystemClock.elapsedRealtime(), System.currentTimeMillis()) ?: return null
         seekTo(target, byViewer = false)
         emit { PlayerEvent.ViewerSeek(it, target) }
         return target
@@ -558,8 +558,17 @@ class PlayerController private constructor(private val application: Application)
     /** The viewer picks a place, which is a jump of its own however soon it follows the last seek. */
     fun startJump() = seekHistories.startJump()
 
-    fun forgetSeekHistories(videoIds: Collection<String>) {
-        seekHistories.forget(videoIds)
+    fun forgetSeekHistory() {
+        video?.let { forgetSeekHistories(listOf(it.seekHistoryKey)) }
+    }
+
+    fun forgetSeekHistories(keys: Collection<String>) {
+        seekHistories.forget(keys)
+        publish()
+    }
+
+    fun forgetIncognitoSeekHistories(tabId: String) {
+        seekHistories.forgetIncognito(tabId)
         publish()
     }
 

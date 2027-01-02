@@ -7,9 +7,10 @@ export const AI_SLOP_LIST_URLS = {
 
 export const AI_SLOP_LIST_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
-const CACHE_KEY = 'aiSlopChannelIds'
-// Earlier versions cached the lists of channel handles
-const LEGACY_CACHE_KEY = 'aiSlopList'
+export const AI_SLOP_LIST_DATABASE = 'opentubex-ai-slop-list'
+const CACHE_KEY = 'channelIds'
+// Earlier versions cached the lists in localStorage, the first ones with channel handles
+const LEGACY_CACHE_KEYS = ['aiSlopList', 'aiSlopChannelIds']
 const CHANNEL_ID_REGEX = /^UC[\w-]{22}$/
 
 /**
@@ -44,31 +45,60 @@ export function isOnAiSlopList(entries, { authorId, collaborators }) {
     (collaborators?.some(({ id }) => entries.has(id)) ?? false)
 }
 
+function removeLegacyCaches() {
+  for (const key of LEGACY_CACHE_KEYS) localStorage.removeItem(key)
+}
+
 /**
- * @returns {{ fetchedAt: number, blocked: string[], warned: string[] } | null}
+ * The lists are too large for localStorage, whose quota the whole app shares.
+ * Closes the database again, so that nothing blocks its deletion.
+ * @template T
+ * @param {IDBTransactionMode} mode
+ * @param {(store: IDBObjectStore) => IDBRequest<T>} operation
+ * @returns {Promise<T>}
  */
-export function loadCachedAiSlopList() {
+async function accessCache(mode, operation) {
+  /** @type {IDBDatabase} */
+  const database = await new Promise((resolve, reject) => {
+    const request = indexedDB.open(AI_SLOP_LIST_DATABASE, 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('lists')
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => resolve(request.result)
+  })
   try {
-    localStorage.removeItem(LEGACY_CACHE_KEY)
+    return await new Promise((resolve, reject) => {
+      const tx = database.transaction('lists', mode)
+      const request = operation(tx.objectStore('lists'))
+      tx.oncomplete = () => resolve(request.result)
+      tx.onabort = () => reject(tx.error)
+    })
+  } finally {
+    database.close()
+  }
+}
 
-    const cached = localStorage.getItem(CACHE_KEY)
+/**
+ * @returns {Promise<{ fetchedAt: number, blocked: string[], warned: string[] } | null>}
+ */
+export async function loadCachedAiSlopList() {
+  try {
+    removeLegacyCaches()
 
-    if (cached === null) {
+    const cached = await accessCache('readonly', store => store.get(CACHE_KEY))
+
+    if (!cached) {
       return null
     }
 
-    const { fetchedAt, blocked, warned } = JSON.parse(cached)
-
-    if (typeof fetchedAt !== 'number' || typeof blocked !== 'string' || typeof warned !== 'string') {
-      return null
-    }
+    const { fetchedAt, blocked, warned } = cached
 
     return {
       fetchedAt,
       blocked: blocked === '' ? [] : blocked.split('\n'),
       warned: warned === '' ? [] : warned.split('\n'),
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to read the cached AiSList channel lists', error)
     return null
   }
 }
@@ -76,13 +106,14 @@ export function loadCachedAiSlopList() {
 /**
  * @param {{ fetchedAt: number, blocked: string[], warned: string[] }} lists
  */
-export function saveCachedAiSlopList({ fetchedAt, blocked, warned }) {
+export async function saveCachedAiSlopList({ fetchedAt, blocked, warned }) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
+    // One string per list is much faster to read and write than an array of them.
+    await accessCache('readwrite', store => store.put({
       fetchedAt,
       blocked: blocked.join('\n'),
       warned: warned.join('\n'),
-    }))
+    }, CACHE_KEY))
   } catch (error) {
     console.error('Failed to cache the AiSList channel lists', error)
   }
@@ -90,8 +121,9 @@ export function saveCachedAiSlopList({ fetchedAt, blocked, warned }) {
 
 export function removeCachedAiSlopList() {
   try {
-    localStorage.removeItem(CACHE_KEY)
-    localStorage.removeItem(LEGACY_CACHE_KEY)
+    removeLegacyCaches()
+    const request = indexedDB.deleteDatabase(AI_SLOP_LIST_DATABASE)
+    request.onerror = () => console.error('Failed to remove the cached AiSList channel lists', request.error)
   } catch (error) {
     console.error('Failed to remove the cached AiSList channel lists', error)
   }
