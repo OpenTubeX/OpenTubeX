@@ -1,5 +1,6 @@
 import { onMounted, onUnmounted, readonly, ref } from 'vue'
 import { keepControlsShown } from '../../../helpers/player/keepControlsShown'
+import { isFullscreenDockTarget } from './useControlsKeptForNavigation'
 
 /**
  * Keeps the controls shown while a finger is on the player. Shaka only holds
@@ -11,11 +12,18 @@ import { keepControlsShown } from '../../../helpers/player/keepControlsShown'
 export function usePlayerTouch({ container, getUi }) {
   const playerTouched = ref(false)
 
+  /**
+   * The side docks have nothing to do with the controls.
+   * @param {EventTarget | null} target
+   */
+  function holdsControls(target) {
+    return target instanceof Node && container.value?.contains(target) === true && !isFullscreenDockTarget(target)
+  }
+
   /** @param {TouchEvent} event */
   function handlePlayerTouchStart(event) {
     const controls = getUi()?.getControls()
-    // The side docks have nothing to do with the controls.
-    if (!controls || (event.target instanceof Element && event.target.closest('.fullscreenDockSheet'))) return
+    if (!controls || !holdsControls(event.target)) return
     playerTouched.value = true
     keepControlsShown(controls, 'touch', true)
   }
@@ -33,8 +41,7 @@ export function usePlayerTouch({ container, getUi }) {
 
   /** @param {TouchEvent} event */
   function handleTouchEnd(event) {
-    const remains = Array.from(event.touches).some(({ target }) => target instanceof Node && container.value?.contains(target))
-    if (!remains) endPlayerTouch()
+    if (!Array.from(event.touches).some(({ target }) => holdsControls(target))) endPlayerTouch()
   }
 
   // On the window, as the player stops the end of some touches.
