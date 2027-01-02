@@ -1948,7 +1948,7 @@ const HEADER_ROW_CHANGE_DURATION = 300
 /**
  * The layout positions of the header's items, relative to the header, and of
  * the panel below it, from the last layout of the header.
- * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number }> } | null}
+ * @type {{ width: number, view: string, positions: Map<Element, { x: number, y: number, width: number }> } | null}
  */
 let headerLayoutSnapshot = null
 /** @type {Map<Element, Animation>} */
@@ -2059,17 +2059,17 @@ function animateHeaderLayout() {
     ? headerLayoutSnapshot.positions
     : null
   const panel = header.parentElement?.querySelector(':scope > [role="tabpanel"]')
-  /** @type {Map<Element, { x: number, y: number }>} */
+  /** @type {Map<Element, { x: number, y: number, width: number }>} */
   const positions = new Map()
 
   for (const item of headerLayoutItems(header)) {
     const rect = item.getBoundingClientRect()
     const offset = headerLayoutOffset(item)
-    positions.set(item, { x: rect.left - offset.x - headerRect.left, y: rect.top - offset.y - headerRect.top })
+    positions.set(item, { x: rect.left - offset.x - headerRect.left, y: rect.top - offset.y - headerRect.top, width: rect.width })
   }
   // The panel's own position, as the header stays at the top while scrolling
   if (panel instanceof HTMLElement) {
-    positions.set(panel, { x: 0, y: panel.offsetTop })
+    positions.set(panel, { x: 0, y: panel.offsetTop, width: 0 })
   }
 
   for (const element of headerLayoutAnimations.keys()) {
@@ -2090,10 +2090,16 @@ function animateHeaderLayout() {
         continue
       }
 
+      // An item that grows from its right edge, such as the refresh status at the
+      // end of the row, would otherwise slide in from outside the page
+      const movedLeft = before.x - position.x
+      const movedRight = movedLeft + before.width - position.width
+      const moved = Math.abs(movedRight) < Math.abs(movedLeft) ? movedRight : movedLeft
+
       const offset = headerLayoutOffset(element)
-      const x = before.x + offset.x - position.x
+      const x = moved + offset.x
       const y = before.y + offset.y - position.y
-      if (Math.abs(before.x - position.x) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
+      if (Math.abs(moved) >= 0.5 || Math.abs(before.y - position.y) >= 0.5) {
         startHeaderLayoutAnimation(element, headerLayoutMoveKeyframes(x, y),
           Math.abs(y) < 1 || Math.abs(x) < 1 ? HEADER_LAYOUT_DURATION : HEADER_ROW_CHANGE_DURATION)
       }
