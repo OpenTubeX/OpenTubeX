@@ -221,6 +221,54 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await expect(card).toBeFocused()
 })
 
+test('Backspace goes back for remotes that work as a keyboard, except in text fields', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await goTo(page, 'home')
+  const card = page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`).first()
+  await card.focus()
+  await page.keyboard.press('Enter')
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await waitForPlayback(page)
+  await expect(player).toBeFocused()
+
+  // The first press shows the controls and the second one leaves the video.
+  await expect(player).toHaveAttribute('data-shaka-controls-shown', 'false', { timeout: 15_000 })
+  await page.keyboard.press('Backspace')
+  await expect(player.locator('.tvUpNext')).toHaveClass(/\btvUpNextVisible\b/)
+  await expect(page).toHaveURL(new RegExp(`#/watch/${watchHistoryEntry.videoId}`))
+  await page.keyboard.press('Backspace')
+  await expect(page).toHaveURL(/#\/home/)
+  await expect(card).toBeFocused()
+
+  // The search keeps the key for its text, and closes from its buttons.
+  const search = page.locator('.tvNavRail').getByRole('button', { name: 'Search', exact: true })
+  await search.focus()
+  await page.keyboard.press('Enter')
+  const searchInput = page.locator('.topNav .searchInput input')
+  await expect(searchInput).toBeFocused()
+  await page.keyboard.type('ab')
+  for (const value of ['a', '', '']) {
+    await page.keyboard.press('Backspace')
+    await expect(searchInput).toHaveValue(value)
+    await expect(searchInput).toBeFocused()
+  }
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.topNav .navFilterButton')).toBeFocused()
+  await page.keyboard.press('Backspace')
+  await expect(page.locator('.topNav')).toBeHidden()
+  await expect(page).toHaveURL(/#\/home/)
+
+  // Holding the key goes back once.
+  await goTo(page, 'subscriptions')
+  await page.keyboard.down('Backspace')
+  await page.keyboard.down('Backspace')
+  await page.keyboard.up('Backspace')
+  await expect(page).toHaveURL(/#\/home/)
+  await page.keyboard.press('Backspace')
+  await expect(page).toHaveURL(/#\/history/)
+})
+
 test('a dialog shows above a video that loads on the whole screen, and Back leaves both', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   // The video keeps loading.

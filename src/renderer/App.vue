@@ -907,7 +907,7 @@ function scheduleIdleStartupWork() {
         .then(({ initializeGamepadNavigation }) => {
           if (stopped || appUnmounted) return
           cleanup = initializeGamepadNavigation({
-            onBack: handleGamepadBack,
+            onBack: handleBack,
             onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
             onPlayPause: handleGamepadPlayPause,
           })
@@ -1581,6 +1581,7 @@ watch(television, (enabled, _previous, onCleanup) => {
     .then(({ initializeRemoteNavigation }) => {
       if (stopped) return
       removeRemoteNavigation = initializeRemoteNavigation({
+        onBack: handleBack,
         onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
       })
     })
@@ -1704,7 +1705,8 @@ function handleGamepadPlayPause() {
   ))
 }
 
-function handleGamepadBack() {
+/** Back on a gamepad or a remote that works as a keyboard. Android reports its own, see useAndroidBack(). */
+function handleBack() {
   const hadOpenLayer = hasVisibleGamepadLayer()
   const target = document.activeElement instanceof HTMLElement ? document.activeElement : document
   const escapeEvent = new KeyboardEvent('keydown', {

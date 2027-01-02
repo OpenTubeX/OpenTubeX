@@ -78,6 +78,8 @@ const ARROW_KEY_DIRECTIONS = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
 }
+// Remotes that work as a keyboard send either one for their Back button.
+const REMOTE_BACK_KEYS = new Set(['Backspace', 'BrowserBack'])
 // Controls that Enter activates by itself
 const PRESSABLE_SELECTOR = 'a[href], button, summary, input:is([type="button"], [type="image"], [type="reset"], [type="submit"])'
 const FOCUSABLE_SELECTOR = [
@@ -411,10 +413,11 @@ export function getStickScrollTarget() {
  * player keep the keys they use.
  *
  * @param {object} options
+ * @param {() => void} options.onBack
  * @param {() => void} options.onNavigate
  * @returns {() => void}
  */
-export function initializeRemoteNavigation({ onNavigate }) {
+export function initializeRemoteNavigation({ onBack, onNavigate }) {
   remoteNavigationActive = true
   /**
    * A press of the D-pad's center on a link or button, which its release
@@ -477,6 +480,16 @@ export function initializeRemoteNavigation({ onNavigate }) {
       if (moveWithRemote(event, direction)) {
         event.preventDefault()
       }
+      return
+    }
+
+    if (REMOTE_BACK_KEYS.has(event.key)) {
+      if (event.key === 'Backspace' && focused !== null && isTextField(focused)) return
+      event.preventDefault()
+      // Holding the button goes back once.
+      if (event.repeat) return
+      onNavigate()
+      if (!deactivateActiveRangeInput()) onBack()
       return
     }
 
