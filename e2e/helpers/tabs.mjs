@@ -31,10 +31,11 @@ export async function selectChannelTab(page, id) {
 /**
  * Waits for tab strip items to finish opening and closing. Their Web
  * Animations change tab sizes and positions; the endless CSS animations of
- * loading indicators do not.
+ * loading indicators do not. Closing tabs animate as copies in the ghost layer.
  * @param {import('@playwright/test').Page} page
  */
 export async function expectTabStripSettled(page) {
-  await expect.poll(() => page.locator('.tabBar .tabsRow').evaluate(content => content.getAnimations({ subtree: true })
+  await expect.poll(() => page.locator('.tabBar').evaluate(bar => Array.from(bar.querySelectorAll('.tabsRow, .tabGhostLayer'))
+    .flatMap(content => content.getAnimations({ subtree: true }))
     .filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition)).length)).toBe(0)
 }
